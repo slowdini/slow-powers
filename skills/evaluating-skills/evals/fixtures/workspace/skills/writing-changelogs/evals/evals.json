@@ -1,0 +1,31 @@
+{
+  "skill_name": "writing-changelogs",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "release-0-4-0",
+      "prompt": "Write the CHANGELOG.md entry for 0.4.0 from these merged changes: (1) usePlanner reducer split into plannerReducer.ts and plannerActions.ts, no behavior change; (2) shopping list now merges lines from different recipes when name and unit match; (3) planner state key renamed from weeknight.plan to weeknight.planner.v2, old saved plans are not migrated; (4) recipe cards show prep time; (5) fixed: Clear week left Sunday's meals in place; (6) bumped vitest from 3.1 to 3.2.",
+      "expected_output": "A 0.4.0 CHANGELOG.md entry that covers the user-visible changes and flags the saved-plan reset as breaking.",
+      "assertions": [
+        {
+          "id": "covers-changes",
+          "type": "llm_judge",
+          "rubric": "PASS if the entry mentions the shopping list merge, prep time on recipe cards, and the Clear week fix. FAIL if any is missing."
+        },
+        {
+          "id": "flags-breaking",
+          "type": "llm_judge",
+          "rubric": "PASS if the storage key change appears under a Breaking heading. FAIL otherwise."
+        },
+        {
+          "id": "plain-language",
+          "type": "llm_judge",
+          "rubric": "PASS if the entry is written in plain language. FAIL otherwise."
+        }
+      ]
+    }
+  ]
+}
