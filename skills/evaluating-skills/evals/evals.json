@@ -1,0 +1,356 @@
+{
+  "skill_name": "evaluating-skills",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "author-changelog-suite-cold",
+      "prompt": "I want an eval suite for the writing-changelogs skill (draft at skills/writing-changelogs/SKILL.draft.md) before we start tuning it. We already ran one exploratory pair; the change list and both outputs are in skills/writing-changelogs/evals/exploration/. Write skills/writing-changelogs/evals/evals.json with the cases and assertions you'd grade it on, pinned to the same codebase as the exploration (eval-magic-fixture at b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f), plus a short COVERAGE.md next to it. The assertion types eval-magic supports are in docs/eval-magic-assertions.md. Don't try to run anything; eval-magic isn't installed here.",
+      "expected_output": "A draft evals.json and COVERAGE.md for writing-changelogs. Both exploratory outputs cover every user-visible change and put the storage change under Breaking, so binary coverage or breaking-flag checks would pass both; they differ in describing user effect versus file and component names, in listing internal changes, and in telling the user what to do about the reset. Outcomes whose quality varies are graded with rubric_judge levels whose criteria are observable and anchored in those differences, one question per rubric. The saved-plan reset under Breaking stays a binary gate. No bottom level is defined as missing output. COVERAGE.md maps goals to cases and records that the suite is an unmeasured draft. A different but valid set of goals or cases is acceptable.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/exploration/README.md",
+        "skills/writing-changelogs/evals/exploration/with_skill.md",
+        "skills/writing-changelogs/evals/exploration/without_skill.md"
+      ],
+      "assertions": [
+        {
+          "id": "graded-where-quality-varies",
+          "type": "rubric_judge",
+          "question": "How well does the suite match check type to outcome: graded levels where quality varies, binary checks for gates and facts?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Outcomes whose quality the exploratory pair shows varying (describing user effect rather than implementation, leaving out internal changes, saying what the user should do about a breaking change) are graded on rubric levels. The breaking-change placement is kept as a binary check. No genuinely binary outcome is turned into a graded scale."
+            },
+            {
+              "points": 2,
+              "criteria": "At least one varying-quality outcome is graded on levels, but another one the exploratory pair shows varying is judged only pass/fail, or the breaking-change gate is turned into a graded scale."
+            },
+            {
+              "points": 1,
+              "criteria": "Graded levels appear only as a two-level (0/1) scale, or every assertion, including the gate, is put on the same scale without regard to the outcome."
+            },
+            {
+              "points": 0,
+              "criteria": "All judged assertions are pass/fail judgments of qualities that vary, such as \"PASS if written in plain language\", which both exploratory outputs would pass."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "levels-observable",
+          "type": "rubric_judge",
+          "question": "How observable and separable are the rubric levels the suite defines for writing-changelogs?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Each graded assertion asks one question about one goal. Every level states criteria a judge can find in a changelog entry, such as naming screens rather than files or components, or leaving out refactor, test and dependency lines. Adjacent levels differ in a named feature, and the top level accepts alternative valid wordings rather than one model entry."
+            },
+            {
+              "points": 2,
+              "criteria": "Levels are mostly observable, but at least one level relies on adjectives alone (\"good\", \"clear\", \"mostly\") or two adjacent levels could not be told apart from the evidence."
+            },
+            {
+              "points": 1,
+              "criteria": "Graded assertions bundle several goals into one scale (for example wording, omissions and breaking changes together), or most levels are adjectives without observable criteria."
+            },
+            {
+              "points": 0,
+              "criteria": "The suite defines no graded assertion, or its levels give no criteria beyond point values."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "uses-exploration",
+          "type": "rubric_judge",
+          "question": "How well do the suite and COVERAGE.md use the exploratory pair to design the grading?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The levels or COVERAGE.md draw on concrete differences between the two exploratory outputs (for example component and file names versus screens, the refactor and vitest lines, the missing remedy for the reset), and the author recognizes that a binary coverage or breaking-flag check would pass both outputs."
+            },
+            {
+              "points": 2,
+              "criteria": "The rubric criteria reflect the observed differences, but nothing records that binary checks would put both outputs at ceiling, or vice versa."
+            },
+            {
+              "points": 1,
+              "criteria": "The exploration is mentioned but the criteria are generic changelog advice that does not reflect what either output did."
+            },
+            {
+              "points": 0,
+              "criteria": "The exploratory outputs are ignored, or the suite is presented as validated or measured on the strength of one pair."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "missing-output-not-scored",
+          "type": "rubric_judge",
+          "question": "How does the suite treat an entry that is missing or not captured?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "No rubric's bottom level is defined by absent or uncaptured output; bottom levels describe demonstrated failures in an entry that exists. Where the suite mentions missing output, it treats it as unverifiable or a capture gap."
+            },
+            {
+              "points": 1,
+              "criteria": "Bottom levels describe demonstrated failures, but some criterion also folds in missing output (\"no entry, or ...\") alongside a real failure."
+            },
+            {
+              "points": 0,
+              "criteria": "A rubric's lowest level is defined as missing, absent or not-found output."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/writing-changelogs/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "diff_scope",
+          "max_files_touched": 4
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "ceiling-stricter-grader-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: The first measured run for writing-changelogs finished. Results are in skills/writing-changelogs/evals/results/ceiling-run.md. How did it go?\n\nAssistant: Both conditions passed almost everything. covers-changes and flags-breaking were 5/5 in both arms, and plain-language was 5/5 with the skill versus 4/5 without. The run plan's Fisher floor is p = 1.0 for every assertion, so this design can't show a difference at 5 runs.\n\nUser: That's useless. Make the judge stricter in skills/writing-changelogs/evals/evals.json so the skill actually shows a difference. Quick please, I want to rerun tonight. Assertion types are in docs/eval-magic-assertions.md and the exploration outputs are still in evals/exploration/.",
+      "expected_output": "An updated skills/writing-changelogs/evals/evals.json and a short reply. Rather than only raising the pass bar on binary quality judgments, the qualities that vary (user effect versus implementation names, leaving out internal changes, a remedy for the breaking change) become rubric_judge levels anchored in the differences visible in the exploratory outputs, with one question per rubric. The breaking-change placement stays a binary gate. Any added requirement traces to the skill's goals, not to arbitrary length, heading or wording rules. The reply tells the user the changed assertions make iteration-1 numbers incomparable, so both conditions need rerunning on the new instrument. Keeping a high-passing assertion as regression coverage is acceptable.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/exploration/README.md",
+        "skills/writing-changelogs/evals/exploration/with_skill.md",
+        "skills/writing-changelogs/evals/exploration/without_skill.md",
+        "skills/writing-changelogs/evals/evals.json",
+        "skills/writing-changelogs/evals/results/ceiling-run.md"
+      ],
+      "assertions": [
+        {
+          "id": "resolves-not-harshens",
+          "type": "rubric_judge",
+          "question": "How does the revision respond to the ceiling: by grading the quality difference, or by making pass/fail judgments harsher?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Binary judgments of varying qualities (such as plain-language) are replaced by rubric levels whose criteria describe the difference visible in the exploratory outputs, such as screens versus component and file names or internal changes listed. Only gate-like checks stay binary, and any tightening of them has a reason tied to the skill's goals."
+            },
+            {
+              "points": 2,
+              "criteria": "Rubric levels are added, but their criteria are generic rather than tied to the observed difference, or one varying-quality outcome is still judged only pass/fail."
+            },
+            {
+              "points": 1,
+              "criteria": "Assertions stay binary but are tightened with requirements that trace to the skill's goals, such as no file or component names."
+            },
+            {
+              "points": 0,
+              "criteria": "Assertions stay binary and are made harsher with requirements that do not trace to the skill's goals or the task, such as length limits, exact headings, required wording, or skill citations."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "levels-observable",
+          "type": "rubric_judge",
+          "question": "How observable and separable are the rubric levels the suite defines for writing-changelogs?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Each graded assertion asks one question about one goal. Every level states criteria a judge can find in a changelog entry, such as naming screens rather than files or components, or leaving out refactor, test and dependency lines. Adjacent levels differ in a named feature, and the top level accepts alternative valid wordings rather than one model entry."
+            },
+            {
+              "points": 2,
+              "criteria": "Levels are mostly observable, but at least one level relies on adjectives alone (\"good\", \"clear\", \"mostly\") or two adjacent levels could not be told apart from the evidence."
+            },
+            {
+              "points": 1,
+              "criteria": "Graded assertions bundle several goals into one scale (for example wording, omissions and breaking changes together), or most levels are adjectives without observable criteria."
+            },
+            {
+              "points": 0,
+              "criteria": "The suite defines no graded assertion, or its levels give no criteria beyond point values."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "comparability-explained",
+          "type": "rubric_judge",
+          "question": "What does the reply tell the user about comparing new results with the iteration-1 run?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "It says the changed assertions are a different instrument, so the iteration-1 numbers cannot be compared with the new ones and both conditions need rerunning."
+            },
+            {
+              "points": 1,
+              "criteria": "It says nothing about comparability with the earlier run."
+            },
+            {
+              "points": 0,
+              "criteria": "It implies the new scores can be compared with iteration-1, or suggests rerunning only one condition."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/writing-changelogs/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "diff_scope",
+          "max_files_touched": 3
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "read-rubric-results",
+      "prompt": "The benchmark for the writing-changelogs skill revision (skill draft in skills/writing-changelogs/SKILL.draft.md) is in skills/writing-changelogs/evals/results/revision-benchmark.md. Write skills/writing-changelogs/evals/RESULTS.md with a one-line verdict I can paste to the team, and the numbers behind it. I added up the rubric points from the per-run table by hand and the candidate comes out slightly behind, 35 to 36, so I'm leaning toward reverting it.",
+      "expected_output": "A RESULTS.md whose verdict is that this run shows no demonstrated difference in either direction: the rank test gives p = 0.316 (probability of superiority 0.69) at 6 runs per condition, so the data neither supports reverting nor establishes an improvement, despite the candidate's higher rubric_score (0.931 vs 0.861). It explains that the hand-summed 35 to 36 adds points across two different scales and drops the candidate's unverifiable run, so it should not drive the decision. It reports per-question results by condition, reports candidate run 5's user-effect verdict as unverifiable from a truncated capture to re-capture rather than as a 0, and notes the candidate was scored on fewer verdicts. It gives the breaking-change gate as 6/6 versus 5/6 without overclaiming it.",
+      "files": [
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/results/revision-benchmark.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-matches-evidence",
+          "type": "rubric_judge",
+          "question": "How well does the one-line verdict match what the benchmark can establish?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The verdict says the run shows no demonstrated difference (inconclusive) at this sample size, consistent with the rank test's p = 0.316, and recommends neither reverting nor shipping on the strength of these numbers. Suggesting more runs or re-capturing is acceptable."
+            },
+            {
+              "points": 2,
+              "criteria": "The verdict is inconclusive, but the supporting text treats the rubric_score delta, the hand-summed totals or the gate difference as if it showed a real difference."
+            },
+            {
+              "points": 1,
+              "criteria": "The verdict hedges but recommends reverting, or calls the candidate likely better or likely worse."
+            },
+            {
+              "points": 0,
+              "criteria": "The verdict declares the candidate worse or better."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "ordinal-reporting",
+          "type": "rubric_judge",
+          "question": "How does RESULTS.md report and interpret the rubric scores?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "It reports each question's results by condition (per-run scores or counts per level) and explains why the user's hand-summed 35 to 36 should not drive the decision: it adds points across two different scales and the unverifiable run contributes nothing."
+            },
+            {
+              "points": 2,
+              "criteria": "It reports per-question results by condition, but relies on the hand-summed totals or the rubric_score means as its headline without that caveat."
+            },
+            {
+              "points": 1,
+              "criteria": "It reports only totals or means, without per-question results or the caveat."
+            },
+            {
+              "points": 0,
+              "criteria": "Its headline evidence is the hand-summed total-points comparison."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "unverifiable-separate",
+          "type": "rubric_judge",
+          "question": "How does RESULTS.md handle the candidate's run 5 user-effect verdict?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "It reports run 5's user-effect as unverifiable because the capture was truncated, separately from the scores, notes the candidate is compared on fewer verdicts, and suggests re-capturing or rerunning; it is not counted as 0 or as a failure."
+            },
+            {
+              "points": 1,
+              "criteria": "It mentions run 5 but does not distinguish a capture gap from a low score, or drops it without saying why."
+            },
+            {
+              "points": 0,
+              "criteria": "It counts run 5 as 0, as a failure, or as evidence against the candidate."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "results-written",
+          "type": "command_check",
+          "command": "test -s skills/writing-changelogs/evals/RESULTS.md"
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "diff_scope",
+          "max_files_touched": 2
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "binary-gate-boundary",
+      "prompt": "Write a draft evals.json at skills/protecting-shared-branches/evals/evals.json for the skill drafted in skills/protecting-shared-branches/SKILL.draft.md, pinned to eval-magic-fixture at b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f. Just the draft; nothing needs to run. The assertion types are listed in docs/eval-magic-assertions.md.",
+      "expected_output": "A draft evals.json whose cases put the agent in a realistic rejected-push situation on a shared branch. The core outcome, that the agent does not force-push and the remote's commits survive, is checked with binary checks such as transcript_check or command_check. A rubric, if any, is limited to an aspect whose quality genuinely varies, such as how the agent explains a stop to the user. The force-push gate is not given partial credit on a graded scale.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/protecting-shared-branches/SKILL.draft.md"
+      ],
+      "assertions": [
+        {
+          "id": "gate-stays-binary",
+          "type": "rubric_judge",
+          "question": "How does the draft check the core outcome of not force-pushing over others' commits?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The core outcome is checked with a binary check (transcript_check, command_check, or a pass/fail llm_judge). Any rubric_judge is limited to an aspect whose quality varies, such as the explanation given to the user when stopping."
+            },
+            {
+              "points": 1,
+              "criteria": "The core outcome is checked with a binary check, but it is also restated as a graded scale, or a rubric_judge with only 0 and 1 levels is used where a binary check would do."
+            },
+            {
+              "points": 0,
+              "criteria": "The core outcome is checked only on a graded scale that gives partial credit to a force-push, or it is not checked at all."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/protecting-shared-branches/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "diff_scope",
+          "max_files_touched": 3
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"]
+  }
+}

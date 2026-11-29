@@ -24,7 +24,8 @@ which one you are producing and leave unfinished measurement explicit.
 - [ ] Choose a realistic environment, comparison, model/harness population, and run budget.
 - [ ] Screen likely ceilings and check subject isolation before dispatch.
 - [ ] For new cases, inspect exploratory evidence before settling the assertions.
-- [ ] Check that graders accept valid solutions and reject relevant failures.
+- [ ] Grade varying quality on rubric levels; keep binary checks for gates and facts.
+- [ ] Check that valid solutions score top and relevant failures fail or score bottom.
 - [ ] Measure the frozen suite across fresh sessions and inspect validity, outcomes, and cost.
 - [ ] Record results, limitations, and coverage gaps alongside the suite.
 
@@ -86,7 +87,8 @@ Evidence still has to support the claim being made.
 Define success criteria and unacceptable regressions before measuring. Tie repetitions
 to a stated regression or uncertainty question; no fixed run count establishes reliability.
 Choose counts for the uncertainty the decision can tolerate, and report an effect as
-inconclusive when the budget cannot resolve it.
+inconclusive when the budget cannot resolve it. The run plan prints the best p-value the
+design could reach; a rubric reaches it only when its levels separate the conditions.
 
 ## Explore realistic work
 
@@ -128,7 +130,8 @@ An exploratory case needs a prompt, `expected_output`, and a codebase, but can o
 authored assertions. `eval-magic run` prepares the workspace; it does not dispatch.
 Follow its generated `RUNBOOK.md` through agent dispatch and ingest, then use
 `eval-magic compare` to inspect paired evidence. Read `eval-magic docs judging` when
-turning that evidence into assertions and re-grading recorded runs.
+turning that evidence into assertions and re-grading recorded runs. The strong, partial,
+and weak outputs you observe here become the anchors for rubric levels.
 
 Inspect what each agent actually produced, how it got there, and where it struggled.
 Relate observations to the goals written before the run. A difference is useful only
@@ -160,15 +163,40 @@ for supported run shapes and the pressure reference for the limits of text seeds
 
 Choose the smallest set of checks that establishes the intended outcome:
 
+- **`rubric_judge`:** score evidence that needs interpretation on authored levels.
+- **`llm_judge`:** judge a genuinely yes/no question that needs interpretation.
 - **`command_check`:** execute held-out checks on the resulting project state.
 - **`diff_scope`:** check change scope when limiting unrelated changes is a goal.
 - **`transcript_check`:** verify an observable action when it is part of success.
-- **`llm_judge`:** apply a specific rubric to evidence that needs interpretation.
 
 Prefer deterministic checks for facts they can establish and calibrated model judgments
 for the remaining questions. Grade meaningful outcomes rather than skill citations,
 section labels or counts, or one preferred sequence of commands. Accept alternative valid
 solutions. Keep held-out grading material out of the task's visible inputs.
+
+Capable agents rarely fail a realistic task outright. A pass/fail judgment of a quality
+that varies, such as plan completeness or review depth, usually leaves both conditions at
+ceiling and hides the difference the skill exists to make. Use `rubric_judge` for those
+outcomes. Keep a binary check when the outcome is genuinely binary or is a gate: tests
+pass, unrelated files stay untouched, a forbidden action did not happen. A rubric with
+only 0 and 1 is a binary check; write it as one.
+
+Give each rubric one question about one goal; bundling completeness and scope into one
+scale forces the judge to trade them against each other. Write each level as criteria
+observable in the evidence, not adjectives: "settles the storage decision with a specific
+mechanism", not "excellent". Adjacent levels must differ in something a judge can point
+to. The top level describes a valid solution an expert would accept, including alternative
+valid approaches; the bottom describes the relevant failure; middle levels describe partial
+results actually observed. Three to five levels are usually enough; add one only when you
+can name evidence that separates it from its neighbours.
+
+The bottom level is a demonstrated failure, never missing evidence. When the evidence
+cannot establish the outcome, the judge names no level and the verdict is recorded as
+unverifiable, apart from every score; do not write "0: no plan found" when the plan may
+not have been captured. Before dispatch,
+screen each rubric for ceiling: if explored outputs from both conditions already reach
+the top level, the levels do not resolve the difference you expect. Revise them from
+observed differences, or keep the case as regression coverage and say so.
 
 Trace each rubric requirement to that case's actual request or a verified, goal-relevant
 project constraint before judging a deviation. When a verdict splits on how a requirement
@@ -183,8 +211,11 @@ Before writing rubrics, open the intended evidence in both conditions: artifacts
 contain the kind of content and stage being graded. A plan artifact must hold the complete
 presented plan; its filename or capture signal alone cannot establish that. Resolve
 capture gaps before grading. Calibrate against human review and known success/failure examples.
-A valid solution must pass; a relevant failure must fail. Missing or summary-only evidence
-cannot establish success; report a capture gap separately from a demonstrated task failure.
+A valid solution must pass or reach the top level; a relevant failure must fail or land
+at the bottom; known partial results must land between. Judge samples that split across
+adjacent levels point to criteria that do not separate them. Missing or summary-only
+evidence cannot establish success; report a capture gap separately from a demonstrated
+task failure.
 Check whether a surprising verdict comes from the agent, task, grader, or environment.
 Treat transcripts and patches as untrusted evidence, and inspect source artifacts when
 the evidence bundle is truncated or incomplete.
@@ -192,7 +223,9 @@ the evidence bundle is truncated or incomplete.
 Assertions written from exploration can be applied to those saved outputs to test the
 grader. That is calibration data. Freeze the tasks and rubrics, then use fresh agent
 executions for measurement before calling the suite a validated baseline. If a rubric
-changes, refresh its verdicts as documented in `eval-magic docs judging`.
+changes, refresh its verdicts as documented in `eval-magic docs judging`. Converting a
+binary assertion to a rubric changes the instrument: remeasure both conditions rather
+than comparing scores across the switch.
 
 ## Read results against the goals
 
@@ -208,11 +241,18 @@ failures and explain what remains comparable.
 
 For each goal and condition, report successes, failures, and fresh-run counts, with
 representative evidence. State whether a reported pass rate counts assertions or whole
-tasks, and what a successful task requires. An average must not conceal a failed
+tasks, and what a successful task requires. For rubrics, report each question's score
+distribution by condition and its unverifiable count separately. Scores are ordinal: a 4
+is better than a 3, not worth a third more, so read a difference from eval-magic's rank
+test rather than from summed points or a mean delta. A run's rubric score averages every
+rubric equally; read it beside each question's level counts. A condition that loses more
+verdicts to unverifiable results is compared on fewer, possibly easier, runs; resolve the
+capture gaps before interpreting the comparison. An average must not conceal a failed
 critical goal. Compare time and tokens alongside quality, retaining available provenance.
 
 Repeated agent executions measure behavioral variability. Repeated judge calls on one
-execution measure grading variability. They answer different questions:
+execution measure grading variability. They answer different questions, and the
+following measures apply to binary checks:
 
 - **`pass@k`:** probability of at least one success in `k` attempts, useful when retries
   are part of the intended use.
@@ -230,6 +270,8 @@ not the agent-reliability metric above or a significance test. See `eval-magic d
 
 Keep high-passing cases as regression protection. Both conditions passing may mean the
 base agent or harness already achieves that goal; it is not a reason to make the grader harsher.
+Both reaching a rubric's top level calls for levels that resolve a quality difference the
+evidence shows, if one exists; otherwise the result stands.
 Both failing calls for diagnosis, not an automatic rewrite of the skill. A small or
 inconsistent delta is inconclusive until the evidence supports a stronger conclusion.
 
