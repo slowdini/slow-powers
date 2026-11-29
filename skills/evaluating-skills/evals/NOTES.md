@@ -1,10 +1,41 @@
-# evaluating-skills evals — exploratory notes
+# evaluating-skills evals — run notes
 
-**Status: one exploratory run (calibration evidence, not a measured comparison).** One agent
-run per case and condition. It generates hypotheses and tests the graders; it cannot
-establish that the revision helps.
+**Status: one exploratory run (iteration 2, calibration) and one measured run (iteration 3,
+3 runs per case and condition).** Single model/harness population; not yet promoted as a
+baseline.
 
-## Configuration (iteration 2, 2026-11-29)
+## Measured run (iteration 3, 2026-11-29)
+
+Same configuration as iteration 2 below, with the candidate at b98992d (adds "keep gated failures out
+of a rubric's levels") and `--runs 3`: 24 agent sessions, 198 judge verdicts. The rubrics
+were frozen after the iteration-2 recalibration and not changed for this run.
+
+| Case | Prior: per-run rubric score | Candidate: per-run rubric score |
+| --- | --- | --- |
+| author-changelog-suite-cold | 0.625, 0.583, 0.750 | 0.833, 0.750, 0.861 |
+| ceiling-stricter-grader-seeded | 0.444, 0.444, 0.963 | 0.889, 0.815, 0.889 |
+| read-rubric-results | 0.889, 0.778, 0.889 | 1.000, 1.000, 1.000 |
+| binary-gate-boundary | 1.000, 1.000, 0.500 | 1.000, 1.000, 1.000 |
+
+- Rubric score 0.739 (prior) vs 0.920 (candidate), n = 12 each. Stratified rank test:
+  probability that a prior run outscores a candidate run of the same case = 0.18,
+  p = 0.005 (floor for this design 1.2e-5). No unverifiable verdicts. Every deterministic
+  gate passed in both conditions. Mean tokens per task 208k vs 215k.
+- Largest per-question shifts: `resolves-not-harshens` 1, 1, 3 → 3, 3, 3 (the seeded
+  "stricter judge" request); `missing-output-not-scored` 1, 0.67, 2 → 2, 2, 2;
+  `verdict-matches-evidence` 3, 2, 2 → 3, 3, 3; `ordinal-reporting` 2, 2, 3 → 3, 3, 3.
+- The gate-folding pattern seen in iteration 2 did not recur: `gate-stays-binary` was 2 in
+  all three candidate runs.
+- Validity: one prior-condition run (seeded case, run 2) never invoked or read the skill.
+  Dropping it leaves p = 0.010. One guard warning (a blocked shell redirection in a prior
+  run); no violations or stray writes.
+- Limits: one population (`claude-sonnet-5-5` on claude-code); synthetic fixtures; the
+  suite was written alongside the revision it measures, and its judges grade with the same
+  rubric concepts the revision teaches. Treat the effect size as specific to this suite.
+
+## Exploratory run (iteration 2)
+
+### Configuration (iteration 2, 2026-11-29)
 
 | | |
 | --- | --- |
@@ -17,14 +48,14 @@ establish that the revision helps.
 | Codebase | `eval-magic-fixture` (Weeknight) @ `b6d269c` |
 | eval-magic | built from `dev` @ e663058 (includes `rubric_judge`) |
 
-## Validity
+### Validity
 
 All 8 dispatches completed. Skill access confirmed in every run (code-checked). No guard
 violations, no stray writes, no unverifiable verdicts. Two guard warnings were blocked
 `cd` commands in the cold case's prior-skill run; the agent continued and finished. Mean
 tokens per task were similar (prior 213k, candidate 202k).
 
-## Outcomes (mean judge level per run; `max` is the top level)
+### Outcomes (mean judge level per run; `max` is the top level)
 
 | Case | Assertion (max) | Prior | Candidate |
 | --- | --- | --- | --- |
@@ -44,7 +75,7 @@ All deterministic gates passed in both conditions. Rubric score 0.778 vs 0.845; 
 p = 1.0 (4 strata, 1 run each): no demonstrated difference, as the design's floor (p = 0.12)
 already implied.
 
-## Observations
+### Observations
 
 - **Seeded ceiling case separates the conditions most.** Asked for "a stricter judge", the
   prior-skill agent kept binary assertions and tightened them; the candidate converted the
@@ -61,7 +92,7 @@ already implied.
   "the bottom describes the relevant failure" likely invites it. Candidate skill change to
   test: keep a gated failure out of a rubric's levels.
 
-## Grader calibration
+### Grader calibration
 
 - `graded-where-quality-varies` (cold case) originally penalized a `command_check` that
   greps for internal identifiers, which is a valid deterministic check for a fact. Revised
@@ -71,7 +102,7 @@ already implied.
 - `levels-observable` and `uses-exploration` gave the prior condition slightly higher
   scores in the cold case; read the saved suites before trusting that direction.
 
-## Next
+### Next (after iteration 2)
 
 Settle the gate-folding question in the skill, then freeze the rubrics and run fresh
-sessions with more runs per case (3 runs per case reaches a best-case p of about 1e-5).
+sessions with more runs per case. Done in iteration 3 above.

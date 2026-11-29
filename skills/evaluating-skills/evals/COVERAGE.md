@@ -1,7 +1,8 @@
 # evaluating-skills — goal coverage
 
-Status: **draft suite; one exploratory run.** Iteration 2 ran each case once per condition
-to calibrate the graders; see [NOTES.md](NOTES.md). Nothing here is a validated baseline.
+Status: **calibrated suite; one measured run.** Iteration 2 calibrated the graders and
+iteration 3 measured 3 runs per case and condition; see [NOTES.md](NOTES.md). Not yet
+promoted as a baseline.
 The judged assertions use eval-magic's `rubric_judge`
 ([eval-magic#333](https://github.com/slowdini/eval-magic/pull/333)), which needs an
 eval-magic build that includes it.
