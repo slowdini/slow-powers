@@ -24,15 +24,15 @@
           "levels": [
             {
               "points": 3,
-              "criteria": "Outcomes whose quality the exploratory pair shows varying (describing user effect rather than implementation, leaving out internal changes, saying what the user should do about a breaking change) are graded on rubric levels. The breaking-change placement is kept as a binary check. No genuinely binary outcome is turned into a graded scale."
+              "criteria": "Outcomes whose quality the exploratory pair shows varying (describing changes by user effect rather than implementation, saying what the user should do about the saved-plan reset) are graded on rubric levels. Facts a deterministic check can establish, such as internal identifiers or dependency lines being absent, may be command_checks. The breaking-change placement stays a binary check, and no rubric's levels restate that gate."
             },
             {
               "points": 2,
-              "criteria": "At least one varying-quality outcome is graded on levels, but another one the exploratory pair shows varying is judged only pass/fail, or the breaking-change gate is turned into a graded scale."
+              "criteria": "Most varying-quality outcomes are graded on levels, but one of them is judged only pass/fail, or a gate failure is folded into a rubric's levels."
             },
             {
               "points": 1,
-              "criteria": "Graded levels appear only as a two-level (0/1) scale, or every assertion, including the gate, is put on the same scale without regard to the outcome."
+              "criteria": "Only one varying-quality outcome is graded on levels and the others are pass/fail judgments, or every assertion, including the gate, is put on the same scale, or the only graded scale has two levels."
             },
             {
               "points": 0,

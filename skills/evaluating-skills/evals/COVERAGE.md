@@ -1,9 +1,10 @@
 # evaluating-skills — goal coverage
 
-Status: **suite draft; no executions.** The `rubric_judge` assertions use the shape planned
-in [eval-magic issue 332](https://github.com/slowdini/eval-magic/issues/332) (`question`,
-`levels: [{points, criteria}]`, `samples`). `eval-magic validate` rejects them until that type
-ships, and field names may change with it. Nothing here has been calibrated or measured.
+Status: **draft suite; one exploratory run.** Iteration 2 ran each case once per condition
+to calibrate the graders; see [NOTES.md](NOTES.md). Nothing here is a validated baseline.
+The judged assertions use eval-magic's `rubric_judge`
+([eval-magic#333](https://github.com/slowdini/eval-magic/pull/333)), which needs an
+eval-magic build that includes it.
 
 ## The problem and intended use
 
