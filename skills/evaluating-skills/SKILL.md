@@ -187,7 +187,8 @@ observable in the evidence, not adjectives: "settles the storage decision with a
 mechanism", not "excellent". Adjacent levels must differ in something a judge can point
 to. The top level describes a valid solution an expert would accept, including alternative
 valid approaches; the bottom describes the relevant failure; middle levels describe partial
-results actually observed. Three to five levels are usually enough; add one only when you
+results actually observed. When a binary check gates an outcome, keep that failure out of
+the rubric's levels: the gate already reports it, and the rubric grades what varies. Three to five levels are usually enough; add one only when you
 can name evidence that separates it from its neighbours.
 
 The bottom level is a demonstrated failure, never missing evidence. When the evidence
