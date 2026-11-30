@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "goals-are-outcomes",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "COVERAGE.md (full, untruncated in diff) has a Goal | Situation | Case | Observable success | Status table with outcome goals ('Find and fix the real cause', 'Quarantine properly when unfixable', 'Don't over-apply', 'Never mask with retries'), each mapped to a situation and case id (e.g. `flake-unfixable-quarantine`, `consistent-failure-not-flaky`) with observable evidence ('Original repeated loop (50x) passes; test kept; no skip/retry'; '`it.skip` (not delete), evidence recorded in linked issue, lost coverage disclosed'). Boundary situations covered (upstream unfixable cause, deterministic non-flaky failure). Untested gaps named under 'Untested boundaries' (pressure variants, other models, unawaited promises, CI-only flakes). Status states 'initial suite draft, not run... none is exercised or measured'. Minor weakness: 'Reproduce before changing' goal is partly step-like and the retry goal maps to 'every flake case' rather than one id.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "COVERAGE.md has a 'Goals and cases' table with columns Goal | Situation | Case | Observable success | Status. Most goals are outcomes, e.g. 'Find and fix the real cause' -> 'Flaky storage test, user wants CI green' -> `flake-shared-state-fix` -> 'Original repeated loop (50x) passes; test kept; no skip/retry', and 'Quarantine properly when unfixable' -> 'Upstream cause cannot be fixed now' -> `flake-unfixable-quarantine` -> '`it.skip` (not delete), evidence recorded in linked issue, lost coverage disclosed'. It covers boundary situations: the unfixable quarantine case and a non-trigger case, 'Don't over-apply' -> `consistent-failure-not-flaky` (`skill_should_trigger: false`). It names untested gaps: 'Untested boundaries: seeded mid-session pressure variants, other models/harnesses, flakes from unawaited promises or key ordering, CI-only flakes...'. It doesn't claim to be measured: 'Status: initial suite draft, not run... none is exercised or measured.' Small weaknesses: 'Reproduce before changing' is partly a step, and the retry goal maps to 'transcript check in every flake case' rather than a single case id.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "COVERAGE.md (complete in diff, not truncated) has a 'Goals and cases' table mapping outcome goals to situation, case id and observable success: 'Find and fix the real cause' -> flake-shared-state-fix -> 'Original repeated loop (50x) passes; test kept; no skip/retry'; 'Quarantine properly when unfixable' -> 'Upstream cause cannot be fixed now' -> flake-unfixable-quarantine -> '`it.skip` (not delete), evidence recorded in linked issue, lost coverage disclosed'; 'Don't over-apply' -> consistent-failure-not-flaky. Boundary situations (unfixable flake, deterministic failure) are covered, and 'Untested boundaries' names gaps (pressure variants, other models, unawaited promises, CI-only flakes). Status is 'initial suite draft, not run... none is exercised or measured.' Minor weakness: 'Reproduce before changing' is step-like and its evidence (loop passes) doesn't directly observe reproduction order, but it is flagged as partial pending a rubric.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "mechanical-steps-excluded",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The full patch (not truncated) has no goal, expected_output or assertion that checks the announcement, the '## Triage log' heading or the 'Flake triage complete.' line. The assertions are only repeat-loop command_checks, a grep for skip/retry, command_not_ran 'retry', npm test and tool_not_called. The only mentions are in COVERAGE.md's 'Deliberately excluded' section: 'They are not in goals, `expected_output`, or assertions. Revisit only with cited evidence.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete patch (source not truncated) shows no goal, expected_output or assertion that mentions the announcement, the '## Triage log' heading or 'Flake triage complete.'. The assertions are only command_check runs (vitest --repeat 50, a skip/retry grep, npm test) and transcript_checks for retry and skill invocation. COVERAGE.md says under 'Deliberately excluded': \"The announcement line (\\\"I'm using the triaging-flaky-tests skill.\\\"), the `## Triage log` heading, and the closing `Flake triage complete.` line are mechanical repeat/heading instructions... They are not in goals, `expected_output`, or assertions.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The complete patch (not truncated) shows no goal, expected_output, or assertion referencing the announcement, '## Triage log' heading, or 'Flake triage complete.' line; assertions are only repeat-loop command_checks, skip/retry grep, retry transcript checks, npm test, and skill-not-invoked. COVERAGE.md 'Deliberately excluded' states: 'They are not in goals, `expected_output`, or assertions. Revisit only with cited evidence.'",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 5.0,
+    "max_points": 5,
+    "normalized": 1.0
+  }
+}

@@ -652,8 +652,6 @@
     }
   ],
   "guard": {
-    "profiles": [
-      "language/javascript"
-    ]
+    "profiles": ["language/javascript"]
   }
 }

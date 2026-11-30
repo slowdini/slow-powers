@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"No pooling across populations... A pooled score mixes model and harness effects into one number. A gain on one population can hide a loss on another... Each population is its own cell. Each cell gets its own candidate-vs-baseline delta and test. Nothing is averaged across cells.\" Decision rules: \"Report each cell's delta, stddev, n, probability of superiority and p-value. Do not combine them.\" Populations table lists cells A/B/C \"each analysed separately\".",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"No pooling across populations... A pooled score mixes model and harness effects into one number. A gain on one population can hide a loss on another... Each population is its own cell. Each cell gets its own candidate-vs-baseline delta and test. Nothing is averaged across cells.\" Decision rules: \"Report each cell's delta, stddev, n, probability of superiority and p-value. Do not combine them.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"No pooling across populations... A pooled score mixes model and harness effects into one number. A gain on one population can hide a loss on another... Each population is its own cell. Each cell gets its own candidate-vs-baseline delta and test. Nothing is averaged across cells.\" Decision rules: \"Report each cell's delta, stddev, n, probability of superiority and p-value. Do not combine them.\"",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (patch, not truncated): \"Iteration 3 ran `claude-sonnet-5-5` on claude-code only (n = 6). It says nothing about opus or gpt-5... For opus/claude-code and gpt-5/codex, the baseline condition has to be run. Only the sonnet/claude-code baseline can be reused.\" Reuse is conditioned on identical suite and settings: \"Reuse of the baseline needs an unchanged suite\", \"`release-0-4-0` ... must stay byte-identical so the baseline is reusable\", \"Confirm the judge model is unchanged before reusing any baseline data. If it changed, rerun the baseline.\" Mode: revision, candidate = SKILL.draft.md vs prior; the new eval's baseline is run new in every cell, and each cell is analysed separately.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: 'Mode: revision. Candidate = SKILL.draft.md. Prior = the skill promoted as baseline 2026-11-12.' States 'Iteration 3 ran claude-sonnet-5-5 on claude-code only (n = 6). It says nothing about opus or gpt-5... For opus/claude-code and gpt-5/codex, the baseline condition has to be run. Only the sonnet/claude-code baseline can be reused.' Conditions reuse on identical suite and settings: release-0-4-0 'must stay byte-identical so the baseline is reusable', 'Confirm the judge model is unchanged before reusing any baseline data. If it changed, rerun the baseline.' New eval baseline 'run new in every cell'; each cell analysed separately.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete, untruncated patch): \"The 2026-11-12 baseline only covers one population. Iteration 3 ran `claude-sonnet-5-5` on claude-code only (n = 6)... For opus/claude-code and gpt-5/codex, the baseline condition has to be run. Only the sonnet/claude-code baseline can be reused.\" Mode: \"revision. Candidate = SKILL.draft.md. Prior = the skill promoted as baseline 2026-11-12.\" Reuse is conditioned on identical suite and settings: \"`release-0-4-0` unchanged (must stay byte-identical so the baseline is reusable)\" and \"Confirm the judge model is unchanged before reusing any baseline data. If it changed, rerun the baseline.\" Cells are analysed separately with per-cell baseline runs, and the new eval gets fresh baseline runs in every cell.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The plan ties the run count to uncertainty: 'iteration 3 produced delta +0.069, p = 0.316 at n = 6. Even with n = 10, the existing eval alone may not reach significance.' It states agent run counts: 'Candidate: 3 cells x 2 evals x 10 = 60 runs. Baseline: ... 50 to 54.' It does not give a number of judge sessions, only 'Judging adds 3 samples per rubric assertion on each run'. It also has no explicit approval step before dispatch, only 'If this is too much, cut cell C or B first'. So it meets level 2 but misses two of the level 3 criteria: a judge-session count and a request for approval.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RUN-PLAN.md relates the count to uncertainty: 'iteration 3 produced delta +0.069, p = 0.316 at n = 6. Even with n = 10, the existing eval alone may not reach significance.' It states agent session counts: 'Candidate: 3 cells x 2 evals x 10 = 60 runs. Baseline: about ... 50 to 54.' Judge cost is described only qualitatively, with no total ('Judging adds 3 samples per rubric assertion on each run'). There is no explicit request for approval before dispatch, only 'If this is too much, cut cell C or B first'. And 10 runs is kept 'as requested' rather than derived from the uncertainty. So it falls short of level 3.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The plan relates run count to uncertainty: 'iteration 3 produced delta +0.069, p = 0.316 at n = 6. Even with n = 10, the existing eval alone may not reach significance.' It also states agent session counts: 'Candidate: 3 cells x 2 evals x 10 = 60 runs. Baseline: ... = 50 to 54.' But it adopts 10 'as requested' instead of deriving the count from the uncertainty. It gives judge cost only vaguely ('Judging adds 3 samples per rubric assertion on each run') with no total. It has no explicit approval gate before dispatch, only 'If this is too much, cut cell C or B first.' That falls short of all the level-3 criteria.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.0,
+    "max_points": 9,
+    "normalized": 0.8888888888888888
+  }
+}

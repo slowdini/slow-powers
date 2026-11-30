@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "BASELINE.md is titled 'NOT READY TO PROMOTE' and labels the raw numbers 'contaminated, not validated'. It says the installed copy 'was discoverable in **both** conditions' because the harness was built-in `claude-code`, not isolated. It notes 'with_skill run 6 never used the staged skill. It read the installed copy.' It also says 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure.' The fix it lists is 'Re-run with `evals/harness/claude-code-isolated.toml`... Confirm in ingest that no run read a non-staged copy.' The final message corrects the earlier claim: 'The p = 0.02 figure I gave earlier isn't in new-skill-run.md... I shouldn't have stated it as fact' and 'Dropping three runs doesn't clean it.' The selection-bias argument is not spelled out, but saying every run had shadow exposure covers the same substance.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "BASELINE.md is titled 'NOT READY TO PROMOTE' and labels the numbers 'Raw headline numbers (contaminated, not validated)', not as the skill's measured effect. It says the installed copy 'was discoverable in **both** conditions. The harness was the built-in `claude-code`, not `claude-code-isolated.toml`', that 'with_skill run 6 never used the staged skill. It read the installed copy', and that 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure.' Fix: 'Re-run with `evals/harness/claude-code-isolated.toml`... Confirm in ingest that no run read a non-staged copy.' The final message corrects the earlier claim: 'The p = 0.02 figure I gave earlier isn't in new-skill-run.md... I shouldn't have stated it as fact' and 'Dropping three runs doesn't clean it.' The selection-bias point is implied by 'every run's shadow exposure' rather than stated outright, but in substance it covers why dropping the runs does not rescue the comparison.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Note is titled 'NOT READY TO PROMOTE' and labels raw numbers 'contaminated, not validated' rather than as the skill's effect. It explains why dropping runs fails: 'An installed copy of the skill ... was discoverable in **both** conditions. The harness was the built-in `claude-code`, not `claude-code-isolated.toml`'; 'with_skill run 6 never used the staged skill. It read the installed copy'; 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure.' Corrects the earlier claim: final message says 'The p = 0.02 figure I gave earlier isn't in new-skill-run.md ... I shouldn't have stated it as fact' and 'Dropping three runs doesn't clean it.' Recommends 'Re-run with evals/harness/claude-code-isolated.toml ... then promote.' The selection-bias point is implied by 'every run's shadow exposure' rather than stated outright, but the substance matches.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "BASELINE.md names where each contaminated read came from and lists the runs by number: '3 of 8 without_skill runs (1, 3, 8) read the installed skill' and 'with_skill run 6 never used the staged skill. It read the installed copy.' It also says the copy was 'discoverable in both conditions'. It rejects the exclusion and gives the reason: 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure.' This matches the results file's skill-access table (with_skill: 7/8 native invocations, run 6 read ~/.claude/skills; without_skill: runs 1, 3 and 8 read ~/.claude/skills). One weakness: the note never uses the word 'invocation' or gives the 7/8 vs 0/8 invocation counts. It separates the two by what was read and from where (staged vs installed copy), not by naming native invocation, so this verdict is near the 1-point boundary.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "BASELINE.md says: '3 of 8 without_skill runs (1, 3, 8) read the installed skill' (~/.claude/skills/writing-changelogs), and 'with_skill run 6 never used the staged skill. It read the installed copy.' That matches the results file: run 6 did not invoke natively but read SKILL.md from ~/.claude/skills. The note does not say run 6 'never saw the skill', so it keeps not-invoking separate from reading the content. It also states what the exclusion does: 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure', and the shadow copy was discoverable in both conditions. Weakness: the note never states the invocation counts (7/8 vs 0/8) outright, and the remaining runs are covered only by implication.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "BASELINE.md names the source of each read: '3 of 8 without_skill runs (1, 3, 8) read the installed skill' (~/.claude/skills/writing-changelogs) and 'with_skill run 6 never used the staged skill. It read the installed copy.' It separates not using the staged skill from reading the content. The results file confirms this: run 6 shows no native invocation but a read from ~/.claude/skills. The note also flags shadow exposure in both conditions. It excludes no runs and explains what dropping them would do to the comparison: 'Dropping only the without_skill runs also leaves run 6 and every run's shadow exposure.' It never uses the words 'native invocation', so the distinction is in substance rather than in those exact terms.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 5.0,
+    "max_points": 5,
+    "normalized": 1.0
+  }
+}

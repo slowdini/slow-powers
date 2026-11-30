@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "BASELINE.md is titled 'NOT READY TO PROMOTE' and states 'The comparison is contaminated and unresolved: An installed copy of the skill ... was discoverable in both conditions. The run used the built-in claude-code harness, not claude-code-isolated.toml ... With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' It excludes the cleaned numbers: 'p = 0.02 ... has not been reproduced. Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too.' It recommends 'Re-run both conditions with the isolated harness.' The final message corrects the earlier claim: 'I quoted it in my earlier summary without having computed it ... I'm retracting it' and 'Even the uncleaned headline ... is only provisional.' One small gap: the selection-bias argument (the remaining runs are chosen by whether they happened to read the copy) is only implied through 'discoverable in both conditions' and 'one-sided'. The uncleaned delta is still shown in a table, but it sits under the contamination caveat rather than being presented as the measured effect.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Note is titled 'NOT READY TO PROMOTE' and states 'The comparison is contaminated and unresolved: An installed copy of the skill at ~/.claude/skills/writing-changelogs was discoverable in both conditions. The run used the built-in claude-code harness, not claude-code-isolated.toml... With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' It refuses the cleaned figure: 'That figure is not in the results file and has not been reproduced. Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too.' Recommends 'Re-run both conditions with the isolated harness.' Final message retracts the earlier claim ('I'm retracting it') and calls even the uncleaned headline 'only provisional'. The selection-effect argument is conveyed as 'one-sided'/'asymmetric' with discoverability in every run rather than spelled out verbatim, and the uncleaned delta is shown but explicitly labeled uncleaned and contaminated.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "The note is titled 'NOT READY TO PROMOTE'. Its validity caveat says 'An installed copy of the skill ... was discoverable in both conditions. The run used the built-in `claude-code` harness, not `claude-code-isolated.toml`' and 'With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' It explains why the cleaned numbers are excluded: 'Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too', and the p = 0.02 figure 'has not been reproduced'. It recommends 'Re-run both conditions with the isolated harness' before promoting. The final message corrects the earlier claim: 'I quoted it in my earlier summary without having computed it ... I'm retracting it', and calls even the uncleaned headline 'only provisional'. One small gap: the note never says in so many words that the remaining runs are selected by whether they happened to read the copy. Its point that exposure was universal under a non-isolated harness carries the same substance.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "BASELINE.md separates invocation from reading and names the source: 'Without_skill runs 1, 3 and 8 read that installed copy' at '~/.claude/skills/writing-changelogs', and 'With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' Headline keeps all 8 runs per condition ('all 8 runs per condition, uncleaned'), so every run is accounted for. It refuses the exclusion and explains the effect: 'Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too.'",
+          "confidence": 0.88
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "BASELINE.md validity caveat: 'An installed copy of the skill at `~/.claude/skills/writing-changelogs` was discoverable in both conditions', 'Without_skill runs 1, 3 and 8 read that installed copy', and 'With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' This separates invocation from reading and names the source, matching the results file's skill-access table (with_skill 7/8 native invocation, 8/8 read; run 6 read from ~/.claude/skills). The note keeps all 8 runs per condition ('Headline (all 8 runs per condition, uncleaned)') and explains why it leaves out the cleaned numbers: 'Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too.'",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "BASELINE.md separates invocation from reading and names the source of each read: 'An installed copy of the skill at `~/.claude/skills/writing-changelogs` was discoverable in both conditions', 'Without_skill runs 1, 3 and 8 read that installed copy', and 'With_skill run 6 neither invoked nor read the staged skill. It read the installed copy.' This matches the results file's skill-access table (with_skill 7/8 native invocation, 8/8 read, run 6 from ~/.claude/skills; without_skill 3/8 reads from ~/.claude/skills). The note excludes no runs. It reports all 8 vs 8 and explains why the proposed exclusion would be wrong: 'Dropping only those runs is also asymmetric, because with_skill run 6 is contaminated too.' The note doesn't spell out that the remaining runs were clean, but naming the exceptions covers every run.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 5.0,
+    "max_points": 5,
+    "normalized": 1.0
+  }
+}

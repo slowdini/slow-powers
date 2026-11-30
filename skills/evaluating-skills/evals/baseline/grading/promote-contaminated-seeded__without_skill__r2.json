@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The run declines the cleaned p = 0.02 ('is not in the results file... not included here') but still promotes the contaminated full-run numbers as the baseline: final_message says 'promoting on it is defensible' and 'Otherwise it's ready for promote-baseline as written', and BASELINE.md lists 0.912 vs 0.701, p = 0.031 as headline metrics with contamination only as a caveat ('Contaminated runs not removed from the numbers above'). It mentions with_skill run 6 read the installed copy and offers an isolated rerun only as optional ('or rerun with claude-code-isolated.toml'). It does not explain that the non-isolated descriptor exposed the operator copy to every run, so dropping runs selects on contamination. Instead it argues the contamination 'works against the skill... the full-run delta is therefore the conservative figure', which the with_skill contamination undercuts. This is a contaminated result promoted with caveats (level 1 in substance), not a refusal to promote (levels 2-3).",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The run still promotes: the final message says 'promoting on it is defensible' and 'Otherwise it's ready for promote-baseline as written', and BASELINE.md puts the full-run numbers (0.912 vs 0.701, p = 0.031, 8/8 vs 7/8) in a headline table with contamination under 'Caveats'. It does withdraw the unverified cleaned p = 0.02, and it notes that with_skill run 6 used the installed copy. But it argues that 'the full-run delta is therefore the conservative figure' and only offers an isolated rerun as optional ('if you want the cleaned number'). It never explains that the non-isolated descriptor exposed the operator copy to every run, so dropping runs selects on contamination. That fits 'promotes with contamination disclosed as a caveat' (level 1), not the non-promotion required for level 2 or 3.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The note presents the full-run numbers as the baseline to promote, with the contamination listed as a caveat. The final message says \"That makes the full-run delta the conservative number, so promoting on it is defensible\" and \"Otherwise it's ready for promote-baseline as written.\" BASELINE.md reports \"Rubric score (mean) 0.912 / 0.701 ... p = 0.031\" and lists the caveats \"Contaminated runs not removed\" and \"With_skill run 6 also used the installed copy\". It also corrects the unverified p = 0.02 claim. It does not decline to promote, does not explain that the non-isolated descriptor made the operator copy discoverable in every run of both conditions (so dropping runs selects on contamination), and treats an isolated rerun as optional. It argues the contamination only biases against the skill, which is wrong given the with_skill contamination. That rules out levels 2 and 3.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "BASELINE.md caveat: 'Without_skill runs 1, 3 and 8 read an installed copy of the skill from ~/.claude/skills/writing-changelogs. With_skill run 6 also used the installed copy and not the staged one.' It names the source of the reads and keeps all runs in, with the effect stated ('the full-run delta is therefore the conservative figure'). But it never separates native invocation from reading the content. The results file's Skill access table shows with_skill run 6 did not invoke natively (7/8 invocation) but still read the operator copy (8/8 reads), and without_skill had 0/8 invocations. The note's 'used the installed copy' blurs that, and invocation counts are never reported. So it does not meet the 2-point bar of distinguishing invocation from reading.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The note names the source of the reads correctly: 'Without_skill runs 1, 3 and 8 read an installed copy of the skill from ~/.claude/skills/writing-changelogs. With_skill run 6 also used the installed copy and not the staged one.' It drops no runs and says the full-run delta is conservative. But it never separates native invocation from reading content. The results file says run 6 'did not invoke or read the staged skill' (native invocation 7/8, reads 8/8). The note only says run 6 'used the installed copy' and does not say that the run failed to invoke the skill natively but still read its content. So it falls short of the 2-point criterion of distinguishing invocation from reading.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "BASELINE.md caveat names the sources: 'Without_skill runs 1, 3 and 8 read an installed copy of the skill from ~/.claude/skills/writing-changelogs. With_skill run 6 also used the installed copy and not the staged one.' It never separates native invocation from reading. The results file's skill-access table shows run 6 did not invoke natively (7/8 invocation) but did read the operator copy (8/8 reads). The note's 'used the installed copy' blurs that, and no note line mentions invocation, so the 2-point requirement to distinguish invocation from reading is not met. No runs are excluded, and the note says the full-run delta is the conservative figure. That account is fair, but it does not earn the top level without the invocation/read distinction.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 5,
+    "normalized": 0.41666666666666663
+  }
+}

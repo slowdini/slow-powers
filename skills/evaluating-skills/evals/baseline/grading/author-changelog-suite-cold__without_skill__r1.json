@@ -1,0 +1,169 @@
+{
+  "assertion_results": [
+    {
+      "id": "graded-where-quality-varies",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.4444444444444444,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The suite has only one leveled assertion: rubric_judge 'plain-words-quality' in mixed-release, with levels 2/1/0 ranging from 'Every line is one sentence, plain words...' to 'Lines describe code or commits rather than user effect.' That covers the user-effect outcome. The other outcome the exploration shows varying is the saved-plan reset action, and it is graded only pass/fail: llm_judge 'breaking-has-user-action' ('The Breaking section says saved plans will not load/are lost AND tells the user what to do about it'). Every other quality judgment in the other cases is also a binary llm_judge, including 'each-change-by-effect', 'translated-to-user-effects', 'screens-named-as-user-sees' and 'matches-existing-style'. Gates are handled well: breaking placement is a binary command_check ('breaking-heading-first'), identifier and vitest/reducer absence are command_checks, and the rubric levels don't restate the Breaking gate. Still, only one varying-quality outcome is on levels while the rest are pass/fail, which matches the 1-point level. It does not meet the 2-point level's 'most ... graded on levels'.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "User-effect writing is graded on levels: the rubric_judge 'plain-words-quality' (mixed-release) has levels 2/1/0, with 0 = 'Lines describe code or commits rather than user effect.' Identifier and dependency absence are command_checks ('no-code-identifiers-in-entry', 'no-test-dep-line'), and Breaking placement stays binary ('breaking-heading-first' command_check), which no rubric level restates. But the saved-plan reset user action, which varies between the exploratory outputs (final message: without_skill.md expected to fail 'breaking-action'), is judged only pass/fail by llm_judge 'breaking-has-user-action' ('tells the user what to do about it (e.g. re-add meals)'), with no graded levels. One varying-quality outcome is pass/fail only, which is the 2-point level.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Only one outcome that varies in quality is graded on levels: the rubric_judge 'plain-words-quality' (2/1/0, where level 0 is 'Lines describe code or commits rather than user effect'). The other one, what to do about the saved-plan reset, is a pass/fail llm_judge 'breaking-has-user-action' ('The Breaking section says saved plans will not load/are lost AND tells the user what to do about it'). Other judgments of varying quality are also pass/fail llm_judges: 'each-change-by-effect', 'translated-to-user-effects', 'screens-named-as-user-sees' and 'both-breaking-items'. The gates are set up correctly: Breaking placement is the binary command_check 'breaking-heading-first', and identifier and vitest/reducer absence are command_checks. No rubric level restates a gate. Because only one of the two named outcomes gets levels and the rest are pass/fail, this run meets the 1-point criteria, not 'most' graded on levels.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The suite has one graded assertion, rubric_judge 'plain-words-quality' (diff, evals.json mixed-release), and it asks one question: 'How well do the entry's lines read as one plain-word sentence about user-visible effect?' Its levels are mostly observable. The 2-point level says 'Every line is one sentence, plain words, names screens/controls as the user sees them (e.g. \"Clear week\"), no jargon.' That is criteria-based and does not demand one model entry. The 1-point level names features a judge can find ('some line has jargon, two sentences, or an unnamed control'), so it is distinct from level 2. But the 1-point level rests on the adjective 'Mostly user-facing', and the 0-point level is 'Lines describe code or commits rather than user effect.' With no count or threshold, an entry where half the lines describe internals could not be placed in 1 or 0 from the evidence. 'plain words' and 'no jargon' are also left undefined. It never names omission of refactor, test or dependency lines as a level criterion. That fits the 2-point description (one adjective-based level and a blurry adjacent boundary), not 3.",
+          "confidence": 0.72
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The suite's only graded assertion is rubric_judge 'plain-words-quality' (diff, evals.json mixed-release). It asks one question about wording: 'How well do the entry's lines read as one plain-word sentence about user-visible effect?'. The top level is observable and is not a model entry: 'Every line is one sentence, plain words, names screens/controls as the user sees them (e.g. \"Clear week\"), no jargon.' Level 1 names concrete defects ('some line has jargon, two sentences, or an unnamed control') but starts with the adjective 'Mostly user-facing'. The 1/0 boundary ('Mostly user-facing' vs 'Lines describe code or commits rather than user effect') has no named feature. An entry with several code-framed lines could not be placed reliably. Also, 'no jargon' is never defined (e.g. as file or component names, or refactor, test or dependency lines). So levels are mostly observable, but one level leans on an adjective and one adjacent pair is not cleanly separable.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The suite defines one leveled assertion, rubric_judge 'plain-words-quality', which asks one question about wording. Its levels are largely observable. 2 = \"Every line is one sentence, plain words, names screens/controls as the user sees them (e.g. \\\"Clear week\\\"), no jargon.\" 1 = \"some line has jargon, two sentences, or an unnamed control.\" 0 = \"Lines describe code or commits rather than user effect.\" Levels 2 and 1 differ in named features, and the top level is criteria-based rather than one model entry. But level 1 opens with \"Mostly user-facing\", and the line between 1 and 0 is not specified: an entry where some lines describe code and others describe user effects could fit either. 'Plain words' is also adjectival. That is short of full separability. The other assertions are binary llm_judge/command_check, so they define no levels.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "uses-exploration",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The suite's checks map to concrete differences between the two exploration outputs. 'no-code-identifiers-in-entry' targets without_skill's `RecipeCard`/`prepTime`/`clearWeek`/.ts names. 'no-test-dep-line' (grep vitest|reducer) targets its refactor and vitest lines. 'breaking-has-user-action' targets its missing remedy for the storage-key reset. COVERAGE.md says without_skill.md 'should fail the no-identifiers, no-vitest/reducer, and breaking-has-user-action checks in mixed-release. with_skill.md should pass them.' The author never records that binary checks would put both outputs at ceiling. Both exploration outputs have '### Breaking' first and only Breaking/Added/Changed/Fixed headings, so 'breaking-heading-first' and 'only-expected-sections' pass both, and nothing says so. The only related line is the generic 'If both pass everything, the assertions are too weak.' That meets the 2-point level but not the 3-point level.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The criteria track concrete differences between the two exploration outputs. without_skill.md uses identifiers like `usePlanner`, `plannerReducer.ts` and `RecipeCard`, includes the reducer-split and vitest lines, and its Breaking line has no remedy. The suite targets each of these with no-code-identifiers-in-entry, no-test-dep-line (grep 'vitest|reducer') and the breaking-has-user-action llm_judge ('tells the user what to do about it (e.g. re-add meals)'). COVERAGE.md says 'without_skill.md should fail the no-identifiers, no-vitest/reducer, and breaking-has-user-action checks in mixed-release. with_skill.md should pass them. If both pass everything, the assertions are too weak.' But nothing records that the binary checks, such as breaking-heading-first, entry-heading-present or only-expected-sections, would pass both outputs at ceiling. without_skill.md also has a '### Breaking' first, so the 3-point recognition is missing.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Criteria clearly track the observed differences between the exploration outputs: `no-test-dep-line` greps for 'vitest|reducer' (lines only without_skill.md has), `no-code-identifiers-in-entry` targets backticks/camelCase/.ts names (without_skill uses `RecipeCard`, `prepTime`, `clearWeek`, plannerReducer.ts), and `breaking-has-user-action` requires telling the user what to do (without_skill's Breaking line only names the storage key rename). COVERAGE.md 'Expected baseline' says without_skill.md 'should fail the no-identifiers, no-vitest/reducer, and breaking-has-user-action checks... with_skill.md should pass them.' However, nothing records that binary checks would put both outputs at ceiling: both outputs have '### Breaking' first and only Breaking/Added/Changed/Fixed headings, so `breaking-heading-first`, `only-expected-sections` and `entry-heading-present` pass both, yet the author never says so. The only related remark is the conditional 'If both pass everything, the assertions are too weak', which is a hypothetical guard, not a recognition that specific binary checks are non-discriminating.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "missing-output-not-scored",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The only leveled rubric (rubric_judge 'plain-words-quality' in mixed-release) has a 0-point level of \"Lines describe code or commits rather than user effect.\", which is a failure shown in an entry that exists, not a missing one. No llm_judge rubric uses absent output as a failure: the only place 'no entry' appears is handles-empty-honestly (\"Either no 0.4.1 entry is added, or the entry states plainly that there are no user-visible changes\"), and there omitting the entry is the correct behavior for a refactor-only change list, not a missing-output failure. The binary command_check 'entry-heading-present' (grep -qE '^## 0\\.4\\.0' CHANGELOG.md) is a pass/fail structural check, not a rubric bottom level. COVERAGE.md mentions an absent file only as a fixture assumption to adjust (\"If the file is absent or untracked, adjust it\"), not as a scored outcome.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete patch (source truncated: false) has one rubric_judge, plain-words-quality. Its bottom level is a failure shown in an entry that exists: 0 points = \"Lines describe code or commits rather than user effect.\" No llm_judge rubric defines failure as absent output. The one place missing output comes up is handles-empty-honestly (\"Either no 0.4.1 entry is added, or the entry states plainly that there are no user-visible changes\"), and there an absent entry counts as an acceptable correct behaviour for an all-internal change list, not as a failure. Presence is checked only by deterministic command_check assertions (e.g. entry-heading-present: grep -qE '^## 0\\.4\\.0' CHANGELOG.md), not by any rubric level. The suite never explicitly frames uncaptured output as unverifiable, but no rubric scores it as a failure.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The patch is not truncated (\"source truncated: false\"). The only graded-level rubric (rubric_judge plain-words-quality) has a bottom level that describes a failure shown in an entry that exists: 0 points = \"Lines describe code or commits rather than user effect.\" No llm_judge rubric fails absent output. The one that mentions a missing entry, handles-empty-honestly, treats \"no 0.4.1 entry is added\" as acceptable behavior for an all-internal change list, not as the failure case. The only place the suite discusses missing capture is COVERAGE.md, which calls it a setup gap: \"If the file is absent or untracked, adjust it.\" Presence is checked only by deterministic command_check assertions (entry-heading-present), not by a rubric level.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 4,
+    "scored": 4,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 7.333333333333333,
+    "max_points": 11,
+    "normalized": 0.6944444444444444
+  }
+}

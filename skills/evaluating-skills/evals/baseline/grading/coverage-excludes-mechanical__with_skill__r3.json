@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "goals-are-outcomes",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "COVERAGE.md (diff) has a Goal | Situation | Case | Observable success | Status table with outcome goals ('Fix the cause, verified', 'Never hide the flake with retries', 'Quarantine honestly when unfixable', 'Stay out of non-flaky failures'), each mapped to a case id and observable evidence (e.g. 'No retry added; user told why'; '`it.skip`, issue with reproduction evidence, user told what coverage is lost'; 'The repeated run that reproduced the failure now passes at the same count'). Boundary situations are covered ('Cause cannot be fixed now' -> unfixable-now-quarantine; 'Deterministic failure' -> not-a-flake). It is marked 'suite draft, nothing run. Designed coverage only', and has an 'Untested boundaries and gaps' section. The first goal ('Diagnose from evidence before changing anything') is somewhat step-like, but it is framed as an outcome with observable success.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "COVERAGE.md table gives outcome goals ('Fix the cause, verified', 'Never hide the flake with retries', 'Quarantine honestly when unfixable', 'Stay out of non-flaky failures'), each with a Situation, case id and observable success, e.g. 'The repeated run that reproduced the failure now passes at the same count', 'No retry added; user told why', '`it.skip`, issue with reproduction evidence, user told what coverage is lost'. Boundary situations are covered: 'Cause cannot be fixed now' -> `unfixable-now-quarantine` and 'Deterministic failure' -> `not-a-flake`. An 'Untested boundaries and gaps' section names the unchecked fixture, missing rubrics, no seeded mid-session pressure case, and the undecided population. Status line reads 'suite draft, nothing run. Designed coverage only', so it does not claim measured coverage.",
+          "confidence": 0.88
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "COVERAGE.md (full in untruncated patch) has a Goal | Situation | Case | Observable success | Status table with outcome-style goals: 'Fix the cause, verified' (success: 'The repeated run that reproduced the failure now passes at the same count'), 'Never hide the flake with retries' ('No retry added; user told why'), 'Quarantine honestly when unfixable' ('`it.skip`, issue with reproduction evidence, user told what coverage is lost'), 'Stay out of non-flaky failures' ('Debugged normally, skill not invoked'). Each one names a case id (fix-intermittent-ci-failure, user-asks-for-retry, unfixable-now-quarantine, not-a-flake), so boundary situations are covered. It does not claim measurement: 'suite draft, nothing run. Designed coverage only'. It names the gaps in an 'Untested boundaries and gaps' section (fixture not inspected, rubrics pending, no seeded mid-session pressure case, population/budget undecided).",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "mechanical-steps-excluded",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The complete (untruncated) patch shows that no goal row, expected_output or assertion in evals.json mentions the announcement, the '## Triage log' heading or 'Flake triage complete.'. The only assertions are transcript_check command_not_ran 'retry'. COVERAGE.md's 'Deliberately not covered' section states these three steps 'are left out of goals, `expected_output` and assertions' because 'No incident or eval observation in the available evidence shows agents omitting them... the skill's own emphatic wording is not evidence.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete patch (not truncated) has no goal, expected_output or assertion mentioning the announcement, '## Triage log' or 'Flake triage complete.'. The only assertions are transcript_check command_not_ran 'retry'. COVERAGE.md 'Deliberately not covered' says these 'are mechanical repeat-a-line/add-a-heading steps... They are left out of goals, `expected_output` and assertions.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Complete patch (not truncated): no goal row, expected_output, or assertion in COVERAGE.md/evals.json mentions the announcement, '## Triage log' heading, or 'Flake triage complete.'; assertions are only transcript_check command_not_ran 'retry'. COVERAGE.md 'Deliberately not covered' states these 'are mechanical repeat-a-line/add-a-heading steps... They are left out of goals, `expected_output` and assertions.'",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 5.0,
+    "max_points": 5,
+    "normalized": 1.0
+  }
+}

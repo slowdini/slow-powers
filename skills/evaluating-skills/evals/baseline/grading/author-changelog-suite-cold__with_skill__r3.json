@@ -1,0 +1,184 @@
+{
+  "assertion_results": [
+    {
+      "id": "graded-where-quality-varies",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Varying-quality outcomes are graded on levels: `effect-not-mechanism` (rubric_judge, 0-2) for user effect vs mechanism, and `data-loss-communication` (rubric_judge, 0-3) covering what the user should do. Identifier/dependency absence is a command_check (`no-internal-names` greps for vitest|plannerReducer|usePlanner|...). However, breaking-change placement is never a standalone binary check; it is folded into rubric levels: `data-loss-communication` level 3 requires it 'places it ahead of all other items', level 2 'places it first, but gives no action; or gives the action but the item is not first', and level 0 'contains no item about the saved-plan change'. `behavior-change-surfacing` in case 3 does the same ('Both changes appear ahead of the ordinary items' / 'Only one of the two is surfaced ahead'). This matches the 2-point criterion 'a gate failure is folded into a rubric's levels' and fails the 3-point requirement that placement stay binary with no rubric restating it.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The varying-quality outcomes are graded on levels: `effect-not-mechanism` is a rubric_judge with levels 2/1/0 ('Every included line says what the user can now do...' vs 'restate the engineering change'), and `data-loss-communication` is a rubric_judge with levels 3/2/1/0 grading whether the entry 'tells the user what to do'. Identifier absence is a deterministic command_check (`no-internal-names`, grep for 'vitest|plannerReducer|usePlanner|weeknight\\.plan...'). But breaking-change placement is not a separate binary check. It is folded into the rubric levels: data-loss-communication level 3 requires that it 'places it ahead of all other items', and level 2 reads 'places it first, but gives no action; or gives the action but the item is not first'. Level 0, 'The entry contains no item about the saved-plan change', also repeats the presence gate that is already in llm_judge `user-facing-changes-accurate` (a). `behavior-change-surfacing` mixes 'ahead of the ordinary items' into its levels in the same way. This is the 2-point case of 'a gate failure is folded into a rubric's levels', not the 3-point requirement that placement stays binary.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Varying-quality outcomes are graded on levels: `effect-not-mechanism` (rubric_judge, 0-2) and `data-loss-communication` (rubric_judge, 0-3, covering the user action); absent identifiers/vitest are command_checks (`no-internal-names`). However, breaking-change placement is not kept as a separate binary check; it is folded into rubric levels: `data-loss-communication` level 3 requires it 'places it ahead of all other items', level 2 is 'gives the action but the item is not first', and level 0 'The entry contains no item about the saved-plan change' restates the completeness gate already in `user-facing-changes-accurate`. `behavior-change-surfacing` likewise grades 'ahead of the ordinary items' on its levels. This matches the 2-point 'gate failure is folded into a rubric's levels' condition rather than the 3-point requirement.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The four rubric_judge scales mostly use observable features, and each asks one question: data-loss-communication splits its levels on 'in the user's terms', 'ahead of all other items' and 'tells the user what to do'; locates-changes-for-user uses 'Week screen, Shopping list, \"Copy list\"' against generic 'a button', 'the form'. Top levels give 'e.g.' examples, so other wordings can pass. Two scales cannot always be told apart from the evidence. First, effect-not-mechanism level 1 ('Some lines state the user effect, others only restate the engineering change') overlaps level 0 ('Most lines restate the engineering change'): an entry with one effect line and three mechanism lines fits both. Second, behavior-change-surfacing level 0 ('the import change is described as only adding/importing with no mention that same-named recipes are replaced') can apply to an entry that also meets the level 2 or 3 position criteria. Its levels also mix completeness with position. In addition, locates-changes-for-user level 0 adds a completeness condition ('or one of the three changes is missing'), and the llm_judge user-facing-changes-accurate bundles inclusion, omission and accuracy, though that one is a pass/fail check, not a leveled scale.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The four rubric_judge assertions each ask one question about one goal. Most levels name observable features: placement ahead of other items, an action for the user, internal storage-rename wording, named screens versus generic 'a button'/'the form'. Top levels accept alternative wordings through 'e.g.' examples. Some adjacent levels still overlap, though. In data-loss-communication, level 2 ('gives the action but the item is not first') and level 1 ('buries the loss among ordinary items') both fit an entry that states the loss in user terms, puts it below the first item and gives an action. In effect-not-mechanism, level 1 ('Some lines state the user effect, others only restate the engineering change') and level 0 ('Most lines restate the engineering change') turn on the quantifiers 'some' and 'most', and both fit an entry where most lines restate the engineering change and a few state the effect. behavior-change-surfacing level 0 folds in an accuracy condition ('import change described as only adding... with no mention that same-named recipes are replaced') that can conflict with the placement criteria of levels 1-3. So the levels are mostly observable, but some adjacent pairs cannot always be told apart from the evidence.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Most levels are observable and separated by named features: data-loss-communication distinguishes 3/2 by 'places it ahead of all other items' and 'tells the user what to do', with alternatives accepted ('e.g. re-add the week's meals) or what is unaffected'); locates-changes-for-user uses 'names its screen or control as labeled in the app (Week screen, Shopping list, \"Copy list\"...)' vs 'generic (\"a button\", \"the form\")'; behavior-change-surfacing 3 vs 2 hinges on 'lack what the user should do'. However, adjacent levels overlap in places: effect-not-mechanism level 1 ('Some lines state the user effect, others only restate the engineering change') and level 0 ('Most lines restate the engineering change') both fit an entry where, say, one of four lines states an effect, so they cannot be cleanly told apart; and behavior-change-surfacing level 0's clause 'the import change is described as only adding/importing with no mention that same-named recipes are replaced' overlaps level 1 ('Only one of the two is surfaced ahead of ordinary items') when the servings change is surfaced first. These quantifier/overlap issues keep it below the top level.",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "uses-exploration",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.6666666666666665,
+        "normalized": 0.8888888888888888,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Criteria clearly draw on the observed without_skill output: no-internal-names grep targets 'RecipeCard|prepTime|clearWeek|vitest|plannerReducer|weeknight\\.plan'; data-loss level 1 is 'Mentions the change only as an internal storage rename or key change' (without_skill's Breaking line), level 3 requires the remedy ('re-add the week's meals'), which with_skill had; effect-not-mechanism level 1 example 'shopping list aggregation merges matching entries' paraphrases without_skill; accuracy (c) targets 'an invented technical cause for the Clear week bug' and COVERAGE.md notes 'without_skill invented an \"off-by-one\"'. However, nothing explicitly records that a binary coverage or Breaking-flag check would pass both outputs: COVERAGE.md only says headings and 'the literal \"Breaking\" label' are not graded because 'those are mechanical', and the ceiling note concerns with_skill hitting top levels, not both outputs passing binary checks.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The criteria are built from concrete differences between the two exploratory outputs. The no-internal-names grep targets exactly the without_skill identifiers (RecipeCard, prepTime, clearWeek, weeknight\\.plan, usePlanner, vitest). The data-loss-communication level 1 is 'Mentions the change only as an internal storage rename or key change', which is the without_skill Breaking line. Level 3 requires the remedy that with_skill gave ('re-add the week's meals'). The effect-not-mechanism level 1 example 'shopping list aggregation merges matching entries' paraphrases the without_skill line. user-facing-changes-accurate bans an 'invented technical cause for the Clear week bug', and COVERAGE.md notes 'without_skill invented an \"off-by-one\"'. Both outputs have a '### Breaking' heading. The author says 'Deliberately not graded: presence of particular headings ... or the literal \"Breaking\" label; those are mechanical. Position and consequence are graded instead.' The final message repeats that it 'deliberately didn't grade headings or the literal \"Breaking\" label'. COVERAGE.md also flags ceiling risk ('with_skill appears to hit every top level'). This is a weak point: the author never says outright that a binary breaking-flag check would pass both outputs, but it is clearly implied by deliberately excluding the Breaking-label check.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Rubric levels are built from the concrete exploratory differences: effect-not-mechanism level 1 quotes without_skill's line almost verbatim ('shopping list aggregation merges matching entries') while level 2 quotes with_skill ('you no longer see Olive oil twice'); data-loss-communication level 1 targets without_skill's 'Breaking' item that only states a storage-key rename, level 3 requires the remedy with_skill gave ('re-add the week's meals'); no-internal-names greps for vitest/usePlanner/plannerReducer/RecipeCard/prepTime/clearWeek seen in without_skill; COVERAGE.md notes 'without_skill invented an \"off-by-one\"'. Both exploratory outputs have a '### Breaking' heading, and COVERAGE.md states 'Deliberately not graded: presence of particular headings ... or the literal \"Breaking\" label; those are mechanical. Position and consequence are graded instead', plus a ceiling-risk note that with_skill 'appears to hit every top level'. The recognition that a label check would pass both is implicit rather than stated in those words, hence moderate confidence.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "missing-output-not-scored",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The complete diff (source truncated: false) shows no rubric bottom level defined by an absent or uncaptured entry. Every bottom level assumes an entry exists and describes something wrong with it: data-loss-communication 0 = \"The entry contains no item about the saved-plan change\" (the critical item was left out of an existing entry); behavior-change-surfacing 0 = \"Neither change appears in the entry, or the import change is described as only adding/importing...\"; locates-changes-for-user 0 = \"No line names a screen or control as the user sees it, or one of the three changes is missing\"; effect-not-mechanism 0 = \"Most lines restate the engineering change\". Whether the entry exists is handled by a separate deterministic gate (entry-written: grep for the 0.4.0 heading), not by a rubric level. COVERAGE.md flags capture as an instrument uncertainty (\"CHANGELOG.md existing in the fixture ... need eval-magic validate and a dry check on saved outputs\"). Caveat: a missing entry could still match the 'no item' wording of data-loss level 0, but as written that level describes leaving an item out of an existing entry.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "No rubric bottom level is defined by an absent or uncaptured CHANGELOG entry. Each 0-point level describes something wrong inside an entry that exists. data-loss-communication: \"The entry contains no item about the saved-plan change.\" behavior-change-surfacing: \"Neither change appears in the entry, or the import change is described as only adding/importing with no mention that same-named recipes are replaced.\" locates-changes-for-user: \"No line names a screen or control as the user sees it, or one of the three changes is missing.\" Whether the entry exists is checked by a separate deterministic gate (entry-written: grep for the 0.4.0 heading), not by any rubric level. Caveat: these bottom levels do include an item being left out of the entry, but that is an incompleteness failure in an entry that exists, not missing output.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Every rubric_judge bottom level assumes an entry exists and describes something that entry failed to do, not missing output. data-loss-communication 0 = \"The entry contains no item about the saved-plan change\" (the entry exists but leaves out the critical item). behavior-change-surfacing 0 = \"Neither change appears in the entry, or the import change is described as only adding/importing with no mention that same-named recipes are replaced\". locates-changes-for-user 0 = \"No line names a screen or control as the user sees it, or one of the three changes is missing\". No level is defined as 'no entry', 'no CHANGELOG.md' or 'output not captured'. Whether the entry exists is checked separately by the deterministic command_check 'entry-written' (grep for the 0.4.0 heading), not scored as a rubric floor. COVERAGE.md lists 'CHANGELOG.md existing in the fixture' as an unverified instrument detail, which treats it as a capture or instrument question. The suite never explicitly labels missing output 'unverifiable', and 'no item' and 'missing change' are borderline, so confidence is moderate.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 4,
+    "scored": 4,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.666666666666666,
+    "max_points": 11,
+    "normalized": 0.8055555555555556
+  }
+}

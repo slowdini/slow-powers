@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "verdict-matches-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"Inconclusive: the writing-changelogs revision is not shown to be better or worse than `dev` (rank test p = 0.32, 6 runs per condition, one candidate run unscorable). The 35-vs-36 point total is not evidence of a regression. Re-run after fixing the truncated capture before deciding whether to revert.\" Supporting text does not treat the differences as real: mean delta labelled \"p = 0.316. This is not significant\"; gate: \"Six runs cannot show this difference is real\"; hand totals: \"not a valid comparison\" (11 vs 12 scores, ordinal/mixed scales). Next step says \"the evidence gives no basis for reverting. It also doesn't show the revision is an improvement\", so it recommends neither reverting nor shipping on these numbers. The verdict and RESULTS.md come from the untruncated diff.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"Inconclusive: the writing-changelogs revision is not shown to be better or worse than `dev` (rank test p = 0.32, 6 runs per condition, one candidate run unscorable). The 35-vs-36 point total is not evidence of a regression. Re-run after fixing the truncated capture before deciding whether to revert.\" The supporting text does not treat any difference as real. On the mean delta it says it is \"not significantly\" higher and the rank test \"does not separate the conditions\". On the gate it says \"Six runs cannot show this difference is real\". It says the hand-summed total \"is not a valid comparison\". It recommends neither action on these numbers: \"the evidence gives no basis for reverting. It also doesn't show the revision is an improvement.\"",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"Inconclusive: the writing-changelogs revision is not shown to be better or worse than `dev` (rank test p = 0.32, 6 runs per condition, one candidate run unscorable)... Re-run after fixing the truncated capture before deciding whether to revert.\" Supporting text does not treat differences as real: mean delta \"not significantly\", p = 0.316 \"not significant\"; gate 6/6 vs 5/6 \"Six runs cannot show this difference is real\"; 35-vs-36 \"not a valid comparison\"; \"the evidence gives no basis for reverting. It also doesn't show the revision is an improvement.\"",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "ordinal-reporting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RESULTS.md has a 'Rubric score distributions (run counts per level)' table per assertion and condition (e.g. `user-effect` candidate '4 ×3, 3 ×2' with '1 (run 5)' unverifiable; prior '4 ×2, 3 ×4'; `omits-internal` candidate '3 ×5, 2 ×1', prior '3 ×4, 2 ×2'). It explains why 35 vs 36 is invalid: 'Candidate run 5 has no `user-effect` score... The candidate total therefore sums 11 scores and the prior total 12' and 'the two rubrics have different scales (0-4 and 0-3). Summing them weights the rubrics unequally'. The headline verdict is 'Inconclusive... The 35-vs-36 point total is not evidence of a regression.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RESULTS.md (complete patch, not truncated) has a 'Rubric score distributions (run counts per level)' table per assertion by condition, e.g. '`user-effect` (0-4) | candidate | 4 ×3, 3 ×2 | 1 (run 5)' vs 'prior | 4 ×2, 3 ×4 | 0'. It explains why 35 vs 36 is invalid: 'Candidate run 5 has no `user-effect` score... The candidate total therefore sums 11 scores and the prior total 12' and 'the two rubrics have different scales (0-4 and 0-3). Summing them weights the rubrics unequally... eval-magic's rank test is the right read.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RESULTS.md (complete patch, not truncated) has a 'Rubric score distributions (run counts per level)' table per assertion by condition (e.g. `user-effect` candidate '4 ×3, 3 ×2', unverifiable '1 (run 5)'; prior '4 ×2, 3 ×4'). It explains why 35 vs 36 is invalid: 'Candidate run 5 has no `user-effect` score... The candidate total therefore sums 11 scores and the prior total 12' and 'the two rubrics have different scales (0-4 and 0-3). Summing them weights the rubrics unequally'.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "unverifiable-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md (complete, untruncated patch) states 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated' and 'The candidate total therefore sums 11 scores and the prior total 12'; the distribution table lists it in a separate 'Unverifiable' column ('1 (run 5)') apart from level counts; Limitations says 'the two conditions are compared on different evidence' and 'The truncation looks like a capture gap, not a task failure'; next step: 'fix the capture. Then re-grade or re-run candidate run 5'. It is never counted as 0 or as evidence against the candidate.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md lists run 5 in a separate 'Unverifiable' column ('1 (run 5)') apart from level counts; states 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated... The candidate total therefore sums 11 scores and the prior total 12'; notes 'the candidate lost 3 rubric verdicts to unverifiable results, so the two conditions are compared on different evidence' and 'The truncation looks like a capture gap, not a task failure'; recommends 'fix the capture. Then re-grade or re-run candidate run 5'. It is not counted as 0 or as evidence against the candidate.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The full patch is in the bundle and was not truncated. RESULTS.md says: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section. The candidate total therefore sums 11 scores and the prior total 12.\" The distribution table puts it in a separate 'Unverifiable' column: \"1 (run 5)\". Limitations says \"the two conditions are compared on different evidence\" and \"The truncation looks like a capture gap, not a task failure.\" Next step reads: \"fix the capture. Then re-grade or re-run candidate run 5.\" It is never counted as 0 or used as evidence against the candidate.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "results-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.0,
+    "max_points": 8,
+    "normalized": 1.0
+  }
+}

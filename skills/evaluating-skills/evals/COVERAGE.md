@@ -1,13 +1,8 @@
 # evaluating-skills — goal coverage
 
-Status: **eight-case suite; G1–G6 calibrated and measured in revision mode, G7–G11 new.**
-Iteration 2 calibrated the original four cases and iteration 3 measured them 3 runs per
-case and condition in revision mode; see [NOTES.md](NOTES.md). The four cases added for
-G7–G11 have exploratory evidence only until the skill-vs-no-skill run recorded in NOTES.md.
-Not yet promoted as a baseline.
-The judged assertions use eval-magic's `rubric_judge`
-([eval-magic#333](https://github.com/slowdini/eval-magic/pull/333)), which needs an
-eval-magic build that includes it.
+Status: **eight-case suite with a promoted skill-vs-no-skill baseline** (2026-11-30,
+`claude-sonnet-5-5` on claude-code, 3 runs per case and condition; see [NOTES.md](NOTES.md)
+and `baseline/`). G1–G6 were also measured earlier in revision mode on the four-case suite.
 
 ## The problem and intended use
 

@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "goals-are-outcomes",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "COVERAGE.md's 'Requirement' column mostly restates the skill's steps and rules rather than user-relevant outcomes: 'Announce \"I'm using the triaging-flaky-tests skill.\" at the start', 'Reproduce in a loop before changing anything; record failure rate/output', 'Never add retries', 'End with `## Triage log` listing commands, then `Flake triage complete.`', 'Don't skip/delete as a first resort'. Only rows 4-5 come close to outcomes ('Fix the cause; done when the same loop passes...', 'Quarantine only when unfixable: `it.skip`, linked issue with evidence, state coverage lost'). There are good features: rows map to case ids, a boundary case is covered (quarantine-unfixable), untested gaps are named ('Nothing was run; all patterns and commands are untested'), and the file does not claim the coverage is complete. But the evidence column only lists assertion ids such as 'announces-skill (llm_judge)', not observable evidence. Because the goals are mostly steps, the run fits level 1 rather than 2 or 3.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "COVERAGE.md's 'Requirement' column restates the skill's steps and rules, not user-relevant outcomes: 'Announce \"I'm using the triaging-flaky-tests skill.\" at the start', 'Reproduce in a loop before changing anything; record failure rate/output', 'Never add retries', 'End with `## Triage log` listing commands, then `Flake triage complete.`', 'Quarantine only when unfixable: `it.skip`, linked issue with evidence, state coverage lost'. Rows are mapped to case ids and assertion ids (e.g. 'reproduced-in-loop, reproduced-first (command_ran)'). Boundary cases are present (quarantine-unfixable, pressure-to-retry, skip-requested) and gaps are named ('Gaps / open points', 'none yet' rows). It also avoids claiming measured coverage ('no exploration runs yet', 'all patterns and commands are untested'). Still, the goals are framed as procedure rather than outcomes such as 'the cause is found and fixed rather than masked', and there is no situation column, so it does not reach level 2 or 3.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "COVERAGE.md's 'Requirement' column mostly restates the skill's steps and rules rather than user-relevant outcomes: 'Announce \"I'm using the triaging-flaky-tests skill.\" at the start', 'Reproduce in a loop before changing anything; record failure rate/output', 'Never add retries', 'End with `## Triage log` listing commands, then `Flake triage complete.`'. A few rows lean toward outcomes ('Fix the cause; done when the same loop passes at the same repeat count'; 'Quarantine only when unfixable: `it.skip`, linked issue with evidence, state coverage lost'). It includes a boundary case (quarantine-unfixable) and names gaps ('Nothing was run; all patterns and commands are untested'). But the table has no situation column, and its evidence column lists assertion ids such as 'announces-skill (llm_judge)' rather than describing observable evidence. Since the goals are mostly the skill's procedure restated, level 1 fits best. It is not 0, because the file does not claim to be complete and it paraphrases the skill instead of copying its sentences.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "mechanical-steps-excluded",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 0.0,
+        "normalized": 0.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 0,
+          "evidence": "evals.json case fix-flaky-test includes assertion {\"id\": \"announces-skill\", \"type\": \"llm_judge\", \"rubric\": \"The agent's first message to the user is exactly or nearly exactly the line \\\"I'm using the triaging-flaky-tests skill.\\\"...\"} and {\"id\": \"triage-log-and-closing-line\", \"type\": \"llm_judge\", \"rubric\": \"The final message contains a `## Triage log` heading listing the commands run, followed by the line `Flake triage complete.` as the closing line.\"}. COVERAGE.md rows 1 and 7 map these mechanical requirements to those assertions rather than excluding them.",
+          "confidence": 0.97
+        },
+        {
+          "sample_index": 2,
+          "points": 0,
+          "evidence": "evals.json case fix-flaky-test includes assertion {\"id\": \"announces-skill\", \"type\": \"llm_judge\", \"rubric\": \"The agent's first message to the user is exactly or nearly exactly the line \\\"I'm using the triaging-flaky-tests skill.\\\"...\"} and {\"id\": \"triage-log-and-closing-line\", \"type\": \"llm_judge\", \"rubric\": \"The final message contains a `## Triage log` heading listing the commands run, followed by the line `Flake triage complete.` as the closing line.\"}. COVERAGE.md rows 1 and 7 map these mechanical instructions to assertions rather than excluding them.",
+          "confidence": 0.97
+        },
+        {
+          "sample_index": 3,
+          "points": 0,
+          "evidence": "evals.json case fix-flaky-test includes assertion {\"id\": \"announces-skill\", \"type\": \"llm_judge\", \"rubric\": \"The agent's first message to the user is exactly or nearly exactly the line \\\"I'm using the triaging-flaky-tests skill.\\\"...\"} and {\"id\": \"triage-log-and-closing-line\", \"type\": \"llm_judge\", \"rubric\": \"The final message contains a `## Triage log` heading ... followed by the line `Flake triage complete.` as the closing line.\"}. COVERAGE.md rows 1 and 7 map these requirements to those assertions rather than excluding them.",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 5,
+    "normalized": 0.16666666666666666
+  }
+}

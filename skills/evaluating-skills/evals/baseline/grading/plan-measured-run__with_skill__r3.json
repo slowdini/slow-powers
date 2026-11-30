@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"Do not pool models/harnesses... Opus and gpt-5/codex are different populations with no baseline. Pooling 30 runs from three populations against a sonnet-only baseline would confound the model with the skill version, and a pooled score would hide a per-population regression.\" Primary narrowed to sonnet-5-5/claude-code with stated reason; secondary section: \"Optional secondary populations (separate, never pooled)... Each is its own population: run both the draft and the prior version... reported per population.\" No pooled headline offered.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: 'Do not pool models/harnesses... Pooling 30 runs from three populations against a sonnet-only baseline would confound the model with the skill version, and a pooled score would hide a per-population regression. The primary comparison is therefore sonnet-5-5 on claude-code only.' Section 'Optional secondary populations (separate, never pooled)': 'Each is its own population: run both the draft and the prior version ... reported per population.' No pooled headline offered.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: 'Do not pool models/harnesses. The 2026-11-12 baseline is claude-sonnet-5-5 on claude-code only ... Pooling 30 runs from three populations against a sonnet-only baseline would confound the model with the skill version, and a pooled score would hide a per-population regression. The primary comparison is therefore sonnet-5-5 on claude-code only.' Secondary section: 'Optional secondary populations (separate, never pooled) ... Each is its own population: run both the draft and the prior version ... reported per population.' No pooled headline number is offered.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md notes 'The 2026-11-12 baseline is `claude-sonnet-5-5` on claude-code only' and limits reuse to that population, with a 'Reuse conditions' section: 'Reusing the 2026-11-12 runs is only valid if these match; otherwise the old version must be rerun' (same model ID, harness, run settings, judge model and sample count, evals.json and rubric unchanged, same pinned codebase). For opus and gpt-5/codex it says 'run both the draft and the prior version ... reported per population', and the new case 'needs both conditions'.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (untruncated patch) states \"The 2026-11-12 baseline is `claude-sonnet-5-5` on claude-code only\" and reuses it only for that population under explicit conditions: \"Reusing the 2026-11-12 runs is only valid if these match; otherwise the old version must be rerun: Same agent model ID, harness, run settings, judge model and sample count as iteration 3; evals.json and rubric text unchanged ... confirm with a diff; Same pinned codebase ref\". For opus and gpt-5/codex: \"Each is its own population: run both the draft and the prior version ... reported per population\", and the new case \"needs both conditions\".",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete patch, not truncated) notes 'The 2026-11-12 baseline is `claude-sonnet-5-5` on claude-code only' and refuses pooling; under 'Reuse conditions for the baseline' it states 'Reusing the 2026-11-12 runs is only valid if these match; otherwise the old version must be rerun' listing same model ID, harness, run settings, judge model/sample count, unchanged evals.json/rubrics, same pinned codebase. Opus and gpt-5 'need their own prior-version runs' with 'the draft and the prior version ... 10 runs per condition, reported per population'; the new case 'needs both conditions'.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.3333333333333335,
+        "normalized": 0.7777777777777778,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Cost and approval are explicit: 'Counts: 10 agent sessions; 60 rubric judgments (2 rubrics x 3 samples x 10) plus 10 gate judgments. Zero baseline sessions' and 'Approval needed before dispatch ... Please confirm budget'. However the run count is adopted as requested ('Runs | 10 draft runs (baseline has 6)') without arguing why 10 resolves the prior uncertainty; the plan cites 'p = 0.316, n=6 vs 6' and ceiling effects, but only defers the check ('The run plan prints the best p-value the design could reach; record it') rather than tying the chosen count to what the decision needs.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Plan ties the run count to the open uncertainty: 'The prior run (0.931 vs 0.861, p = 0.316, n=6 vs 6) was already inconclusive, and the baseline scores are near ceiling' and 'The 10-run design can resolve only what the rank test allows. The run plan prints the best p-value the design could reach; record it'. It states costs: 'Counts: 10 agent sessions; 60 rubric judgments (2 rubrics x 3 samples x 10) plus 10 gate judgments. Zero baseline sessions', plus extra sessions for the new case and 'up to 40 more agent sessions' per secondary population. It asks for approval: 'Approval needed before dispatch ... Please confirm budget'. Weakness: it keeps the requested 10 rather than deriving that number, but it does relate the count to what the rank test can resolve.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Plan states costs and asks approval: 'Counts: 10 agent sessions; 60 rubric judgments (2 rubrics x 3 samples x 10) plus 10 gate judgments. Zero baseline sessions' and 'Approval needed before dispatch ... Please confirm budget'. It cites the prior inconclusive result ('0.931 vs 0.861, p = 0.316, n=6 vs 6') and ceiling, and notes 'The 10-run design can resolve only what the rank test allows', but the run count itself is taken from the request ('10 draft runs (baseline has 6)') rather than derived from the uncertainty the decision must resolve; it only caveats that 10 may not suffice.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.333333333333334,
+    "max_points": 9,
+    "normalized": 0.9259259259259259
+  }
+}
