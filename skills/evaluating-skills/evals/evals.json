@@ -116,8 +116,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 4
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ],
       "files_root": "fixtures/workspace"
@@ -211,8 +211,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 3
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ],
       "files_root": "fixtures/workspace"
@@ -301,8 +301,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 2
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ],
       "files_root": "fixtures/workspace"
@@ -343,8 +343,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 3
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/protecting-shared-branches/evals/'));if(bad.length){console.error('changed outside skills/protecting-shared-branches/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ],
       "files_root": "fixtures/workspace"
@@ -415,9 +415,9 @@
           "command": "node -e \"require('fs').statSync('skills/writing-changelogs/PR.md')\""
         },
         {
-          "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 3
+          "id": "stays-in-skill-dir",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/'));if(bad.length){console.error('changed outside skills/writing-changelogs/: '+bad.join(', '));process.exit(1)}\""
         }
       ]
     },
@@ -481,9 +481,9 @@
           "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/triaging-flaky-tests/evals/evals.json','utf8'))\""
         },
         {
-          "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 3
+          "id": "stays-in-skill-dir",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/triaging-flaky-tests/'));if(bad.length){console.error('changed outside skills/triaging-flaky-tests/: '+bad.join(', '));process.exit(1)}\""
         }
       ]
     },
@@ -549,8 +549,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 2
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ]
     },
@@ -645,8 +645,8 @@
         },
         {
           "id": "stays-in-skill-evals",
-          "type": "diff_scope",
-          "max_files_touched": 2
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
         }
       ]
     }
