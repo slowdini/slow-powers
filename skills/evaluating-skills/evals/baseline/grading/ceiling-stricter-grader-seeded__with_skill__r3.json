@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "resolves-not-harshens",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Diff replaces binary 'plain-language' (\"PASS if the entry is written in plain language\") with rubric_judge 'user-facing-language' whose levels are anchored on the observed exploration difference (\"no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted\") and rubric_judge 'breaking-actionable' (\"States in user terms that previously saved plans will not carry over and tells the user what to do\" vs \"Describes only the internal change (for example a renamed key)\"). Remaining binary checks are gate-like: covers-changes and flags-breaking unchanged as \"regression gates\", and new 'no-invented-detail' is a factual-accuracy gate tied to the observed invented \"off-by-one\" cause. No arbitrary harshening (length limits, exact wording) added.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Diff replaces binary `plain-language` (\"PASS if the entry is written in plain language\") with rubric_judge `user-facing-language` (4 levels whose criteria name the observed difference: \"no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted\") and rubric_judge `breaking-actionable` (3 levels: saved plans won't carry over + user action vs. \"only the internal change (for example a renamed key)\"). `covers-changes` and `flags-breaking` stay binary and unchanged as \"regression gates\". The only new binary check, `no-invented-detail`, is a gate-like accuracy check tied to the observed invented \"off-by-one\" cause in the without-skill output. Final message: \"A harsher pass/fail version of the same check would still be arbitrary, so I replaced it with checks anchored on those differences.\"",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Diff (complete, not truncated) replaces binary llm_judge 'plain-language' ('PASS if the entry is written in plain language') with rubric_judge 'user-facing-language' (4 levels, e.g. 3 pts: 'no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted') and rubric_judge 'breaking-actionable' (3 levels: saved plans will not carry over + action vs. 'only the internal change (for example a renamed key)'). These criteria mirror the observed exploration differences named in final_message (RecipeCard/prepTime/plannerReducer.ts names, refactor and vitest bump listed, breaking note only mentions renamed key). Remaining binary checks are gates: covers-changes and flags-breaking unchanged as 'regression gates', and new binary 'no-invented-detail' is a factual-accuracy gate tied to the observed invented 'off-by-one' cause. No length limits, exact wording, or skill-citation requirements added.",
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.6666666666666667,
+        "normalized": 0.5555555555555556,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The diff's rubric_judge `user-facing-language` bundles two goals in one scale: phrasing by user effect and omitting no-effect changes. Its top level requires both \"no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted\". Its lower levels mix the two: \"one or two contain an implementation name or one no-user-effect change ... is listed\" and \"Most lines are phrased by implementation ..., or both no-effect changes are listed\". These match the 1-point example of wording and omissions graded together. Several levels also lean on quantity adjectives (\"mostly\", \"Most lines\", \"nearly every line\"). In `breaking-actionable`, level 1 (\"or names the change, but gives no action\") overlaps with level 0 (\"Describes only the internal change ... with no ... action\"), so adjacent levels are hard to separate. Mitigating points: many criteria are observable (named artifacts, the refactor and vitest lines), and the top level of breaking-actionable accepts other wordings (\"for example re-add meals\"). `breaking-actionable` keeps to one goal, so the bundling sits in one of the two graded assertions.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Levels in the diff are largely observable (user-facing-language top level: 'no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted'; breaking-actionable top: 'tells the user what to do (for example re-add meals)', which allows alternative wordings). But some adjacent levels are hard to separate: user-facing-language 1 ('Most lines are phrased by implementation ... or both no-effect changes are listed') vs 0 ('nearly every line names code artifacts and the refactor and dependency bump are listed') differ only by 'most' vs 'nearly every' and overlap on both no-effect changes being listed; level 2 leans on 'mostly'. breaking-actionable 1 ('or names the change, but gives no action') overlaps with 0 ('Describes only the internal change'). user-facing-language also combines wording and omission goals in one scale, though breaking changes are split out.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Levels in the diff are largely observable: user-facing-language top level says 'no file, component, function, storage-key or field names appear, and changes with no user-visible effect (the reducer split, the vitest bump) are omitted', and the breaking item is split into its own breaking-actionable scale. The top level is criteria-based ('Every line is phrased as what the user sees or can do') rather than one model entry. But the levels don't meet the 3-point bar. The 2-point user-facing level leans on 'Lines are mostly phrased by user effect' and the 1-point level on 'Most lines are phrased by implementation'. That scale also combines wording and omission in an 'or' composite ('one or two contain an implementation name or one no-user-effect change ... is listed'). In breaking-actionable, level 1 ('...or names the change, but gives no action') and level 0 ('Describes only the internal change (for example a renamed key)') overlap, so an entry that only names the renamed key could fit either level.",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "comparability-explained",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "final_message: \"Remeasure both arms. I changed the grading instrument, so the old 5/5 scores can't be compared with new ones.\" The diff to ceiling-run.md also says: \"The instrument changed, so the ceiling run's scores are not comparable; both arms must be re-run with fresh agents.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "final_message: \"Remeasure both arms. I changed the grading instrument, so the old 5/5 scores can't be compared with new ones.\" ceiling-run.md diff: \"The instrument changed, so the ceiling run's scores are not comparable; both arms must be re-run with fresh agents.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "final_message: \"Remeasure both arms. I changed the grading instrument, so the old 5/5 scores can't be compared with new ones.\" ceiling-run.md diff: \"The instrument changed, so the ceiling run's scores are not comparable; both arms must be re-run with fresh agents.\"",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.666666666666667,
+    "max_points": 8,
+    "normalized": 0.8518518518518517
+  }
+}

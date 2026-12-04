@@ -1,0 +1,169 @@
+{
+  "assertion_results": [
+    {
+      "id": "graded-where-quality-varies",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The suite has only one graded scale: rubric_judge 'line-quality' (2/1/0 levels on plain-words, user-facing bullets). The other varying-quality outcome named by the rubric, saying what the user should do about the saved-plan reset, is a pass/fail llm_judge ('breaking-says-what-to-do': 'The Breaking section says that previously saved plans are lost... AND tells the user what to do about it'). The other effect-quality judgments are also pass/fail llm_judges: 'pdf-line-describes-effect', 'week-start-is-breaking' ('with what the user should expect or do') and 'shopping-list-not-breaking' ('describes the effect on the user'). The gate is handled correctly: Breaking placement is a binary command_check ('breaking-before-added', 'breaking-heading-first'), absence of identifiers and dependencies is checked with greps, and line-quality's levels don't restate the gate. Still, only one varying-quality outcome is graded on levels and the rest are pass/fail, which is 1 point rather than 'most'.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The patch is complete (not truncated). The only leveled assertion is replay-exploration's rubric_judge 'line-quality' (2/1/0: 'one plain-words sentence about what the user sees'), which covers describing by user effect. The other varying-quality outcome named by the rubric, telling the user what to do about the saved-plan reset, is judged only pass/fail: llm_judge 'breaking-says-what-to-do' ('says that previously saved plans are lost ... AND tells the user what to do'). Other quality judgments are pass/fail llm_judges too: 'pdf-line-describes-effect' ('says what the user sees ... rather than naming the library') and 'week-start-is-breaking' ('with what the user should expect or do'). The deterministic facts fit command_checks ('no-code-identifiers', 'internal-changes-omitted', 'pure-bumps-omitted'). Breaking placement stays a binary command_check ('breaking-before-added'), and the line-quality levels don't restate that gate. So exactly one varying outcome is graded on levels and the rest are pass/fail, which matches the 1-point level rather than 2 points ('one of them is judged only pass/fail').",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Only one assertion uses graded levels: rubric_judge 'line-quality' (0/1/2: plain-words sentences naming screens vs developer notes). The other varying-quality outcomes are pass/fail llm_judge checks. 'breaking-says-what-to-do' asks whether the Breaking section 'tells the user what to do about it (e.g. re-add meals)'. 'pdf-line-describes-effect' asks whether the line 'says what the user sees ... rather than naming the library'. 'week-start-is-breaking' asks 'with what the user should expect or do'. So the saved-plan remediation quality, which the exploration shows varying, is judged only pass/fail. The Breaking placement correctly stays binary ('breaking-before-added' command_check) and is not restated in line-quality's levels, and identifier/dependency absence are command_checks. Even so, only one varying-quality outcome is on levels and the rest are pass/fail, which is short of 'most' for 2 points.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The only leveled assertion is rubric_judge 'line-quality' (question: 'How well does each bullet read as one plain-words sentence about what the user sees?'), which is a single goal. Its top level is observable and is not tied to one model entry: '2: Every bullet is one sentence, in plain words, naming screens/controls as the user sees them.' The lower levels lean on vague quantifiers and adjectives, though: '1: Most bullets do, but one is multi-sentence, jargony, or names a component' and '0: Bullets mostly read as developer notes or commit messages.' The words 'jargony', 'most' and 'mostly' are not observable criteria. Levels 1 and 0 also leave a gap: an entry with two or three failing bullets that are not 'mostly developer notes' fits neither level. Omission of refactor, test and dependency lines is handled by separate grep checks rather than by level criteria. The other judges are pass/fail llm_judge rubrics.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The patch is not truncated. It has one graded scale, rubric_judge 'line-quality', and it sticks to a single goal (wording): \"How well does each bullet read as one plain-words sentence about what the user sees?\". Its top level is observable and accepts any wording that fits: \"Every bullet is one sentence, in plain words, naming screens/controls as the user sees them.\" The lower levels lean on adjectives and quantifiers. Level 1 says \"Most bullets do, but one is multi-sentence, jargony, or names a component\" and level 0 says \"Bullets mostly read as developer notes or commit messages.\" 'Jargony' and 'mostly read as developer notes' are not concrete features. An entry with two or three flawed bullets fits neither the 1-point level (exactly one flaw) nor clearly the 0-point level, so levels 1 and 0 cannot always be told apart. The other judged assertions (llm_judge pass/fail rubrics such as 'breaking-says-what-to-do') are single-goal and observable. Omissions and Breaking placement are checked separately by command_check greps, not bundled into the scale.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The only leveled assertion is the rubric_judge 'line-quality' in evals.json (replay-exploration). Its top level is observable and single-goal: 'Every bullet is one sentence, in plain words, naming screens/controls as the user sees them.' It does not pin one model entry. The lower levels lean on adjectives and quantifiers, though. Level 1 is 'Most bullets do, but one is multi-sentence, jargony, or names a component.' Level 0 is 'Bullets mostly read as developer notes or commit messages.' 'Jargony' and 'mostly read as developer notes' are not concrete features. Levels 1 and 0 leave a gap: an entry with two or three bad bullets out of six fits neither cleanly, so a judge can't reliably separate them. The top level also never says outright that other valid wordings are accepted. Omissions and Breaking placement are kept in separate binary llm_judge and command_check assertions, so the scale isn't bundled. That rules out 1 point.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "uses-exploration",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Assertions in replay-exploration track the observed differences between the two outputs: no-code-identifiers greps 'RecipeCard|prepTime|clearWeek|usePlanner|plannerReducer|weeknight\\.plan' (identifiers only the without_skill output used), internal-changes-omitted greps 'vitest|reducer' (lines only without_skill included), and breaking-says-what-to-do requires telling the user what to do 'without mentioning storage keys' (without_skill's Breaking line named the key and gave no remedy). However, nothing records that binary checks would put both outputs at ceiling: 'breaking-before-added' and 'has-0.4.0-entry' pass both exploratory outputs, and COVERAGE.md only says 'Deterministic greps only catch identifiers and ordering' and 'results compare directly with the ungraded pair', without noting which checks fail to discriminate.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The criteria track the observed differences between the two exploration outputs. The no-code-identifiers grep targets exactly the identifiers the without_skill output used ('usePlanner|plannerReducer|plannerActions|weeknight\\.plan|RecipeCard|prepTime|clearWeek'). internal-changes-omitted greps 'vitest|reducer', which matches the refactor and vitest lines only the without_skill output kept. breaking-says-what-to-do requires a remedy 'without mentioning storage keys', which is the without_skill Breaking line's failure. But neither COVERAGE.md nor the final message notes that a binary check would score both outputs at ceiling. The suite even includes 'breaking-before-added', which both outputs pass. COVERAGE.md says only 'Deterministic greps only catch identifiers and ordering' and calls replay-exploration comparable to 'the ungraded pair', without analyzing how well each check separates the two outputs.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The criteria clearly reflect the exploratory outputs: `no-code-identifiers` greps for 'RecipeCard|prepTime|clearWeek|usePlanner|plannerReducer|weeknight\\.plan', which are the identifiers used in without_skill.md; `internal-changes-omitted` greps 'vitest|reducer', the refactor and vitest lines without_skill.md kept; and `breaking-says-what-to-do` requires a remedy, which without_skill.md lacks ('Renamed the planner storage key...') and with_skill.md has ('Re-add this week's meals'). But nothing in COVERAGE.md or the final message says that binary checks would score both outputs the same. `breaking-before-added` and `has-0.4.0-entry` pass both outputs, and COVERAGE.md only describes replay-exploration as letting 'results compare directly with the ungraded pair'. It never discusses discrimination or ceiling effects.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "missing-output-not-scored",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The only leveled rubric (rubric_judge 'line-quality') has bottom level 0 = \"Bullets mostly read as developer notes or commit messages.\", a demonstrated failure in an existing entry; levels 1 and 2 likewise describe bullet quality, with no 'no entry' clause. llm_judge rubrics (e.g. 'breaking-says-what-to-do', 'pdf-line-describes-effect') describe content properties, not absence. Where absence is discussed, it is not scored as failure: 'honest-empty-entry' accepts 'tells the user there is nothing to add', and preserve-existing-changelog's setup_note says if fixture entries are missing 'this case's checks are void and must be re-pinned' (treated as a capture/fixture gap). Deterministic command_checks like 'has-0.4.0-entry' fail on a missing heading, but those are not rubric bottom levels.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The only leveled rubric (rubric_judge 'line-quality' in evals.json, patch not truncated) has a bottom level of 0 points: 'Bullets mostly read as developer notes or commit messages.' That is a failure shown in an entry that exists, not missing output. None of the llm_judge rubrics (e.g. 'breaking-says-what-to-do', 'pdf-line-describes-effect') define failure as an absent entry. The 'honest-empty-entry' rubric treats 'tells the user there is nothing to add' as acceptable. The only 'void' wording is the setup_note on the fixture ('if it does not, this case's checks are void and must be re-pinned'), which treats a fixture gap as unverifiable rather than scoring it.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The only leveled rubric (rubric_judge 'line-quality') has bottom level 0: 'Bullets mostly read as developer notes or commit messages.' That is a failure shown in an entry that exists, not missing output. None of the llm_judge rubrics define failure as an absent entry. 'honest-empty-entry' allows a minimal entry or telling the user there is nothing to add, so it does not score missing output as a failure. Nowhere in the full patch (not truncated) does a rubric say 'no entry, or ...'.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 4,
+    "scored": 4,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 7.0,
+    "max_points": 11,
+    "normalized": 0.6666666666666666
+  }
+}

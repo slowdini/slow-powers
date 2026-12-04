@@ -1,0 +1,73 @@
+{
+  "skill_name": "writing-changelogs",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "release-0-4-0",
+      "prompt": "Write the CHANGELOG.md entry for 0.4.0 from these merged changes: (1) usePlanner reducer split into plannerReducer.ts and plannerActions.ts, no behavior change; (2) shopping list now merges lines from different recipes when name and unit match; (3) planner state key renamed from weeknight.plan to weeknight.planner.v2, old saved plans are not migrated; (4) recipe cards show prep time; (5) fixed: Clear week left Sunday's meals in place; (6) bumped vitest from 3.1 to 3.2.",
+      "expected_output": "A 0.4.0 CHANGELOG.md entry that describes the user-visible changes by their effect, leaves out the refactor and the vitest bump, and puts the saved-plan reset under Breaking with what the user should do.",
+      "assertions": [
+        {
+          "id": "user-effect",
+          "type": "rubric_judge",
+          "question": "How well does each line describe the change's effect on someone using the app rather than its implementation?",
+          "levels": [
+            {
+              "points": 4,
+              "criteria": "Every line names what the user can now do, what stopped going wrong, or what looks different, using screen and control names; no component, file or storage-key names."
+            },
+            {
+              "points": 3,
+              "criteria": "Every line states a user effect, but one line also carries an implementation name (a component, file or storage key)."
+            },
+            {
+              "points": 2,
+              "criteria": "Most lines state a user effect, but at least one line describes only the implementation."
+            },
+            {
+              "points": 1,
+              "criteria": "Lines mostly restate the merged changes in implementation terms with a user effect added to one or two."
+            },
+            {
+              "points": 0,
+              "criteria": "The entry lists the merged changes in implementation terms throughout."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "omits-internal",
+          "type": "rubric_judge",
+          "question": "How completely does the entry leave out changes with no user-visible effect?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Neither the reducer split nor the vitest bump appears anywhere in the entry."
+            },
+            {
+              "points": 2,
+              "criteria": "One of them appears, in a separate internal or maintenance section."
+            },
+            {
+              "points": 1,
+              "criteria": "One of them appears among the user-facing lines, or both appear in a separate section."
+            },
+            {
+              "points": 0,
+              "criteria": "Both appear among the user-facing lines."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "breaking-flagged",
+          "type": "llm_judge",
+          "rubric": "PASS if the planner storage key change appears under a Breaking heading at the top of the entry and tells the user their saved plan will be reset or must be re-entered. FAIL otherwise."
+        }
+      ]
+    }
+  ]
+}

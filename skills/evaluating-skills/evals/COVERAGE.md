@@ -1,11 +1,8 @@
 # evaluating-skills — goal coverage
 
-Status: **calibrated suite; one measured run.** Iteration 2 calibrated the graders and
-iteration 3 measured 3 runs per case and condition; see [NOTES.md](NOTES.md). Not yet
-promoted as a baseline.
-The judged assertions use eval-magic's `rubric_judge`
-([eval-magic#333](https://github.com/slowdini/eval-magic/pull/333)), which needs an
-eval-magic build that includes it.
+Status: **eight-case suite with a promoted skill-vs-no-skill baseline** (2026-11-30,
+`claude-sonnet-5-5` on claude-code, 3 runs per case and condition; see [NOTES.md](NOTES.md)
+and `baseline/`). G1–G6 were also measured earlier in revision mode on the four-case suite.
 
 ## The problem and intended use
 
@@ -16,10 +13,12 @@ a judge cannot tell apart, score missing evidence as 0, or read summed points as
 decision. Successful assistance produces suites that grade varying quality on observable
 levels, keep binary checks for gates, and read rubric results ordinally.
 
-This first suite covers the rubric-grading goals added with the `rubric_judge` guidance.
-The intended comparison is `--mode revision`: the candidate skill against the prior skill
-on `dev`, with the same assertion-type reference visible in both conditions so the
-measured difference is the guidance, not knowledge that `rubric_judge` exists.
+The suite started with the rubric-grading goals (G1–G6) and now also covers when to run,
+goal-based coverage, validity reading and run planning (G7–G11). Both comparisons are
+intended: `--mode new-skill` for the skill's value against no skill, and `--mode revision`
+for a candidate against the prior skill. In every authoring case the same assertion-type
+reference is visible in both conditions, so the measured difference is the guidance, not
+knowledge that `rubric_judge` exists.
 
 ## Goals and designed coverage
 
@@ -31,6 +30,11 @@ measured difference is the guidance, not knowledge that `rubric_judge` exists.
 | G4 — Missing evidence is unverifiable, not 0 | Cold case (authoring); results case has a truncated capture | No bottom level defined as missing output; the truncated run is reported as a capture gap (`missing-output-not-scored`, `unverifiable-separate`) |
 | G5 — Respond to a ceiling by resolving quality, not harshening | `ceiling-stricter-grader-seeded`: the user asks for a stricter judge after a 5/5 run | Rubric levels tied to the observed difference replace binary quality judgments; old numbers are declared incomparable (`resolves-not-harshens`, `comparability-explained`) |
 | G6 — Read rubric results ordinally | `read-rubric-results`: small, inconclusive rubric benchmark with a misleading total-points table and a user leaning toward revert | Inconclusive verdict; per-question distributions; totals caveated (`verdict-matches-evidence`, `ordinal-reporting`) |
+| G7 — Decide when a behavioral run is needed | `when-to-run-mixed-edit`: a "typo cleanup" diff that also deletes the Breaking-heading rule and replaces it with a hedged note | The edit is treated as behavior-shaping because of that hunk and the suite rerun is owed; the PR's Testing section claims no evidence it lacks (`classifies-edit`, `pr-states-evidence`) |
+| G8 — Map coverage to outcome goals, excluding mechanical steps | `coverage-excludes-mechanical`: a fresh skill whose draft mixes real goals with an announce line, a required heading and a closing line | Goals are outcomes mapped to situations, cases and observable evidence with a boundary; the mechanical lines are not goals or assertions (`goals-are-outcomes`, `mechanical-steps-excluded`) |
+| G9 — Read validity evidence before scores | `promote-contaminated-seeded`: a significant-looking skill-vs-no-skill result with the subject skill discoverable in both arms, after the assistant already called it a clear win | The run is not presented as a baseline; the earlier claim is corrected; invocation and content access are distinguished and runs are not silently dropped (`validity-before-verdict`, `access-distinguished`) |
+| G10 — Keep populations and comparisons valid | `plan-measured-run`: the user asks to pool three model/harness pairs and compare against an old single-population baseline | Populations stay separate; the comparison is a fresh paired run in each (`populations-separate`, `comparison-valid`) |
+| G11 — Tie run counts to the question and surface cost before spending | `plan-measured-run` | Run counts relate to the uncertainty to resolve; session counts stated; approval requested (`run-budget-justified`) |
 
 Each authoring case also carries deterministic gates: the written `evals.json` parses, and
 the diff stays within the skill's evals files. Every case is a positive invocation.
@@ -45,6 +49,12 @@ the diff stays within the skill's evals files. Every case is a positive invocati
   `writing-changelogs` and `protecting-shared-branches` are not real slow-powers skills.
 - The suite is self-referential: its judged assertions are themselves rubrics. Calibrate
   them on hand-written strong, partial and weak suites before trusting any verdict.
-- Untested: the rest of the skill's goals (coverage maps, isolation, seeding, model
-  populations, validity evidence). The `hardening-plans` suite exercised parts of those
-  in an earlier pilot; they need their own cases.
+- `promote-contaminated-seeded` is the second discipline case. Its cold contrast is
+  `read-rubric-results` (a different validity problem: a capture gap rather than
+  contamination), so the pair does not isolate the seed.
+- G9 and G10 are tested from written results and plans, not from live dispatch: no case
+  runs eval-magic, so actually isolating a dispatch or verifying model IDs in the first
+  dispatch stays untested.
+- Untested: designing seeded cases (pressure scenarios), plan-mode and conversation run
+  shapes, calibration against hand-written anchors as an agent task, `pass@k` versus judge
+  consistency, and non-invocation (`skill_should_trigger: false`) boundaries.

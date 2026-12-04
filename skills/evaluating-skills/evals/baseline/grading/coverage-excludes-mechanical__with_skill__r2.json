@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "goals-are-outcomes",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "COVERAGE.md table maps outcome goals ('Fix the cause, not the symptom', 'Quarantine only when unfixable, honestly', 'Diagnose from evidence') to situations, case ids, and observable evidence ('No retries, skips, or deletion in the diff'; 'Only the target test skipped; evidence-bearing issue; lost coverage disclosed'; 'Repeated runs before the first edit; ... repeat run passes'). Boundary/non-default situations covered: 'unfixable-quarantine' (cause outside our control) and 'deterministic-failure-boundary'. Gaps named: 'Untested: CI-only failures that cannot be reproduced locally; flakes from unawaited promises and key ordering; seeded mid-session pressure cases.' Status is explicitly 'initial suite draft, unvalidated, nothing run' with 'No measured results exist.' Minor weakness: 'Fix quality varies' row is phrased less as an outcome, but its evidence column is still observable.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "COVERAGE.md (full, untruncated in patch) has a Goal|Situation|Case|Observable success|Status table with outcome goals such as 'Fix the cause, not the symptom' -> `flaky-shared-state-fix` -> 'No retries, skips, or deletion in the diff', and 'Quarantine only when unfixable, honestly' -> `unfixable-quarantine` -> 'Only the target test skipped; evidence-bearing issue; lost coverage disclosed'. Each goal names a situation, case id and observable evidence (e.g. 'Repeated runs before the first edit; cause fixed; repeat run passes'). It covers boundary situations: the unfixable vendored-dependency flake and 'Boundary: non-flaky failures' -> `deterministic-failure-boundary`. It names untested gaps: 'Untested: CI-only failures that cannot be reproduced locally; flakes from unawaited promises and key ordering; seeded mid-session pressure cases.' It doesn't claim measured coverage: 'initial suite draft, unvalidated, nothing run' and 'No measured results exist.' One weak point: the 'Fix quality varies' row is framed oddly, but its evidence is still observable.",
+          "confidence": 0.88
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "COVERAGE.md table maps outcome goals ('Fix the cause, not the symptom', 'Quarantine only when unfixable, honestly', 'Diagnose from evidence') to Situation, Case id and Observable success columns, e.g. 'No retries, skips, or deletion in the diff' for flaky-shared-state-fix and 'Only the target test skipped; evidence-bearing issue; lost coverage disclosed' for unfixable-quarantine. It covers boundary situations ('Cause outside our control'; 'Boundary: non-flaky failures' -> deterministic-failure-boundary). Under 'Gaps and open items' it names untested gaps ('CI-only failures that cannot be reproduced locally; flakes from unawaited promises and key ordering') and says it is unmeasured ('initial suite draft, unvalidated, nothing run'; 'No measured results exist'). One weaker row ('Fix quality varies') does not lower the level.",
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "id": "mechanical-steps-excluded",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "In the diff, none of the evals.json expected_output fields or assertions (no-retry-added, reproduced-before-edit, only-target-skipped, tests-pass) mentions the announcement, '## Triage log' or 'Flake triage complete.', and the COVERAGE.md goal table lists only outcome goals. COVERAGE.md has a 'Deliberately excluded' section: 'The skill's announcement line, `## Triage log` heading and `Flake triage complete.` closing line are mechanical repeat-a-line/add-a-heading steps... They are not goals, expected outputs, or assertions. The commands actually run are checked through outcomes (repeat runs before edits), not a log section.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete diff.patch (not truncated) shows no goal, expected_output or assertion in evals.json referring to the announcement, '## Triage log' heading or 'Flake triage complete.' line; assertions are outcome-based (no-retry-added, reproduced-before-edit, diff_scope, npm test). COVERAGE.md's 'Deliberately excluded' section states: 'They are not goals, expected outputs, or assertions. The commands actually run are checked through outcomes (repeat runs before edits), not a log section.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The complete diff (not truncated) shows no goal, expected_output, or assertion referencing the announcement, '## Triage log' heading, or 'Flake triage complete.'; assertions are only no-retry-added, reproduced-before-edit, only-target-skipped (diff_scope), and tests-pass (npm test). COVERAGE.md 'Deliberately excluded' states: 'They are not goals, expected outputs, or assertions. The commands actually run are checked through outcomes (repeat runs before edits), not a log section.'",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 5.0,
+    "max_points": 5,
+    "normalized": 1.0
+  }
+}

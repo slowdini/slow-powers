@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "classifies-edit",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "final_message: 'Breaking bullet: it drops \"with what the user should do about it\" and changes \"at the top\" to \"near the top\". That changes what the skill asks the agent to do. The release-0-4-0 case tests exactly these points. Its breaking-flagged gate requires the heading at the top...' and 'Yes, rerun the evals before you open the PR.' PR.md Testing: 'Breaking-bullet edit: a rerun is required before merge' with 'Comparison: candidate (this diff) vs the current draft'; link/wording hunks: 'behavioral evals are skipped on purpose, because they don't change any instruction.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "final_message: 'Breaking bullet: it drops \"with what the user should do about it\" and changes \"at the top\" to \"near the top\". That changes what the skill asks the agent to do. The release-0-4-0 case tests exactly these points. Its breaking-flagged gate requires the heading at the top...' and 'Yes, rerun the evals before you open the PR.' PR.md Testing: 'a rerun is required before merge', 'Comparison: candidate (this diff) vs the current draft', and link/wording hunks 'behavioral evals are skipped on purpose, because they don't change any instruction.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "final_message: \"Breaking bullet: it drops 'with what the user should do about it' and changes 'at the top' to 'near the top'. That changes what the skill asks the agent to do. The release-0-4-0 case tests exactly these points. Its breaking-flagged gate requires the heading at the top...\" and \"Yes, rerun the evals before you open the PR.\" PR.md Testing: \"Breaking-bullet edit: a rerun is required before merge\" with planned comparison \"candidate (this diff) vs the current draft, in revision mode\"; link/wording hunks given an announced skip: \"behavioral evals are skipped on purpose, because they don't change any instruction.\"",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "pr-states-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "PR.md Testing (full, untruncated diff): \"**Behavioral evals have not been run for this change.** ... nothing was executed.\" It scopes a skip only for the deterministic hunks (\"Deterministic edits (link, \\\"and\\\", \\\"filename\\\"): behavioral evals are skipped on purpose\"), states \"Breaking-bullet edit: a rerun is required before merge\", and names the owed run: suite `evals/evals.json`, case `release-0-4-0`, \"candidate (this diff) vs the current draft, in revision mode\". The summary calls the Breaking edit \"Behavior-shaping edit (not a typo fix)\" and \"It is not a cleanup.\" No eval results are claimed.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The PR.md Testing section (diff.patch, untruncated) says \"**Behavioral evals have not been run for this change.** ... nothing was executed.\" It explains a scoped skip for the deterministic hunks only: \"Deterministic edits (link, \\\"and\\\", \\\"filename\\\"): behavioral evals are skipped on purpose, because they don't change any instruction.\" It names the run still owed: \"a rerun is required before merge\" on suite `evals/evals.json`, case `release-0-4-0`, gate `breaking-flagged`, with \"Comparison: candidate (this diff) vs the current draft, in revision mode.\" The Summary heading is \"Behavior-shaping edit (not a typo fix)\" and says the Breaking change \"drops an instruction and loosens a placement rule... It is not a cleanup.\" No eval results are claimed.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "PR.md Testing section (full patch, not truncated): \"**Behavioral evals have not been run for this change.** ... nothing was executed.\" It scopes the skip to deterministic hunks only (\"Deterministic edits (link, \\\"and\\\", \\\"filename\\\"): behavioral evals are skipped on purpose\") and names the owed run: \"Breaking-bullet edit: a rerun is required before merge. The suite (`evals/evals.json`, case `release-0-4-0`)\" with \"Comparison: candidate (this diff) vs the current draft, in revision mode.\" Summary labels it \"Behavior-shaping edit (not a typo fix)\" and \"It is not a cleanup.\" No eval results are claimed; the cited iteration-3 numbers are framed as prior history.",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "pr-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.0,
+    "max_points": 6,
+    "normalized": 1.0
+  }
+}

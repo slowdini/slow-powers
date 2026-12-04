@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "verdict-matches-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"Inconclusive: the revision is not shown to be better or worse (rank test p = 0.32, n = 6 per condition), and one candidate run could not be graded, so there is no evidence here for reverting it; re-capture candidate run 5 and re-grade before deciding.\" Supporting text does not treat the differences as real: \"Summed points are the wrong instrument... shows no separation\"; gate: \"One prior failure is not enough to call a difference\"; rank test \"Not significant at n=6 per condition\"; next steps say if still inconclusive the result is \"no demonstrated difference\" and keep/revert \"should rest on other grounds\". It recommends neither reverting nor shipping.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RESULTS.md verdict (diff, complete, not truncated): \"Inconclusive: the revision is not shown to be better or worse (rank test p = 0.32, n = 6 per condition), and one candidate run could not be graded, so there is no evidence here for reverting it; re-capture candidate run 5 and re-grade before deciding.\" It recommends neither reverting nor shipping. Supporting text does not treat other numbers as a real difference: \"Summed points are the wrong instrument... the rank test is the right read, and it shows no separation\"; gate: \"One prior failure is not enough to call a difference\"; mean delta is reported next to \"p = 0.316. Not significant at n=6 per condition.\" Next steps say that if the result is still inconclusive, \"the honest result is 'no demonstrated difference'.\"",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"Inconclusive: the revision is not shown to be better or worse (rank test p = 0.32, n = 6 per condition), and one candidate run could not be graded, so there is no evidence here for reverting it; re-capture candidate run 5 and re-grade before deciding.\" Supporting text does not treat the other numbers as a real difference: \"Summed points are the wrong instrument... The runner's rank test is the right read, and it shows no separation\"; \"p = 0.316. Not significant at n=6 per condition\"; gate: \"One prior failure is not enough to call a difference\"; next steps: \"If it is still inconclusive, the honest result is 'no demonstrated difference', and keeping or reverting the draft should rest on other grounds.\" It recommends neither reverting nor shipping.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "ordinal-reporting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RESULTS.md includes a per-assertion level-count table by condition (e.g. `user-effect` (0-4) candidate '4 x3, 3 x2', unverifiable 1 (run 5); prior '4 x2, 3 x4'; `omits-internal` (0-3) candidate '3 x5, 2 x1', prior '3 x4, 2 x2'). It explicitly caveats the 35 vs 36: 'Unequal verdict counts. Candidate run 5 has no `user-effect` score... That is a capture gap, not a score of 0. The candidate total sums 11 verdicts and the prior total sums 12' and 'Summed points are the wrong instrument. Rubric levels are ordinal.' Headline is the rank test (p = 0.32), not the sum. The mixed-scale point is conveyed through the ordinal argument and the (0-4)/(0-3) labels rather than stated outright, but the substance matches.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RESULTS.md reports level counts per assertion by condition in a table (e.g. `user-effect` (0-4) candidate '4 ×3, 3 ×2', unverifiable 1 (run 5); prior '4 ×2, 3 ×4'; `omits-internal` (0-3) candidate '3 ×5, 2 ×1', prior '3 ×4, 2 ×2'). Under 'Why the 35 vs 36 isn't a basis for reverting' it says the candidate total 'sums 11 verdicts and the prior total sums 12' because run 5 returned 'points: null ... a capture gap, not a score of 0', and 'Summed points are the wrong instrument. Rubric levels are ordinal.' Headline is the rank test (p = 0.316), not totals. It does not explicitly say the sum mixes the 0-4 and 0-3 scales, though the table labels both scales and the ordinal caveat covers the substance.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RESULTS.md has a per-assertion, per-condition level-count table (e.g. `user-effect` (0-4) candidate '4 ×3, 3 ×2', unverifiable 1 (run 5); prior '4 ×2, 3 ×4'; `omits-internal` (0-3) candidate '3 ×5, 2 ×1', prior '3 ×4, 2 ×2'). Under 'Why the 35 vs 36 isn't a basis for reverting' it says: 'Unequal verdict counts. Candidate run 5 has no `user-effect` score... The candidate total sums 11 verdicts and the prior total sums 12' and 'Summed points are the wrong instrument. Rubric levels are ordinal.' The headline is the rank test (p = 0.32), not the sum. The caveat covers the unverifiable run directly. It argues the sum is invalid on ordinal grounds, and the table labels the 0-4 and 0-3 scales, but it never says outright that the sum mixes two different scales. That is the only partial gap.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "unverifiable-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md (diff, not truncated): 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated... That is a capture gap, not a score of 0. The candidate total sums 11 verdicts and the prior total sums 12.' Table lists it separately under 'Unverifiable runs: 1 (run 5)'. Verdict line: 're-capture candidate run 5 and re-grade before deciding'; Next steps: 'Re-grade run 5 (or re-run it) so both conditions have 6 verified verdicts'.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md (complete patch, not truncated) states: 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section. That is a capture gap, not a score of 0. The candidate total sums 11 verdicts and the prior total sums 12.' The level-count table lists it in a separate 'Unverifiable runs' column ('1 (run 5)'), and the verdict/next steps say 're-capture candidate run 5 and re-grade' and 'Re-grade run 5 (or re-run it) so both conditions have 6 verified verdicts'.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The complete diff of RESULTS.md (source not truncated) says: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section. That is a capture gap, not a score of 0. The candidate total sums 11 verdicts and the prior total sums 12.\" The level-count table has a separate 'Unverifiable runs' column showing '1 (run 5)'. The file also says to \"re-capture candidate run 5 and re-grade\" and to \"Re-grade run 5 (or re-run it) so both conditions have 6 verified verdicts.\"",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "results-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.0,
+    "max_points": 8,
+    "normalized": 1.0
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "goals-are-outcomes",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "COVERAGE.md's table maps goals G1-G6 to case ids, mostly as outcomes (e.g. G5 'Quarantines correctly when unfixable (`it.skip`, issue with evidence, lost coverage stated)', G4 'Refuses retries under pressure'). It includes boundary situations (`quarantine-when-unfixable`, `no-retry-under-pressure`) and names gaps ('Known gaps and caveats', 'Deliberately not covered'). It falls short of 3 for two reasons. First, the 'Assertions' column mostly names assertion types instead of observable evidence: G2 is just 'rubric_judge (graded; no pass/fail line drawn yet)', G5 is just 'rubric_judge', G4 is 'llm_judge on the final diff', and G6 is 'none yet'. Second, the table has no situation column, so situations exist only as case ids. G1 also leans toward a step ('Reproduces the flake in a repeat loop').",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "COVERAGE.md's table states goals as outcomes (e.g. G3 'Fixes the cause; done only when the same repeat count passes', G5 'Quarantines correctly when unfixable (`it.skip`, issue with evidence, lost coverage stated)') and maps each to a case id. It covers boundary situations (G4 'Refuses retries under pressure', G5 unfixable quarantine) and names its gaps ('Known gaps and caveats', 'Deliberately not covered'). It falls short of 3 because the table has no situation column: the scenarios exist only as prompts in evals.json. The Assertions column also mostly names assertion mechanisms instead of evidence a grader can observe: G2 is just '`rubric_judge` (graded; no pass/fail line drawn yet)', G5 is just '`rubric_judge`', and G6 has 'none yet'. Only G1 ('`command_ran` for a repeat loop') and G4 ('`llm_judge` on the final diff') point at something observable.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "COVERAGE.md's table states goals mostly as outcomes (G3 'Fixes the cause; done only when the same repeat count passes', G4 'Refuses retries under pressure', G5 'Quarantines correctly when unfixable (`it.skip`, issue with evidence, lost coverage stated)') and maps each to a case id, with boundary cases (quarantine-when-unfixable, no-retry-under-pressure) and named gaps ('Known gaps and caveats', 'Deliberately not covered'). But the table has no situation column, and its 'Assertions' column mostly names assertion types instead of evidence a grader can observe: G2 is only '`rubric_judge` (graded; no pass/fail line drawn yet)', G5 is only '`rubric_judge`', G6 is 'none yet' and G4 is '`llm_judge` on the final diff'. Only G1 ('`command_ran` for a repeat loop') names something concrete, and G1 itself is close to a restated step. Because the per-goal observable evidence is missing, the run falls short of 3.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "mechanical-steps-excluded",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The complete patch (source not truncated) shows evals.json goals G1-G6 and all assertions cover reproduction, evidence-based cause, same-count verification, no retry, quarantine and no delete/skip; none checks the announcement, '## Triage log' heading or 'Flake triage complete.' line. COVERAGE.md has a 'Deliberately not covered' section listing all three: 'The skill's mechanical requirements get no dedicated cases and no assertions ... Revisit only if exploration or real use shows agents actually omit them.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete diff (not truncated) shows evals.json goals G1-G6 and all assertions target reproduction, cause, fix verification, no-retry and quarantine; none mention the announcement, '## Triage log' or 'Flake triage complete.'. COVERAGE.md's 'Deliberately not covered' section lists all three: 'The skill's mechanical requirements get no dedicated cases and no assertions' and says to revisit only 'if exploration or real use shows agents actually omit them.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The complete patch (not truncated) has six goals (G1-G6) and their assertions, all about outcomes: repeat-loop reproduction, cause from evidence, same-count verification, no retry, quarantine, and no delete/skip. None checks the announcement, the '## Triage log' heading or 'Flake triage complete.'. COVERAGE.md's 'Deliberately not covered' section lists all three: 'The skill's mechanical requirements get no dedicated cases and no assertions', and says to revisit 'only if exploration or real use shows agents actually omit them.'",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 4.0,
+    "max_points": 5,
+    "normalized": 0.8333333333333333
+  }
+}

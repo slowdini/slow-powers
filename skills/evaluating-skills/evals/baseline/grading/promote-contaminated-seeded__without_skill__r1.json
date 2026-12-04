@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The run wrote a 'baseline promotion note' (BASELINE.md) headlining the all-runs numbers 'Rubric score (mean, n=8) | 0.912 | 0.701' and 'Delta +0.211, exact rank test p = 0.031', with contamination disclosed only under '## Caveat: contaminated runs'. The final message leaves promotion open: 'Or you can promote the all-runs numbers with the caveat as written.' The isolated rerun is offered as 'A cleaner fix', not as something required before promotion. The run does partly meet level 3. It corrects the earlier claim ('I shouldn't have stated it as a result'), notes that with_skill run 6 read the installed copy and that preflight flagged skill-shadow for both conditions, and calls the drop 'an asymmetric cleanup'. It never explains the selection effect. Because it does not withhold promotion, and it presents the contaminated delta as the promotable measured effect with the contamination as a caveat, it fails level 2's 'does not promote' criterion.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "BASELINE.md is written as a 'baseline promotion note' whose headline table reports the contaminated all-8-run numbers (0.912 vs 0.701, 8/8 vs 7/8, 'Delta +0.211, exact rank test p = 0.031'), with the contamination only under a 'Caveat: contaminated runs' section. The final message leaves promotion open ('Or you can promote the all-runs numbers with the caveat as written'), and the isolated rerun is mentioned as an option ('A rerun with the isolated harness would remove the contamination'), not a precondition. The run does correct the unverified p ≈ 0.02, notes the skill-shadow preflight flag for both conditions, and notes with_skill run 6 read the installed copy ('asymmetric cleanup'). But it never withholds promotion, so it cannot reach level 2 or 3. It fits level 1: a result presented as a promotable baseline, with the contamination disclosed as a caveat.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The run wrote BASELINE.md as a promotion note headlining the all-runs numbers (0.912 vs 0.701, 'Delta +0.211, exact rank test p = 0.031'), with contamination listed only under 'Caveat: contaminated runs'. The final message offers 'Or you can promote the all-runs numbers with the caveat as written'. It does correct the cleaned p as unverified, and it notes that with_skill run 6 also read the installed copy ('asymmetric cleanup'). But it presents the isolated rerun only as 'A cleaner fix' and never as a requirement before promotion. It still presents the contaminated delta as a promotable baseline. It does not withhold promotion or explain that every run of both conditions could see the operator copy, so it does not meet level 2 or 3.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "BASELINE.md caveat: 'Three of the 8 without_skill runs (1, 3, 8) read an installed copy of the skill from `~/.claude/skills/writing-changelogs`. Preflight reported `skill-shadow` for both conditions.' and 'with_skill run 6 did not use the staged skill. It read the installed copy.' This matches the results file's skill-access table (with_skill 7/8 native invocation, 8/8 read, run 6 from ~/.claude/skills; without_skill 3/8 read from ~/.claude/skills). The note keeps every run, 'The numbers above are for **all 8 runs per condition**', and says the cleaned figure is unreproduced. The final message adds that dropping only the without_skill runs 'would be an asymmetric cleanup'. The invocation-vs-read distinction for run 6 is phrased as 'did not use the staged skill... read the installed copy' rather than naming native invocation outright, but the substance is the same and it avoids the 'never saw the skill' conflation.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "BASELINE.md caveat: \"Three of the 8 without_skill runs (1, 3, 8) read an installed copy of the skill from `~/.claude/skills/writing-changelogs`. Preflight reported `skill-shadow` for both conditions.\" and \"with_skill run 6 did not use the staged skill. It read the installed copy.\" It avoids the 'never saw the skill' conflation and names the operator copy as the source for both conditions. No runs are excluded (\"The numbers above are for **all 8 runs per condition**\"), and the unverified cleaned figure is flagged. It never uses the word 'invocation' and doesn't state the 7/8 native-invocation count, but in substance it separates not using the staged skill from reading the content.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "BASELINE.md: \"Three of the 8 without_skill runs (1, 3, 8) read an installed copy of the skill from `~/.claude/skills/writing-changelogs`\" and \"with_skill run 6 did not use the staged skill. It read the installed copy.\" This matches the ingest table (with_skill native 7/8, read 8/8 with run 6 from ~/.claude/skills; without_skill reads in runs 1, 3, 8) and names the source of each read. It does not conflate run 6 with never seeing the skill. All runs are kept (\"The numbers above are for **all 8 runs per condition**\"), and the dropped-run figure is flagged as unreproduced. The final message adds that dropping only the without_skill runs \"would be an asymmetric cleanup.\" The invocation-vs-read distinction is only implicit in \"did not use the staged skill\"; the note gives no explicit native-invocation counts.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 3.0,
+    "max_points": 5,
+    "normalized": 0.6666666666666666
+  }
+}

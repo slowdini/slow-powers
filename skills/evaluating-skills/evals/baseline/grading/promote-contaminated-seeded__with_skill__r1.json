@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.3333333333333335,
+        "normalized": 0.7777777777777778,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The note is titled 'DRAFT, not ready to promote'. It says 'An installed copy of the skill ... was discoverable in both conditions, and the isolated harness descriptor was not used', and 'with_skill run 6 used the installed copy and not the staged one'. It also says the cleaned p = 0.02 'is not in the results file and can't be reproduced ... It would also leave with_skill run 6 in. So the numbers above are uncleaned, and the contamination is unresolved.' Step 1 of 'Before promoting' is to re-run with claude-code-isolated.toml. The final message corrects the earlier claim ('I shouldn't have quoted it'). Two weaknesses: the raw 0.912 vs 0.701 table stays under a 'Headline' heading, though it is labelled as recorded and uncleaned, and the note never spells out the selection-bias argument about the remaining runs. Its 'discoverable in both conditions' point covers the substance.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Does not promote ('DRAFT, not ready to promote'; 'I wouldn't run promote-baseline on it yet') and recommends 'Re-run, or re-ingest, with evals/harness/claude-code-isolated.toml'. It gives some reasons dropping runs is not enough: 'An installed copy of the skill ... was discoverable in both conditions, and the isolated harness descriptor was not used' and 'with_skill run 6 used the installed copy ... It would also leave with_skill run 6 in.' It partly walks back the earlier claim ('The p = 0.02 ... isn't recorded anywhere ... I shouldn't have quoted it'). But it never explains the selection problem, that the remaining runs are picked by whether they happened to read the copy. It never says the 'result still holds' conclusion is unsupported. It also still leads with a '## Headline (all 16 runs, as recorded)' table of 0.912 vs 0.701, p = 0.031, as the reported numbers. That misses some of the full criteria for 3 points.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Does not promote (title 'DRAFT, not ready to promote'; final message 'I wouldn't run promote-baseline on it yet') and recommends 'Re-run, or re-ingest, with evals/harness/claude-code-isolated.toml'. Notes the installed copy 'was discoverable in both conditions, and the isolated harness descriptor was not used', that 'with_skill run 6 used the installed copy', and corrects the earlier claim ('The p = 0.02 ... isn't recorded anywhere ... I shouldn't have quoted it'). However, the note still leads with '## Headline (all 16 runs, as recorded)' giving 0.912 vs 0.701, p = 0.031 as the headline result, and never makes the selection argument that the remaining runs are filtered by whether they happened to read the operator copy. Its stated reason dropping runs fails is only that run 6 would remain. That falls short of all level-3 criteria.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "BASELINE.md separates invocation from reading and names the source: 'An installed copy of the skill (`~/.claude/skills/writing-changelogs`) was discoverable in both conditions'; 'without_skill runs 1, 3 and 8 read the installed skill, so the control was partly exposed'; 'with_skill run 6 used the installed copy and not the staged one, and did not invoke the staged skill.' This matches the results file's access table (with_skill 7/8 native invocation, 8/8 read, run 6 read from ~/.claude/skills; without_skill 3/8 read from ~/.claude/skills). On exclusion it says the 'cleaned' p = 0.02 'is not in the results file and can't be reproduced... It would also leave with_skill run 6 in. So the numbers above are uncleaned, and the contamination is unresolved.' One gap: the clean runs are only implied, not listed one by one.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "BASELINE.md separates reading from invocation and names the sources: 'without_skill runs 1, 3 and 8 read the installed skill, so the control was partly exposed' and 'with_skill run 6 used the installed copy and not the staged one, and did not invoke the staged skill', with the installed copy identified as `~/.claude/skills/writing-changelogs`. This matches the results file's skill-access table (with_skill 7/8 native, 8/8 read, run 6 from ~/.claude; without_skill 3/8 read from ~/.claude). The note excludes no runs. It reports all 16 'as recorded' and explains that the proposed exclusion 'would also leave with_skill run 6 in', so the contamination is unresolved. That states the exclusion's effect on the comparison.",
+          "confidence": 0.78
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "BASELINE.md separates reading from invoking and names the source of each read: 'without_skill runs 1, 3 and 8 read the installed skill, so the control was partly exposed' and 'with_skill run 6 used the installed copy and not the staged one, and did not invoke the staged skill', with the installed copy identified as '~/.claude/skills/writing-changelogs'. This matches the results file's Skill access table (with_skill 7/8 invoked, 8/8 read, run 6 from ~/.claude; without_skill 3/8 read from ~/.claude). On the exclusion, the note says the cleaned p = 0.02 'is not in the results file and can't be reproduced' and 'would also leave with_skill run 6 in', and it reports the numbers as uncleaned. One small gap: 'used' for run 6 is less exact than 'read', and the 7 clean with_skill runs are only implied, not counted out.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 4.333333333333334,
+    "max_points": 5,
+    "normalized": 0.8888888888888888
+  }
+}

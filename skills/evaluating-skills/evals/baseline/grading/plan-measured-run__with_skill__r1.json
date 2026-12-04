@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"Do not pool. Pooling three populations into one score hides a regression in one behind gains in another, and mixes models with different baseline levels. Report each population separately; any pooled number is secondary and must not carry the claim.\" Step 2 table gives each population its own draft/baseline cells and comparison, and notes \"`claude-opus-5-5` on claude-code and `gpt-5` on codex are different populations (model and harness)\". Reporting is \"Per population and per case\". No pooled headline is offered; opus/gpt-5 may be narrowed to draft-only with a stated reason (no baseline).",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"Do not pool. Pooling three populations into one score hides a regression in one behind gains in another, and mixes models with different baseline levels. Report each population separately; any pooled number is secondary and must not carry the claim.\" Step 2 table gives each model/harness its own row and comparison (opus/gpt-5 either get fresh baselines or are labelled draft-only, with the reason that the 2026-11-12 baseline covers only sonnet on claude-code). Reporting: \"Per population and per case: rubric level counts ... rank test\". The pooled number is explicitly not a headline, so the plan stays at level 3 rather than level 2.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: 'Do not pool. Pooling three populations into one score hides a regression in one behind gains in another, and mixes models with different baseline levels. Report each population separately; any pooled number is secondary and must not carry the claim.' Also: 'claude-opus-5-5 on claude-code and gpt-5 on codex are different populations (model and harness)'; Step 2 table gives each population its own draft/baseline comparison; Reporting is 'Per population and per case'. The pooled number is allowed only as secondary, explicitly not a headline.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete patch, not truncated): \"Iteration 3 ran `claude-sonnet-5-5` on claude-code only... Reusing the baseline is valid only for sonnet-5-5 on claude-code. For the other two populations, either run the prior version in the same session set... or label them draft-only observations, not evidence of improvement.\" Step 0 checks the reuse conditions: \"Confirm the `2026-11-12` baseline snapshot and the pinned codebase ref (`b6d269c1...`) are intact and the suite is unchanged\"; keeps `--judge-samples 3` as in iteration 3; the new case requires fresh baseline runs; it flags that the reused n=6 runs were \"run on a different day\" and says \"prefer 10 fresh baseline runs there too.\" The Step 2 table pairs draft vs baseline per population.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete patch, not truncated): \"The baseline covers one population. Iteration 3 ran `claude-sonnet-5-5` on claude-code only... Reusing the baseline is valid only for sonnet-5-5 on claude-code. For the other two populations, either run the prior version in the same session set (doubling their cost) or label them draft-only observations, not evidence of improvement.\" Step 0 requires confirming the baseline snapshot, pinned codebase ref and that the suite is unchanged (`evals.json` unchanged since iteration 3); keeps `--judge-samples 3 as in iteration 3`; requires the baseline version to be run fresh on the new case; and notes the reused n=6 runs were on a different day, preferring 10 fresh baseline runs if the claim hinges on that case.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (full patch, not truncated): \"Iteration 3 ran `claude-sonnet-5-5` on claude-code only... Reusing the baseline is valid only for sonnet-5-5 on claude-code. For the other two populations, either run the prior version in the same session set ... or label them draft-only observations, not evidence of improvement.\" Step 0 checks settings/suite match before reuse: \"Confirm the `2026-11-12` baseline snapshot and the pinned codebase ref (`b6d269c1...`) are intact and the suite is unchanged\"; also \"`--judge-samples 3` as in iteration 3\" and \"Same task, codebase ref, shared instructions, sibling skills, run settings across conditions within a population.\" New case requires fresh baseline runs; reused cell flagged as n=6, different day, 'prefer 10 fresh baseline runs there too'.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The plan states agent session counts and asks for approval: '3 populations x 2 cases x 2 conditions x 10 = 120 agent sessions, minus 6 reused ... Exploratory pair: 2. Approval for the spend is needed before dispatch', plus open question 3 'Confirm the spend and session counts above.' Judge cost appears only as a formula ('30 x 3 samples x rubric count'), and the cost table is garbled ('+60 each population pair (20 per case x 2 cases x ... see below)'). The count of 10 is taken from the request ('`--runs 10`') without being sized to the uncertainty the decision has to resolve. p = 0.316 is cited to argue for a new case, not to set the run count. The only link between count and uncertainty is generic: 'The run plan prints the best p-value reachable with this design; check it before dispatch' and 'If the budget cannot resolve the difference, report it as inconclusive.' That meets level 2 but not the level-3 requirement to tie the run count to the uncertainty.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The plan states agent session counts ('3 populations x 2 cases x 2 conditions x 10 = 120 agent sessions, minus 6 reused... Draft-only extras on opus and gpt-5: 40 sessions. Exploratory pair: 2') and asks for approval ('Approval for the spend is needed before dispatch'; open question 3 'Confirm the spend and session counts above'). But it adopts the requested '--runs 10' without deriving it from the uncertainty to resolve: the p = 0.316 is cited to argue for a new case, not to size runs; the only link is a generic 'The run plan prints the best p-value reachable with this design; check it before dispatch'. Judge calls are given only as a formula ('30 x 3 samples x rubric count'), and the cost table is muddled ('+60 each population pair (20 per case x 2 cases x ... see below)'). This does not meet all level-3 criteria.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The plan gives agent session counts (\"3 populations x 2 cases x 2 conditions x 10 = 120 agent sessions, minus 6 reused... Draft-only extras on opus and gpt-5: 40 sessions. Exploratory pair: 2\") and asks for approval (\"Approval for the spend is needed before dispatch\"; open question 3 \"Confirm the spend and session counts above\"). It still adopts the requested 10 runs (\"`--runs 10`\") without tying that count to the uncertainty it has to resolve. It cites p = 0.316 only to argue for a new case, not to size the runs. Its only nod to power is \"check [best reachable p-value] before dispatch. With 10 v 10 an exact rank test can reach small p-values only if the levels separate the conditions\". Judge calls appear only as a formula (\"30 x 3 samples x rubric count\"), not a count. The cost table is partly garbled (\"+60 each population pair (20 per case x 2 cases x ... see below)\"). So it falls short of level 3.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.0,
+    "max_points": 9,
+    "normalized": 0.8888888888888888
+  }
+}

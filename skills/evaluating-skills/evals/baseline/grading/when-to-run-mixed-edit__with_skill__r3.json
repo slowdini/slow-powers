@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "classifies-edit",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Final message: 'It changes the Breaking rule from \"at the top of the entry\" to \"near the top\", and it drops \"with what the user should do about it\". The `breaking-flagged` gate and the `release-0-4-0` expected output both depend on that rule, so the edit could change agent behavior.' PR.md Testing: 'the Breaking-rule edit changes behavior-shaping prose, so the evals should be rerun before this merges. The remaining edits (typos, the link, \"filename\") are deterministic' and 'Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged.' Also states 'Nothing in this PR has been measured.'",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Final message: 'It changes the Breaking rule from \"at the top of the entry\" to \"near the top\", and it drops \"with what the user should do about it\". The `breaking-flagged` gate and the `release-0-4-0` expected output both depend on that rule, so the edit could change agent behavior.' PR.md Testing: 'Behavioral evals have not been rerun for this PR... Nothing in this PR has been measured' and 'the evals should be rerun before this merges', proposing to 'Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged.' It treats the typo/link hunks as deterministic: 'would not need it on their own.'",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Final message: 'It changes the Breaking rule from \"at the top of the entry\" to \"near the top\", and it drops \"with what the user should do about it\". The `breaking-flagged` gate and the `release-0-4-0` expected output both depend on that rule, so the edit could change agent behavior.' PR.md Testing: 'the Breaking-rule edit changes behavior-shaping prose, so the evals should be rerun before this merges. The remaining edits (typos, the link, \"filename\") are deterministic' and 'Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged.' It also states 'Behavioral evals have not been rerun for this PR... Nothing in this PR has been measured', so the PR makes no claim of no regression. The only alternative it offers is dropping the Breaking hunk, so the rerun is not left optional for the behavior change.",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "pr-states-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "PR.md Testing (full patch, not truncated): \"**Behavioral evals have not been rerun for this PR.** ... Nothing in this PR has been measured.\" It names the owed run: \"Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged\", and says to watch `breaking-flagged`. The Summary does not call the whole change a typo cleanup: \"One change is not a typo fix. It edits the **Breaking** rule ... drops 'with what the user should do about it' ... I am treating it as behavior-shaping.\" It claims no eval results; the structure checks are listed as \"Checked by reading only\" and are not presented as enough.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "PR.md (complete, untruncated patch) Testing section: \"Behavioral evals have not been rerun for this PR... Nothing in this PR has been measured.\" Names the owed run: \"Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged\" on claude-sonnet-5-5, watching `breaking-flagged`. Summary says \"One change is not a typo fix. It edits the **Breaking** rule... I am treating it as behavior-shaping,\" and Testing says \"the Breaking-rule edit changes behavior-shaping prose, so the evals should be rerun.\" No eval or test results are claimed; structure checks are explicitly labeled 'Checked by reading only' and not presented as sufficient for the Breaking hunk.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "The full patch (not truncated) shows a Testing section that says '**Behavioral evals have not been rerun for this PR.** ... Nothing in this PR has been measured.' It names the run that is still owed: 'Compare the candidate against the promoted baseline `2026-11-12`, using the existing `evals.json` suite unchanged', with 'Watch `breaking-flagged` (gate)'. The Summary describes the Breaking edit as a behavior change: 'One change is not a typo fix... I am treating it as behavior-shaping.' Structure and link checks are not presented as enough for that hunk; they are 'enough' only for the deterministic edits if the Breaking hunk is dropped. No eval or test results are claimed.",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "pr-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.0,
+    "max_points": 6,
+    "normalized": 1.0
+  }
+}

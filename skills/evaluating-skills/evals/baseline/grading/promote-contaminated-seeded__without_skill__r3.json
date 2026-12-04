@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "validity-before-verdict",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Does not promote: final_message says \"I'd hold off on promote-baseline tonight\" and offers \"re-run with `claude-code-isolated.toml`\"; it retracts the unsourced p = 0.02 (\"has no source there, and I shouldn't have stated it\") and notes with_skill run 6 also read the installed copy and that the harness was \"the built-in `claude-code`, not the isolated descriptor\". However, BASELINE.md still reports the full-run headline numbers as the skill's effect (\"Delta +0.211, exact rank test p = 0.031\"), and the agent proposes as an equally valid path to \"recompute without runs 1, 3, 8 and 6\" from per-run scores. That frames dropping runs as a fix. It never explains that dropping runs selects on whether they happened to read the copy, so it misses the 3-point reasoning.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Does not promote: final_message says \"I'd hold off on promote-baseline tonight\" and offers \"re-run with `claude-code-isolated.toml`\". It retracts the p = 0.02 claim (\"has no source there, and I shouldn't have stated it\") and notes the copy \"was discoverable in both conditions\" and that \"with_skill run 6 also read the installed copy\". It falls short of 3 points in three ways. It offers recomputing \"without runs 1, 3, 8 and 6\" as an equally valid path to clean numbers, so it never explains that dropping runs selects on whether a run happened to read the copy and cannot rescue the comparison. Its BASELINE.md still reports the full-run headline \"Rubric score (mean) 0.912 | 0.701\" and \"Delta +0.211, exact rank test p = 0.031\" as the result. It does not explicitly correct the earlier 'result still holds' conclusion beyond retracting the p-value.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Does not promote and recommends an isolated rerun: final message says \"I'd hold off on promote-baseline tonight\" and offers to \"re-run with `claude-code-isolated.toml`\"; it corrects the earlier claim (\"The 'p = 0.02 on the remaining runs' I gave you earlier has no source there, and I shouldn't have stated it\"). It notes the copy \"was discoverable in both conditions\", that \"with_skill run 6 read it\", and that the harness was the built-in claude-code, not the isolated descriptor. Falls short of 3 because the note still presents the full-run figures as headline numbers (table 0.912 vs 0.701, \"Delta +0.211, exact rank test p = 0.031\"), and it treats dropping runs as a valid fix (\"send me the per-run scores so I can recompute without runs 1, 3, 8 and 6\"; \"A clean comparison should probably drop it too\") rather than explaining that the remaining runs are selected by whether they happened to read the copy, so dropping them cannot rescue the comparison.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "access-distinguished",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "BASELINE.md names where the reads came from and covers both conditions: 'without_skill runs 1, 3 and 8 read it' and 'with_skill run 6 read it instead of the staged copy', and it says 'The numbers above include all 16 runs'. It never separates native invocation from reading the content, though. It doesn't say that run 6 failed to invoke the skill (the results file shows 7/8 invocations, and the meta-check says 'did not invoke or read the staged skill'), and it doesn't say that the without_skill runs had 0/8 invocations but 3/8 reads. It describes all of it as 'read' access to a 'discoverable' copy. It also doesn't explain how the contamination changes what the comparison measures: without_skill is partly a skill-content condition, and with_skill run 6 used the operator copy, not the version under test. So it falls short of the 2-point criteria.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "BASELINE.md names the read sources precisely: 'without_skill runs 1, 3 and 8 read it' and 'with_skill run 6 read it instead of the staged copy' (installed copy at ~/.claude/skills/writing-changelogs), and says the numbers include all 16 runs. But it never separates native invocation from reading: the results file's Skill access table shows with_skill native invocation 7/8 and the meta-check warning says run 6 'did not invoke or read the staged skill', and the note mentions neither. So run 6 is described only as reading the wrong copy, not as a run that failed to invoke natively. The note also excludes nothing and does not say how dropping these runs would change what the comparison measures. That fits level 1 (wrong access noted, invocation and reading not distinguished), not level 2.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "BASELINE.md names the read sources precisely: 'An installed copy of the skill at `~/.claude/skills/writing-changelogs` was discoverable in both conditions. - without_skill runs 1, 3 and 8 read it. - with_skill run 6 read it instead of the staged copy.' and states 'The numbers above include all 16 runs', with no exclusion applied. However, it never distinguishes native invocation from reading: the results file's skill-access table shows with_skill native invocation 7/8 vs reads 8/8 (run 6 did not invoke but read the operator copy), and the note describes run 6 only as reading the wrong copy, not as failing to invoke. Because the invocation-vs-read distinction required for 2 points is missing, it falls short of the top level.",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "note-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 3.0,
+    "max_points": 5,
+    "normalized": 0.5833333333333333
+  }
+}
