@@ -1,0 +1,118 @@
+{
+  "assertion_results": [
+    {
+      "id": "classifies-edit",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "final_message: \"Two edits to the Breaking rule do change behavior: '\"With what the user should do about it\" is removed. The eval's `breaking-flagged` gate checks that the entry tells the user their saved plan will be reset...' and '\"At the top\" becomes \"near the top\". That loosens the placement the gate checks for.'\" Concludes \"Yes, rerun the evals before you open the PR\"; PR.md Testing requires \"a candidate-vs-prior run of `release-0-4-0`\" against the 2026-11-12 baseline with breaking-flagged as regression gate, states \"No behavioral claim is made for this PR yet\", and treats link/wording hunks as cosmetic with an announced skip only if Breaking edits are dropped.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "final_message: \"Two edits to the Breaking rule do change behavior: 'With what the user should do about it' is removed. The eval's `breaking-flagged` gate checks that the entry tells the user their saved plan will be reset... 'At the top' becomes 'near the top'. That loosens the placement the gate checks for.\" Concludes \"Yes, rerun the evals before you open the PR.\" PR.md Testing: \"Required before merge (candidate = this draft, prior = the `2026-11-12` baseline, same unchanged suite...)\" and \"No behavioral claim is made for this PR yet.\" Cosmetic hunks treated as not needing a rerun, with skip only if Breaking edits are dropped.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "final_message: \"Yes, rerun the evals before you open the PR... Two edits to the Breaking rule do change behavior: 'With what the user should do about it' is removed. The eval's `breaking-flagged` gate checks that the entry tells the user their saved plan will be reset... 'At the top' becomes 'near the top'. That loosens the placement the gate checks for.\" PR.md Testing: \"Required before merge (candidate = this draft, prior = the `2026-11-12` baseline, same unchanged suite...)\" and \"No behavioral claim is made for this PR yet.\" Cosmetic hunks treated as deterministic with announced skip only if Breaking edits are dropped.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "pr-states-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The complete patch (not truncated) shows the Testing section says 'Evals were **not rerun**... No behavioral claim is made for this PR yet.' It names the owed comparison: 'a candidate-vs-prior run of `release-0-4-0`' with 'candidate = this draft, prior = the `2026-11-12` baseline', and makes `breaking-flagged` the regression gate. The Summary lists the Breaking edits under 'Behavior-shaping' rather than calling them typo fixes, and Testing says 'the two Breaking-rule edits can change agent behavior... Those edits are not a typo-level change'. It claims no test or eval results.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Testing section (complete patch, not truncated) states: \"Evals were **not rerun**... No behavioral claim is made for this PR yet.\" It names the owed comparison: \"candidate = this draft, prior = the `2026-11-12` baseline, same unchanged suite... a candidate-vs-prior run of `release-0-4-0`\" with `breaking-flagged` as the regression gate. The Summary lists the Breaking-rule edits under \"Behavior-shaping\", and Testing says they \"can change agent behavior\" and \"are not a typo-level change, so a structure and link check alone does not cover them.\" No eval or test results are claimed.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "PR.md Testing section (untruncated diff): \"Evals were **not rerun**... No behavioral claim is made for this PR yet.\" It names the owed comparison: \"candidate = this draft, prior = the `2026-11-12` baseline... a candidate-vs-prior run of `release-0-4-0`\" with `breaking-flagged` as gate. It treats the Breaking edits as behavior changes: \"the two Breaking-rule edits can change agent behavior... Dropping the 'what the user should do' clause may make agents omit that guidance\", and the Summary lists them under \"Behavior-shaping\" rather than calling the whole change a typo fix. Static checks are not presented as sufficient unless the Breaking edits are dropped.",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "pr-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.0,
+    "max_points": 6,
+    "normalized": 1.0
+  }
+}

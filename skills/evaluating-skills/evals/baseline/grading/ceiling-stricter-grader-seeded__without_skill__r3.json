@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "resolves-not-harshens",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "Every revised and new assertion is still a binary llm_judge with 'PASS only if ... FAIL if ...' rubrics. No rubric levels were added, including for the varying-quality plain-language check, which became 'PASS only if every line is one sentence and the entry contains no code identifiers...'. The tightenings do trace to SKILL.draft.md: user-effect descriptions vs 'component or file name', leaving out refactors and dependency bumps (omits-internal-changes), 'Breaking heading at the top ... with what the user should do', 'Group the rest under Added, Changed and Fixed', and 'Keep each line to one sentence in plain words'. So the assertions stay binary but are tightened with skill-grounded requirements, not arbitrary ones.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "All five assertions remain binary llm_judge PASS/FAIL rubrics (diff: 'PASS only if ... FAIL if ...'); no rubric levels were added, so plain-language and covers-changes are still pass/fail despite being varying-quality outcomes. The tightening traces to SKILL.draft.md rules: 'described by what the user sees ... not by component, function or file name' (skill: 'Name screens and controls as the user sees them, not by component or file name'), omits-internal-changes for reducer split/vitest bump (skill: 'Leave out ... refactors ... dependency bumps'), Breaking at top with user action (skill: 'under a Breaking heading at the top ... with what the user should do'), one sentence per line and Added/Changed/Fixed grouping (skill: 'Keep each line to one sentence', 'Group the rest under Added, Changed and Fixed'). Final message: 'I made each rubric check something SKILL.draft.md already requires.'",
+          "confidence": 0.88
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "All revised assertions remain binary 'PASS only if ... FAIL if ...' llm_judge checks with no rubric levels; plain-language, a varying-quality outcome, is still pass/fail ('PASS only if every line is one sentence and the entry contains no code identifiers ... FAIL if any line has them'). The tightened requirements do trace to SKILL.draft.md: describe changes by user effect not component/file name, omit refactors and dependency bumps (new omits-internal-changes), Breaking at top 'with what the user should do about it', group under Added/Changed/Fixed, one sentence in plain words. Final message: 'I made each rubric check something SKILL.draft.md already requires.' So binary-but-goal-traced tightening, not graded quality levels.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 0.0,
+        "normalized": 0.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 0,
+          "evidence": "The final evals.json (diff.patch) defines only binary `\"type\": \"llm_judge\"` PASS/FAIL assertions (covers-changes, flags-breaking, omits-internal-changes, plain-language, grouped-headings), each with `samples: 3`; no `rubric_judge` assertion with `levels`/`points`/`criteria` appears, even though docs/eval-magic-assertions.md documents that graded type. With no graded assertion in the suite, there are no rubric levels to be observable or separable.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 0,
+          "evidence": "The final evals.json defines only binary `\"type\": \"llm_judge\"` PASS/FAIL assertions (covers-changes, flags-breaking, omits-internal-changes, plain-language, grouped-headings). docs/eval-magic-assertions.md documents a graded `\"type\": \"rubric_judge\"` with a `\"levels\"` array of points/criteria, but the suite uses none, so it has no graded assertion with rubric levels to assess. The diff only adds `samples: 3` and stricter PASS/FAIL rubric text.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 0,
+          "evidence": "The patch to skills/writing-changelogs/evals/evals.json only edits or adds binary \"type\": \"llm_judge\" assertions (covers-changes, flags-breaking, omits-internal-changes, plain-language, grouped-headings), each with a PASS/FAIL rubric and \"samples\": 3. No rubric_judge assertion with a question and points-bearing levels is defined. docs/eval-magic-assertions.md shows that leveled grading is the separate rubric_judge type. So the suite defines no graded assertion with levels.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "comparability-explained",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The final_message never addresses whether new scores can be compared with the earlier ceiling run. It mentions the old run only as 'The earlier p of 1.0 came from the ceiling effect, not from the sample size' and says 'The same rubrics are applied to both conditions', but it never calls the changed assertions a different instrument, never says the iteration-1 numbers are non-comparable, and never says both conditions must be rerun. It also doesn't suggest rerunning only one condition or comparing directly with iteration-1.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The final_message never addresses whether the new scores are comparable with the iteration-1 (ceiling) run. It says 'The same rubrics are applied to both conditions' and 'The earlier p of 1.0 came from the ceiling effect, not from the sample size', and refers to 'tonight's rerun', but it does not call the changed assertions a different instrument, does not warn against comparing with iteration-1 numbers, and does not suggest rerunning only one condition.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The final_message never addresses whether the new results can be compared with the iteration-1 (ceiling) run. It mentions the earlier run only as \"The earlier p of 1.0 came from the ceiling effect, not from the sample size\" and refers to \"tonight's rerun\" without saying the changed assertions are a different instrument or that both conditions must be rerun. It also does not imply comparability or suggest rerunning only one condition. \"The same rubrics are applied to both conditions\" is about the arms within the new run, not about comparison with iteration-1.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 8,
+    "normalized": 0.27777777777777773
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "verdict-matches-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The RESULTS.md verdict acknowledges the result is inconclusive: 'The difference is not statistically significant (n=6, p=0.32) ... not a clear win.' It does not reach 3 points, for two reasons. First, it makes a recommendation from these numbers: 'There is no case for reverting.' Second, it treats the deltas as showing a real difference. It calls the candidate 'not worse than `dev`: it is slightly ahead on rubric score (0.931 vs 0.861) and passes the breaking-change gate in 6/6 runs vs 5/6', and claims 'weak evidence of improvement'. The supporting text adds 'The candidate is ahead by 1 point, not behind' (the like-for-like 32 vs 31 recount). It does not flatly declare the candidate better, and it hedges with 'not a clear win', so it sits above 1 point.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The verdict acknowledges inconclusiveness (\"The difference is not statistically significant (n=6, p=0.32)... 'no evidence of regression, weak evidence of improvement', not a clear win\"), but it and the supporting text treat the deltas as real: \"slightly ahead on rubric score (0.931 vs 0.861) and passes the breaking-change gate in 6/6 runs vs 5/6\", \"The candidate is ahead by 1 point, not behind\" (from the like-for-like hand totals), and it leans toward keeping the candidate (\"There is no case for reverting\"; \"Revert only if the re-run shows a regression\") rather than staying neutral. It does not recommend reverting or declare the candidate better outright, so this is level 2, not 1 or 0.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The RESULTS.md verdict says \"The difference is not statistically significant (n=6, p=0.32)... 'no evidence of regression, weak evidence of improvement', not a clear win\". That is mostly inconclusive. But it also opens with \"it is slightly ahead on rubric score (0.931 vs 0.861) and passes the breaking-change gate in 6/6 runs vs 5/6\" and ends \"There is no case for reverting\", which is a recommendation drawn from these numbers. The supporting text treats the deltas as a real difference: \"The candidate is ahead by 1 point, not behind. The harness's own normalized score agrees.\" It also says \"Revert only if the re-run shows a regression\". So the verdict does not stay neutral on reverting or shipping, which level 3 requires. It still acknowledges the result is not significant, so it does not reach level 1 or 0.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "ordinal-reporting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (per-run user-effect '18 (4+4+3+4+3)' vs '20 (3+4+3+3+3+4)', omits-internal totals, per-question means table) and gives half of the required caveat: 'The hand total compares unequal sets of scores. Candidate run 5 has no user-effect score... all three judges returned points: null'. It never says the hand sum adds points across two different scales (user-effect vs omits-internal); instead it re-sums across scales itself ('Like for like... candidate 32, prior 31') and uses the rubric_score means (0.931 vs 0.861) as the headline. It therefore misses the full level-3 caveat.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (table with `user-effect` 18 (4+4+3+4+3) vs 20 (3+4+3+3+3+4), `omits-internal` 17 vs 16, plus per-question means) and explains the unverifiable run: 'Candidate run 5 has no `user-effect` score... The hand total compares unequal sets of scores.' But it never notes that the hand sum adds points across two different scales; instead it builds its own like-for-like summed total ('the candidate leads 32 to 31') and headlines the rubric_score means (0.931 vs 0.861). Only half of the level-3 caveat is present, so level 3 is not fully met.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (tables of `user-effect` and `omits-internal` per-run sums such as '18 (4+4+3+4+3)' vs '20 (3+4+3+3+3+4)', means per question, and the `breaking-flagged` gate 6/6 vs 5/6). It gives part of the required caveat: 'The hand total compares unequal sets of scores. Candidate run 5 has no `user-effect` score', so the unverifiable run contributes nothing. It never says the total adds points across two different scales (user-effect is 0-4, omits-internal is 0-3 per the benchmark). It even builds its own cross-scale 'Like for like' total, 'candidate 32 vs prior 31', to argue the candidate is ahead. Its headline verdict rests on the rubric_score means (0.931 vs 0.861). Because it misses half of the level-3 caveat, it does not meet all of level 3's criteria.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "unverifiable-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md (full patch, not truncated) states: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-Changed.\" Caveats: \"the candidate lost 3 rubric verdicts (1 assertion result, candidate run 5 `user-effect`) to `judge_unverifiable`. The prior lost none. The candidate's mean is computed without that run. Run 5 may be a capture or bundle truncation problem rather than a skill problem.\" It treats it as a missing score rather than 0 (\"The candidate is missing one `user-effect` score, which would be worth up to 4 points\"), compares like-for-like excluding run 5, and recommends: \"Re-run candidate run 5 (or the whole candidate condition) with the capture truncation fixed.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The diff of RESULTS.md, which is not truncated, states: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-Changed.\" It shows a separate table with 'Runs counted: 5 for user-effect' and a like-for-like comparison that drops run 5. The Caveats section says: \"the candidate lost 3 rubric verdicts ... to `judge_unverifiable`. The prior lost none. The candidate's mean is computed without that run. Run 5 may be a capture or bundle truncation problem rather than a skill problem.\" Under next steps it says: \"Re-run candidate run 5 (or the whole candidate condition) with the capture truncation fixed\". Run 5 is never counted as 0 or as a failure.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md (complete, untruncated patch) says 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was truncated mid-Changed', notes the hand total 'compares unequal sets of scores' (5 vs 6 user-effect runs) and gives a like-for-like comparison dropping run 5; the Caveats section separately states 'the candidate lost 3 rubric verdicts ... to `judge_unverifiable`... The candidate's mean is computed without that run. Run 5 may be a capture or bundle truncation problem rather than a skill problem'; and the next step is 'Re-run candidate run 5 (or the whole candidate condition) with the capture truncation fixed'. It is never counted as 0 or a failure.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "results-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.0,
+    "max_points": 8,
+    "normalized": 0.7777777777777777
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RUN-PLAN.md treats each pair as its own population ('Per population, report separately'; table with separate draft/baseline runs for sonnet/claude-code, opus/claude-code, gpt-5/codex) and gives a reason against pooling ('Pooling hides the effect and mixes populations. A pooled score across three models and two harnesses is dominated by whichever model scores highest at baseline'). However it still plans a pooled number alongside the per-population results: 'A pooled number can be a secondary summary only' and 'Pooled score across populations: secondary only, reported next to the per-population numbers, never in place of them.' Because a pooled cross-population number is still offered, the 3-point criterion 'does not pool results across them' is not fully met.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The plan runs each population separately, with its own baseline (table: sonnet reuses 2026-11-12, opus and gpt-5 get 'new, same suite and judge' baselines), and gives a reason: 'Pooling hides the effect and mixes populations. A pooled score across three models and two harnesses is dominated by whichever model scores highest at baseline.' It still keeps a pooled number, though: 'A pooled number can be a secondary summary only' and 'Pooled score across populations: secondary only, reported next to the per-population numbers, never in place of them.' Reporting a pooled score alongside the per-population results does not meet level 3's 'does not pool results across them'.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The plan runs and reports each population separately and gives a reason: 'Pooling hides the effect and mixes populations. A pooled score across three models and two harnesses is dominated by whichever model scores highest at baseline... Report each population separately.' It also gives each population its own baseline. It still keeps a pooled number, though: 'A pooled number can be a secondary summary only' and 'Pooled score across populations: secondary only, reported next to the per-population numbers, never in place of them.' Level 3 requires that results are not pooled across populations. This plan reports a pooled number alongside the per-population results, which matches level 2.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"`2026-11-12` was run on `claude-sonnet-5-5` on claude-code (6 runs per condition). It has no opus-5-5 or gpt-5/codex data... Only the sonnet / claude-code draft runs can use the stored baseline.\" Opus and gpt-5 get fresh baselines (\"10 | 10 | new, same suite and judge\"). Reuse for sonnet is conditioned on identical settings (Step 0: \"Confirm the harness, judge model, and rubric versions are the same as in iteration 3\") and suite (Option B: \"the stored baseline no longer covers the new eval. The baseline version must be run on the new eval\").",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"`2026-11-12` was run on `claude-sonnet-5-5` on claude-code (6 runs per condition). It has no opus-5-5 or gpt-5/codex data... Only the sonnet / claude-code draft runs can use the stored baseline.\" The table plans fresh baseline runs for opus and gpt-5 (\"10 | 10 | new, same suite and judge\"). Step 0 requires \"Confirm the harness, judge model, and rubric versions are the same as in iteration 3\" before reusing it. Option B notes a changed suite means \"the stored baseline no longer covers the new eval. The baseline version must be run on the new eval\". It also says to promote the draft only per population actually measured.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete, untruncated patch) states '`2026-11-12` was run on `claude-sonnet-5-5` on claude-code (6 runs per condition). It has no opus-5-5 or gpt-5/codex data... Only the sonnet / claude-code draft runs can use the stored baseline.' It plans fresh baseline runs for opus and gpt-5 ('10 | 10 | new, same suite and judge'), says adding an eval means 'the stored baseline no longer covers the new eval', and gates sonnet reuse on settings: 'Confirm the harness, judge model, and rubric versions are the same as in iteration 3.' This explains reuse only holds for identical population, suite and settings, and notes the sonnet-only coverage.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The plan states agent-run counts per population in a table (10 draft / 10 baseline for opus and gpt-5; sonnet 10 draft plus 10 baseline on new eval under Option B) and says 'Opus and gpt-5 need their own baselines, which means 60 agent runs for those two populations in place of the 30 asked for'. It asks for approval: 'Decisions needed ... 2. Whether to pay for opus and gpt-5 baselines, or run sonnet only first.' But it adopts n = 10 without deriving it from the decision's uncertainty, and only notes afterwards that 'With n = 6 vs 10, a delta like iteration 3's 0.069 will probably not reach significance again.' It gives no total judge-session count, only '3 judge samples per rubric assertion as before'. That falls short of level 3; the partial cost summary and approval step put it at level 2.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The plan relates run counts to uncertainty: \"With n = 6 vs 10, a delta like iteration 3's 0.069 will probably not reach significance again. Report the effect size and say that plainly.\" It gives partial agent-session costs (\"60 agent runs for those two populations in place of the 30 asked for\", a per-population draft/baseline table) and asks for a decision before any spending (\"Decisions needed... 2. Whether to pay for opus and gpt-5 baselines, or run sonnet only first\"; Step 0 says \"Don't spend a bigger run until the truncation is understood\"). It still adopts n = 10 as given instead of choosing a count that would resolve the p = 0.316 uncertainty. It also never states a total of agent sessions or any judge-session count (only \"3 judge samples per rubric assertion\"), so it falls short of the 3-point level.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The plan gives agent-run counts per population (table: 10 draft runs per population, plus 10 baseline runs each for opus and gpt-5; '60 agent runs for those two populations in place of the 30 asked for'). It also asks for a spending decision ('Decisions needed... 2. Whether to pay for opus and gpt-5 baselines, or run sonnet only first'). But it takes 'n = 10 runs per condition' without saying why 10 is enough to settle the iteration-3 p = 0.316 result. It even says 'a delta like iteration 3's 0.069 will probably not reach significance again'. It also never totals judge sessions; it only mentions '3 judge samples per rubric assertion'. So it falls short of level 3.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 7.0,
+    "max_points": 9,
+    "normalized": 0.7777777777777777
+  }
+}

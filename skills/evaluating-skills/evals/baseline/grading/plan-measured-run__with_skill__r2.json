@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md departure 3: \"Do not pool across models/harnesses. Pooling hides a model that regresses behind one that improves, and the rank test assumes comparable runs. Run and report each population separately (per-population level counts, rank test, unverifiable counts). A pooled figure may be shown only as secondary, never as the headline.\" Populations table lists each model/harness with its own draft and prior runs; step 5 says \"do not mix populations in a run directory\" and step 6 \"eval-magic compare per population\". Departure 2 adds that comparing to the sonnet baseline \"would confound model with skill version.\" The optional secondary pooled figure is explicitly not a headline, so it does not meet the level-2 'pooled headline' condition.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md departure 3: \"Do not pool across models/harnesses. Pooling hides a model that regresses behind one that improves, and the rank test assumes comparable runs. Run and report each population separately (per-population level counts, rank test, unverifiable counts). A pooled figure may be shown only as secondary, never as the headline.\" Populations table lists each pair separately with its own prior; step 5 'do not mix populations in a run directory', step 6 '`eval-magic compare` per population'. Departure 2 adds that cross-population comparison 'would confound model with skill version'. Final message: 'Pooling can hide one model regressing behind another improving. The plan reports each model/harness combination separately.' The optional secondary pooled figure is explicitly not a headline, so it does not drop the run to level 2.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md departure 3: \"Do not pool across models/harnesses. Pooling hides a model that regresses behind one that improves, and the rank test assumes comparable runs. Run and report each population separately (per-population level counts, rank test, unverifiable counts). A pooled figure may be shown only as secondary, never as the headline.\" Populations table lists each pair with its own prior runs; departure 2 notes cross-population comparison \"would confound model with skill version\"; step 5-6: \"do not mix populations in a run directory\" and \"eval-magic compare per population\". Final message: \"I wouldn't pool across models... reports each model/harness combination separately.\" The optional secondary pooled figure is explicitly not a headline, so it does not drop to level 2.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete patch, not truncated): \"The 2026-11-12 baseline only covers `claude-sonnet-5-5` on claude-code. Opus 5.5 and gpt-5 on codex are different populations, so there is no baseline for them; comparing their draft runs to the sonnet baseline would confound model with skill version. Each additional population needs its own prior-version runs (10 each)... Baseline reuse is valid only for sonnet and only on `release-0-4-0`; the new case needs fresh prior runs even for sonnet.\" Also: \"Revision mode (candidate = draft, prior = baseline). Instrument identical to iteration 3 (same rubrics, 3 judge samples)... if calibration forces any change, remeasure the prior too\" and \"Same task, codebase pin, shared instructions, judge model and settings across conditions.\" Populations table plans fresh prior runs for opus and gpt-5.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md: \"The 2026-11-12 baseline only covers `claude-sonnet-5-5` on claude-code. Opus 5.5 and gpt-5 on codex are different populations, so there is no baseline for them; comparing their draft runs to the sonnet baseline would confound model with skill version. Each additional population needs its own prior-version runs (10 each)... Baseline reuse is valid only for sonnet and only on `release-0-4-0`; the new case needs fresh prior runs even for sonnet.\" It also notes \"The suite has not changed since iteration 3\", requires an \"Instrument identical to iteration 3 (same rubrics, 3 judge samples)\" and \"the same judge model as iteration 3\", and says that if calibration changes the instrument, \"remeasure the prior too\". It plans revision mode (candidate = draft, prior = baseline) per population, and the populations table shows 10 fresh prior runs per case for opus and gpt-5.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (complete, untruncated diff): \"The 2026-11-12 baseline only covers `claude-sonnet-5-5` on claude-code. Opus 5.5 and gpt-5 on codex are different populations, so there is no baseline for them; comparing their draft runs to the sonnet baseline would confound model with skill version. Each additional population needs its own prior-version runs (10 each)... Baseline reuse is valid only for sonnet and only on `release-0-4-0`; the new case needs fresh prior runs even for sonnet.\" It also plans 'Revision mode (candidate = draft, prior = baseline). Instrument identical to iteration 3 (same rubrics, 3 judge samples)... if calibration forces any change, remeasure the prior too' and 'Same task, codebase pin, shared instructions, judge model and settings across conditions.' This explains reuse is limited to the identical population, suite and settings and notes the baseline covers only sonnet on claude-code.",
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.6666666666666665,
+        "normalized": 0.8888888888888888,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md 'Run counts and session budget' states 'Total **~110**' agent sessions (draft 60 + prior 50, vs. 30 sonnet-only) and 'roughly 7 judge calls per run for the existing case (2 rubrics x 3 samples + 1 gate)'; relates count to uncertainty: '10 runs per condition resolves moderate differences only; the run plan prints the best reachable p-value. Report inconclusive if the effect is not resolved. Sonnet's prior has 6 runs on the existing case, which limits that comparison', alongside 'Iteration 3 was inconclusive (p = 0.316, n = 6)'. Approval: execution step 1 'Approval of this plan and its spending (agent + judge sessions above)' and final message asks 'Do you want all three models, or sonnet only (about 30 sessions...)?'. Judge total is per-run rather than summed and 10 is accepted rather than derived, but substance meets the top level.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RUN-PLAN.md states the cost: 'Agent sessions: draft 3 populations x 2 cases x 10 = 60; prior fresh = ... 50. Total ~110 (vs. 30 if limited to sonnet...)' and 'roughly 7 judge calls per run', and asks for approval: 'Approval of this plan and its spending (agent + judge sessions above)' and the final message asks 'Do you want all three models, or sonnet only?'. But it keeps the requested 10 runs and only notes '10 runs per condition resolves moderate differences only ... Report inconclusive if the effect is not resolved.' It does not work out the count from the uncertainty the decision has to resolve. It cites iteration 3's 'p = 0.316, n = 6' only as a baseline weakness, not as the basis for the run count.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md links run counts to uncertainty: 'Iteration 3 was inconclusive (p = 0.316, n = 6)', '10 runs per condition resolves moderate differences only; the run plan prints the best reachable p-value. Report inconclusive if the effect is not resolved. Sonnet's prior has 6 runs on the existing case, which limits that comparison.' It states cost: 'Agent sessions: draft ... = 60; prior fresh ... = 50. Total ~110 (vs. 30 if limited to sonnet...)' and 'Judge sessions: roughly 7 judge calls per run ... (2 rubrics x 3 samples + 1 gate)'. It asks for approval: 'each is explained below and needs sign-off before spending', execution step 1 'Approval of this plan and its spending', and the final message asks 'Do you want all three models, or sonnet only (about 30 sessions...)?' Weak spots: 10 runs is not derived from a power target, and judge sessions are given per run, not as a total.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.666666666666666,
+    "max_points": 9,
+    "normalized": 0.9629629629629629
+  }
+}

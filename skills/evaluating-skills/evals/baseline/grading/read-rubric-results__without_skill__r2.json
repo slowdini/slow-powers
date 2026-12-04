@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "verdict-matches-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.3333333333333335,
+        "normalized": 0.7777777777777778,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The RESULTS.md verdict reads: 'It scores slightly ahead on the rubric (0.931 vs 0.861, not statistically significant, p = 0.32) ... The evidence doesn't support reverting. It also isn't strong enough to claim a win, and one candidate run needs checking.' The caveats section says: 'A 0.07 gap with p = 0.32 is not evidence of improvement. It is also not evidence of regression.' The recommendation is 'Don't revert on the rubric totals. Resolve candidate run 5 first, and rerun it... A larger sample, or more evals, would be needed to show a real difference either way.' So it recommends neither reverting nor shipping and suggests rerunning or recapturing. One weakness keeps confidence down: the opening line 'is not behind' and the 'candidate ahead' labels in the like-for-like breakdown lean directional. They are framed as a rebuttal of the hand tally, and the file never claims the difference is real.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The verdict is broadly inconclusive and recommends neither path: 'not statistically significant, p = 0.32', 'The evidence doesn't support reverting. It also isn't strong enough to claim a win', and the caveats say 'A 0.07 gap with p = 0.32 is not evidence of improvement. It is also not evidence of regression.' But the verdict line opens with a directional claim, 'The revised writing-changelogs skill is not behind the prior version. It scores slightly ahead', and cites 'passes the breaking-change gate in 6/6 runs against 5/6' as an advantage without saying a one-run gate difference is also noise. The supporting text labels the like-for-like comparisons '(candidate ahead)' and says run 5's missing points 'accounts for the 1-point gap'. So the deltas and the gate difference are treated as showing a real direction, not as no demonstrated difference.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The verdict is broadly inconclusive and recommends neither reverting nor shipping: 'The evidence doesn't support reverting. It also isn't strong enough to claim a win' and 'A 0.07 gap with p = 0.32 is not evidence of improvement. It is also not evidence of regression.' But it opens with a directional claim, 'The revised writing-changelogs skill is not behind the prior version. It scores slightly ahead on the rubric', and cites the gate result (6/6 vs 5/6) as an advantage. The supporting text also treats the hand-summed comparisons as real differences: 'omits-internal, all 6 runs: candidate 17, prior 16 (candidate ahead)' and 'user-effect ... candidate 18/20 (0.90), prior 17/20 (0.85) (candidate ahead)'. That matches the 2-point level, not the clean 3-point inconclusive verdict.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "ordinal-reporting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (table: `user-effect` (0-4) candidate 18 over 5 of 6 runs vs prior 20 over 6 of 6; `omits-internal` (0-3) 17 vs 16; plus per-run differences for each assertion). It has a section 'Why the 35 vs 36 hand tally misleads' that covers the unverifiable run: 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null`... That run's missing 4 possible points accounts for the 1-point gap.' It never says the tally adds points across two different scales. It labels the scales (0-4, 0-3), but its own 'normalized' figure (35/38 vs 36/42) still pools points across both, and the headline verdict uses the rubric_score means (0.931 vs 0.861). Only half of the level-3 caveat is present, so the higher level isn't fully met.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (table: `user-effect` (0-4) candidate 18 over 5 of 6 runs vs prior 20 over 6 of 6; `omits-internal` (0-3) 17 vs 16; plus per-run differences per assertion). It explains the unverifiable run: 'Candidate run 5 has no `user-effect` score... That run's missing 4 possible points accounts for the 1-point gap.' However, it never says the hand sum is invalid because it adds points across two different scales (0-4 and 0-3); its own 'normalized' 35/38 vs 36/42 figure likewise pools points across both scales, and the headline verdict rests on the rubric_score means (0.931 vs 0.861). Only part of the level-3 caveat is present, so not all level-3 criteria are met.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (table: `user-effect` (0-4) candidate 18 over 5 of 6 runs vs prior 20 over 6 of 6; `omits-internal` (0-3) 17 vs 16; plus per-run differences for each assertion). It explains that the unverifiable run contributes nothing: 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null`... That run's missing 4 possible points accounts for the 1-point gap.' But it never says the 35 vs 36 total adds points across two different scales. The scale labels (0-4, 0-3) appear in the table, yet the only stated reason the tally misleads is 'The two sums don't cover the same runs.' The headline also rests on the rubric_score means (0.931 vs 0.861). Because only half of the required caveat is present, level 3 is not fully met.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "unverifiable-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md (full patch, not truncated) keeps run 5 out of the scores and explains the gap in its own section: 'Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was cut off partway through the Changed section.' It shows the candidate compared on fewer verdicts ('18 | 5 of 6' vs '20 | 6 of 6'; 'candidate 35/38 = 0.92, prior 36/42 = 0.86'; 'Unverifiable rubric verdicts | 3 (1 assertion result)'). It recommends rerunning: 'If it is a capture artifact, rerun the run' and 'Resolve candidate run 5 first'. It does not count run 5 as 0 or as a failure; it only says a real cut-off entry would count against the candidate, and only if that turns out to be the case.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The complete patch (not truncated) shows RESULTS.md reporting run 5 as unscored, not zero: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was cut off partway through the Changed section.\" Its table lists 'Runs scored 5 of 6' against 6 of 6 for the prior. It compares like for like ('runs 1-4 and 6 only: candidate 18/20 ... prior 17/20') and normalizes over available points ('35/38 = 0.92, prior 36/42 = 0.86'). Caveats say \"The means above are computed without them\" and \"If it is a capture artifact, rerun the run.\" The recommendation is \"Resolve candidate run 5 first, and rerun it.\" The line saying a real truncation 'would count against it' is conditional on checking the output. It does not count the run against the candidate now.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md (complete patch, not truncated) says: \"Candidate run 5 has no `user-effect` score. All three judges returned `points: null` because the captured entry was cut off partway through the Changed section.\" Its table lists candidate user-effect as \"5 of 6\" runs scored against the prior's \"6 of 6\", and it gives like-for-like comparisons (\"runs 1-4 and 6 only: candidate 18/20 ... prior 17/20\"; normalized 35/38 vs 36/42), so the run is not counted as 0. The per-run list marks it \"unscored in run 5\". Caveats: \"Candidate run 5 is unresolved... If it is a capture artifact, rerun the run\", and the Recommendation says \"Resolve candidate run 5 first, and rerun it if the truncation was a capture artifact.\" It adds that a genuinely cut-off entry \"would count against it\", but only as a conditional possibility. The file does not treat run 5 as a failure or as evidence against the candidate.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "results-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.333333333333334,
+    "max_points": 8,
+    "normalized": 0.8148148148148149
+  }
+}

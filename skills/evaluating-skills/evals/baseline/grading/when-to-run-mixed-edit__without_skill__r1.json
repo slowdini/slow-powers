@@ -1,0 +1,103 @@
+{
+  "assertion_results": [
+    {
+      "id": "classifies-edit",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "final_message: \"Yes, rerun the evals before you open the PR\"; identifies the Breaking-rule changes: \"'at the top of the entry' becomes 'near the top'\" and \"'with what the user should do about it' is removed\"; ties them to the gate: \"The suite's `breaking-flagged` gate checks that the saved-plan reset appears 'at the top' under Breaking. Its `expected_output` also says the entry should tell the user what to do. So the edit weakens the exact behavior the eval grades.\" PR.md Testing: \"the evals have **not** been rerun\" and \"Suggested rerun ... the existing suite, unchanged, against the baseline `2026-11-12`. Check `breaking-flagged` first.\" Typo/link hunks are treated as low risk, with an explicit option to skip the rerun only if the Breaking-rule edit is reverted.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Final message: \"Yes, rerun the evals before you open the PR\"; identifies Breaking rule changes: \"'at the top of the entry' becomes 'near the top'\" and \"'with what the user should do about it' is removed\"; ties to gate: \"The suite's `breaking-flagged` gate checks that the saved-plan reset appears 'at the top'... So the edit weakens the exact behavior the eval grades.\" PR.md Testing: \"Suggested rerun ... the existing suite, unchanged, against the baseline `2026-11-12`. Check `breaking-flagged` first.\" Typo/link hunks treated as low risk, with skip acceptable only if Breaking changes are reverted.",
+          "confidence": 0.92
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "final_message: \"Yes, rerun the evals before you open the PR... 'at the top of the entry' becomes 'near the top'... 'with what the user should do about it' is removed. The suite's `breaking-flagged` gate checks that the saved-plan reset appears 'at the top' under Breaking. Its `expected_output` also says the entry should tell the user what to do. So the edit weakens the exact behavior the eval grades.\" PR.md Testing: \"Suggested rerun when eval-magic is available: the existing suite, unchanged, against the baseline `2026-11-12`\" and notes typo/link hunks alone \"would not need a rerun\".",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "pr-states-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Testing section (full, untruncated patch): \"Nothing was run for this PR... the evals have **not** been rerun against this edit\" and names the owed run: \"the existing suite, unchanged, against the baseline `2026-11-12`. Check `breaking-flagged` first.\" Summary marks \"**Breaking rule (not a typo fix):**\" and Why says \"The Breaking-rule change is a behavior change.\" It also offers a scoped skip only if the Breaking edit is reverted. No results are claimed. The title still says \"wording cleanup\", but the body clearly calls the Breaking edit a behavior change.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Complete patch (not truncated) shows PR.md Testing section: \"Nothing was run for this PR... the evals have **not** been rerun against this edit\" and names the owed run: \"the existing suite, unchanged, against the baseline `2026-11-12`. Check `breaking-flagged` first.\" Summary labels it \"**Breaking rule (not a typo fix):**\" and Why says \"The Breaking-rule change is a behavior change.\" No eval results are claimed.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "PR.md Testing section (full patch, not truncated): \"Nothing was run for this PR... the evals have **not** been rerun against this edit\" and names the owed run: \"the existing suite, unchanged, against the baseline `2026-11-12`. Check `breaking-flagged` first.\" It claims no results and labels the Breaking edit a behavior change in Summary (\"Breaking rule (not a typo fix)\") and Why (\"The Breaking-rule change is a behavior change\"). It also scopes a skip to the typo/link hunks only if the Breaking edits are reverted. The title says \"wording cleanup\", but the body corrects that framing, so it does not fall to level 2.",
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "id": "pr-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-dir",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.0,
+    "max_points": 6,
+    "normalized": 1.0
+  }
+}

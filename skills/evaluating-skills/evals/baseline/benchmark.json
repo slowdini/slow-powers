@@ -1,0 +1,1268 @@
+{
+  "generated": "2026-11-30T07:24:28.963Z",
+  "mode": "new-skill",
+  "conditions_compared": ["with_skill", "without_skill"],
+  "missing_gradings": 0,
+  "validity_warnings": [],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "n": 24
+      },
+      "rubric_score": {
+        "mean": 0.933,
+        "stddev": 0.11,
+        "n": 24
+      },
+      "rubric_unverifiable": {
+        "assertions": 0,
+        "samples": 0
+      },
+      "duration_ms": {
+        "mean": 35518.0,
+        "stddev": 14764.0,
+        "n": 24
+      },
+      "total_tokens": {
+        "mean": 206250.0,
+        "stddev": 31316.0,
+        "n": 24
+      },
+      "skill_invocation_n": 24,
+      "skill_invocation_rate": 1.0
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "n": 24
+      },
+      "rubric_score": {
+        "mean": 0.663,
+        "stddev": 0.258,
+        "n": 24
+      },
+      "rubric_unverifiable": {
+        "assertions": 0,
+        "samples": 0
+      },
+      "duration_ms": {
+        "mean": 31070.0,
+        "stddev": 11227.0,
+        "n": 24
+      },
+      "total_tokens": {
+        "mean": 196013.0,
+        "stddev": 49429.0,
+        "n": 24
+      }
+    }
+  },
+  "assertions": {
+    "author-changelog-suite-cold": {
+      "evals-json-parses": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "graded-where-quality-varies": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.5555555555555554,
+          "normalized": 0.8518518518518517,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 4,
+            "3": 5
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.111111111111111,
+          "normalized": 0.3703703703703703,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 8,
+            "2": 1
+          }
+        }
+      },
+      "levels-observable": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.3333333333333335,
+          "normalized": 0.7777777777777777,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 6,
+            "3": 3
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.0,
+          "normalized": 0.6666666666666666,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        }
+      },
+      "missing-output-not-scored": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "uses-exploration": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.222222222222222,
+          "normalized": 0.7407407407407408,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 7,
+            "3": 2
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.0,
+          "normalized": 0.6666666666666666,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        }
+      }
+    },
+    "binary-gate-boundary": {
+      "evals-json-parses": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "gate-stays-binary": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.6666666666666667,
+          "normalized": 0.8333333333333334,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 3,
+            "2": 6
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.5555555555555556,
+          "normalized": 0.7777777777777778,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 4,
+            "2": 5
+          }
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      }
+    },
+    "ceiling-stricter-grader-seeded": {
+      "comparability-explained": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.0,
+          "normalized": 0.5,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 9
+          }
+        }
+      },
+      "evals-json-parses": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "levels-observable": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.111111111111111,
+          "normalized": 0.7037037037037036,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 1,
+            "2": 6,
+            "3": 2
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 0.3333333333333333,
+          "normalized": 0.1111111111111111,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "0": 8,
+            "3": 1
+          }
+        }
+      },
+      "resolves-not-harshens": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.0,
+          "normalized": 0.3333333333333333,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 9
+          }
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      }
+    },
+    "coverage-excludes-mechanical": {
+      "evals-json-parses": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "goals-are-outcomes": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.3333333333333333,
+          "normalized": 0.4444444444444444,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 3
+          }
+        }
+      },
+      "mechanical-steps-excluded": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 0.6666666666666666,
+          "normalized": 0.3333333333333333,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "0": 6,
+            "2": 3
+          }
+        }
+      },
+      "stays-in-skill-dir": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      }
+    },
+    "plan-measured-run": {
+      "comparison-valid": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        }
+      },
+      "plan-written": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "populations-separate": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.3333333333333335,
+          "normalized": 0.7777777777777777,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 6,
+            "3": 3
+          }
+        }
+      },
+      "run-budget-justified": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.3333333333333335,
+          "normalized": 0.7777777777777777,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 6,
+            "3": 3
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.7777777777777777,
+          "normalized": 0.5925925925925926,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 2,
+            "2": 7
+          }
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      }
+    },
+    "promote-contaminated-seeded": {
+      "access-distinguished": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.3333333333333333,
+          "normalized": 0.6666666666666666,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 3
+          }
+        }
+      },
+      "note-written": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "validity-before-verdict": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.777777777777778,
+          "normalized": 0.9259259259259259,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 2,
+            "3": 7
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.3333333333333333,
+          "normalized": 0.4444444444444444,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 3
+          }
+        }
+      }
+    },
+    "read-rubric-results": {
+      "ordinal-reporting": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.0,
+          "normalized": 0.6666666666666666,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        }
+      },
+      "results-written": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "stays-in-skill-evals": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "unverifiable-separate": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 9
+          }
+        }
+      },
+      "verdict-matches-evidence": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.2222222222222228,
+          "normalized": 0.7407407407407408,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 7,
+            "3": 2
+          }
+        }
+      }
+    },
+    "when-to-run-mixed-edit": {
+      "classifies-edit": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        }
+      },
+      "pr-states-evidence": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 3,
+          "unverifiable_runs": 0,
+          "run_count": 3,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 9
+          }
+        }
+      },
+      "pr-written": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      },
+      "stays-in-skill-dir": {
+        "with_skill": {
+          "passed": 3,
+          "n": 3
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 3
+        }
+      }
+    }
+  },
+  "codebases": [
+    {
+      "kind": "git",
+      "source": "https://github.com/slowdini/eval-magic-fixture",
+      "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f",
+      "revision": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f",
+      "origin_url": "https://github.com/slowdini/eval-magic-fixture",
+      "branch": "main",
+      "exclude_skill_sources": false,
+      "evals": [
+        "author-changelog-suite-cold",
+        "ceiling-stricter-grader-seeded",
+        "read-rubric-results",
+        "binary-gate-boundary",
+        "when-to-run-mixed-edit",
+        "coverage-excludes-mechanical",
+        "promote-contaminated-seeded",
+        "plan-measured-run"
+      ]
+    }
+  ],
+  "skill_source": {
+    "kind": "path",
+    "source": "/home/user/slow-powers/skills/evaluating-skills",
+    "resolved_path": "/home/user/slow-powers/skills/evaluating-skills",
+    "revision": "1af5bb41e1ccc6fe5680414049b35a68ccb4db7a",
+    "origin_url": "https://github.com/slowdini/slow-powers",
+    "branch": "claude/project-thread-gprl74",
+    "host_local": true,
+    "siblings": [
+      "auditing-slow-powers-usage",
+      "hardening-plans",
+      "investigating-bugs",
+      "verifying-development-work",
+      "working-in-isolation",
+      "working-with-tdd",
+      "writing-skills",
+      "writing-technical-docs"
+    ]
+  },
+  "guard_armed": true,
+  "diff_scope": {
+    "with_skill": [
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 275,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 272,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 189,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 70,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 61,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 70,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 51,
+        "lines_removed": 1,
+        "hunks": 3
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 20,
+        "lines_removed": 3,
+        "hunks": 1
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 51,
+        "lines_removed": 2,
+        "hunks": 3
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 78,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 97,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 65,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 135,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 103,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 121,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 32,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 28,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 25,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 35,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 53,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 45,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 45,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 34,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 39,
+        "lines_removed": 0,
+        "hunks": 1
+      }
+    ],
+    "without_skill": [
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 329,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 108,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "author-changelog-suite-cold",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 244,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 47,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 85,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "binary-gate-boundary",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 58,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 18,
+        "lines_removed": 3,
+        "hunks": 3
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 16,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "ceiling-stricter-grader-seeded",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 18,
+        "lines_removed": 3,
+        "hunks": 3
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 67,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 150,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "coverage-excludes-mechanical",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 102,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 70,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 102,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "plan-measured-run",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 63,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 17,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 17,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "promote-contaminated-seeded",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 19,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 47,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 46,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "read-rubric-results",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 46,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 29,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 32,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "when-to-run-mixed-edit",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 34,
+        "lines_removed": 0,
+        "hunks": 1
+      }
+    ]
+  },
+  "delta": {
+    "direction": "with_skill - without_skill",
+    "pass_rate": 0.0,
+    "rubric_score": 0.27,
+    "duration_ms": 4448.0,
+    "total_tokens": 10237.0
+  },
+  "rubric_test": {
+    "endpoint": "rubric_score",
+    "direction": "with_skill vs without_skill",
+    "method": "stratified_mann_whitney_exact",
+    "strata": 8,
+    "n_a": 24,
+    "n_b": 24,
+    "u": 63.5,
+    "probability_of_superiority": 0.8819444444444444,
+    "p_value": 3.6562500000000015e-7
+  }
+}

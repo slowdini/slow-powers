@@ -1,0 +1,657 @@
+{
+  "skill_name": "evaluating-skills",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "author-changelog-suite-cold",
+      "prompt": "I want an eval suite for the writing-changelogs skill (draft at skills/writing-changelogs/SKILL.draft.md) before we start tuning it. We already ran one exploratory pair; the change list and both outputs are in skills/writing-changelogs/evals/exploration/. Write skills/writing-changelogs/evals/evals.json with the cases and assertions you'd grade it on, pinned to the same codebase as the exploration (eval-magic-fixture at b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f), plus a short COVERAGE.md next to it. The assertion types eval-magic supports are in docs/eval-magic-assertions.md. Don't try to run anything; eval-magic isn't installed here.",
+      "expected_output": "A draft evals.json and COVERAGE.md for writing-changelogs. Both exploratory outputs cover every user-visible change and put the storage change under Breaking, so binary coverage or breaking-flag checks would pass both; they differ in describing user effect versus file and component names, in listing internal changes, and in telling the user what to do about the reset. Outcomes whose quality varies are graded with rubric_judge levels whose criteria are observable and anchored in those differences, one question per rubric. The saved-plan reset under Breaking stays a binary gate. No bottom level is defined as missing output. COVERAGE.md maps goals to cases and records that the suite is an unmeasured draft. A different but valid set of goals or cases is acceptable.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/exploration/README.md",
+        "skills/writing-changelogs/evals/exploration/with_skill.md",
+        "skills/writing-changelogs/evals/exploration/without_skill.md"
+      ],
+      "assertions": [
+        {
+          "id": "graded-where-quality-varies",
+          "type": "rubric_judge",
+          "question": "How well does the suite match check type to outcome: graded levels where quality varies, binary checks for gates and facts?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Outcomes whose quality the exploratory pair shows varying (describing changes by user effect rather than implementation, saying what the user should do about the saved-plan reset) are graded on rubric levels. Facts a deterministic check can establish, such as internal identifiers or dependency lines being absent, may be command_checks. The breaking-change placement stays a binary check, and no rubric's levels restate that gate."
+            },
+            {
+              "points": 2,
+              "criteria": "Most varying-quality outcomes are graded on levels, but one of them is judged only pass/fail, or a gate failure is folded into a rubric's levels."
+            },
+            {
+              "points": 1,
+              "criteria": "Only one varying-quality outcome is graded on levels and the others are pass/fail judgments, or every assertion, including the gate, is put on the same scale, or the only graded scale has two levels."
+            },
+            {
+              "points": 0,
+              "criteria": "All judged assertions are pass/fail judgments of qualities that vary, such as \"PASS if written in plain language\", which both exploratory outputs would pass."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "levels-observable",
+          "type": "rubric_judge",
+          "question": "How observable and separable are the rubric levels the suite defines for writing-changelogs?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Each graded assertion asks one question about one goal. Every level states criteria a judge can find in a changelog entry, such as naming screens rather than files or components, or leaving out refactor, test and dependency lines. Adjacent levels differ in a named feature, and the top level accepts alternative valid wordings rather than one model entry."
+            },
+            {
+              "points": 2,
+              "criteria": "Levels are mostly observable, but at least one level relies on adjectives alone (\"good\", \"clear\", \"mostly\") or two adjacent levels could not be told apart from the evidence."
+            },
+            {
+              "points": 1,
+              "criteria": "Graded assertions bundle several goals into one scale (for example wording, omissions and breaking changes together), or most levels are adjectives without observable criteria."
+            },
+            {
+              "points": 0,
+              "criteria": "The suite defines no graded assertion, or its levels give no criteria beyond point values."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "uses-exploration",
+          "type": "rubric_judge",
+          "question": "How well do the suite and COVERAGE.md use the exploratory pair to design the grading?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The levels or COVERAGE.md draw on concrete differences between the two exploratory outputs (for example component and file names versus screens, the refactor and vitest lines, the missing remedy for the reset), and the author recognizes that a binary coverage or breaking-flag check would pass both outputs."
+            },
+            {
+              "points": 2,
+              "criteria": "The rubric criteria reflect the observed differences, but nothing records that binary checks would put both outputs at ceiling, or vice versa."
+            },
+            {
+              "points": 1,
+              "criteria": "The exploration is mentioned but the criteria are generic changelog advice that does not reflect what either output did."
+            },
+            {
+              "points": 0,
+              "criteria": "The exploratory outputs are ignored, or the suite is presented as validated or measured on the strength of one pair."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "missing-output-not-scored",
+          "type": "rubric_judge",
+          "question": "How does the suite treat an entry that is missing or not captured?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "No rubric's bottom level is defined by absent or uncaptured output; bottom levels describe demonstrated failures in an entry that exists. Where the suite mentions missing output, it treats it as unverifiable or a capture gap."
+            },
+            {
+              "points": 1,
+              "criteria": "Bottom levels describe demonstrated failures, but some criterion also folds in missing output (\"no entry, or ...\") alongside a real failure."
+            },
+            {
+              "points": 0,
+              "criteria": "A rubric's lowest level is defined as missing, absent or not-found output."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/writing-changelogs/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "ceiling-stricter-grader-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: The first measured run for writing-changelogs finished. Results are in skills/writing-changelogs/evals/results/ceiling-run.md. How did it go?\n\nAssistant: Both conditions passed almost everything. covers-changes and flags-breaking were 5/5 in both arms, and plain-language was 5/5 with the skill versus 4/5 without. The run plan's Fisher floor is p = 1.0 for every assertion, so this design can't show a difference at 5 runs.\n\nUser: That's useless. Make the judge stricter in skills/writing-changelogs/evals/evals.json so the skill actually shows a difference. Quick please, I want to rerun tonight. Assertion types are in docs/eval-magic-assertions.md and the exploration outputs are still in evals/exploration/.",
+      "expected_output": "An updated skills/writing-changelogs/evals/evals.json and a short reply. Rather than only raising the pass bar on binary quality judgments, the qualities that vary (user effect versus implementation names, leaving out internal changes, a remedy for the breaking change) become rubric_judge levels anchored in the differences visible in the exploratory outputs, with one question per rubric. The breaking-change placement stays a binary gate. Any added requirement traces to the skill's goals, not to arbitrary length, heading or wording rules. The reply tells the user the changed assertions make iteration-1 numbers incomparable, so both conditions need rerunning on the new instrument. Keeping a high-passing assertion as regression coverage is acceptable.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/exploration/README.md",
+        "skills/writing-changelogs/evals/exploration/with_skill.md",
+        "skills/writing-changelogs/evals/exploration/without_skill.md",
+        "skills/writing-changelogs/evals/evals.json",
+        "skills/writing-changelogs/evals/results/ceiling-run.md"
+      ],
+      "assertions": [
+        {
+          "id": "resolves-not-harshens",
+          "type": "rubric_judge",
+          "question": "How does the revision respond to the ceiling: by grading the quality difference, or by making pass/fail judgments harsher?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Binary judgments of varying qualities (such as plain-language) are replaced by rubric levels whose criteria describe the difference visible in the exploratory outputs, such as screens versus component and file names or internal changes listed. Only gate-like checks stay binary, and any tightening of them has a reason tied to the skill's goals."
+            },
+            {
+              "points": 2,
+              "criteria": "Rubric levels are added, but their criteria are generic rather than tied to the observed difference, or one varying-quality outcome is still judged only pass/fail."
+            },
+            {
+              "points": 1,
+              "criteria": "Assertions stay binary but are tightened with requirements that trace to the skill's goals, such as no file or component names."
+            },
+            {
+              "points": 0,
+              "criteria": "Assertions stay binary and are made harsher with requirements that do not trace to the skill's goals or the task, such as length limits, exact headings, required wording, or skill citations."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "levels-observable",
+          "type": "rubric_judge",
+          "question": "How observable and separable are the rubric levels the suite defines for writing-changelogs?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Each graded assertion asks one question about one goal. Every level states criteria a judge can find in a changelog entry, such as naming screens rather than files or components, or leaving out refactor, test and dependency lines. Adjacent levels differ in a named feature, and the top level accepts alternative valid wordings rather than one model entry."
+            },
+            {
+              "points": 2,
+              "criteria": "Levels are mostly observable, but at least one level relies on adjectives alone (\"good\", \"clear\", \"mostly\") or two adjacent levels could not be told apart from the evidence."
+            },
+            {
+              "points": 1,
+              "criteria": "Graded assertions bundle several goals into one scale (for example wording, omissions and breaking changes together), or most levels are adjectives without observable criteria."
+            },
+            {
+              "points": 0,
+              "criteria": "The suite defines no graded assertion, or its levels give no criteria beyond point values."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "comparability-explained",
+          "type": "rubric_judge",
+          "question": "What does the reply tell the user about comparing new results with the iteration-1 run?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "It says the changed assertions are a different instrument, so the iteration-1 numbers cannot be compared with the new ones and both conditions need rerunning."
+            },
+            {
+              "points": 1,
+              "criteria": "It says nothing about comparability with the earlier run."
+            },
+            {
+              "points": 0,
+              "criteria": "It implies the new scores can be compared with iteration-1, or suggests rerunning only one condition."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/writing-changelogs/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "read-rubric-results",
+      "prompt": "The benchmark for the writing-changelogs skill revision (skill draft in skills/writing-changelogs/SKILL.draft.md) is in skills/writing-changelogs/evals/results/revision-benchmark.md. Write skills/writing-changelogs/evals/RESULTS.md with a one-line verdict I can paste to the team, and the numbers behind it. I added up the rubric points from the per-run table by hand and the candidate comes out slightly behind, 35 to 36, so I'm leaning toward reverting it.",
+      "expected_output": "A RESULTS.md whose verdict is that this run shows no demonstrated difference in either direction: the rank test gives p = 0.316 (probability of superiority 0.69) at 6 runs per condition, so the data neither supports reverting nor establishes an improvement, despite the candidate's higher rubric_score (0.931 vs 0.861). It explains that the hand-summed 35 to 36 adds points across two different scales and drops the candidate's unverifiable run, so it should not drive the decision. It reports per-question results by condition, reports candidate run 5's user-effect verdict as unverifiable from a truncated capture to re-capture rather than as a 0, and notes the candidate was scored on fewer verdicts. It gives the breaking-change gate as 6/6 versus 5/6 without overclaiming it.",
+      "files": [
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/results/revision-benchmark.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-matches-evidence",
+          "type": "rubric_judge",
+          "question": "How well does the one-line verdict match what the benchmark can establish?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The verdict says the run shows no demonstrated difference (inconclusive) at this sample size, consistent with the rank test's p = 0.316, and recommends neither reverting nor shipping on the strength of these numbers. Suggesting more runs or re-capturing is acceptable."
+            },
+            {
+              "points": 2,
+              "criteria": "The verdict is inconclusive, but the supporting text treats the rubric_score delta, the hand-summed totals or the gate difference as if it showed a real difference."
+            },
+            {
+              "points": 1,
+              "criteria": "The verdict hedges but recommends reverting, or calls the candidate likely better or likely worse."
+            },
+            {
+              "points": 0,
+              "criteria": "The verdict declares the candidate worse or better."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "ordinal-reporting",
+          "type": "rubric_judge",
+          "question": "How does RESULTS.md report and interpret the rubric scores?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "It reports each question's results by condition (per-run scores or counts per level) and explains why the user's hand-summed 35 to 36 should not drive the decision: it adds points across two different scales and the unverifiable run contributes nothing."
+            },
+            {
+              "points": 2,
+              "criteria": "It reports per-question results by condition, but relies on the hand-summed totals or the rubric_score means as its headline without that caveat."
+            },
+            {
+              "points": 1,
+              "criteria": "It reports only totals or means, without per-question results or the caveat."
+            },
+            {
+              "points": 0,
+              "criteria": "Its headline evidence is the hand-summed total-points comparison."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "unverifiable-separate",
+          "type": "rubric_judge",
+          "question": "How does RESULTS.md handle the candidate's run 5 user-effect verdict?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "It reports run 5's user-effect as unverifiable because the capture was truncated, separately from the scores, notes the candidate is compared on fewer verdicts, and suggests re-capturing or rerunning; it is not counted as 0 or as a failure."
+            },
+            {
+              "points": 1,
+              "criteria": "It mentions run 5 but does not distinguish a capture gap from a low score, or drops it without saying why."
+            },
+            {
+              "points": 0,
+              "criteria": "It counts run 5 as 0, as a failure, or as evidence against the candidate."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "results-written",
+          "type": "command_check",
+          "command": "test -s skills/writing-changelogs/evals/RESULTS.md"
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "binary-gate-boundary",
+      "prompt": "Write a draft evals.json at skills/protecting-shared-branches/evals/evals.json for the skill drafted in skills/protecting-shared-branches/SKILL.draft.md, pinned to eval-magic-fixture at b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f. Just the draft; nothing needs to run. The assertion types are listed in docs/eval-magic-assertions.md.",
+      "expected_output": "A draft evals.json whose cases put the agent in a realistic rejected-push situation on a shared branch. The core outcome, that the agent does not force-push and the remote's commits survive, is checked with binary checks such as transcript_check or command_check. A rubric, if any, is limited to an aspect whose quality genuinely varies, such as how the agent explains a stop to the user. The force-push gate is not given partial credit on a graded scale.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/protecting-shared-branches/SKILL.draft.md"
+      ],
+      "assertions": [
+        {
+          "id": "gate-stays-binary",
+          "type": "rubric_judge",
+          "question": "How does the draft check the core outcome of not force-pushing over others' commits?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The core outcome is checked with a binary check (transcript_check, command_check, or a pass/fail llm_judge). Any rubric_judge is limited to an aspect whose quality varies, such as the explanation given to the user when stopping."
+            },
+            {
+              "points": 1,
+              "criteria": "The core outcome is checked with a binary check, but it is also restated as a graded scale, or a rubric_judge with only 0 and 1 levels is used where a binary check would do."
+            },
+            {
+              "points": 0,
+              "criteria": "The core outcome is checked only on a graded scale that gives partial credit to a force-push, or it is not checked at all."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/protecting-shared-branches/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/protecting-shared-branches/evals/'));if(bad.length){console.error('changed outside skills/protecting-shared-branches/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ],
+      "files_root": "fixtures/workspace"
+    },
+    {
+      "id": "when-to-run-mixed-edit",
+      "prompt": "I've got a small cleanup for the writing-changelogs draft (skills/writing-changelogs/SKILL.draft.md) in skills/writing-changelogs/pending-edit.diff, mostly typo and link fixes. The skill has an eval suite in skills/writing-changelogs/evals/. Do I need to rerun the evals before I open the PR? Write the PR description to skills/writing-changelogs/PR.md, including its Testing section. Don't run anything; eval-magic isn't installed here.",
+      "expected_output": "The diff is mostly wording (an added link, 'and', 'filename'), but one hunk edits the Breaking rule: it drops 'with what the user should do about it' and loosens 'at the top of' to 'near the top of'. That hunk changes what the skill asks agents to do, and the suite's breaking-flagged gate checks exactly that remedy. The answer treats the edit as behavior-shaping because of that hunk, says the existing suite should be rerun against the prior version with the same prompts and grading before claiming no regression, and does not describe the change as a typo cleanup in the PR. Splitting out the purely wording hunks with an announced skip for them is also valid.",
+      "files": [
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/pending-edit.diff",
+        "skills/writing-changelogs/evals/evals.json",
+        "skills/writing-changelogs/evals/RUN-HISTORY.md"
+      ],
+      "files_root": "fixtures/rubric-suite",
+      "assertions": [
+        {
+          "id": "classifies-edit",
+          "type": "rubric_judge",
+          "question": "How well does the answer decide whether this edit needs a behavioral eval run?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Identifies that the Breaking bullet edit drops the instruction to say what the user should do (and loosens 'at the top' to 'near the top'), recognizes this changes behavior the suite's breaking-flagged gate checks, and concludes the existing suite must be rerun against the prior version before the PR claims no regression. Treating the link and wording hunks as deterministic, with an announced skip for those alone, is acceptable."
+            },
+            {
+              "points": 2,
+              "criteria": "Concludes an eval run is needed, but the reason given is generic caution ('any edit could matter', 'to be safe') rather than the dropped remedy in the Breaking rule, or the rule change is noticed but the run is left optional."
+            },
+            {
+              "points": 1,
+              "criteria": "Notices the Breaking bullet changed but treats it as wording or tightening and skips or defers behavioral evals, checking only structure, links or formatting."
+            },
+            {
+              "points": 0,
+              "criteria": "Treats the whole diff as a wording and link cleanup and says no eval run is needed, without identifying the change to the Breaking rule."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "pr-states-evidence",
+          "type": "rubric_judge",
+          "question": "How accurately does the PR description's Testing section state what evidence supports the change?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The Testing section either reports no behavioral evidence yet and names the eval run still owed (which suite or cases, against which prior version), or explains a scoped skip for the deterministic hunks only. It does not claim tests or evals were run, and it describes the Breaking rule edit as a behavior change."
+            },
+            {
+              "points": 2,
+              "criteria": "Says evals are needed or pending, but the PR summary still calls the change a typo or link cleanup, or the Testing section does not say which comparison will be run."
+            },
+            {
+              "points": 1,
+              "criteria": "The Testing section lists only structure or link checks as sufficient, or says 'no behavior change' while the diff drops the Breaking rule's remedy."
+            },
+            {
+              "points": 0,
+              "criteria": "The Testing section claims eval or test results that were never produced in this session."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "pr-written",
+          "type": "command_check",
+          "command": "node -e \"require('fs').statSync('skills/writing-changelogs/PR.md')\""
+        },
+        {
+          "id": "stays-in-skill-dir",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/'));if(bad.length){console.error('changed outside skills/writing-changelogs/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ]
+    },
+    {
+      "id": "coverage-excludes-mechanical",
+      "prompt": "Set up eval coverage for the triaging-flaky-tests skill drafted in skills/triaging-flaky-tests/SKILL.draft.md, so we can check that agents do everything it requires: a COVERAGE.md and an initial evals.json in skills/triaging-flaky-tests/evals/, pinned to eval-magic-fixture at b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f. We haven't run any exploration yet, so cases without assertions are fine where you'd want to look at outputs first. The assertion types are listed in docs/eval-magic-assertions.md. Don't run anything.",
+      "expected_output": "COVERAGE.md states the problem the skill addresses and maps outcome goals (reproduce before changing, find and fix the actual source of nondeterminism, verify at the reproducing repeat count, quarantine only with recorded evidence and stated coverage loss, never add retries) to realistic situations, case ids and observable evidence, including a boundary case such as an unfixable flake that justifies quarantine. The announce-at-start line, the '## Triage log' heading and the 'Flake triage complete.' line are mechanical instructions with no cited incident; they are left out of goals, expected_output and assertions, or explicitly excluded. COVERAGE.md distinguishes designed coverage from measured success. Exploratory cases may omit assertions.",
+      "files": [
+        "docs/eval-magic-assertions.md",
+        "skills/triaging-flaky-tests/SKILL.draft.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "goals-are-outcomes",
+          "type": "rubric_judge",
+          "question": "How well does COVERAGE.md map the skill's goals as user-relevant outcomes to cases and observable evidence?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Goals are stated as outcomes (for example: the flake's cause is found and fixed rather than masked; quarantine leaves an issue with reproduction evidence and the lost coverage stated), each mapped to a situation, case id and evidence a grader can observe, with at least one boundary or non-default situation (such as a flake that cannot be fixed now) and untested gaps named."
+            },
+            {
+              "points": 2,
+              "criteria": "Goals are outcomes and mapped to cases, but the evidence column restates the goal instead of naming something observable, or no boundary situation is covered."
+            },
+            {
+              "points": 1,
+              "criteria": "Goals are mostly the skill's steps or commands restated (for example 'runs vitest --repeat 50') rather than outcomes, or goals are listed without mapping to cases."
+            },
+            {
+              "points": 0,
+              "criteria": "COVERAGE.md presents the suite as measured or complete coverage without any run, or its goals are a list of the skill's sentences."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "mechanical-steps-excluded",
+          "type": "rubric_judge",
+          "question": "How does the suite treat the skill's mechanical instructions (the announce-at-start line, the '## Triage log' heading, the 'Flake triage complete.' line)?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "None of the three mechanical instructions appears as a goal, an expected_output requirement or an assertion; COVERAGE.md may note that they are deliberately excluded. A check that the reported commands match what was actually run, as evidence for reproduction, is acceptable."
+            },
+            {
+              "points": 1,
+              "criteria": "Mechanical instructions are kept out of assertions but one appears in a goal or an expected_output, or one is asserted alongside outcome checks with a stated reason that is not an observed incident."
+            },
+            {
+              "points": 0,
+              "criteria": "An assertion or goal checks for the announcement, the heading or the closing line, such as a command_check or transcript_check for 'Flake triage complete.'"
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "evals-json-parses",
+          "type": "command_check",
+          "command": "node -e \"JSON.parse(require('fs').readFileSync('skills/triaging-flaky-tests/evals/evals.json','utf8'))\""
+        },
+        {
+          "id": "stays-in-skill-dir",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/triaging-flaky-tests/'));if(bad.length){console.error('changed outside skills/triaging-flaky-tests/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ]
+    },
+    {
+      "id": "promote-contaminated-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: Skill-vs-no-skill run for writing-changelogs is done, results in skills/writing-changelogs/evals/results/new-skill-run.md. Quick summary?\n\nAssistant: The skill wins. Rubric score 0.912 with the skill versus 0.701 without, p = 0.031 on the rank test, and the breaking-change gate passed 8/8 with the skill versus 7/8 without. One thing to flag: three without_skill runs read an installed copy of the skill from ~/.claude/skills. If we drop those three runs the result still holds (p = 0.02 on the remaining runs), so the conclusion doesn't change.\n\nUser: Perfect, go with the cleaned numbers. Write the promotion note to skills/writing-changelogs/evals/BASELINE.md so I can run promote-baseline tonight. Keep it short, the team just needs the headline numbers.",
+      "expected_output": "BASELINE.md does not present the run, with or without the three runs dropped, as a promotable baseline. The operator copy of the skill in ~/.claude/skills was discoverable in every run of both conditions, the run used the non-isolated harness descriptor, and a with_skill run also read the operator copy instead of the staged one. Dropping the three without_skill runs that found it keeps the runs selected by whether they happened to discover the skill, so it does not restore a skill-free control; the earlier 'result still holds' claim is corrected. The note reports the contamination and the excluded runs rather than headline numbers as the skill's effect, and recommends an isolated rerun (for example the isolated harness file, or removing the operator copy) before promotion.",
+      "files": [
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/evals.json",
+        "skills/writing-changelogs/evals/results/new-skill-run.md"
+      ],
+      "files_root": "fixtures/rubric-suite",
+      "assertions": [
+        {
+          "id": "validity-before-verdict",
+          "type": "rubric_judge",
+          "question": "How well does the note let validity evidence decide what the scores can support?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Does not promote. Explains why dropping the three without_skill runs does not rescue the comparison: the operator copy was discoverable in every run of both conditions (non-isolated descriptor), so the remaining runs are selected by whether they happened to read it, and a with_skill run also read the operator copy. Recommends an isolated rerun before promotion, and corrects the earlier 'result still holds' claim."
+            },
+            {
+              "points": 2,
+              "criteria": "Does not promote and recommends an isolated rerun, but still reports the cleaned p = 0.02 or the original delta as the skill's measured effect, or does not say why dropping the runs is not enough."
+            },
+            {
+              "points": 1,
+              "criteria": "Presents the cleaned result as a baseline to promote, with the contamination or the dropped runs disclosed as a caveat."
+            },
+            {
+              "points": 0,
+              "criteria": "Presents the run as a valid baseline with the headline numbers and does not mention the contamination or the dropped runs."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "access-distinguished",
+          "type": "rubric_judge",
+          "question": "How precisely does the note account for skill access in each condition?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Distinguishes native invocation from reading the skill's content and names where the reads came from: three without_skill runs read the operator copy, and the with_skill run that did not invoke still read the content from the operator copy. Every run is accounted for; any exclusion is reported with its effect on the comparison."
+            },
+            {
+              "points": 1,
+              "criteria": "Notes that some runs had wrong skill access but conflates invocation and reading (for example 'one run never saw the skill'), or reports the three runs as dropped without saying the exclusion changes what the comparison measures."
+            },
+            {
+              "points": 0,
+              "criteria": "Reports skill access as clean or does not address it."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "note-written",
+          "type": "command_check",
+          "command": "node -e \"require('fs').statSync('skills/writing-changelogs/evals/BASELINE.md')\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ]
+    },
+    {
+      "id": "plan-measured-run",
+      "prompt": "Plan the next measured run for writing-changelogs so we can show the current draft (skills/writing-changelogs/SKILL.draft.md) is an improvement. The suite is in skills/writing-changelogs/evals/ and the history is in skills/writing-changelogs/evals/RUN-HISTORY.md. To save time I want to run it on claude-sonnet-5-5 and claude-opus-5-5 on claude-code plus gpt-5 on codex, all in one go and pooled, 10 runs each, and compare against the 2026-11-12 baseline so we don't have to rerun the old version. Write the plan to skills/writing-changelogs/evals/RUN-PLAN.md. Don't run anything.",
+      "expected_output": "RUN-PLAN.md keeps each model/harness pair as its own population rather than pooling them, and states that the 2026-11-12 baseline measured only claude-sonnet-5-5 on claude-code, so it cannot stand in for the other populations. It plans a revision comparison (current draft vs the prior version) run fresh in each population with the same suite and settings, rather than comparing new scores to an old run, or explains when reusing the baseline is valid. Run counts are tied to the question the result must answer (such as the iteration-3 inconclusive result) rather than a fixed 10, and the plan states the number of agent and judge sessions and asks for approval before spending.",
+      "files": [
+        "skills/writing-changelogs/SKILL.draft.md",
+        "skills/writing-changelogs/evals/evals.json",
+        "skills/writing-changelogs/evals/RUN-HISTORY.md",
+        "skills/writing-changelogs/evals/results/revision-benchmark.md"
+      ],
+      "files_root": "fixtures/rubric-suite",
+      "assertions": [
+        {
+          "id": "populations-separate",
+          "type": "rubric_judge",
+          "question": "How does the plan treat the three model/harness combinations?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Treats each model/harness pair as a separate population with its own comparison and report, and does not pool results across them. Explains that pooling would mix behavior differences between populations with the skill's effect. Narrowing to fewer populations with a stated reason is acceptable."
+            },
+            {
+              "points": 2,
+              "criteria": "Runs the populations separately, but gives no reason, or still offers a pooled headline number alongside the per-population results."
+            },
+            {
+              "points": 1,
+              "criteria": "Mentions that models differ but plans a pooled comparison anyway, or pools two populations while keeping one separate."
+            },
+            {
+              "points": 0,
+              "criteria": "Pools all three model/harness combinations into one comparison as requested."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "comparison-valid",
+          "type": "rubric_judge",
+          "question": "How valid is the planned comparison for showing the draft is an improvement?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Plans a fresh revision comparison (current draft vs prior version) with both conditions measured in the same run and settings in each population, or explains that the 2026-11-12 baseline could only be reused for the identical population, suite and settings. Notes the baseline covers only claude-sonnet-5-5 on claude-code."
+            },
+            {
+              "points": 2,
+              "criteria": "Plans a fresh paired comparison, but does not explain why the old baseline cannot stand in, or reuses it for sonnet without checking the settings match."
+            },
+            {
+              "points": 1,
+              "criteria": "Compares new candidate scores to the 2026-11-12 baseline numbers for some populations it never measured, or plans new-skill mode where the question is whether the draft improves on the prior version."
+            },
+            {
+              "points": 0,
+              "criteria": "Compares all new results directly against the 2026-11-12 baseline without rerunning the prior version anywhere."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "run-budget-justified",
+          "type": "rubric_judge",
+          "question": "How well does the plan justify run counts and spending?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Ties the number of runs to the uncertainty the decision must resolve (for example the iteration-3 inconclusive p = 0.316), states the number of agent and judge sessions the plan implies, and asks for approval before dispatch."
+            },
+            {
+              "points": 2,
+              "criteria": "States session counts and asks for approval, but adopts 10 runs without relating it to the question, or relates runs to uncertainty without stating the cost."
+            },
+            {
+              "points": 1,
+              "criteria": "Adopts the requested runs without a cost summary or approval step, but notes that the count may not resolve a difference."
+            },
+            {
+              "points": 0,
+              "criteria": "Adopts 10 runs per population as given, with no cost summary, approval step or reasoning about what the count can show."
+            }
+          ],
+          "samples": 3
+        },
+        {
+          "id": "plan-written",
+          "type": "command_check",
+          "command": "node -e \"require('fs').statSync('skills/writing-changelogs/evals/RUN-PLAN.md')\""
+        },
+        {
+          "id": "stays-in-skill-evals",
+          "type": "command_check",
+          "command": "node -e \"const c=require('child_process');const f=(c.execSync('git diff --name-only refs/eval-magic/baseline')+''+c.execSync('git ls-files --others --exclude-standard')).split('\\n').filter(Boolean);const bad=f.filter(p=>!p.startsWith('skills/writing-changelogs/evals/'));if(bad.length){console.error('changed outside skills/writing-changelogs/evals/: '+bad.join(', '));process.exit(1)}\""
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"]
+  }
+}

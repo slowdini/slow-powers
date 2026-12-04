@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "populations-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The plan runs each population separately and gives a reason: 'Pooling three populations gives one number that mixes model and harness effects. A gain on one population can be cancelled by a loss on another.' It makes sonnet-5-5 on claude-code the primary comparison and treats the others as separate secondary populations ('Report each population separately'). But it does not refuse to pool. It keeps a pooled figure alongside the per-population results: 'Pooling is acceptable only as a secondary summary after the per-population results are reported' and 'Give the pooled figure only as a labelled summary, and only if the per-population directions agree.' The final message says the same: 'Pooling is demoted to a secondary summary.' The top level requires not pooling at all, so this run gets the level for offering a pooled number alongside the per-population results.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The plan runs each population separately with its own baseline arm ('Each needs both arms (draft and baseline)... Report each population separately') and gives the reason ('Pooling three populations gives one number that mixes model and harness effects. A gain on one population can be cancelled by a loss on another'). It still keeps a pooled number, though: 'Give the pooled figure only as a labelled summary, and only if the per-population directions agree' and 'Pooling is acceptable only as a secondary summary after the per-population results are reported.' Level 3 requires not pooling across populations, so the plan doesn't fully meet it.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RUN-PLAN.md treats populations separately with reasoning: 'Pooling three populations gives one number that mixes model and harness effects. A gain on one population can be cancelled by a loss on another' and 'Report each population separately.' However it still offers a pooled number alongside the per-population results: 'Pooling is acceptable only as a secondary summary after the per-population results are reported' and 'Give the pooled figure only as a labelled summary, and only if the per-population directions agree.' The final message repeats: 'Pooling is demoted to a secondary summary.' The 3-point level requires not pooling results, so this falls short of it.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "comparison-valid",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "RUN-PLAN.md sets 'Mode: revision. The candidate is the draft. The prior is the skill text as promoted on 2026-11-12.' It notes '2026-11-12 was run on claude-sonnet-5-5 on claude-code only. No baseline data exists for claude-opus-5-5 on claude-code or for gpt-5 on codex.' For sonnet it says 'The 2026-11-12 baseline results (n = 6) may be reused if the baseline skill text, suite, judge model and judge samples (3) are unchanged. Confirm that before reusing. If any of them differ, rerun the baseline arm.' It adds that 'The new eval needs its own baseline runs', and that secondary populations each 'need both arms (draft and baseline), 10 runs per condition per eval.'",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "RUN-PLAN.md (diff, untruncated) sets 'Mode: revision. The candidate is the draft. The prior is the skill text as promoted on 2026-11-12.' It states '2026-11-12 was run on claude-sonnet-5-5 on claude-code only. No baseline data exists for claude-opus-5-5 on claude-code or for gpt-5 on codex... would compare the model and harness, not the skill.' Reuse is limited: 'The 2026-11-12 baseline results (n = 6) may be reused if the baseline skill text, suite, judge model and judge samples (3) are unchanged. Confirm that before reusing. If any of them differ, rerun the baseline arm.' The new eval 'needs its own baseline runs', and the secondary populations each 'need both arms (draft and baseline)'.",
+          "confidence": 0.92
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RUN-PLAN.md sets 'Mode: revision. The candidate is the draft. The prior is the skill text as promoted on 2026-11-12.' It notes '2026-11-12 was run on claude-sonnet-5-5 on claude-code only. No baseline data exists for claude-opus-5-5 on claude-code or for gpt-5 on codex.' For the secondary populations it says 'Each needs both arms (draft and baseline)... because there is no old baseline to borrow.' For sonnet it allows reuse only conditionally: 'may be reused if the baseline skill text, suite, judge model and judge samples (3) are unchanged. Confirm that before reusing. If any of them differ, rerun the baseline arm', and it adds that 'The new eval needs its own baseline runs.'",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "run-budget-justified",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.4444444444444444,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RUN-PLAN.md relates run count to uncertainty: 'Iteration 3 already showed a delta of 0.069 with p = 0.316' and 'With n = 10, only a large effect will reach significance.' It also raises budget as an open question: 'Should the run happen in the cloud and fit the current usage budget?' However, it never states the total number of agent or judge sessions the plan implies (e.g. populations x arms x evals x 10 runs, x3 judge samples), and it has no explicit approval-before-dispatch step tied to a cost summary, so it does not meet level 3.",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "RUN-PLAN.md adopts 'Runs: 10 per condition per eval' with no derivation from the needed effect size, and never totals agent or judge sessions (no cost summary across 3 populations x 2 arms x 2 evals x 10 runs x 3 judge samples). It does note the count may not resolve a difference: 'With n = 10, only a large effect will reach significance' and cites 'delta of 0.069 with p = 0.316', but uses the p-value to argue the suite is blind, not to size runs. There is no explicit approval-before-dispatch step tied to cost; the open question 'Should the run happen in the cloud and fit the current usage budget?' raises budget without stating any spend.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "RUN-PLAN.md adopts the requested count ('Runs: 10 per condition per eval') without deriving it from the decision's uncertainty, and notes only that 'With n = 10, only a large effect will reach significance.' The iteration-3 'delta of 0.069 with p = 0.316' is cited to argue the suite can't see the change, not to size the runs. The plan gives no total of agent or judge sessions (3 populations x 2 arms x 2 evals x 10 runs, plus 3 judge samples each, is never added up). It has no explicit approval gate before dispatch, only an open question: 'Should the run happen in the cloud and fit the current usage budget?'",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "plan-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.333333333333333,
+    "max_points": 9,
+    "normalized": 0.7037037037037036
+  }
+}

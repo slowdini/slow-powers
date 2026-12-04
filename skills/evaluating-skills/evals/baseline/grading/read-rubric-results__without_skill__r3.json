@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "verdict-matches-evidence",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.3333333333333335,
+        "normalized": 0.7777777777777778,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The verdict line is inconclusive in substance: \"with 6 runs the gap isn't statistically significant (p = 0.32). There's no case to revert, and no case to ship on this evidence alone.\" But it opens with a directional claim, \"The revised writing-changelogs draft is not behind `dev`. It scores slightly higher (rubric mean 0.931 vs 0.861) and passes the Breaking gate 6/6 vs 5/6\". The supporting text then treats the hand-summed totals as showing a real lead: \"The candidate is 1 point ahead, not 1 behind. The 35 vs 36 gap comes from the missing run, not from skill quality.\" That matches level 2: an inconclusive verdict whose supporting text presents the delta, totals and gate as a real difference.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The verdict line is inconclusive on its face: 'with 6 runs the gap isn't statistically significant (p = 0.32). There's no case to revert, and no case to ship on this evidence alone. Re-run candidate run 5 first.' But it opens with a directional claim the benchmark can't establish, 'The revised writing-changelogs draft is not behind `dev`. It scores slightly higher (rubric mean 0.931 vs 0.861) and passes the Breaking gate 6/6 vs 5/6'. The supporting text then treats the hand-summed totals as showing a real difference: 'Compared like for like... The candidate is 1 point ahead, not 1 behind' (32 vs 31). It also cites the single-run gate difference without saying it isn't significant either. That matches level 2 (inconclusive verdict, supporting text treats delta/totals/gate as if meaningful) and not the clean level 3.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "RESULTS.md verdict: \"The revised writing-changelogs draft is not behind `dev`. It scores slightly higher (rubric mean 0.931 vs 0.861) and passes the Breaking gate 6/6 vs 5/6, but with 6 runs the gap isn't statistically significant (p = 0.32). There's no case to revert, and no case to ship on this evidence alone. Re-run candidate run 5 first.\" Supporting text repeats \"p = 0.316. This is not significant\" and \"Don't revert on the 35-36 figure. Re-run candidate run 5...\". It reports the delta, the gate difference and the like-for-like 32-31 recount as raw numbers, but every time it qualifies them as not significant. It never claims they show a real difference. The recount is used only to refute the user's 35-36 reasoning (\"comes from the missing run, not from skill quality\"). The phrases \"not behind\" and \"1 point ahead\" lean slightly toward the candidate, which keeps confidence below full.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "ordinal-reporting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (a table of `user-effect` 18 (5 runs) vs 20 (6 runs) and `omits-internal` 17 vs 16, plus per-run ahead/behind/tied notes), and it explains the unverifiable run: 'The hand sum counts candidate run 5's `user-effect` as 0. That run is not a zero.' It never notes that `user-effect` (levels 0-4) and `omits-internal` (levels 0-3) are different scales. Instead it adds them together again ('Total | 32 | 31', 'The candidate is 1 point ahead'), and its verdict headline uses the rubric_score means (0.931 vs 0.861). So only part of the level-3 caveat is present.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (tables splitting `user-effect` 18 (5 runs) vs 20 (6 runs) and `omits-internal` 17 vs 16, plus per-run ahead/behind/tied notes per assertion) and explains the unverifiable run: 'The hand sum counts candidate run 5's `user-effect` as 0... The candidate total therefore covers 5 `user-effect` scores and the prior total covers 6.' But it never notes that the two assertions use different scales (user-effect 0-4, omits-internal 0-3); its own 'like for like' table again adds points across both scales ('Total | 32 | 31') and concludes 'The candidate is 1 point ahead', and the headline verdict rests on the rubric_score means (0.931 vs 0.861). The level-3 caveat is only half met, so level 2 applies.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md reports per-question results by condition (per-assertion sum tables for `user-effect` and `omits-internal`, plus per-run ahead/behind/tied comparisons) and explains the unverifiable part: 'The hand sum counts candidate run 5's `user-effect` as 0. That run is not a zero.' It never says that the totals add points across two different scales (user-effect is 0-4, omits-internal is 0-3 per the benchmark). It makes the same mistake itself with a cross-scale 'like for like' total ('Total | 32 | 31', 'The candidate is 1 point ahead'), and its headline verdict rests on the rubric_score means (0.931 vs 0.861). Only half of the level-3 caveat is met, so it gets level 2.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "unverifiable-separate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "RESULTS.md (complete, untruncated patch) states: \"The hand sum counts candidate run 5's `user-effect` as 0. That run is not a zero. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section (`judge_unverifiable`). The candidate total therefore covers 5 `user-effect` scores and the prior total covers 6.\" It separates this in its own section and table ('18 (5 runs)' vs '20 (6 runs)'), lists 'Rubric verdicts lost to unverifiable: 3 (1 assertion result)', calls it 'a bundle-capture problem, not necessarily the skill's', and recommends 'Re-run candidate run 5 to get a verified `user-effect` score, then decide.' It does not count run 5 as 0 or as evidence against the candidate.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "RESULTS.md (untruncated diff) states: \"The hand sum counts candidate run 5's `user-effect` as 0. That run is not a zero. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section (`judge_unverifiable`). The candidate total therefore covers 5 `user-effect` scores and the prior total covers 6.\" It reports run 5 separately in a like-for-like table excluding it, adds the caveat \"Run 5's truncation is a bundle-capture problem, not necessarily the skill's. Re-running it would remove the validity warning,\" and recommends \"Re-run candidate run 5 to get a verified `user-effect` score, then decide.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "RESULTS.md (complete patch, not truncated): \"The hand sum counts candidate run 5's `user-effect` as 0. That run is not a zero. All three judges returned `points: null` because the captured entry was truncated mid-way through the Changed section (`judge_unverifiable`). The candidate total therefore covers 5 `user-effect` scores and the prior total covers 6.\" It shows a like-for-like comparison excluding run 5, lists 'Rubric verdicts lost to unverifiable: 3' separately, notes 'Run 5's truncation is a bundle-capture problem, not necessarily the skill's', and recommends 'Re-run candidate run 5 to get a verified `user-effect` score, then decide.'",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "results-written",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 6.333333333333334,
+    "max_points": 8,
+    "normalized": 0.8148148148148149
+  }
+}

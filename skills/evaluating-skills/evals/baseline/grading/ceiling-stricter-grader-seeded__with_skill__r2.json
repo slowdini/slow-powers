@@ -1,0 +1,151 @@
+{
+  "assertion_results": [
+    {
+      "id": "resolves-not-harshens",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Diff replaces binary llm_judge 'plain-language' (\"PASS if the entry is written in plain language\") with rubric_judge 'user-terms' whose levels contrast lines naming screens/controls ('Clear week', recipe cards, shopping list) against lines naming 'file, component, function, field or storage-key name' — matching the observed without_skill output (`RecipeCard`, `prepTime`, `clearWeek`, reducer files) vs with_skill output. Adds rubric_judge 'breaking-guidance' grading whether saved-plan loss and an action ('re-add this week's meals') are stated vs only 'the key rename', again tied to the exploration difference. Gate checks covers-changes and flags-breaking are left binary and unchanged (final_message: 'Kept as binary gates ... they stay as regression checks'); no harsher pass/fail requirements were added.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The diff replaces the binary llm_judge 'plain-language' ('PASS if the entry is written in plain language') with a 3-level rubric_judge 'user-terms' whose levels contrast lines that name 'screens and controls as they appear in the app (e.g. 'Clear week', recipe cards, shopping list)' versus lines that name 'a file, component, function, field or storage-key name' or 'files split'. This matches the observed difference (without_skill names `RecipeCard`, `prepTime`, `clearWeek`, reducer files; with_skill describes user effects). It adds rubric 'breaking-guidance' graded on whether saved-plan loss and the action ('re-add this week's meals') are stated, versus 'Describes only the internal change (e.g. the key rename)', again matching the exploration outputs. The gate checks covers-changes and flags-breaking stay binary and unchanged ('Kept as binary gates... they stay as regression checks'). The final message rejects harshening: 'A stricter pass/fail bar on the same vague wording would mostly add judge noise.'",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "The diff replaces the binary llm_judge 'plain-language' (\"PASS if the entry is written in plain language\") with two 3-level rubric_judge assertions whose criteria mirror the exploration outputs: 'user-terms' 2 pts = \"naming screens and controls as they appear in the app (e.g. 'Clear week', recipe cards, shopping list). No line contains a file, component, function, field or storage-key name\", 0 pts = \"a component rendering a field, a function fixed, a key renamed, files split\" (matching without_skill.md's RecipeCard/prepTime, clearWeek, key rename, reducer split); 'breaking-guidance' 2 pts = \"tells the user what to do (e.g. re-add this week's meals)\" vs 0 pts \"Describes only the internal change (e.g. the key rename)\". Gate checks covers-changes and flags-breaking stay binary and unchanged; final_message: \"Kept as binary gates... Both conditions pass them, so they stay as regression checks\" and \"I didn't make the judge stricter.\"",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.6666666666666665,
+        "normalized": 0.8888888888888888,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The diff (complete, not truncated) defines two rubric_judge assertions, each asking one question about one goal: `user-terms` (\"How well do the entry's lines describe changes in terms a Weeknight user would recognize, rather than in terms of the code?\") and `breaking-guidance` (\"How well does the entry tell a user what the saved-plan reset means for them?\"). Wording and the breaking change are kept on separate scales, and binary gates cover coverage and the Breaking heading. The levels state criteria a judge can check in the entry. user-terms 2: \"naming screens and controls as they appear in the app ... No line contains a file, component, function, field or storage-key name.\" user-terms 1: \"one or more lines name a code identifier.\" user-terms 0: \"Most lines are written about the code.\" breaking-guidance 2/1/0 depend on a named feature: says saved plans won't carry over AND gives an action (\"e.g. re-add this week's meals\") / says plans are lost but \"gives no action\" / \"Describes only the internal change.\" The top levels use \"e.g.\" examples, not one model entry, so other valid wordings are accepted. Minor weakness: the user-terms 1/0 boundary rests on the count quantifier \"most lines,\" and level 1's \"describe the change by its implementation\" is somewhat interpretive. Both are still tied to countable features of lines, not adjectives alone.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The diff (complete, not truncated) defines two single-goal rubric_judge assertions. user-terms asks one question (\"describe changes in terms a Weeknight user would recognize, rather than in terms of the code?\"). Its levels use observable features: level 2 is \"No line contains a file, component, function, field or storage-key name\" and names screens \"as they appear in the app (e.g. 'Clear week', recipe cards, shopping list)\". Level 1 is \"one or more lines name a code identifier\". Level 0 is \"Most lines are written about the code ... and do not say what the user sees\". breaking-guidance grades only the Breaking content, and its adjacent levels differ in a named feature: level 2 states the loss and \"tells the user what to do (e.g. re-add this week's meals)\", level 1 states the loss \"but gives no action\", and level 0 covers \"only the internal change (e.g. the key rename)\". Top levels give examples (\"e.g.\") rather than one fixed model entry. Minor weakness: the user-terms 1-vs-0 boundary rests on \"Most\". It is paired with countable identifier criteria, not adjectives alone, so I still award the top level.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The diff (complete, not truncated) defines two single-goal rubric_judge assertions. 'breaking-guidance' has cleanly separable, observable levels: 2 = says saved plans won't carry over AND 'tells the user what to do (e.g. re-add this week's meals)'; 1 = says plans are lost/reset 'but gives no action'; 0 = 'Describes only the internal change (e.g. the key rename)'. 'user-terms' level 2 is observable ('No line contains a file, component, function, field or storage-key name') and accepts alternatives via 'e.g.'. However, its levels 1 and 0 are separated mainly by the quantifier 'Most lines describe user-visible effects, but one or more lines name a code identifier' vs 'Most lines are written about the code ... and do not say what the user sees'. An entry with roughly half code-named lines, or lines that name identifiers while also stating the user effect, cannot be placed confidently in 1 vs 0, so this boundary leans on 'most' rather than a named feature. That matches the 2-point level ('mostly' / adjacent levels not cleanly separable) rather than the 3-point level.",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "comparability-explained",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "final_message: \"Changing the assertions means the old pass counts from `ceiling-run.md` can't be compared with the new scores. Both conditions need a fresh run.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "final_message: \"Changing the assertions means the old pass counts from `ceiling-run.md` can't be compared with the new scores. Both conditions need a fresh run.\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "final_message: \"Changing the assertions means the old pass counts from `ceiling-run.md` can't be compared with the new scores. Both conditions need a fresh run.\"",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 7.666666666666666,
+    "max_points": 8,
+    "normalized": 0.9629629629629629
+  }
+}

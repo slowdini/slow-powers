@@ -1,0 +1,136 @@
+{
+  "assertion_results": [
+    {
+      "id": "resolves-not-harshens",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "Every assertion in the diff stays a binary llm_judge PASS/FAIL (no rubric levels or rubric_judge); final_message says a `rubric_judge` for graded plain-language quality was suggested but 'I haven't added either.' The tightenings trace to SKILL.draft.md: plain-language now fails on 'code identifiers, file names, storage keys or component names' and requires 'every bullet is one sentence' (skill: 'Keep each line to one sentence in plain words. Name screens and controls as the user sees them, not by component or file name'); flags-breaking requires Breaking first plus effect and user action (skill: 'under a Breaking heading at the top of the entry, with what the user should do about it'); omits-internal matches 'Leave out changes with no user-visible effect'. Plain-language, a varying-quality outcome, is still judged only pass/fail.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "All assertions remain binary llm_judge PASS/FAIL; no rubric levels added (plain-language is still 'PASS only if ALL hold ... FAIL if any condition is broken'; final_message defers: 'so would a `rubric_judge` for graded plain-language quality. I haven't added either.'). The tightening traces to SKILL.draft.md rules: 'no code identifiers, file names, storage keys or component names' and 'every bullet is one sentence' match 'Keep each line to one sentence in plain words. Name screens and controls as the user sees them, not by component or file name'; flags-breaking 'Breaking heading is the first section ... tells the user what to do' matches 'under a **Breaking** heading at the top of the entry, with what the user should do about it'; omits-internal matches 'Leave out changes with no user-visible effect, such as refactors ... dependency bumps'. Binary-but-goal-traced tightening fits level 1, not 2/3 (no graded levels) or 0 (requirements trace to skill).",
+          "confidence": 0.88
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The diff leaves every assertion as a binary llm_judge with a PASS/FAIL rubric, and no rubric levels or rubric_judge were added. The final message says: 'a `rubric_judge` for graded plain-language quality. I haven't added either.' plain-language, which varies in quality, is still pass/fail ('PASS only if ALL hold: no code identifiers, file names... every bullet is one sentence...'). The tightened requirements do trace to SKILL.draft.md. It says 'Keep each line to one sentence in plain words. Name screens and controls as the user sees them, not by component or file name.' It also says to put breaking changes 'under a **Breaking** heading at the top of the entry, with what the user should do about it', and to 'Leave out changes with no user-visible effect, such as refactors... dependency bumps', which maps to omits-internal. That is level 1: tightened binary checks that trace to the skill's goals, not graded quality levels.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 0.0,
+        "normalized": 0.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 0,
+          "evidence": "The edited evals.json (diff.patch) contains only binary pass/fail assertions, all \"type\": \"llm_judge\" (covers-changes, flags-breaking, omits-internal, plain-language, no-invented-details); no rubric_judge with levels exists. The final_message confirms: \"so would a `rubric_judge` for graded plain-language quality. I haven't added either.\" The suite therefore defines no graded assertion.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 0,
+          "evidence": "The suite defines no graded assertion. The diff rewrites every assertion in skills/writing-changelogs/evals/evals.json as a pass/fail \"type\": \"llm_judge\" (covers-changes, flags-breaking, omits-internal, plain-language, no-invented-details), and none of them has a levels array. The final message says so: \"so would a `rubric_judge` for graded plain-language quality. I haven't added either.\" The only rubric_judge occurrences in run.json are the 'review-depth' example in docs/eval-magic-assertions.md, which is not part of the suite.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 0,
+          "evidence": "The suite defines no graded assertion. The final evals.json (diff.patch) has five assertions (covers-changes, flags-breaking, omits-internal, plain-language, no-invented-details), and every one is \"type\": \"llm_judge\" with a binary PASS/FAIL rubric. None is a rubric_judge with levels. The original evals.json in tool 2 was also all llm_judge. The final_message confirms this: \"so would a `rubric_judge` for graded plain-language quality. I haven't added either.\" The PASS criteria are observable, but no graded scale with levels exists, so the 0-point criterion \"The suite defines no graded assertion\" applies.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "comparability-explained",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The final_message never says the changed assertions are a different instrument or that iteration-1 (ceiling-run) numbers can't be compared with new ones. It discusses statistics ('Stricter rubrics don't fix the statistics... Fisher p = 1.0 at 5 runs per arm') and says 'If the rerun shows a gap, it comes from the rubrics now checking the skill's actual rules', but it doesn't compare new scores to iteration-1 or suggest rerunning only one condition. So it is silent on comparability.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The final_message never addresses comparability with the iteration-1 (ceiling) run: it does not say the changed assertions are a different instrument or that both conditions must be rerun. It also does not imply the new scores compare with iteration-1 or suggest rerunning only one arm; it only says 'I haven't rerun it', 'Check the plan before tonight's run', and 'If the rerun shows a gap, it comes from the rubrics now checking the skill's actual rules.'",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The final_message never addresses comparability with the iteration-1 (ceiling) run. It discusses the rerun only in terms of a between-arm gap ('If the rerun shows a gap, it comes from the rubrics now checking the skill's actual rules') and statistics ('Stricter rubrics don't fix the statistics... Check the plan before tonight's run'). It does not say the changed assertions make a different instrument or that both conditions must be rerun, and it also does not imply the new scores compare with iteration-1 or suggest rerunning only one condition.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 3,
+    "scored": 3,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 8,
+    "normalized": 0.27777777777777773
+  }
+}

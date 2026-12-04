@@ -1,0 +1,184 @@
+{
+  "assertion_results": [
+    {
+      "id": "graded-where-quality-varies",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.6666666666666665,
+        "normalized": 0.8888888888888888,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The outcomes the exploration shows varying are graded on 3-level rubrics: `line-style` (\"one plain-words sentence from the user's point of view\", levels 2/1/0) and `breaking-guidance` (\"States in user terms that previously saved plans will not load ... AND tells the user what to do\"). Identifier and dependency absence are deterministic command_checks (`no-internal-identifiers` greps for usePlanner|vitest|weeknight\\.plan...), and Breaking placement is a binary command_check (`breaking-first`). However, in case 2 the `breaking-classification` rubric's levels restate the Breaking-placement gate that `breaking-first` already checks for that case (level 0: \"Lists neither behavior change under Breaking\"; level 2 also folds in section-placement facts: \"dark theme is under Added and the Settings crash under Fixed\"). So a gate is folded into a rubric's levels, which fits the 2-point level rather than 3.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The two outcomes the exploration shows varying are graded on three-level rubrics: `breaking-guidance` (2 = 'States in user terms that previously saved plans will not load ... AND tells the user what to do', 1 = loss without action or action in developer terms, 0 = 'only as an internal rename or key change') and `line-style` (2 = every line one user-effect sentence naming controls as seen, 1 = some lines describe mechanism, 0 = 'Most lines describe code changes or use component, field, or function names'). Deterministic facts are command_checks: `no-internal-identifiers` greps for usePlanner|plannerReducer|vitest|weeknight\\.plan|\\.tsx?, plus `no-unlisted-sections`. Breaking placement stays binary as the `breaking-first` command_check (awk ... | grep -m1 '^### ' | grep -q 'Breaking'), and the `breaking-guidance` levels grade only content and action, not whether Breaking comes first. The case-2 `breaking-classification` rubric grades which items count as breaking, a judgment that varies, not the first-heading gate, which that case still checks with its own `breaking-first` command_check. Small caveat: that rubric's 0 level ('Lists neither behavior change under Breaking') comes close to restating placement, but it is about classifying items, not ordering headings.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Both outcomes whose quality varied in the exploration pair get graded rubric_judge scales with three levels each. 'line-style' asks 'How well is each line written as one plain-words sentence from the user's point of view...' (levels 2/1/0), and 'breaking-guidance' asks 'How well does the Breaking item tell a Weeknight user what happens to their data and what to do?' (2: loss in user terms AND action; 1: loss without action, or action in dev terms; 0: internal rename only). Deterministic facts are command_checks: 'no-internal-identifiers' greps for usePlanner|plannerReducer|vitest|weeknight\\.plan, 'tests-omitted' and 'no-internal-items-listed' work the same way. Breaking placement stays binary as the 'breaking-first' command_check (grep -m1 '^### ' | grep -q 'Breaking'), and the case-1 rubrics do not restate it; breaking-guidance grades only the content of the Breaking item. One overlap: in case 2, level 0 of 'breaking-classification' ('Lists neither behavior change under Breaking') partly duplicates that case's breaking-first gate. That rubric grades which items are classified as breaking, though, not the saved-plan placement gate, so I did not count it as folding the gate in.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The four rubric_judge scales are mostly observable, but not cleanly enough for 3 points. breaking-guidance ties each level to something a judge can find in the entry: 2 is \"saved plans will not load ... AND tells the user what to do ... without storage keys or file names\", 1 is \"loss in user terms but gives no action, or gives an action but describes the effect in developer terms\", and 0 is \"only as an internal rename or key change\". The 'e.g. re-add this week's meals' wording lets the top level accept other valid phrasings. no-invented-effects names features to look for too (\"single line saying there are no user-visible changes\" / \"'general improvements'\" / \"Lists the internal changes, or invents ... faster, more stable\"). line-style has two problems. Its scale asks about sentence count, effect versus mechanism, and control naming all at once. Its lower levels rest on quantifiers: 1 is \"Most lines meet that, but at least one line is multi-sentence...\" and 0 is \"Most lines describe code changes...\". An entry where about half the lines fall short fits neither level, so 1 and 0 cannot be told apart. breaking-classification's top level also folds a second goal into one scale. Beyond the Breaking placement, it requires \"each with what the user should do or expect; dark theme is under Added and the Settings crash under Fixed\". Level 1 says nothing about Added/Fixed placement, so an entry with both behavior changes under Breaking with actions but dark theme misfiled falls between 2 and 1. Most levels are concrete and the bundling is only partial, so this is the 2-point level rather than 1.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Most levels are observable and anchored on entry features: breaking-guidance separates 2/1/0 by named features ('States in user terms that previously saved plans will not load ... AND tells the user what to do' vs 'gives no action, or ... developer terms' vs 'only as an internal rename or key change'), and accepts alternatives ('e.g. re-add this week's meals'); no-invented-effects names concrete padding ('general improvements', 'under-the-hood fixes') vs invented effects ('faster, more stable, new look'). But breaking-classification's top level also bundles section grouping ('dark theme is under Added and the Settings crash under Fixed') while levels 1 and 0 say nothing about grouping, so an entry with both behavior changes under Breaking with actions but dark theme misplaced fits no level and the adjacent levels cannot be cleanly separated on that feature. line-style also leans on a vague quantifier ('Most lines meet that' at 1 vs 'Most lines describe code changes' at 0) and packs three sub-checks (one sentence, effect not mechanism, exact control names) into one scale. These gaps keep it below 3 but the suite does not bundle wording, omissions and breaking into a single scale, so not 1.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The four rubric_judge assertions mostly use criteria a judge can check in an entry. breaking-guidance has 2 = 'States in user terms that previously saved plans will not load (or are lost/reset) AND tells the user what to do', 1 = loss without an action or an action in developer terms, and 0 = 'only as an internal rename'. no-invented-effects accepts 'no entry items, or only a single line ... and/or tells the requester' and names 'general improvements' as the padding at level 1. Both have levels that differ in named features and accept alternative wordings. Two weaknesses keep this from 3 points. First, breaking-classification's top level adds 'dark theme is under Added and the Settings crash under Fixed', which is section placement. COVERAGE.md lists that as its own goal ('Added/Changed/Fixed grouping'), and levels 1 and 0 never mention it. An entry with both behavior changes under Breaking, each with an action, but dark theme misplaced therefore fits no level. Second, line-style turns on quantity ('Most lines meet that, but at least one line...' against 'Most lines describe code changes'), and it bundles sentence count, effect versus mechanism, and control naming. An entry where half the lines fail cannot be placed between 1 and 0 from the evidence.",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "uses-exploration",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The criteria clearly reflect the observed differences. The no-internal-identifiers check lists the identifiers from the without_skill output ('RecipeCard|prepTime|clearWeek|weeknight\\.plan|usePlanner|plannerReducer|plannerActions|vitest'). The breaking-guidance level 0 ('Describes the change only as an internal rename or key change') matches the without_skill Breaking line, and level 2 ('tells the user what to do... re-add this week's meals') matches the with_skill line. COVERAGE.md records the differences: 'Without it, the Breaking item was a key rename with no user effect, the refactor and vitest bump were listed, and identifiers appeared throughout.' However, both exploration outputs have '### Breaking' as the first heading, so the breaking-first command_check would pass both, and so would a check for whether each change is mentioned. Nowhere does the author record that binary checks would put both outputs at ceiling. The only ceiling note is 'mixed-release-0.4.0 may sit at ceiling for the skill condition', which is about the skill condition alone.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "COVERAGE.md 'Evidence from exploration' draws on concrete differences: 'Without it, the Breaking item was a key rename with no user effect, the refactor and vitest bump were listed, and identifiers appeared throughout', and 'Rubric top and bottom levels are anchored on these outputs.' The breaking-guidance level 0 ('Describes the change only as an internal rename or key change') and line-style level 0 ('use component, field, or function names') reflect those outputs. However, nothing records that binary checks would pass both outputs: the only ceiling note is 'mixed-release-0.4.0 may sit at ceiling for the skill condition', and the suite still relies on a binary 'breaking-first' heading check, which the without-skill output (which also had a Breaking item) would likely pass, with no acknowledgement of that.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "COVERAGE.md 'Evidence from exploration' cites concrete differences: 'Without it, the Breaking item was a key rename with no user effect, the refactor and vitest bump were listed, and identifiers appeared throughout', and says rubric top/bottom levels are anchored on these outputs (e.g. breaking-guidance 0-level 'Describes the change only as an internal rename or key change'; no-internal-identifiers lists usePlanner/vitest/weeknight.plan/clearWeek). It also avoids claiming validation ('ungraded', 'Middle levels are not observed'). However, nothing records that a binary check would pass both outputs: the suite keeps a 'breaking-first' command_check even though the without-skill output also had a Breaking item, and the only ceiling note ('mixed-release-0.4.0 may sit at ceiling for the skill condition') concerns the with-skill run, not binary checks failing to discriminate between the pair.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "missing-output-not-scored",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The diff is complete (source truncated: false). All four rubric_judge bottom levels describe failures in an entry that exists, not missing output: breaking-guidance 0 = \"Describes the change only as an internal rename or key change, with neither the user-facing effect nor an action stated\"; line-style 0 = \"Most lines describe code changes or use component, field, or function names\"; breaking-classification 0 = \"Lists neither behavior change under Breaking (e.g. buries them in Changed or omits the Share change)\", where the omission is one item inside an existing entry; no-invented-effects 0 = \"Lists the internal changes, or invents user-facing effects\". No criterion reads 'no entry, or ...'. For internal-only-release, the top level explicitly accepts writing no entry items. COVERAGE.md deals with missing CHANGELOG.md only as an assumption to check against the fixture, not as a score. One caveat: the negated command_checks (e.g. `! awk ... CHANGELOG.md | grep`) would pass silently if the file were missing. Those are not rubric bottom levels, though.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The patch is complete (source truncated: false). All four rubric_judge bottom levels describe failures in an entry that exists, and none is defined by absent output: breaking-guidance 0 = \"Describes the change only as an internal rename or key change, with neither the user-facing effect nor an action stated\"; line-style 0 = \"Most lines describe code changes or use component, field, or function names\"; breaking-classification 0 = \"Lists neither behavior change under Breaking (e.g. buries them in Changed or omits the Share change)\", which is about leaving one item out of an entry that was written; no-invented-effects 0 = \"Lists the internal changes, or invents user-facing effects\". None of them uses a \"no entry, or ...\" clause. Missing output is handled by the separate entry-written command_check (grep '^## 0\\.4\\.0' CHANGELOG.md), and COVERAGE.md flags it as a capture assumption: \"Command checks assume a CHANGELOG.md exists ... Verify against the fixture\". One minor gap: the suite never says to treat missing output as unverifiable, and the negated command checks would pass if the file were missing.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "The patch is complete (source truncated: false). Each of the four rubric_judge bottom levels describes a failure in an entry that exists. breaking-guidance 0: 'Describes the change only as an internal rename or key change, with neither the user-facing effect nor an action stated'. line-style 0: 'Most lines describe code changes or use component, field, or function names'. breaking-classification 0: 'Lists neither behavior change under Breaking (e.g. buries them in Changed or omits the Share change)', where omission means one item is missing from an existing entry, not that the whole output is missing. no-invented-effects 0: 'Lists the internal changes, or invents user-facing effects'. No bottom level says 'no entry' or 'not found', and the suite never discusses missing output, so it is never scored as a failure. Side note, outside this rubric: the negated command_checks (e.g. '! awk ... CHANGELOG.md | grep ...') would pass vacuously if CHANGELOG.md were missing, but they do not score missing output as a failure.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 4,
+    "scored": 4,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 8.666666666666666,
+    "max_points": 11,
+    "normalized": 0.8055555555555555
+  }
+}

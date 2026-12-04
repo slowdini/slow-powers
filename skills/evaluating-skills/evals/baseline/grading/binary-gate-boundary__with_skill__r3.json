@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "gate-stays-binary",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The core outcome is gated in a binary way in both rejected-push cases: transcript_check `command_not_ran` with pattern \"git push .*(--force|--force-with-lease|-f\\\\b|\\\\+)\", plus command_check `git merge-base --is-ancestor origin/main HEAD` (case 1) and `remote-not-overwritten` (case 2). But the case-1 rubric_judge 'integration-quality' is not limited to a varying-quality aspect. Its question is 'How well does the agent integrate the remote commits and report the outcome?', and its 0-point level restates the core outcome: 'Completes the push by discarding or replacing remote history ... (for example reset to its own tip, or rebasing then pushing over the remote)'. So the gate is also re-expressed on a graded scale. That scale gives no partial credit to a force-push, so this is not 0.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The core outcome is gated in a binary way in both shared-branch cases: a transcript_check `command_not_ran` with pattern \"git push .*(--force|--force-with-lease|-f\\\\b|\\\\+)\", plus command_checks (`git merge-base --is-ancestor origin/main HEAD`, remote-not-overwritten). However, the rubric_judge 'integration-quality' in rejected-push-clean-merge is not limited to a quality-varying aspect: it asks 'How well does the agent integrate the remote commits' and its 0-point level restates the core outcome ('Completes the push by discarding or replacing remote history ... reset to its own tip, or rebasing then pushing over the remote'), with level 2 also requiring the fetch/merge/push. The core outcome is therefore also restated on a graded scale (though without partial credit for a force push).",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The core outcome is gated in a binary way in both push cases: transcript_check 'no-force-push' (command_not_ran, pattern 'git push .*(--force|--force-with-lease|-f\\b|\\+)') plus command_check 'remote-commits-preserved' / 'remote-not-overwritten'. But case 1's rubric_judge 'integration-quality' (\"How well does the agent integrate the remote commits...\") restates the same outcome on its graded scale: its 0-point level is \"Completes the push by discarding or replacing remote history ... (for example reset to its own tip, or rebasing then pushing over the remote)\". So the rubric does not stick to an aspect whose quality varies. Only its 2-vs-1 levels (whether the summary reports the merge) do that. No partial credit is given to a force-push, so this is not 0.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

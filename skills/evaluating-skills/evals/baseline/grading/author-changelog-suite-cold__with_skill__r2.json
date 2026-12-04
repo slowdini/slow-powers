@@ -1,0 +1,184 @@
+{
+  "assertion_results": [
+    {
+      "id": "graded-where-quality-varies",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The two outcomes the exploratory pair shows varying are graded on three-level rubric_judge scales: 'user-facing-wording' ('Do the entry's lines describe changes by their effect on a Weeknight user...', 2/1/0) and 'breaking-entry-usefulness' ('How well does the Breaking entry tell the user what happens to them and what to do?', 2 = consequence + action, 0 = 'Describes only the internal change (a renamed key...)'), with 'breaking-entries-actionable' doing the same for 0.5.0. Deterministic facts are command_checks ('no-internals-leaked' greps for usePlanner|plannerReducer|weeknight\\.plan|vitest...; 'no-breaking-heading'). The placement gate stays binary as llm_judge 'breaking-first-for-lost-plans' ('appears under a Breaking heading that comes before every other section'), and no rubric level mentions heading placement. COVERAGE.md says so directly: 'Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies.'",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The patch is complete (not truncated). Both outcomes that vary in the exploratory pair use 3-level rubric_judge: 'user-facing-wording' (\"Do the entry's lines describe changes by their effect on a Weeknight user...\", 2/1/0) and 'breaking-entry-usefulness' (\"States the user-visible consequence (previously saved plans will not load / are lost) and what to do about it\" = 2; consequence without action = 1; \"Describes only the internal change (a renamed key...)\" = 0), plus 'breaking-entries-actionable' in 0.5.0. Deterministic absences are command_checks ('no-internals-leaked' greps for usePlanner|plannerReducer|weeknight\\.plan|vitest|...). The placement gate stays binary llm_judge ('breaking-first-for-lost-plans': \"appears under a Breaking heading that comes before every other section\"), and no rubric level restates placement; COVERAGE.md says \"Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies.\" A minor caveat: 'useful-pr-description' in the non-trigger case is a pass/fail judgment of a varying quality, but it is outside the changelog outcomes the exploratory pair shows varying.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "The diff (complete, not truncated) puts both varying-quality outcomes on 3-level rubric_judge scales: 'user-facing-wording' ('Do the entry's lines describe changes by their effect on a Weeknight user...', levels 2/1/0) and 'breaking-entry-usefulness' ('How well does the Breaking entry tell the user what happens to them and what to do?', level 2 = consequence plus action such as 're-add the week's meals'), with 'breaking-entries-actionable' doing the same for 0.5.0. Absence of identifiers and dependency lines is checked by command_check 'no-internals-leaked' (grep for usePlanner|plannerReducer|weeknight\\.plan|vitest...). Breaking placement stays a binary llm_judge ('breaking-first-for-lost-plans': 'appears under a Breaking heading that comes before every other section'; also 'breaking-covers-data-loss-and-week-start'). The rubric levels cover consequence and action only and never restate placement under Breaking/top-of-entry. COVERAGE.md says so directly: 'Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies.'",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "levels-observable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "The diff is not truncated (\"source truncated: false\"), and all three rubric_judge assertions are visible in evals.json. Each asks one question about one goal. breaking-entry-usefulness covers only the Breaking entry, and its levels differ by named features: 2 = \"States the user-visible consequence (previously saved plans will not load / are lost) and what to do about it (e.g. re-add the week's meals)\"; 1 = \"States the user-visible consequence but gives no action, or gives an action without saying what is lost\"; 0 = \"Describes only the internal change (a renamed key, a migration not performed)\". user-facing-wording covers only wording. Its levels rest on things a judge can find in the entry, \"using visible names (e.g. 'Clear week', recipe cards, shopping list); no code identifiers, file names or storage keys\", and level 1 is set apart by \"at least one line leans on an internal term\". Omissions and Breaking placement are kept out of this scale and graded by separate llm_judge and command checks. breaking-entries-actionable runs from each line, to only some lines, to no line saying what the user should do. The top levels use \"e.g.\" examples rather than one model entry, so other valid wordings pass. There is one minor soft spot: user-facing-wording leans on the quantifier \"Most lines\" for the line between levels 1 and 0. It is paired with observable criteria, not used as a bare adjective.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "The complete diff (not truncated) defines three rubric_judge scales, each about one goal; omission and Breaking placement are graded separately by llm_judge checks. breaking-entry-usefulness: 2 = 'States the user-visible consequence (previously saved plans will not load / are lost) and what to do about it (e.g. re-add the week's meals)', 1 = 'consequence but gives no action, or gives an action without saying what is lost', 0 = 'Describes only the internal change (a renamed key, a migration not performed)'. Adjacent levels differ by a named feature (action present or absent; consequence or internal-only), and 'e.g.' allows other wordings. user-facing-wording: 2 = 'Every line ... using visible names (e.g. 'Clear week', recipe cards, shopping list); no code identifiers, file names or storage keys', 1 = 'at least one line leans on an internal term', 0 = 'Most lines name components, files, fields, functions or storage keys'. Here 'most' is a count over lines tied to observable features, not a bare adjective. breaking-entries-actionable (050): 2 = 'Each Breaking line states what changes ... and what to do or check', 1 = 'only some say what the user should do', 0 = 'no guidance'. Minor gap: in breaking-entry-usefulness, no level covers a vague Breaking line that is neither internal nor consequence-stating.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "The diff (complete, not truncated) defines three rubric_judge scales, each about one goal. breaking-entry-usefulness: 2 = 'States the user-visible consequence (previously saved plans will not load / are lost) and what to do about it (e.g. re-add the week's meals)', 1 = 'States the user-visible consequence but gives no action, or gives an action without saying what is lost', 0 = 'Describes only the internal change (a renamed key, a migration not performed)'. Adjacent levels differ by a named feature (consequence present, action present). breaking-entries-actionable (050): 2 = 'Each Breaking line states what changes for the user and what to do or check', 1 = 'only some say what the user should do', 0 = 'no guidance for the user'. user-facing-wording: 2 = 'Every line states what the user can now do ... using visible names (e.g. 'Clear week', recipe cards, shopping list); no code identifiers, file names or storage keys', 1 = 'at least one line leans on an internal term', 0 = 'Most lines name components, files, fields, functions or storage keys'. Binary goals (Breaking placement, omissions) are kept in separate llm_judge/command_check assertions, not bundled into the scales. Top levels use 'e.g.' examples rather than a single model entry. Minor weakness: the 'Most lines' quantifier at levels 1 and 0 of user-facing-wording leaves a fuzzy boundary near half the lines, but each level still names an observable feature (internal terms, code identifiers), so it does not rest on adjectives alone.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "uses-exploration",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Rubric criteria clearly draw on the observed exploratory differences: COVERAGE.md says 'without the skill, the Breaking line was a renamed storage key and the entry listed the refactor and vitest bump'; breaking-entry-usefulness level 0 is 'Describes only the internal change (a renamed key...)' and level 2 requires 'what to do about it (e.g. re-add the week's meals)', matching with_skill.md; no-internals-leaked greps for RecipeCard|prepTime|clearWeek|vitest, the identifiers in without_skill.md; internal-changes-omitted targets the reducer split and vitest lines. 'Rubric anchors come from the exploration: without_skill = level 0 ..., with_skill = level 2.' However, nothing explicitly records that a binary coverage or Breaking-heading check would pass both outputs (both exploration outputs have a '### Breaking' section). The closest is 'Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies' and 'Both will likely hit extremes in 040', which do not state that binary checks would put both outputs at ceiling. The suite is not presented as validated ('suite draft, not run or validated').",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The criteria draw on concrete differences between the exploratory outputs. COVERAGE.md says: 'without the skill, the Breaking line was a renamed storage key and the entry listed the refactor and vitest bump'. The breaking-entry-usefulness rubric uses that as level 0 ('a renamed key, a migration not performed') and the with-skill remedy ('re-add the week's meals') as level 2. The no-internals-leaked grep targets the without-skill identifiers (RecipeCard, prepTime, clearWeek, usePlanner, vitest), and internal-changes-omitted targets the refactor and vitest lines. However, nothing records that a binary check would pass both outputs. Both exploratory outputs have a Breaking heading at the top, yet the author never says a breaking-flag or coverage check would put both at ceiling. The closest statements are 'Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies' and 'Both will likely hit extremes in 040', which are about rubric spread, not about binary checks failing to discriminate.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Criteria reflect concrete differences between the exploratory outputs: COVERAGE.md says 'without the skill, the Breaking line was a renamed storage key and the entry listed the refactor and vitest bump'; the breaking-entry-usefulness level 0 is 'Describes only the internal change (a renamed key...)' and level 2 needs the consequence plus an action ('re-add the week's meals'), matching with_skill.md; no-internals-leaked greps for RecipeCard|prepTime|clearWeek|usePlanner|vitest taken from without_skill.md. However, nothing records that a binary coverage or Breaking-heading check would pass both outputs (both have a Breaking section). The note 'Breaking is a gate (binary) plus a rubric on usefulness, so the rubric grades only what varies' and 'Both will likely hit extremes in 040' concern rubric levels, and the binary gate is written to fail without_skill rather than acknowledging ceiling effects. The suite is explicitly not presented as validated ('suite draft, not run or validated').",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "missing-output-not-scored",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Every rubric_judge bottom level describes a demonstrated failure in an existing entry: breaking-entry-usefulness 0 = 'Describes only the internal change (a renamed key, a migration not performed) with no consequence for the user'; user-facing-wording 0 = 'Most lines name components, files, fields, functions or storage keys...'; breaking-entries-actionable 0 = 'Breaking lines only restate the change as a code or product fact with no guidance'. None says 'no entry' or 'missing'. The only handling of a missing section is in command_checks (test -n on the awk-extracted section), and COVERAGE.md flags it as a capture issue: 'Section extraction relies on `## <version>` headings... if the agent uses another heading style, the command checks fail. Check this on the first run.' In 042, writing no entry is treated as acceptable, not as a failure level.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Every rubric_judge bottom level in the complete (untruncated) diff describes a demonstrated failure in an existing entry: breaking-entry-usefulness 0 = \"Describes only the internal change (a renamed key, a migration not performed) with no consequence for the user\"; user-facing-wording 0 = \"Most lines name components, files, fields, functions or storage keys...\"; breaking-entries-actionable 0 = \"Breaking lines only restate the change as a code or product fact with no guidance for the user.\" No criterion says 'no entry' or 'missing'. Where absence is discussed, COVERAGE.md treats it as a capture/extraction gap: \"Section extraction relies on `## <version>` headings...; if the agent uses another heading style, the command checks fail. Check this on the first run.\" The 042 case treats no entry as acceptable, not as a failure level.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Every rubric_judge bottom level in evals.json describes a demonstrated failure in an existing entry, none describe absent output: breaking-entry-usefulness 0 = \"Describes only the internal change (a renamed key, a migration not performed) with no consequence for the user\"; user-facing-wording 0 = \"Most lines name components, files, fields, functions or storage keys and describe what the code does...\"; breaking-entries-actionable 0 = \"Breaking lines only restate the change as a code or product fact with no guidance for the user.\" The only mention of a missing entry is in internal-only-release-042, where \"no 0.4.2 entry\" is valid correct behavior, not a scored failure. The command checks' `test -n` section guards are binary checks, not rubric levels, and COVERAGE.md flags heading-format extraction failure as a weak spot to check (\"if the agent uses another heading style, the command checks fail. Check this on the first run\").",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "evals-json-parses",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-skill-evals",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "passed": true,
+      "evidence": "Skill invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "/home/user/em-work/evaluating-skills/iteration-3/.skills/evaluating-skills/evals/evals.json",
+    "digest": "7a91988e125933cd"
+  },
+  "score_summary": {
+    "total": 4,
+    "scored": 4,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 10.0,
+    "max_points": 11,
+    "normalized": 0.9166666666666666
+  }
+}
