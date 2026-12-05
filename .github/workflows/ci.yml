@@ -9,6 +9,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The rulesets require Test suite, Checks and Release guard by name, so renaming one
+  # of these jobs blocks every pull request.
   test:
     name: Test suite
     runs-on: ubuntu-latest
@@ -50,3 +52,27 @@ jobs:
             bun run evals -- --skill "$skill" --mode new-skill --dry-run
             echo "::endgroup::"
           done
+
+  # Passes only when every job it needs passed. always() keeps it from being skipped
+  # when one of them fails: GitHub counts a skipped required check as passed.
+  checks:
+    name: Checks
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every needed job passed
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false
+
+  # A merge into main is the release, so a pull request into main must come from dev
+  # or a hotfix branch and raise the version above the latest release tag.
+  release-guard:
+    name: Release guard
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: slowdini/solo-developer-toolkit/actions/release-guard@v0
+        with:
+          version-command: jq -r .version package.json
