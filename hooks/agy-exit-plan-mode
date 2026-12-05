@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# PreToolUse hook for Slow-powers — gates exit_plan_mode on Google Antigravity.
+#
+# In Antigravity's Orchestrator mode, plan mode is read-only and the drafted
+# plan is passed as a string in toolCall.args.plan. This hook:
+#   - bypasses trivial 1-2 sentence single-line follow-ups without burning a marker
+#   - short-circuits when transcriptPath already shows a hardening-plans read
+#   - denies the first substantive exit_plan_mode per turn so the Planner runs
+#     hardening-plans before handing off to the Executor, then allows retries
+#
+# Kept dependency-free (bash + POSIX awk/grep/cksum/tr/cut) and printf-based
+# for cross-platform compatibility and bash 5.3+ safety.
+
+set -euo pipefail
+
+payload=$(cat)
+# Flatten outer JSON whitespace newlines without altering \n escapes inside
+# JSON string literals.
+flat="${payload//$'\n'/ }"
+
+extract_json_string() {
+  local key="$1"
+  printf '%s' "$flat" | awk -v k="$key" '
+    {
+      pat = "\"" k "\"[[:space:]]*:[[:space:]]*\""
+      if (match($0, pat)) {
+        rest = substr($0, RSTART + RLENGTH)
+        out = ""
+        esc = 0
+        for (i = 1; i <= length(rest); i++) {
+          c = substr(rest, i, 1)
+          if (esc) { out = out c; esc = 0; continue }
+          if (c == "\\") { out = out c; esc = 1; continue }
+          if (c == "\"") { break }
+          out = out c
+        }
+        printf "%s", out
+      }
+    }
+  '
+}
+
+allow_call() {
+  printf '{\n  "decision": "allow"\n}\n'
+  exit 0
+}
+
+escape_for_json() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '%s' "$s"
+}
+
+plan=$(extract_json_string plan)
+
+# Trivial Orchestrator follow-ups (single line, short) pass straight through
+# without burning a marker so substantive plans later in the turn stay gated.
+if [ -n "$plan" ] && [[ "$plan" != *'\n'* ]] && [ "${#plan}" -lt 280 ]; then
+  allow_call
+fi
+
+transcript_path=$(extract_json_string transcriptPath)
+
+plan_already_hardened() {
+  [ -n "$transcript_path" ] || return 1
+  [ -r "$transcript_path" ] || return 1
+
+  if grep -Eq '"tool_calls".*"name"[[:space:]]*:[[:space:]]*"(read_file|view_file)".*skills/hardening-plans/SKILL\.md' "$transcript_path"; then
+    return 0
+  fi
+
+  grep -Eq '"skill"[[:space:]]*:[[:space:]]*"(slow-powers:)?hardening-plans"' "$transcript_path"
+}
+
+if plan_already_hardened; then
+  allow_call
+fi
+
+conversation_id=$(extract_json_string conversationId)
+last_user_input=$(extract_json_string lastUserInput)
+
+turn_key="$conversation_id"
+[ -n "$turn_key" ] || turn_key="$transcript_path"
+[ -n "$turn_key" ] || turn_key="fallback"
+
+if [ -n "$last_user_input" ]; then
+  input_sum=$(printf '%s' "$last_user_input" | cksum | awk '{print $1 "-" $2}')
+  turn_key="${turn_key}-${input_sum}"
+fi
+
+turn_key=$(printf '%s' "$turn_key" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-128)
+gate_dir="${SLOW_POWERS_PLAN_GATE_DIR:-${TMPDIR:-/tmp}}"
+marker="${gate_dir}/slow-powers-agy-plan-gate-${turn_key}"
+
+if [ -e "$marker" ]; then
+  allow_call
+fi
+
+: > "$marker" 2>/dev/null || true
+
+reason="A plan is about to be handed off via exit_plan_mode. Before calling exit_plan_mode, use the slow-powers:hardening-plans skill (read its SKILL.md) to review your drafted plan as a skeptical executor — verify every referenced file path exists, remove placeholders, check spec coverage, and include the verbatim REQUIRED NEXT SKILL handoff in the plan — then call exit_plan_mode again with the hardened plan."
+reason_escaped=$(escape_for_json "$reason")
+
+printf '{\n  "decision": "deny",\n  "reason": "%s"\n}\n' "$reason_escaped"
+exit 0

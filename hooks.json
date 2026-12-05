@@ -1,0 +1,15 @@
+{
+  "slow-powers": {
+    "PreToolUse": [
+      {
+        "matcher": "exit_plan_mode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"./hooks/run-hook.cmd\" agy-exit-plan-mode"
+          }
+        ]
+      }
+    ]
+  }
+}
