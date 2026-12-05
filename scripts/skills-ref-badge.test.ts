@@ -41,7 +41,7 @@ describe("skills-ref-badge buildBadgeJson", () => {
 describe("skills-ref badge workflow", () => {
   test("authenticates protected-branch pushes with the release token", () => {
     expect(skillsRefWorkflow).toMatch(
-      /- uses: actions\/checkout@v4\n\s+with:\n\s+token: \$\{\{ secrets\.RELEASE_PR_TOKEN \}\}/,
+      /- uses: actions\/checkout@v\d+\n\s+with:\n\s+token: \$\{\{ secrets\.RELEASE_PR_TOKEN \}\}/,
     );
   });
 });
