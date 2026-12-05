@@ -270,11 +270,13 @@ Releases move from `dev` to `main` through a release pull request:
 1. Merge feature pull requests into `dev` after CI passes.
 2. Run the **Release PR** workflow with the intended version. It updates every
    manifest and opens a `dev` to `main` pull request.
-3. Review and merge the release pull request after its full test matrix passes.
+3. Write the release notes into the pull request's body, then merge it with a
+   merge commit after its checks pass.
 4. The merge tags the version, creates the GitHub release, and publishes
    `@slowdini/slow-powers-opencode` to npm.
 
-See [`.github/workflows/`](.github/workflows/) for the workflow definitions.
+[RELEASE.md](RELEASE.md) has the details: the release notes' sections, hotfixes,
+npm publishing and the repository settings the flow depends on.
 
 ## License
 
