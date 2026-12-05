@@ -1,5 +1,8 @@
 name: Release PR
 
+# Raises the version in every manifest on dev and opens the dev to main pull request.
+# Merging that pull request is the release: release.yml tags and publishes it.
+
 on:
   workflow_dispatch:
     inputs:
@@ -8,79 +11,28 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   open-release-pr:
     name: Bump version and open release PR
     runs-on: ubuntu-latest
     steps:
-      - name: Validate version format
-        run: |
-          if ! [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Version must be X.Y.Z (no pre-release suffixes). Got: ${{ inputs.version }}"
-            exit 1
-          fi
-
+      # The token is a personal access token, so that the pushed commit and the pull
+      # request trigger CI. Those made with the workflow's own token don't.
       - uses: actions/checkout@v4
         with:
           ref: dev
-          fetch-depth: 0
           token: ${{ secrets.RELEASE_PR_TOKEN }}
 
-      - name: Confirm version is strictly greater than current
-        run: |
-          CURRENT=$(node -p "require('./package.json').version")
-          NEXT="${{ inputs.version }}"
-          HIGHEST=$(printf '%s\n%s\n' "$CURRENT" "$NEXT" | sort -V | tail -n1)
-          if [ "$CURRENT" = "$NEXT" ] || [ "$HIGHEST" != "$NEXT" ]; then
-            echo "::error::New version ($NEXT) must be strictly greater than current ($CURRENT)"
-            exit 1
-          fi
-          echo "Bumping $CURRENT -> $NEXT"
-
+      # The bump command runs on bun.
       - uses: oven-sh/setup-bun@v2
 
-      - name: Bump version in all manifests
-        run: bun scripts/bump-version.ts "${{ inputs.version }}"
-
-      - name: Commit and push bump
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore: bump version to ${{ inputs.version }}"
-          git push origin dev
-
-      - name: Open release PR
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}
-        run: |
-          PR_BODY_FILE=$(mktemp)
-          cat > "$PR_BODY_FILE" <<'EOF'
-          <!-- release-notes -->
-          <!-- release-notes:todo — remove this line once the notes below are final. While this marker is present, merging falls back to GitHub's auto-generated notes. -->
-          ## Release notes
-
-          ### Highlights
-
-          <!-- One narrative bullet per theme: what changed and why it matters to a user. Group related work; don't echo commit messages. -->
-
-          ### Behavior changes to know about
-
-          <!-- Observable deltas: changed defaults, renamed output, compatibility notes. Omit the section when empty. -->
-
-          ### Fixes
-
-          <!-- Bugs fixed: the observable symptom, then the cause. Omit the section when empty. -->
-
-          ### Internal changes
-
-          <!-- Refactors, test and infrastructure work. Omit the section when empty. -->
-          EOF
-
-          PR_URL=$(gh pr create \
-            --base main \
-            --head dev \
-            --title "Release v${{ inputs.version }}" \
-            --body-file "$PR_BODY_FILE")
-
-          echo "Opened release PR: $PR_URL" >> "$GITHUB_STEP_SUMMARY"
+      - uses: slowdini/solo-developer-toolkit/actions/open-release-pr@v0
+        with:
+          version: ${{ inputs.version }}
+          version-command: jq -r .version package.json
+          # Writes the version into every manifest that scripts/manifest-files.ts lists.
+          bump-command: bun scripts/bump-version.ts "$VERSION"
+          token: ${{ secrets.RELEASE_PR_TOKEN }}
