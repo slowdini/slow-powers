@@ -285,6 +285,98 @@ describe("Cline plugin manifest (package.json cline field)", () => {
   });
 });
 
+describe("Antigravity plugin layout", () => {
+  const ALLOWED_PLUGIN_FIELDS = new Set([
+    "name",
+    "displayName",
+    "version",
+    "description",
+    "logo",
+    "suggestedPrompts",
+    "author",
+    "homepage",
+    "repository",
+    "disabled",
+  ]);
+
+  test("plugin.json uses only documented top-level fields and valid author/prompts", () => {
+    const manifest = readJson("plugin.json") as Record<string, unknown>;
+    const unknownFields = Object.keys(manifest).filter(
+      (key) => !ALLOWED_PLUGIN_FIELDS.has(key),
+    );
+    expect(unknownFields).toEqual([]);
+
+    const author = manifest.author;
+    if (author !== undefined && typeof author === "object" && author !== null) {
+      const authorObj = author as Record<string, unknown>;
+      expect(typeof authorObj.name).toBe("string");
+      expect(
+        Object.keys(authorObj).every((k) => k === "name" || k === "url"),
+      ).toBe(true);
+      if (authorObj.url !== undefined) {
+        expect(String(authorObj.url).startsWith("https://")).toBe(true);
+      }
+    }
+
+    const prompts = manifest.suggestedPrompts;
+    expect(Array.isArray(prompts)).toBe(true);
+    const promptList = prompts as unknown[];
+    expect(promptList.length).toBeGreaterThanOrEqual(1);
+    expect(promptList.length).toBeLessThanOrEqual(3);
+    for (const prompt of promptList) {
+      expect(typeof prompt).toBe("string");
+      expect((prompt as string).trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  test("root hooks.json wires slow-powers PreToolUse exit_plan_mode gate", () => {
+    const manifest = readJson("hooks.json") as Record<
+      string,
+      {
+        PreToolUse?: {
+          matcher?: string;
+          hooks?: { type?: string; command?: string }[];
+        }[];
+      }
+    >;
+    const group = (manifest["slow-powers"]?.PreToolUse ?? []).find(
+      (g) => g.matcher === "exit_plan_mode",
+    );
+    expect(group).toBeDefined();
+    const handler = group?.hooks?.[0];
+    expect(handler?.type).toBe("command");
+    expect(handler?.command ?? "").toContain("./hooks/run-hook.cmd");
+    expect(handler?.command ?? "").toContain("agy-exit-plan-mode");
+
+    const scriptPath = path.join(REPO_ROOT, "hooks/agy-exit-plan-mode");
+    expect(fs.existsSync(scriptPath)).toBe(true);
+    expect((fs.statSync(scriptPath).mode & 0o111) !== 0).toBe(true);
+  });
+
+  test("rules/AGENTS.md inlines bootstrap.md verbatim and satisfies Antigravity constraints", () => {
+    const bootstrap = fs.readFileSync(
+      path.join(REPO_ROOT, "bootstrap.md"),
+      "utf8",
+    );
+    const rulesPath = path.join(REPO_ROOT, "rules/AGENTS.md");
+    expect(fs.existsSync(rulesPath)).toBe(true);
+
+    const agyRules = fs.readFileSync(rulesPath, "utf8");
+    expect(agyRules.startsWith(bootstrap)).toBe(true);
+    expect(Buffer.byteLength(agyRules, "utf8")).toBeLessThan(24_000);
+    expect(agyRules).toContain("hardening-plans");
+    expect(agyRules).toContain("exit_plan_mode");
+    expect(agyRules).toContain("implementation_plan.md");
+    expect(agyRules).not.toMatch(/^```dot\b/m);
+
+    const missing = localMarkdownTargets(rulesPath)
+      .map((target) => path.resolve(path.dirname(rulesPath), target))
+      .filter((target) => !fs.existsSync(target))
+      .map((target) => path.relative(REPO_ROOT, target));
+    expect(missing).toEqual([]);
+  });
+});
+
 describe("version lockstep", () => {
   test.each([
     ...VERSION_LOCKED_MANIFESTS,

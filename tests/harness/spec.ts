@@ -120,6 +120,22 @@ export const HARNESSES: HarnessSpec[] = [
     pathFields: [],
     hooks: null,
   },
+  {
+    name: "Google Antigravity",
+    manifest: "plugin.json",
+    requiredFields: [
+      "name",
+      "displayName",
+      "version",
+      "description",
+      "logo",
+      "suggestedPrompts",
+    ],
+    pathFields: [{ field: "logo", kind: "file" }],
+    // Antigravity's root hooks.json uses named hook maps rather than Claude/Codex's
+    // SessionStart startup|resume|clear matcher format; asserted in manifests.test.ts.
+    hooks: null,
+  },
 ];
 
 export const BOOTSTRAP_MARKER = "<EXTREMELY-IMPORTANT>";

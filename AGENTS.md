@@ -4,11 +4,12 @@ Slow-powers is a set of software development methodology skills and meta skill-w
 
 ## What lives here
 
-This repo ships Slow-powers across four harnesses:
+This repo ships Slow-powers across five harnesses:
 
 - `skills/` — Skills, assets, and cross-cutting tests
 - `.claude-plugin/` — Claude Code plugin
 - `.codex-plugin/` — OpenAI Codex plugin
+- `plugin.json`, `hooks.json`, `rules/` — Google Antigravity plugin
 - `opencode/` — OpenCode plugin (`@slowdini/slow-powers-opencode`)
 - `cline/` — Cline plugin (CLI/SDK/Kanban only; declared via the `cline`
   field in `package.json`, with `skills/` auto-discovered from the package
@@ -85,3 +86,8 @@ bun run check
 To test the Cline integration live: `cline plugin install ./ --cwd <scratch-dir>`,
 run a Cline session in the scratch dir, then
 `cline plugin uninstall slow-powers --cwd <scratch-dir>` when done.
+
+To validate or test the Google Antigravity integration live: run
+`agy plugin validate ./` at the repo root, or install locally with
+`agy plugin install ./` (or an isolated `HOME` directory) and remove it with
+`agy plugin uninstall slow-powers` when done.

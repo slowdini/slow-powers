@@ -40,8 +40,8 @@ require a separate command vocabulary.
 
 ## Installation
 
-Slow-powers supports Claude Code, Codex CLI, OpenCode, and the Cline CLI,
-software development kit (SDK), and Kanban.
+Slow-powers supports Claude Code, Codex CLI, Google Antigravity, OpenCode, and
+the Cline CLI, software development kit (SDK), and Kanban.
 
 ### Let your agent install it
 
@@ -80,6 +80,20 @@ codex plugin add slow-powers@slowdini
 
 You can also run `codex`, open `/plugins`, select the `slowdini` marketplace,
 and install `slow-powers` interactively.
+
+### Google Antigravity
+
+Install the plugin with the Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/slowdini/slow-powers
+```
+
+This installs Slow-powers into `~/.gemini/config/plugins/slow-powers`, making
+its skills, startup rule, and Orchestrator plan-review gate available across
+Antigravity 2.0, the Antigravity IDE, and `agy`. See the
+[Antigravity plugins documentation](https://antigravity.google/docs/plugins)
+for workspace configuration and plugin management.
 
 ### OpenCode
 
@@ -229,12 +243,13 @@ day-to-day touch.
 
 ## Development
 
-The repository ships the same skills across four harness integrations:
+The repository ships the same skills across five harness integrations:
 
 - `skills/` — shared skills, references, assets, and evals
 - `assets/` — images and icons shared by the README and harnesses
 - `.claude-plugin/` — Claude Code plugin manifests
 - `.codex-plugin/` — Codex plugin manifest
+- `plugin.json`, `hooks.json`, `rules/` — Google Antigravity plugin
 - `opencode/` — OpenCode plugin
 - `cline/` — Cline CLI/SDK/Kanban plugin
 - `hooks/` — shared startup and plan-mode hooks

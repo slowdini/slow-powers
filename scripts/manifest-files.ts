@@ -4,6 +4,7 @@
 // Paths are relative to the repository root.
 export const VERSION_LOCKED_MANIFESTS = [
   "package.json",
+  "plugin.json",
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   ".claude-plugin/marketplace.json",
