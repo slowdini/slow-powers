@@ -21,7 +21,7 @@ jobs:
     steps:
       # The token is a personal access token, so that the pushed commit and the pull
       # request trigger CI. Those made with the workflow's own token don't.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: dev
           token: ${{ secrets.RELEASE_PR_TOKEN }}
