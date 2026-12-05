@@ -117,24 +117,25 @@ describe("shared assets (delivered by every harness)", () => {
     expect(content).toMatch(/\ndescription:\s*\S/);
   });
 
-  test.each(
-    skillDirs,
-  )("%s keeps peer content in documented directories", (skillDir) => {
-    const unexpected = fs
-      .readdirSync(skillDir, { withFileTypes: true })
-      .filter((entry) => !entry.name.startsWith("."))
-      .filter(
-        (entry) =>
-          entry.isFile() ||
-          listFilesRecursively(path.join(skillDir, entry.name)).some(
-            (file) => !path.basename(file).startsWith("."),
-          ),
-      )
-      .map((entry) => entry.name)
-      .filter((entry) => !SKILL_ROOT_ENTRIES.has(entry));
+  test.each(skillDirs)(
+    "%s keeps peer content in documented directories",
+    (skillDir) => {
+      const unexpected = fs
+        .readdirSync(skillDir, { withFileTypes: true })
+        .filter((entry) => !entry.name.startsWith("."))
+        .filter(
+          (entry) =>
+            entry.isFile() ||
+            listFilesRecursively(path.join(skillDir, entry.name)).some(
+              (file) => !path.basename(file).startsWith("."),
+            ),
+        )
+        .map((entry) => entry.name)
+        .filter((entry) => !SKILL_ROOT_ENTRIES.has(entry));
 
-    expect(unexpected).toEqual([]);
-  });
+      expect(unexpected).toEqual([]);
+    },
+  );
 
   const agentMarkdownFiles = skillDirs.flatMap((skillDir) => [
     path.join(skillDir, "SKILL.md"),
@@ -143,51 +144,53 @@ describe("shared assets (delivered by every harness)", () => {
     ),
   ]);
 
-  test.each(
-    agentMarkdownFiles,
-  )("%s links resolve to existing local files", (markdownPath) => {
-    const missing = localMarkdownTargets(markdownPath)
-      .map((target) => path.resolve(path.dirname(markdownPath), target))
-      .filter((target) => !fs.existsSync(target))
-      .map((target) => path.relative(REPO_ROOT, target));
+  test.each(agentMarkdownFiles)(
+    "%s links resolve to existing local files",
+    (markdownPath) => {
+      const missing = localMarkdownTargets(markdownPath)
+        .map((target) => path.resolve(path.dirname(markdownPath), target))
+        .filter((target) => !fs.existsSync(target))
+        .map((target) => path.relative(REPO_ROOT, target));
 
-    expect(missing).toEqual([]);
-  });
+      expect(missing).toEqual([]);
+    },
+  );
 
-  test.each(
-    skillDirs,
-  )("%s references every bundled reference file", (skillDir) => {
-    const referencesDir = path.join(skillDir, "references");
-    const bundledReferences = new Set(listFilesRecursively(referencesDir));
-    const reached = new Set<string>();
-    const pending = [path.join(skillDir, "SKILL.md")];
+  test.each(skillDirs)(
+    "%s references every bundled reference file",
+    (skillDir) => {
+      const referencesDir = path.join(skillDir, "references");
+      const bundledReferences = new Set(listFilesRecursively(referencesDir));
+      const reached = new Set<string>();
+      const pending = [path.join(skillDir, "SKILL.md")];
 
-    while (pending.length > 0) {
-      const markdownPath = pending.pop();
-      if (markdownPath === undefined || reached.has(markdownPath)) continue;
-      reached.add(markdownPath);
+      while (pending.length > 0) {
+        const markdownPath = pending.pop();
+        if (markdownPath === undefined || reached.has(markdownPath)) continue;
+        reached.add(markdownPath);
 
-      for (const target of localMarkdownTargets(markdownPath)) {
-        const resolved = path.resolve(path.dirname(markdownPath), target);
-        if (
-          resolved.startsWith(`${referencesDir}${path.sep}`) &&
-          fs.existsSync(resolved)
-        ) {
-          if (resolved.endsWith(".md")) {
-            pending.push(resolved);
-          } else {
-            reached.add(resolved);
+        for (const target of localMarkdownTargets(markdownPath)) {
+          const resolved = path.resolve(path.dirname(markdownPath), target);
+          if (
+            resolved.startsWith(`${referencesDir}${path.sep}`) &&
+            fs.existsSync(resolved)
+          ) {
+            if (resolved.endsWith(".md")) {
+              pending.push(resolved);
+            } else {
+              reached.add(resolved);
+            }
           }
         }
       }
-    }
 
-    const unreachable = [...bundledReferences]
-      .filter((reference) => !reached.has(reference))
-      .map((reference) => path.relative(skillDir, reference));
+      const unreachable = [...bundledReferences]
+        .filter((reference) => !reached.has(reference))
+        .map((reference) => path.relative(skillDir, reference));
 
-    expect(unreachable).toEqual([]);
-  });
+      expect(unreachable).toEqual([]);
+    },
+  );
 
   const evalConfigs = fs
     .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
@@ -198,30 +201,29 @@ describe("shared assets (delivered by every harness)", () => {
     }))
     .filter((entry) => fs.existsSync(entry.path));
 
-  test.each(
-    evalConfigs,
-  )("$skill/evals/evals.json references existing fixture files", ({
-    path: evalsPath,
-  }) => {
-    const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
-      evals?: Array<{ files?: string[]; files_root?: string; id?: string }>;
-    };
-    const missing: string[] = [];
+  test.each(evalConfigs)(
+    "$skill/evals/evals.json references existing fixture files",
+    ({ path: evalsPath }) => {
+      const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
+        evals?: Array<{ files?: string[]; files_root?: string; id?: string }>;
+      };
+      const missing: string[] = [];
 
-    for (const ev of config.evals ?? []) {
-      const filesRoot = path.join(
-        path.dirname(evalsPath),
-        ev.files_root ?? ".",
-      );
-      for (const file of ev.files ?? []) {
-        if (!fs.existsSync(path.join(filesRoot, file))) {
-          missing.push(`${ev.id ?? "(unknown eval)"}: ${file}`);
+      for (const ev of config.evals ?? []) {
+        const filesRoot = path.join(
+          path.dirname(evalsPath),
+          ev.files_root ?? ".",
+        );
+        for (const file of ev.files ?? []) {
+          if (!fs.existsSync(path.join(filesRoot, file))) {
+            missing.push(`${ev.id ?? "(unknown eval)"}: ${file}`);
+          }
         }
       }
-    }
 
-    expect(missing).toEqual([]);
-  });
+      expect(missing).toEqual([]);
+    },
+  );
 
   // The ExitPlanMode gate lives in the shared hooks.json but is meaningful only
   // on Claude (Codex/OpenCode have no ExitPlanMode tool), so it is asserted as a
@@ -378,22 +380,23 @@ describe("Antigravity plugin layout", () => {
 });
 
 describe("version lockstep", () => {
-  test.each([
-    ...VERSION_LOCKED_MANIFESTS,
-  ])("%s version matches package.json (%s)", (relPath) => {
-    const manifest = readJson(relPath) as {
-      version?: string;
-      plugins?: { version?: string }[];
-    };
-    if (manifest.version !== undefined) {
-      expect(manifest.version).toBe(PACKAGE_VERSION);
-    }
-    for (const plugin of manifest.plugins ?? []) {
-      if (plugin.version !== undefined) {
-        expect(plugin.version).toBe(PACKAGE_VERSION);
+  test.each([...VERSION_LOCKED_MANIFESTS])(
+    "%s version matches package.json (%s)",
+    (relPath) => {
+      const manifest = readJson(relPath) as {
+        version?: string;
+        plugins?: { version?: string }[];
+      };
+      if (manifest.version !== undefined) {
+        expect(manifest.version).toBe(PACKAGE_VERSION);
       }
-    }
-  });
+      for (const plugin of manifest.plugins ?? []) {
+        if (plugin.version !== undefined) {
+          expect(plugin.version).toBe(PACKAGE_VERSION);
+        }
+      }
+    },
+  );
 });
 
 describe.each(HARNESSES)("$name harness", (harness) => {
@@ -405,24 +408,24 @@ describe.each(HARNESSES)("$name harness", (harness) => {
   });
 
   if (harness.pathFields.length > 0) {
-    test.each(
-      harness.pathFields,
-    )("declared path $field resolves to an existing $kind within the repo", ({
-      field,
-      kind,
-    }) => {
-      const manifest = readJson(harness.manifest);
-      const value = getByPath(manifest, field);
-      const values = Array.isArray(value) ? value : [value];
-      expect(values.length).toBeGreaterThan(0);
-      for (const item of values) {
-        expect(typeof item).toBe("string");
-        const resolved = resolveWithinRoot(REPO_ROOT, item as string);
-        expect(fs.existsSync(resolved)).toBe(true);
-        const stat = fs.statSync(resolved);
-        expect(kind === "dir" ? stat.isDirectory() : stat.isFile()).toBe(true);
-      }
-    });
+    test.each(harness.pathFields)(
+      "declared path $field resolves to an existing $kind within the repo",
+      ({ field, kind }) => {
+        const manifest = readJson(harness.manifest);
+        const value = getByPath(manifest, field);
+        const values = Array.isArray(value) ? value : [value];
+        expect(values.length).toBeGreaterThan(0);
+        for (const item of values) {
+          expect(typeof item).toBe("string");
+          const resolved = resolveWithinRoot(REPO_ROOT, item as string);
+          expect(fs.existsSync(resolved)).toBe(true);
+          const stat = fs.statSync(resolved);
+          expect(kind === "dir" ? stat.isDirectory() : stat.isFile()).toBe(
+            true,
+          );
+        }
+      },
+    );
   }
 
   if (harness.hooks) {
