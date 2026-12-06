@@ -1,0 +1,6 @@
+[test]
+# Eval fixtures are overlays for other projects: their test-named files belong to
+# those projects' runners, not this repo's. Kept here rather than as a CLI flag
+# because a flag replaces this list instead of merging with it, and CI runs a
+# bare `bun test`.
+pathIgnorePatterns = ["skills-workspace/**", "skills/**/evals/fixtures/**"]

@@ -30,6 +30,7 @@
       "!.claude",
       "!**/bun.lock",
       "!skills-workspace",
+      "!skills/**/evals/fixtures",
       "!!.eval-magic"
     ]
   }
