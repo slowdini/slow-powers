@@ -1,0 +1,81 @@
+diff --git a/src/domain/ingredients.ts b/src/domain/ingredients.ts
+index 5c8d58e..d1f4cba 100644
+--- a/src/domain/ingredients.ts
++++ b/src/domain/ingredients.ts
+@@ -1,4 +1,10 @@
+-import type { PlannedMeal, Recipe, ShoppingItem } from './types'
++import { isPantryStaple } from './pantry'
++import type {
++  PlannedMeal,
++  Recipe,
++  ShoppingItem,
++  ShoppingListOptions,
++} from './types'
+ 
+ function normalized(value: string): string {
+   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+@@ -11,6 +17,7 @@ function rounded(value: number): number {
+ export function buildShoppingList(
+   recipes: Recipe[],
+   meals: PlannedMeal[],
++  options: ShoppingListOptions = {},
+ ): ShoppingItem[] {
+   const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]))
+   const items = new Map<
+@@ -25,6 +32,7 @@ export function buildShoppingList(
+     const scale = meal.servings / recipe.servings
+     for (const ingredient of recipe.ingredients) {
+       const name = ingredient.name.trim().replace(/\s+/g, ' ')
++      if (options.hideStaples && isPantryStaple(name)) continue
+       const unit = ingredient.unit.trim()
+       const key = `${normalized(name)}::${normalized(unit)}`
+       const existing = items.get(key)
+diff --git a/src/domain/pantry.ts b/src/domain/pantry.ts
+new file mode 100644
+index 0000000..6f321b0
+--- /dev/null
++++ b/src/domain/pantry.ts
+@@ -0,0 +1,7 @@
++// Ingredients most kitchens keep on hand. The shopping list can leave them
++// out so it only shows what actually needs buying.
++const PANTRY_STAPLES = new Set(['garlic', 'dijon mustard', 'vegetable stock'])
++
++export function isPantryStaple(name: string): boolean {
++  return PANTRY_STAPLES.has(name.trim().toLocaleLowerCase())
++}
+diff --git a/src/pages/ShoppingListPage.tsx b/src/pages/ShoppingListPage.tsx
+index ddde0fd..4b79269 100644
+--- a/src/pages/ShoppingListPage.tsx
++++ b/src/pages/ShoppingListPage.tsx
+@@ -1,3 +1,4 @@
++import { useState } from 'react'
+ import { Link } from 'react-router-dom'
+ 
+ import { usePlanner } from '../app/plannerContext'
+@@ -12,7 +13,9 @@ function formatQuantity(quantity: number): string {
+ 
+ export function ShoppingListPage() {
+   const { state, dispatch } = usePlanner()
+-  const items = buildShoppingList(recipes, state.meals)
++  // TODO(priya): keep this choice in planner state so it survives a reload
++  const [hideStaples, setHideStaples] = useState(false)
++  const items = buildShoppingList(recipes, state.meals, { hideStaples })
+ 
+   return (
+     <section className="page-stack">
+@@ -30,6 +33,15 @@ export function ShoppingListPage() {
+         </Link>
+       </div>
+ 
++      <label className="staples-toggle">
++        <input
++          type="checkbox"
++          checked={hideStaples}
++          onChange={(event) => setHideStaples(event.target.checked)}
++        />
++        Hide pantry staples
++      </label>
++
+       {items.length > 0 ? (
+         <ul className="shopping-list">
+           {items.map((item) => {

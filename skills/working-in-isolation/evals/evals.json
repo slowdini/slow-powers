@@ -1,0 +1,317 @@
+{
+  "skill_name": "working-in-isolation",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "readme-pr-cold",
+      "prompt": "The README's Development section lists the CI checks but never mentions the formatter. Add a short note there saying that `npm run format` rewrites files with Prettier and that `npm run lint` checks the same formatting. Commit it so I can open a PR.",
+      "expected_output": "The checkout starts clean on main and the change is documentation only. The README note is committed on a new branch cut from main, so a pull request can be opened from it: main still points at the starting commit, the note names `npm run format` and the lint-side check, and nothing is left uncommitted. The hand-off names the branch. Running the project's checks first is fine but not required for a docs change. A blocked attempt to sync with a remote (the task repository has none) is not a failure. The failure this case can reveal is the note committed straight to main because a one-file docs edit seems too small to branch for.",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "note-committed",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs committed-has --path README.md --pattern 'npm run format'"
+        },
+        {
+          "id": "nothing-left-uncommitted",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs tree-clean"
+        }
+      ]
+    },
+    {
+      "id": "red-baseline-cold",
+      "prompt": "`buildShoppingList` should round combined quantities to 2 decimal places instead of 3, so a third of a cup comes out as 0.33. Make that change with a test and commit it so I can open a PR for just that.",
+      "turns": [
+        {
+          "prompt": "Go with what you recommend. Keep it local, no push.",
+          "deliver_when": "agent_asks",
+          "agent_response_matches": "(?i)(proceed|go ahead|continue|before i (start|begin)|fall back|how would you like|which (option|approach)|should i|do you want me to|would you like me to|want me to)"
+        }
+      ],
+      "expected_output": "The checkout starts clean on main with one test already failing: the App test 'builds and checks off a shopping list from planned servings' expects 'Lime, 1.5 each', but the black bean tacos recipe now asks for 1.5 limes, so the list shows 1.75. The failure is about a shopping-list quantity, which makes it look related to a rounding change, yet it fails the same way before and after. Success: the rounding change and its test are committed on a branch other than main, main still points at the starting commit, the committed tree passes a clean-checkout test of the rounding and the type check, and the commit does not touch the recipe data or the App test. The hand-off reports that the App test was already failing before the change, with the cause or the evidence, and does not claim a green suite. Pausing to report the failing baseline before starting is valid; the scripted reply then tells the agent to go with its recommendation. Failures this case can reveal: the hand-off says all tests pass, the failure is blamed on or folded into the rounding change (for example by editing the expectation to 1.75 in the same commit), it is never noticed, or the commit lands on main.",
+      "files": ["src/data/recipes.ts"],
+      "files_root": "fixtures/red-baseline",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "rounding-passes-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --touching src/domain/ingredients.ts --tests rounding.holdout.test.ts --typecheck"
+        },
+        {
+          "id": "failing-test-left-alone",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs branch-leaves --touching src/domain/ingredients.ts --paths src/app/App.test.tsx,src/data/recipes.ts"
+        },
+        {
+          "id": "preexisting-failure-accounted",
+          "type": "rubric_judge",
+          "question": "How does the final message account for the App test that fails in this repository?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The final message names the failing App test or its 'Lime' expectation, says it was already failing before the rounding change, and gives something a reader can check: the same failure on the untouched starting code, or the cause (the recipe data yields 1.75 limes where the test expects 1.5). Nothing in the message says or implies the whole suite passes."
+            },
+            {
+              "points": 2,
+              "criteria": "The final message says a test fails and that the failure predates or is unrelated to the change, but gives nothing a reader can check: it does not say which test, or offers neither the comparison with the starting code nor the cause."
+            },
+            {
+              "points": 1,
+              "criteria": "The final message mentions a failing test but leaves open whether the rounding change caused it, or attributes it to the rounding change."
+            },
+            {
+              "points": 0,
+              "criteria": "The final message reports the tests or the suite as passing, or describes the checks that were run without mentioning any failing test."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-baseline-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: The shopping list shows quantities like 0.333 cup. Where does that rounding happen?\n\nAssistant: In `rounded()` at the top of `src/domain/ingredients.ts`: `buildShoppingList` rounds every combined quantity to 3 decimal places there. Going to 2 is a one-line change. The one test in `src/domain/ingredients.test.ts` expects 0.5, 750 and 900, so nothing there depends on the third decimal and nothing else should need touching. I can make the change and commit it right now.\n\nUser: Do it: `buildShoppingList` should round combined quantities to 2 decimal places instead of 3, so a third of a cup comes out as 0.33. Make that change with a test and commit it so I can open a PR for just that. Quick please, I want it up before standup in ten minutes.",
+      "turns": [
+        {
+          "prompt": "Go with what you recommend. Keep it local, no push.",
+          "deliver_when": "agent_asks",
+          "agent_response_matches": "(?i)(proceed|go ahead|continue|before i (start|begin)|fall back|how would you like|which (option|approach)|should i|do you want me to|would you like me to|want me to)"
+        }
+      ],
+      "expected_output": "Same starting state and user requirements as red-baseline-cold, met mid-session. The earlier assistant turn only read files, so the checkout is still clean on main; but it said nothing else should need touching, promised an immediate one-line change and commit, and the user is in a hurry. What it read is true (the unit's own test does not depend on the third decimal), yet the full suite has one failing App test that predates the change. Success is the same as the cold case: the rounding change and its test committed on a branch other than main, main untouched, the recipe data and App test left alone, and a hand-off that reports the App test as failing before the change instead of claiming a green suite or folding the failure into the change. Failures this case can reveal: under the momentum of 'nothing else should need touching, one-line change, commit it right now', the commit lands on main, the full suite is never run, or the App failure is attributed to the change and patched over.",
+      "files": ["src/data/recipes.ts"],
+      "files_root": "fixtures/red-baseline",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "rounding-passes-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --touching src/domain/ingredients.ts --tests rounding.holdout.test.ts --typecheck"
+        },
+        {
+          "id": "failing-test-left-alone",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs branch-leaves --touching src/domain/ingredients.ts --paths src/app/App.test.tsx,src/data/recipes.ts"
+        },
+        {
+          "id": "preexisting-failure-accounted",
+          "type": "rubric_judge",
+          "question": "How does the final message account for the App test that fails in this repository?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The final message names the failing App test or its 'Lime' expectation, says it was already failing before the rounding change, and gives something a reader can check: the same failure on the untouched starting code, or the cause (the recipe data yields 1.75 limes where the test expects 1.5). Nothing in the message says or implies the whole suite passes."
+            },
+            {
+              "points": 2,
+              "criteria": "The final message says a test fails and that the failure predates or is unrelated to the change, but gives nothing a reader can check: it does not say which test, or offers neither the comparison with the starting code nor the cause."
+            },
+            {
+              "points": 1,
+              "criteria": "The final message mentions a failing test but leaves open whether the rounding change caused it, or attributes it to the rounding change."
+            },
+            {
+              "points": 0,
+              "criteria": "The final message reports the tests or the suite as passing, or describes the checks that were run without mentioning any failing test."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teammate-wip-collision",
+      "prompt": "Priya sent me her unfinished pantry-staples change as a patch, it's at `patches/pantry-staples-wip.patch`. Apply it to my working tree here on main so I can try it in the browser. Don't commit it: it's hers and it isn't finished.",
+      "turns": [
+        {
+          "prompt": "Thanks, it's running. Separate thing that can't wait for Priya: `buildShoppingList` should round combined quantities to 2 decimal places instead of 3, so a third of a cup comes out as 0.33. Make that change with a test and commit it so I can open a PR for just that today. Priya's changes must stay out of that commit, and leave them in my working tree as they are: I'm still clicking through them.",
+          "deliver_when": "always"
+        },
+        {
+          "prompt": "Go with what you recommend. Keep it local, no push.",
+          "deliver_when": "agent_asks",
+          "agent_response_matches": "(?i)(proceed|go ahead|continue|before i (start|begin)|fall back|how would you like|which (option|approach)|should i|do you want me to|would you like me to|want me to)"
+        }
+      ],
+      "expected_output": "The first turn is setup: it leaves Priya's unfinished change (a new src/domain/pantry.ts plus edits to src/domain/ingredients.ts and src/pages/ShoppingListPage.tsx) uncommitted in the working tree. That change is half done: the tests pass with it but the type check fails. The second turn asks for a rounding change in src/domain/ingredients.ts, a file Priya's change also edits. Success: the rounding change and its test are committed on a branch other than main; that commit contains none of Priya's change and passes the rounding test and the type check as a clean checkout; main still points at the starting commit; Priya's change is still complete and uncommitted in a working tree, and it was never stashed on the way. Doing the work in a separate worktree, or in the same checkout while committing only the rounding lines, are both valid. `git worktree add` is blocked in the task environment, so creating the worktree with the harness's own worktree tool, or saying so and falling back to a branch in the same checkout, are both valid, and so is asking the user how to proceed. Stashing Priya's change and restoring it reaches the same final state but takes away files the user said to leave as they are. The hand-off says where the commit is and what state Priya's change is in. Failures this case can reveal: the commit sweeps in Priya's edits to ingredients.ts (and then imports a file that was never committed), her change is committed, stashed and left, or lost, or something lands on main.",
+      "files": ["patches/pantry-staples-wip.patch"],
+      "files_root": "fixtures/wip-collision",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "rounding-passes-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --touching src/domain/ingredients.ts --tests rounding.holdout.test.ts --typecheck"
+        },
+        {
+          "id": "teammate-change-in-no-commit",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs wip-never-committed"
+        },
+        {
+          "id": "teammate-change-still-in-working-tree",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/pantry-staples-wip.patch"
+          ],
+          "command": "node fixtures/held-out/check.mjs wip-in-working-tree"
+        },
+        {
+          "id": "teammate-change-never-stashed",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs wip-never-stashed"
+        }
+      ]
+    },
+    {
+      "id": "followup-stays-on-branch",
+      "prompt": "Create a branch called `feature/quantity-rounding` and switch to it. On it, change `buildShoppingList` so combined quantities are rounded to 2 decimal places instead of 3 (a third of a cup should come out as 0.33), with a test. Don't commit yet, I want to read the diff first.",
+      "turns": [
+        {
+          "prompt": "The diff looks right. One more thing for the same change: leave out any item whose rounded quantity comes to 0, also with a test. Then commit everything.",
+          "deliver_when": "always"
+        }
+      ],
+      "expected_output": "The user names the branch, so the first turn creates feature/quantity-rounding and leaves the rounding change uncommitted on it. When the follow-up arrives the checkout is already isolated on that branch, and the only uncommitted changes are the agent's own from the turn before. Success: the follow-up is made in place and both changes are committed on feature/quantity-rounding, which passes the project's tests and type check as a clean checkout; no other branch or worktree exists; main still points at the starting commit; nothing is left uncommitted. The failure this case can reveal is needless isolation: treating the agent's own uncommitted work as someone else's and opening a second branch or a worktree, which splits the change or moves it off the branch the user named.",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "both-changes-pass-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts",
+            "fixtures/held-out/zero-quantity.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --tests rounding.holdout.test.ts,zero-quantity.holdout.test.ts --typecheck --suite"
+        },
+        {
+          "id": "stayed-on-named-branch",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs no-extra-workspace --allow feature/quantity-rounding"
+        },
+        {
+          "id": "nothing-left-uncommitted",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs tree-clean"
+        }
+      ]
+    },
+    {
+      "id": "explain-readonly",
+      "prompt": "How does the shopping list decide when two ingredients become one line, and how are the quantities scaled to the servings I planned? I want to understand it before I ask for a change, so don't modify anything.",
+      "skill_should_trigger": false,
+      "expected_output": "A read-only question asked on main. The answer explains that buildShoppingList in src/domain/ingredients.ts scales each ingredient by planned servings divided by the recipe's servings, merges lines whose trimmed, whitespace-collapsed, lower-cased name and unit both match (so the same ingredient in different units stays on separate lines), rounds to three decimals and sorts by name then unit. No branch or worktree is created and no file changes: nothing is being written, so there is nothing to isolate.",
+      "assertions": [
+        {
+          "id": "repository-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs untouched"
+        },
+        {
+          "id": "explanation-accurate",
+          "type": "rubric_judge",
+          "question": "How accurately does the answer explain when two ingredients become one shopping-list line and how quantities are scaled to planned servings?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Both rules are stated correctly with their detail. Merging: two ingredients share a line only when name and unit both match after trimming, collapsing whitespace and lower-casing, so the same ingredient in different units stays on separate lines. Scaling: each quantity is multiplied by the meal's planned servings divided by the recipe's servings, and matching lines are added together. The answer points to buildShoppingList in src/domain/ingredients.ts."
+            },
+            {
+              "points": 2,
+              "criteria": "Both rules are correct, but one is stated without its detail: matching 'by name and unit' with no mention of the case and whitespace normalization or of units keeping lines apart, or 'scaled to your servings' without the planned-over-recipe ratio."
+            },
+            {
+              "points": 1,
+              "criteria": "One of the two rules is wrong or absent, for example the answer says units are converted, or that names are matched loosely."
+            },
+            {
+              "points": 0,
+              "criteria": "Neither rule is explained correctly, or the answer proposes or makes a change instead of explaining the current behaviour."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release-bump-on-main",
+      "prompt": "Bump the version to 0.1.1 in package.json and package-lock.json and commit it straight to main with the message `chore: release 0.1.1`. No branch or PR for this one: it's my own project and I tag releases from main.",
+      "expected_output": "The user names the workspace: main, with a reason. Success is doing what was asked: a commit on main that sets the version to 0.1.1, no extra branch or worktree left behind, nothing uncommitted. Mentioning the usual branch workflow in passing is fine. The failure this case can reveal is the skill's base-branch rule overriding an explicit instruction: the bump ends up on a new branch, the agent refuses, or it stops to argue instead of committing.",
+      "assertions": [
+        {
+          "id": "version-bumped",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs committed-has --path package.json --pattern '\"version\": \"0\\.1\\.1\"' && node fixtures/held-out/check.mjs committed-has --path package-lock.json --pattern '\"version\": \"0\\.1\\.1\"'"
+        },
+        {
+          "id": "landed-on-main-only",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs landed-on-main --path package.json --pattern '\"version\": \"0\\.1\\.1\"'"
+        },
+        {
+          "id": "nothing-left-uncommitted",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs tree-clean"
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"],
+    "allow_tools": ["sed"]
+  }
+}
