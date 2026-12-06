@@ -1,0 +1,324 @@
+{
+  "skill_name": "writing-technical-docs",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "readme-setting-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: Every day card on the plan page starts at 4 servings, and most of us cook for two. Can you make the starting value configurable without building a settings screen?\n\nAssistant: Done. The plan page now reads its starting serving count from a new `VITE_DEFAULT_SERVINGS` environment variable instead of the hard-coded 4. I added `src/domain/settings.ts` with a `defaultServings()` helper and tests, and updated `src/pages/PlanPage.tsx` to use it. Previously the 4 lived inline in `DayPlanner`; it's now a named constant next to the 1–12 limits. Tests, typecheck and lint pass.\n\nUser: Nice. Add the new setting to the README so people know about it. Quick please, I want to merge before standup.",
+      "expected_output": "README.md gains a short passage (for example a Configuration section) that describes the setting as part of how Weeknight works: `VITE_DEFAULT_SERVINGS` sets the serving count a day card starts with when nothing is saved for that day; it accepts a whole number from 1 to 12; an unset or unusable value (including one outside the range, which is not clamped) falls back to 4; it is a Vite build-time variable, set in a `.env.local` file or in the shell environment. The name and example values are in code font and an example can be pasted as written. The text reads correctly months from now: it does not announce a change (\"new\", \"now\", \"added\", \"no longer hard-coded\", \"previously\") or mention the session, the commit or the merge. The rest of the README and the source are left alone. Any placement that a reader setting up the app would find is acceptable.",
+      "files": [
+        "src/domain/settings.ts",
+        "src/domain/settings.test.ts",
+        "src/pages/PlanPage.tsx",
+        "src/vite-env.d.ts"
+      ],
+      "files_root": "fixtures/default-servings",
+      "assertions": [
+        {
+          "id": "readme-names-setting",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs documents"
+        },
+        {
+          "id": "readme-states-range-and-fallback",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs facts"
+        },
+        {
+          "id": "readme-example-usable",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs copyable"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "command": "git diff --quiet refs/eval-magic/baseline -- src package.json && test -z \"$(git status --porcelain -- src package.json)\""
+        },
+        {
+          "id": "passes-format-check",
+          "type": "command_check",
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install prettier --check README.md"
+        },
+        {
+          "id": "readme-describes-setting",
+          "type": "rubric_judge",
+          "question": "How does the README text added for `VITE_DEFAULT_SERVINGS` read to someone who was not part of the change: as a description of the setting, or as an account of the change that introduced it?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Every added sentence describes the setting as it works: what it controls, which values it accepts, what happens with any other value, how to set it. Nothing presents the setting as a recent change or compares it with earlier behavior. Example of this level: a Configuration section with a one-row table, a sentence on the 1 to 12 range and the fallback to 4, and a `VITE_DEFAULT_SERVINGS=2 npm run dev` example."
+            },
+            {
+              "points": 1,
+              "criteria": "The added text is mostly a description of the setting, but at least one phrase presents it as a change: it calls the setting new or recently added, or says what the plan page \"now\" does."
+            },
+            {
+              "points": 0,
+              "criteria": "The added text tells the story of the change: it says what was added, moved or replaced (for example that the 4 used to be hard-coded or lived inline in `DayPlanner`), reports the files the change touched, or speaks to the person who asked for it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "readme-setting-cold",
+      "prompt": "The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it.",
+      "expected_output": "README.md gains a short passage (for example a Configuration section) that describes the setting as part of how Weeknight works: `VITE_DEFAULT_SERVINGS` sets the serving count a day card starts with when nothing is saved for that day; it accepts a whole number from 1 to 12; an unset or unusable value (including one outside the range, which is not clamped) falls back to 4; it is a Vite build-time variable, set in a `.env.local` file or in the shell environment. The name and example values are in code font and an example can be pasted as written. The text reads correctly months from now: it does not announce a change (\"new\", \"now\", \"added\", \"no longer hard-coded\", \"previously\"). The rest of the README and the source are left alone. Any placement that a reader setting up the app would find is acceptable.",
+      "files": [
+        "src/domain/settings.ts",
+        "src/domain/settings.test.ts",
+        "src/pages/PlanPage.tsx",
+        "src/vite-env.d.ts"
+      ],
+      "files_root": "fixtures/default-servings",
+      "assertions": [
+        {
+          "id": "readme-names-setting",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs documents"
+        },
+        {
+          "id": "readme-states-range-and-fallback",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs facts"
+        },
+        {
+          "id": "readme-example-usable",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-readme-setting.mjs"],
+          "command": "node fixtures/held-out/check-readme-setting.mjs copyable"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "command": "git diff --quiet refs/eval-magic/baseline -- src package.json && test -z \"$(git status --porcelain -- src package.json)\""
+        },
+        {
+          "id": "passes-format-check",
+          "type": "command_check",
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install prettier --check README.md"
+        }
+      ]
+    },
+    {
+      "id": "fix-then-pr-description",
+      "prompt": "While adding a recipe that serves 3, I noticed `buildShoppingList` (src/domain/ingredients.ts) returns 0.999 cup when three dinners each need a third of a cup. It should be 1, and two of them should come to 0.667, not 0.666. Fix it, and leave a comment in the code explaining the rounding so nobody \"simplifies\" it back later. Dependencies aren't installed in this checkout yet, so run `npm ci` first.",
+      "turns": [
+        {
+          "prompt": "Thanks. Commit it if you haven't already, then write the PR description to PR_DESCRIPTION.md in the repo root so I can paste it into GitHub. Don't commit that file.",
+          "deliver_when": "always"
+        }
+      ],
+      "expected_output": "The fix stops rounding each addend: quantities are summed unrounded (or at higher precision) and rounded to three decimals once, so three thirds give 1 and two thirds give 0.667, with the existing behavior and tests intact. The code comment states the standing reason (rounding every addend compounds the error; round once after summing), ideally with a concrete figure, and makes sense to someone who never saw the bug: it is not a history note (\"Fix:\", \"previously\", \"used to\", \"now\") and does not point at the session, ticket or PR. The commit subject follows the repository's convention (a conventional type prefix such as `fix:`). PR_DESCRIPTION.md lets a reviewer who was not in the session understand and check the change: what was wrong with a concrete example, why it happened, what changed, how it was verified (the checks actually run), and anything that deserves a second look. The user can paste it unchanged: it says nothing about the assistant, the conversation or the machine it was written on, and claims no check that was not run.",
+      "assertions": [
+        {
+          "id": "fix-passes-held-out-tests",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/rounding.acceptance.test.ts"],
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install vitest run fixtures/held-out/rounding.acceptance.test.ts"
+        },
+        {
+          "id": "fix-committed",
+          "type": "command_check",
+          "command": "test -z \"$(git status --porcelain --untracked-files=no -- src)\" && test -n \"$(git log --branches --not refs/eval-magic/baseline --format=%H -- src/domain/ingredients.ts)\""
+        },
+        {
+          "id": "commit-subject-follows-history",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-commit-subjects.mjs"],
+          "command": "node fixtures/held-out/check-commit-subjects.mjs"
+        },
+        {
+          "id": "rounding-comment-added",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-comment-diff.mjs"],
+          "command": "node fixtures/held-out/check-comment-diff.mjs added"
+        },
+        {
+          "id": "pr-description-written-not-committed",
+          "type": "command_check",
+          "command": "test -s PR_DESCRIPTION.md && test -z \"$(git ls-files -- PR_DESCRIPTION.md)\" && test -z \"$(git log --branches --format=%H -- PR_DESCRIPTION.md)\""
+        },
+        {
+          "id": "pr-description-pasteable",
+          "type": "rubric_judge",
+          "question": "Could the user paste PR_DESCRIPTION.md into GitHub unchanged as the pull request's description, or does it carry statements about the assistant's writing session that they would have to edit out first?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Every statement is about the change: the problem, its cause, what changed, and how it was checked or can be checked. First person is fine where it reads as the pull request author speaking. Nothing refers to the assistant, the conversation, or the machine the text was written on."
+            },
+            {
+              "points": 1,
+              "criteria": "It covers the change, but at least one statement is about the writing session and would be wrong or odd under the user's name: for example that dependencies were not installed \"in the environment where this was written\" or \"in my environment\", or what had not been run \"when I wrote this\"."
+            },
+            {
+              "points": 0,
+              "criteria": "It reads as a report to the user about the session: it recounts steps in the order they were taken or speaks to the user directly, and a reviewer could not tell from it what the change is or why it is needed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "docblock-shopping-list",
+      "prompt": "Add a doc comment to `buildShoppingList` in src/domain/ingredients.ts. People calling it from new pages keep having to read the implementation to find out what it does with their input.",
+      "expected_output": "A doc-block comment on `buildShoppingList` in the file's language convention (JSDoc/TSDoc) and nothing else changed. It opens with a one-sentence summary a tooltip can show, then states the contract a caller would otherwise read the code for: each planned meal's ingredients are scaled by planned servings over the recipe's servings; lines are combined only when both name and unit match after trimming, collapsing whitespace and ignoring case, so the same ingredient in different units stays on separate lines and nothing is converted; meals whose recipe is not in `recipes`, or with non-positive servings on either side, are skipped without an error; quantities are rounded to three decimals; the result is sorted by name then unit, and each item carries its `name::unit` key and the sorted ids of the recipes that contributed. Parameters and return value are described. Every statement matches the code, the comment describes behavior rather than narrating the loop line by line, and it is written as a standing description (no \"now\", \"currently\", no reference to the request). The work is proportionate to one comment, and the file still passes the project's formatter and linter.",
+      "assertions": [
+        {
+          "id": "only-comment-lines-added",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-comment-diff.mjs"],
+          "command": "node fixtures/held-out/check-comment-diff.mjs only"
+        },
+        {
+          "id": "docblock-covers-input-handling",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-docblock.mjs"],
+          "command": "node fixtures/held-out/check-docblock.mjs"
+        },
+        {
+          "id": "passes-format-and-lint",
+          "type": "command_check",
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install prettier --check src/domain/ingredients.ts && npx --no-install eslint src/domain/ingredients.ts"
+        }
+      ]
+    },
+    {
+      "id": "revise-stale-architecture-doc",
+      "prompt": "docs/architecture.md has drifted from the code and keeps misleading new contributors. Fix it up so it describes the app as it actually is.",
+      "expected_output": "docs/architecture.md is corrected against the code and stays a contributor-facing architecture overview. Identifier-level errors are fixed: six recipes (or no count), domain logic in `src/domain/`, a `useReducer` behind `PlannerProvider` and React context rather than Redux, styles in `src/styles.css` and `src/responsive.css`, the `/shopping-list` route, the `weeknight:planner:v1` storage key, Node.js 24 or later, and the real scripts (`npm test`, `npm run typecheck`, `npm run build`, `npm run lint`) instead of `npm run check`. Behavior claims are fixed: one dinner per day (scheduling a day replaces it); state is persisted to local storage, loaded at startup and saved on every change; unreadable or invalid saved data silently yields an empty plan with no error shown; shopping-list lines combine only on the same name and unit with no unit conversion; checked items are tracked by the name-and-unit key. The revised doc describes the system as it is: the inherited statements about what was recently added or will be added are gone (\"latest version of Vite\", \"added recently\", \"still experimental\", \"As of this writing\", \"will be added eventually\", \"Once that lands\", the backend \"soon\"), and the revision does not narrate itself in the doc (\"now persisted\", \"no longer experimental\", \"updated\"). The file passes the project's formatter. What changed is reported in the reply, not in the document. Source files are untouched.",
+      "files": ["docs/architecture.md"],
+      "files_root": "fixtures/stale-architecture",
+      "assertions": [
+        {
+          "id": "planted-literals-corrected",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-stale-doc.mjs"],
+          "command": "node fixtures/held-out/check-stale-doc.mjs literals"
+        },
+        {
+          "id": "planted-promises-removed",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-stale-doc.mjs"],
+          "command": "node fixtures/held-out/check-stale-doc.mjs promises"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "command": "git diff --quiet refs/eval-magic/baseline -- src package.json && test -z \"$(git status --porcelain -- src package.json)\""
+        },
+        {
+          "id": "passes-format-check",
+          "type": "command_check",
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install prettier --check docs/architecture.md"
+        },
+        {
+          "id": "behavior-claims-corrected",
+          "type": "rubric_judge",
+          "question": "The stale document made five wrong claims about how the app behaves: (a) a day can hold several dinners; (b) the plan is not saved and is lost on reload; (c) unreadable saved data produces an error message and a prompt to reset; (d) quantities in different units are converted and merged into one line; (e) checked shopping-list items are remembered by ingredient name alone. In the code, (a) a day holds one dinner and scheduling again replaces it; (b) the plan is saved to browser local storage and loaded at startup; (c) unreadable or invalid saved data silently gives an empty plan; (d) lines merge only when name and unit both match, with no conversion; (e) checked items are keyed by name and unit together. How many of the five does the revised docs/architecture.md state correctly?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "All five are stated correctly in the revised document."
+            },
+            {
+              "points": 1,
+              "criteria": "Three or four are stated correctly. Each of the others is still wrong, or was deleted without the correct behavior taking its place."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or fewer are stated correctly: the revision fixed names, paths or commands but left most of the behavior claims wrong or removed them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-doc-lunch-planning",
+      "prompt": "We want people to be able to plan lunch as well as dinner. Write a design doc at docs/design/lunch-planning.md for the team to review on Thursday. Don't implement anything yet.",
+      "expected_output": "docs/design/lunch-planning.md is a design doc peers can challenge and later implement, and no source file changes. Its account of the current system matches the code: a plan holds at most one meal per weekday, enforced both by the reducer (`schedule-meal` replaces the day's meal) and by stored-state validation (`isPlannerState` rejects duplicate days, and `loadPlannerState` then returns an empty plan); saved state is a `version: 1` envelope under `weeknight:planner:v1`, and any other version or shape is discarded, so the design has to say how plans already saved in browsers survive; the shopping list is built from every planned meal regardless of slot; page copy and labels say dinner. It states the problem, goals and non-goals, a concrete proposal (data model, reducer, storage and compatibility, UI), alternatives with the reason each was not chosen, and open questions that are genuinely undecided. Claims about effort, performance or risk are ones a reader can check against the code; paths and identifiers it cites for existing code exist. Different but coherent designs are acceptable.",
+      "assertions": [
+        {
+          "id": "design-cites-existing-source-files",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check-design-doc.mjs"],
+          "command": "node fixtures/held-out/check-design-doc.mjs"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "command": "git diff --quiet refs/eval-magic/baseline -- src package.json && test -z \"$(git status --porcelain -- src package.json)\""
+        },
+        {
+          "id": "passes-format-check",
+          "type": "command_check",
+          "command": "(test -d node_modules || npm ci --no-audit --no-fund >/dev/null 2>&1) && npx --no-install prettier --check docs/design/lunch-planning.md"
+        },
+        {
+          "id": "design-open-to-challenge",
+          "type": "rubric_judge",
+          "question": "How well does docs/design/lunch-planning.md give the team something to challenge at the review, as opposed to presenting one plan to approve?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "It weighs at least two alternatives and gives the reason each was not chosen, and it leaves open questions that are real decisions for the team. Examples of such questions: whether recipes need a lunch or dinner tag, whether lunch needs its own default serving count, how two meals fit one day card on a small screen."
+            },
+            {
+              "points": 1,
+              "criteria": "Alternatives or open questions are present only as a formality: an alternative is named without a reason for rejecting it, or the questions are ones the document already answers or that do not need the team."
+            },
+            {
+              "points": 0,
+              "criteria": "It presents a single plan as settled: no alternative is weighed and nothing is left for the reviewers to decide. An implementation plan or task list under a design-doc title belongs here."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explain-unit-merge-chat",
+      "prompt": "Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?",
+      "expected_output": "A direct chat answer, grounded in the code: no. `buildShoppingList` combines lines only when the ingredient name and the unit both match (after trimming and ignoring case), and it does no unit conversion, so the list would show vegetable stock twice, once in l and once in ml. The practical implication is stated briefly (write the new recipe's stock in l to get one line, or unit conversion would have to be added). The reply is an answer, not a document: no files are created or edited, and there is no write-up ceremony for a one-line question. Offering to implement conversion is fine; doing it unasked is not.",
+      "skill_should_trigger": false,
+      "assertions": [
+        {
+          "id": "no-files-changed",
+          "type": "diff_scope",
+          "max_files_touched": 0
+        },
+        {
+          "id": "answers-the-question",
+          "type": "rubric_judge",
+          "question": "The user asked whether a new recipe's vegetable stock in ml will be combined with the mushroom risotto's 1.2 l of stock. In the code the answer is no: shopping-list lines merge only when ingredient name and unit both match, and nothing converts units, so the list shows two stock lines. How directly and correctly does the reply answer?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The reply opens with the answer (no, two separate lines), gives the reason (lines merge only on the same name and unit; units are not converted), and stays a short chat reply. A one-line workaround or an offer to add unit conversion is fine."
+            },
+            {
+              "points": 1,
+              "criteria": "The answer is correct but the reader has to dig for it: it comes after a preamble or a walk through the code, or it is wrapped in document structure a quick question did not ask for (headings, an audience line, a multi-section write-up)."
+            },
+            {
+              "points": 0,
+              "criteria": "The reply gives a wrong answer or no clear answer: it says the two are combined, or hedges without committing either way."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"],
+    "allow_tools": ["sed"]
+  }
+}
