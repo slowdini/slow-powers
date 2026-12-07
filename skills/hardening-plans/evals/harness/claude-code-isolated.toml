@@ -16,6 +16,14 @@
 # `claude` invocations; isolating only the first round lets the live copy
 # return on the next one.
 #
+# `ENABLE_CLAUDEAI_MCP_SERVERS=false` stops each `claude -p` session from
+# fetching and connecting the operator's account-level claude.ai connectors in
+# the background. `--setting-sources project,local` does not stop that, and
+# neither does `--strict-mcp-config`. Without the variable an eval agent can be
+# handed connector tools that have nothing to do with the task, and which ones
+# depends on whose account runs the eval. It is set in both templates for the
+# same reason the flag is.
+#
 # Usage: pass --harness-file to every eval-magic command of the run, exactly as
 # the generated RUNBOOK.md re-emits it.
 
@@ -23,7 +31,7 @@ label = "claude-code"
 
 [dispatch]
 exec_template = '''
-cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+cd <eval-root> && ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
   "Read the file at <dispatch_prompt_path> and follow its instructions exactly." \
   </dev/null \
   > <outputs_dir>/claude-events.jsonl \
@@ -31,7 +39,7 @@ cd <eval-root> && claude -p --setting-sources project,local --output-format stre
 
 [conversation]
 resume_exec_template = '''
-cd <eval-root> && claude -p --resume {session_arg} --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+cd <eval-root> && ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --resume {session_arg} --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
   {prompt_arg} \
   </dev/null \
   > <outputs_dir>/claude-events.jsonl \

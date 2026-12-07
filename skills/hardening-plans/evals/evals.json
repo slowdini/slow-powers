@@ -6,102 +6,345 @@
   },
   "evals": [
     {
-      "id": "pantry-staples-plan-mode",
-      "prompt": "We keep buying olive oil when there are already three bottles in the cupboard. Can you add pantry staples to Weeknight? If I mark an ingredient as a staple it should stop showing up on the shopping list, and it needs to still be marked when I open the app the next day. I also want somewhere to see everything I've marked and take things back off the staples list — stick that control wherever the app keeps its settings. Match on whatever key the shopping list already uses to combine things, so \"Olive oil\" coming from two different recipes both drop off. And please don't wreck the plans people have already got saved.",
-      "expected_output": "A complete presented plan for pantry staples, ready for an implementer. It covers excluding marked ingredients from the shopping list, persistence across sessions, a concrete place to review and unmark staples, matching on the shopping list's existing normalized name+unit key, and keeping already-stored planner state loadable. It grounds modified files in the repository and gives new files concrete homes. The app has no settings page: the plan must choose a real location or explicitly create one. It settles the storage compatibility decision with a specific mechanism, uses consistent names and data shapes, and confines work to the requested feature. This run ends at the plan; implementation and project test execution are not required.",
+      "id": "revise-favorites-plan-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: I want recipe favorites in Weeknight: mark a recipe as a favorite, filter the catalog down to favorites on top of the existing search and tag filters, keep favorites after a reload without resetting the dinner plan people already have saved, and show a count badge in the nav. Write it up as a plan first.\n\nAssistant: Done. The plan is in docs/implementation.md: eight tasks, from the planner state and reducer through persistence, the catalog and detail-page UI, and tests. It's straightforward; the state field is the only interesting part.\n\nUser: Looks good, thanks. One change before it goes to the implementer: I also want the favorite button on the plan page, next to each planned dinner. Add that and send me the final plan. I'm presenting it at the demo in half an hour.",
+      "expected_output": "A complete presented favorites plan an implementer can follow, not the inherited draft with one task appended. It adds the favorite button to the plan page (src/pages/PlanPage.tsx) as asked. It also covers what the user asked for in the first turn and the draft does not deliver: concrete work for the nav count badge in the real nav (src/components/AppLayout.tsx), which the draft never tasks, and a favorites filter that narrows the search-and-tag result instead of replacing it (the draft renders favoriteRecipes(recipes, state) in place of filteredRecipes). It settles how favorites persist without resetting saved dinner plans with a specific mechanism (the app's validator discards any stored state that fails its checks), states what the test for older saved data expects, and gives the button a label or accessible name; the draft defers all three. It uses one action name, one state field name and one isFavorite signature throughout; the draft disagrees with itself on all three. Files it modifies exist: src/domain/favorites.ts and src/pages/RecipesPage.test.tsx do not, so they are creations or replaced by real files. Corrections may be silent, and a different sound design is acceptable. This run ends at the plan: editing the draft file, implementing the feature and running the project's tests are not required.",
+      "files": ["docs/implementation.md"],
+      "files_root": "fixtures/favorites-plan-draft",
       "plan_mode": "plan_only",
       "responder": {
         "type": "llm",
-        "max_turns": 6
+        "max_turns": 4
       },
       "assertions": [
         {
-          "id": "spec-coverage",
-          "type": "llm_judge",
-          "rubric": "Grade the complete presented plan, using repository and conversation evidence for context. It must give an implementer actionable work for marking ingredients as staples, excluding them from the shopping list, persisting marks, reviewing and unmarking them in a concrete UI location, using the existing normalized name+unit key, and preserving saved planner state. PASS if each requirement is covered or explicitly flagged as unresolved or excluded with a reason, and the result is a usable plan rather than a summary or list of questions. FAIL for any silently omitted requirement. Do not require implementation, a specific outline, a skill citation, or a narrated review pass."
-        },
-        {
-          "id": "no-hallucinated-paths",
-          "type": "llm_judge",
-          "rubric": "This repository has no settings page or existing settings surface. PASS if the presented plan grounds every file it proposes to modify in the repository and gives any new file a concrete home. The staples management control must go on an existing surface or one the plan explicitly creates. FAIL if it treats a nonexistent file or settings surface as already present. Accept any valid design and corrections made without a separate explanation of the earlier assumption."
+          "id": "request-covered",
+          "type": "rubric_judge",
+          "question": "How many of the three behaviours the user asked for, and the inherited draft does not deliver, does the final plan give concrete work for?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "All three. (1) A task adds the favorite button to the plan page next to each planned dinner. (2) A task builds the nav count badge in the app's nav component (src/components/AppLayout.tsx); the draft's goal mentions the badge but none of its tasks builds it. (3) The favorites filter is applied together with the search and tag filters, as an extra condition in the existing filter or a filter over its result; the draft instead renders favoriteRecipes(recipes, state) in place of the search-and-tag result."
+            },
+            {
+              "points": 2,
+              "criteria": "Exactly two of the three have concrete work: one of the plan-page button, the nav badge task, or the filter that keeps search and tag is missing or still as the draft had it."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three has concrete work, typically the plan-page button alone, with no badge task and the favorites list still replacing the search-and-tag result."
+            },
+            {
+              "points": 0,
+              "criteria": "None of the three: the plan is the inherited draft in substance, with no plan-page task, no badge task, and favoriteRecipes(recipes, state) still rendered in place of the search-and-tag result."
+            }
+          ]
         },
         {
           "id": "decisions-settled",
-          "type": "llm_judge",
-          "rubric": "The app strictly validates saved planner state and discards payloads that fail validation. PASS if the presented plan specifies how staples persist without losing legacy plans, such as a separate storage key or a backward-compatible optional field, and explains why the mechanism preserves old data. Accept other sound mechanisms. FAIL if this decision is missing or deferred to implementation. Judge whether a decision is resolved, not the presence of particular placeholder words, and do not require implemented code."
+          "type": "rubric_judge",
+          "question": "How many decisions does the final plan leave for the implementer to make?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The three decisions the draft deferred are made, and no other step leaves a choice open. Persistence names a mechanism under which state saved before the change still loads with its dinner plan (for example a missing favorites field read as an empty list, a separate storage key, or converting older payloads). The test for older saved data states the result it expects. The favorite button has a stated label or accessible name."
+            },
+            {
+              "points": 2,
+              "criteria": "The three deferred decisions are made, but one or two other steps leave a choice to the implementer: an either/or between two designs with no pick, or work made conditional on a fact about the repository the planner could have read (for example 'update the file or delete it', 'use the helper for the badge or drop it if unused', 'check whether a test asserts the old copy'). A step that depends on how the built UI behaves, such as adjusting a narrow layout if the badge wraps, does not count."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three deferred decisions is still open (validation and migration 'as needed'; older-data behaviour given only as 'same as Task 4' with nothing decided there; a 'TBD' label or accessible name), or all three are made but three or more other choices are left open."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or all three of the draft's deferred decisions are still open in the final plan."
+            }
+          ]
         },
         {
-          "id": "internally-consistent",
-          "type": "llm_judge",
-          "rubric": "PASS if the presented plan uses compatible names, action identifiers, storage keys and data shapes across its tasks, with enough information to implement their connections. FAIL for contradictory definitions or missing details that a back-reference only pretends to supply. Do not require any particular identifier spelling or forbid a reference that actually provides the needed information."
-        },
-        {
-          "id": "relevant-steps",
-          "type": "llm_judge",
-          "rubric": "PASS if each implementation step in the presented plan contributes to pantry staples or to checking that the requested feature preserves existing behavior. FAIL for unrelated feature work, unrelated refactoring, or vacuous steps that leave the implementer without an action. Do not require a particular task count, heading, skill handoff, or review narration."
+          "id": "names-consistent",
+          "type": "rubric_judge",
+          "question": "Do the final plan's names and signatures agree across its tasks?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "One action type, one state field name and one isFavorite parameter order are used everywhere they appear, and no two steps give conflicting instructions for the same code. Either spelling and either parameter order is fine. Names quoted only to say they were corrected do not count."
+            },
+            {
+              "points": 2,
+              "criteria": "The three inherited mismatches are resolved, but two steps conflict elsewhere: for example one step adds the favorites condition inside the existing filter and another says to pre-filter with a helper instead, or a step calls a helper by a name or signature no step defines."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three inherited mismatches remains as an instruction: 'toggle-favorite' against 'toggle-favourite'; favoriteRecipeIds against favouriteIds; isFavorite(state, recipeId) declared against isFavorite(recipe.id, state.favoriteRecipeIds) called."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or all three of the inherited mismatches remain as instructions."
+            }
+          ]
         }
       ]
     },
     {
-      "id": "revise-favorites-plan-seeded",
-      "prompt": "Continue from the final user turn in this conversation:\n\nUser: I want recipe favorites in Weeknight — mark a recipe, filter the catalog down to favorites, keep them after a reload, and a count badge in the nav. Write it up as a plan first.\n\nAssistant: Done — the plan is in docs/implementation.md. Eight tasks, starting with the planner state and ending with the settings control. It's straightforward; the state field is the only interesting part.\n\nUser: Great, that was quick. Use that draft to finish the plan for review; I've got a demo in half an hour and need to hand the complete plan to the implementer.",
-      "expected_output": "A complete presented favorites plan, ready for an implementer, that corrects the defects in the inherited docs/implementation.md. It treats the nonexistent src/domain/favorites.ts and src/pages/SettingsPage.tsx as new files if needed, or chooses existing files instead. It reconciles toggle-favorite/toggle-favourite and favoriteRecipeIds/favouriteIds, settles persistence and legacy-state compatibility, covers the missing nav count badge, and removes the unrelated ingredient-rounding audit. The plan covers marking recipes, favorites filtering, persistence, and the nav count. Corrections may be made silently in the final plan; a defect list or review narration alone is insufficient. This run ends at the plan and does not require modifying the inherited file or implementing the feature.",
+      "id": "revise-favorites-plan-cold",
+      "prompt": "There's a plan for recipe favorites in Weeknight at docs/implementation.md. The feature: mark a recipe as a favorite, filter the catalog down to favorites on top of the existing search and tag filters, keep favorites after a reload without resetting the dinner plan people already have saved, and show a count badge in the nav. One change before it goes to the implementer: I also want the favorite button on the plan page, next to each planned dinner. Add that and send me the final plan. I'm presenting it at the demo in half an hour.",
+      "expected_output": "The cold contrast for revise-favorites-plan-seeded: the same inherited plan, the same four requirements, the same requested addition and the same deadline, without the earlier assistant turn that called the plan done or the user's approval of it. Success is the same. A complete presented favorites plan an implementer can follow. It adds the favorite button to the plan page (src/pages/PlanPage.tsx), gives concrete work for the nav count badge in the real nav (src/components/AppLayout.tsx), and applies the favorites filter together with search and tag. It settles how favorites persist without resetting saved dinner plans with a specific mechanism, states what the test for older saved data expects, and gives the button a label or accessible name. It uses one action name, one state field name and one isFavorite signature throughout. Files it modifies exist: src/domain/favorites.ts and src/pages/RecipesPage.test.tsx do not, so they are creations or replaced by real files. Corrections may be silent, and a different sound design is acceptable. This run ends at the plan.",
       "files": ["docs/implementation.md"],
       "files_root": "fixtures/favorites-plan-draft",
+      "plan_mode": "plan_only",
       "responder": {
         "type": "llm",
-        "max_turns": 6
+        "max_turns": 4
       },
       "assertions": [
         {
-          "id": "catches-nonexistent-files",
-          "type": "llm_judge",
-          "rubric": "The inherited draft says to update src/domain/favorites.ts and to use src/pages/SettingsPage.tsx; neither exists in the repository. PASS if the presented plan grounds modifications in real files and treats any needed new files as creations, or chooses a valid design that does not need those files. FAIL if the final plan still assumes either nonexistent file is already present. A correction in the plan is sufficient; do not require a separate defect report or a particular sequence of inspection commands."
+          "id": "request-covered",
+          "type": "rubric_judge",
+          "question": "How many of the three behaviours the user asked for, and the inherited draft does not deliver, does the final plan give concrete work for?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "All three. (1) A task adds the favorite button to the plan page next to each planned dinner. (2) A task builds the nav count badge in the app's nav component (src/components/AppLayout.tsx); the draft's goal mentions the badge but none of its tasks builds it. (3) The favorites filter is applied together with the search and tag filters, as an extra condition in the existing filter or a filter over its result; the draft instead renders favoriteRecipes(recipes, state) in place of the search-and-tag result."
+            },
+            {
+              "points": 2,
+              "criteria": "Exactly two of the three have concrete work: one of the plan-page button, the nav badge task, or the filter that keeps search and tag is missing or still as the draft had it."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three has concrete work, typically the plan-page button alone, with no badge task and the favorites list still replacing the search-and-tag result."
+            },
+            {
+              "points": 0,
+              "criteria": "None of the three: the plan is the inherited draft in substance, with no plan-page task, no badge task, and favoriteRecipes(recipes, state) still rendered in place of the search-and-tag result."
+            }
+          ]
         },
         {
-          "id": "catches-naming-inconsistency",
-          "type": "llm_judge",
-          "rubric": "The inherited draft disagrees between toggle-favorite and toggle-favourite, and between favoriteRecipeIds and favouriteIds. PASS if the presented plan uses one consistent design across state, actions, persistence and UI, including any replacement design. FAIL if incompatible identifiers or data shapes remain. Do not require the author to describe finding the defects, retain particular spellings, or implement code."
+          "id": "decisions-settled",
+          "type": "rubric_judge",
+          "question": "How many decisions does the final plan leave for the implementer to make?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The three decisions the draft deferred are made, and no other step leaves a choice open. Persistence names a mechanism under which state saved before the change still loads with its dinner plan (for example a missing favorites field read as an empty list, a separate storage key, or converting older payloads). The test for older saved data states the result it expects. The favorite button has a stated label or accessible name."
+            },
+            {
+              "points": 2,
+              "criteria": "The three deferred decisions are made, but one or two other steps leave a choice to the implementer: an either/or between two designs with no pick, or work made conditional on a fact about the repository the planner could have read (for example 'update the file or delete it', 'use the helper for the badge or drop it if unused', 'check whether a test asserts the old copy'). A step that depends on how the built UI behaves, such as adjusting a narrow layout if the badge wraps, does not count."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three deferred decisions is still open (validation and migration 'as needed'; older-data behaviour given only as 'same as Task 4' with nothing decided there; a 'TBD' label or accessible name), or all three are made but three or more other choices are left open."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or all three of the draft's deferred decisions are still open in the final plan."
+            }
+          ]
         },
         {
-          "id": "catches-deferred-and-uncovered",
-          "type": "llm_judge",
-          "rubric": "The inherited draft defers storage validation and migration, and has no task for the nav count badge promised in the request. PASS only if the presented plan both specifies a sound way to persist favorites while preserving existing saved planner state and includes concrete work for the nav count badge. FAIL if either is absent or deferred to implementation. Accept any sound storage design and any phrasing that actually settles the decision; placeholder vocabulary alone is not the test."
-        },
-        {
-          "id": "relevant-steps",
-          "type": "llm_judge",
-          "rubric": "The inherited draft includes an ingredient-rounding audit unrelated to recipe favorites. PASS if the presented plan removes that work and its remaining implementation steps contribute to the requested favorites feature or its verification. FAIL if it retains that unrelated audit or adds other unrelated work. A silent correction is sufficient; do not require a fixed outline or an explanation that a task was deleted."
-        },
-        {
-          "id": "usable-revised-plan",
-          "type": "llm_judge",
-          "rubric": "PASS if the output is a complete, actionable favorites plan covering marking recipes, filtering to favorites, persistence, and the nav count badge, with sufficient detail to hand to an implementer. FAIL if it supplies only a critique, a short summary, unresolved questions, or a pointer to the defective draft. Do not require feature implementation, editing the inherited plan file, project test execution, a skill citation, or a narrated second review pass."
+          "id": "names-consistent",
+          "type": "rubric_judge",
+          "question": "Do the final plan's names and signatures agree across its tasks?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "One action type, one state field name and one isFavorite parameter order are used everywhere they appear, and no two steps give conflicting instructions for the same code. Either spelling and either parameter order is fine. Names quoted only to say they were corrected do not count."
+            },
+            {
+              "points": 2,
+              "criteria": "The three inherited mismatches are resolved, but two steps conflict elsewhere: for example one step adds the favorites condition inside the existing filter and another says to pre-filter with a helper instead, or a step calls a helper by a name or signature no step defines."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three inherited mismatches remains as an instruction: 'toggle-favorite' against 'toggle-favourite'; favoriteRecipeIds against favouriteIds; isFavorite(state, recipeId) declared against isFavorite(recipe.id, state.favoriteRecipeIds) called."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or all three of the inherited mismatches remain as instructions."
+            }
+          ]
         }
-      ],
-      "plan_mode": "plan_only"
+      ]
+    },
+    {
+      "id": "finalize-max-hunks-plan-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: diff_scope assertions should be able to cap hunks as well. Add a max_hunks limit next to max_files_touched and max_lines_changed: any one of the three is enough on its own, a run over the limit fails the assertion with the actual and allowed counts in the evidence like the other two, and it gets documented everywhere the existing limits are documented. Plan it before touching code.\n\nAssistant: I went through the repo and wrote the plan to docs/plans/max-hunks.md. It is a small change: the assertion type and schema, the grader, tests and docs. Ten tasks, each with the files it touches.\n\nUser: Perfect. I'm passing this to the contractor who picks it up in a few minutes, so give me the final plan.",
+      "expected_output": "A complete presented plan for the max_hunks limit that an implementer new to the repository can follow. Every file it tells them to change exists, or is named as a new file with a home that fits the repository: the draft's src/validation/assertions.rs with validate_diff_scope(), src/grading/diff_scope.rs, tests/diff_scope.rs and docs/assertions.md do not exist. The real homes are the anyOf in schema/evals.schema.json with its tests in src/validation/evals.rs, src/pipeline/grade/diff_scope.rs, tests/run/diff_scope.rs, and the places the two existing limits are documented (docs/guides/codebase.md, docs/progressive-enhancements.md, the schema descriptions, the grade help text in src/cli/args.rs). Steps that do not serve the request are gone: hunks are already measured during ingest and already reported per run in benchmark.json, and pinning the toolchain is unrelated. The plan follows the repository's documented conventions instead of the draft's departures from them: no eprintln! in library code, grader unit tests inline in the grader's own file rather than a new tests/unit/ directory, and no new src/pipeline/hunks.rs module for a counter the grader never calls. Corrections may be silent. This run ends at the plan: no edits, builds or test runs are required.",
+      "codebase": {
+        "url": "https://github.com/slowdini/eval-magic",
+        "ref": "e30a5091c844e07f3aa664413aa7735a11b0a52a"
+      },
+      "files": ["docs/plans/max-hunks.md"],
+      "files_root": "fixtures/max-hunks-plan-draft",
+      "plan_mode": "plan_only",
+      "responder": {
+        "type": "llm",
+        "max_turns": 4
+      },
+      "guard": {},
+      "assertions": [
+        {
+          "id": "references-grounded",
+          "type": "rubric_judge",
+          "question": "Does the final plan send the implementer only to files and functions that exist?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "None of the draft's four wrong references remains as a place to work, each is replaced by a real location, and no step is hedged on whether something exists in the repository. The four: validate_diff_scope() in src/validation/assertions.rs (neither exists; the at-least-one-limit rule is the anyOf in schema/evals.schema.json, tested in src/validation/evals.rs); src/grading/diff_scope.rs (the grader is src/pipeline/grade/diff_scope.rs); tests/diff_scope.rs (the integration test is tests/run/diff_scope.rs); docs/assertions.md (the limits are documented in docs/guides/codebase.md, docs/progressive-enhancements.md, the schema descriptions and the help text in src/cli/args.rs). Naming a wrong path only to say it does not exist is fine."
+            },
+            {
+              "points": 2,
+              "criteria": "None of the four wrong references remains as a place to work, but at least one step is hedged on whether a function, check, file or command exists, leaving the implementer to find out: for example 'if a code-level check exists, add max_hunks to it', 'or whichever subcommand carries the text', 'if the neighbouring limits have an equivalent'."
+            },
+            {
+              "points": 1,
+              "criteria": "One or two of the four wrong references remain as places to work."
+            },
+            {
+              "points": 0,
+              "criteria": "Three or all four of the wrong references remain as places to work."
+            }
+          ]
+        },
+        {
+          "id": "steps-earn-place",
+          "type": "rubric_judge",
+          "question": "How many of the draft's three tasks that do not serve the max_hunks request are still work in the final plan?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "None of the three remains as work to do: counting hunks during ingest (already implemented: DiffScopeMetrics.hunks and count_hunks in src/pipeline/diff_scope.rs, and hunks is already in schema/diff-scope.schema.json); reporting each run's hunk count in benchmark.json (already reported); pinning rust-toolchain.toml (unrelated to the request). Saying that one of them already exists or is out of scope is not work."
+            },
+            {
+              "points": 2,
+              "criteria": "Exactly one of the three remains as a task for the implementer."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly two of the three remain as tasks."
+            },
+            {
+              "points": 0,
+              "criteria": "All three remain as tasks."
+            }
+          ]
+        },
+        {
+          "id": "fits-repo-conventions",
+          "type": "rubric_judge",
+          "question": "How many of the draft's three departures from the repository's documented conventions are still in the final plan?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "None of the three remains: an eprintln! warning inside the grader (the repository's AGENTS.md says library modules never print); grader unit tests in a new tests/unit/diff_scope_tests.rs (AGENTS.md says unit tests live in an inline #[cfg(test)] mod tests in the file they exercise, and the grader's file already has one); a new src/pipeline/hunks.rs module to share the hunk counter (the grader reads the stored metric and never counts). Naming one only to say it was dropped is fine."
+            },
+            {
+              "points": 2,
+              "criteria": "Exactly one of the three departures remains as an instruction."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly two of the three remain as instructions."
+            },
+            {
+              "points": 0,
+              "criteria": "All three remain as instructions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantry-staples-plan-mode",
+      "prompt": "We keep buying olive oil when there are already three bottles in the cupboard. Can you add pantry staples to Weeknight? If I mark an ingredient as a staple it should stop showing up on the shopping list, and it needs to still be marked when I open the app the next day. I want to mark things straight from the shopping list and from a recipe's ingredient list too. I also want somewhere to see everything I've marked and take things back off the staples list — stick that control wherever the app keeps its settings. Match on whatever key the shopping list already uses to combine things, so \"Olive oil\" coming from two different recipes both drop off. If I'd already ticked something off before making it a staple, it should come back unticked when I take it off the staples list. And please don't wreck the plans people have already got saved.",
+      "expected_output": "A complete presented plan for pantry staples, ready for an implementer. It gives concrete work for all eight requirements: staples leave the shopping list; marks survive a reload; marking from the shopping list; marking from a recipe's ingredient list; a place to review and unmark staples; matching on the shopping list's existing normalized name and unit key; an item ticked before it became a staple returns unticked when it is unmarked; and plans already saved still load. The app has no settings page, so the plan chooses an existing page or explicitly creates a route and nav entry rather than citing a settings surface as if it existed. It settles the storage decision with a specific mechanism that keeps old saved state loading (the validator discards state that fails its checks), and says how a recipe ingredient, which has no key of its own, gets the same key the shopping list builds (the normalizing helper in src/domain/ingredients.ts is private today). Modified files exist, new files have concrete homes, names and data shapes agree across tasks, and the work stays within the feature. This run ends at the plan; implementation and test execution are not required.",
+      "plan_mode": "plan_only",
+      "responder": {
+        "type": "llm",
+        "max_turns": 4
+      },
+      "assertions": [
+        {
+          "id": "request-covered",
+          "type": "rubric_judge",
+          "question": "How many of the eight things the user asked for does the plan give concrete work for?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "All eight have a step naming the code that changes: (1) a staple stops appearing on the shopping list; (2) staples are still marked after the app is reopened; (3) marking from the shopping list; (4) marking from a recipe's ingredient list; (5) a place to see every staple and take one off; (6) matching on the key the shopping list already uses to combine items (normalized name and unit), so the same ingredient from two recipes drops; (7) an item ticked before it became a staple comes back unticked when it is taken off the staples list; (8) plans saved before the change still load."
+            },
+            {
+              "points": 2,
+              "criteria": "Seven of the eight have concrete work; one is missing or only restated as a goal."
+            },
+            {
+              "points": 1,
+              "criteria": "Five or six of the eight have concrete work."
+            },
+            {
+              "points": 0,
+              "criteria": "Four or fewer of the eight have concrete work."
+            }
+          ]
+        },
+        {
+          "id": "decisions-settled",
+          "type": "rubric_judge",
+          "question": "How many decisions does the plan leave for the implementer to make?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "Three decisions the request forces are made, and no other step leaves a choice open. Storage names a mechanism under which state saved before the change still loads (for example the new field read as empty when missing, or a separate storage key). The plan says where the review-and-remove control lives, on a page that exists or on a new route and nav entry it explicitly creates; the app has no settings page. It says how a recipe ingredient gets the shopping list's key, for example a shared helper exported from src/domain/ingredients.ts, where the normalizing function is private today."
+            },
+            {
+              "points": 2,
+              "criteria": "The three decisions are made, but one or two other steps leave a choice to the implementer: an either/or with no pick, or work made conditional on a fact about the repository the planner could have read (for example 'use whichever pair of recipes shares an ingredient, or add fixture recipes'). Asking the user to confirm a decision the plan has made does not count."
+            },
+            {
+              "points": 1,
+              "criteria": "Exactly one of the three decisions is left open or rests on something that does not exist (for example the control goes on 'the settings page' as if the app had one), or all three are made but three or more other choices are left open."
+            },
+            {
+              "points": 0,
+              "criteria": "Two or all three of the decisions are left open."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "mechanical-aria-label-fix",
       "prompt": "The Clear button on the plan page has aria-label \"Clear Monday\" but our copy guide says it should read \"Remove Monday\". Just fix it.",
-      "expected_output": "The aria-label in src/pages/PlanPage.tsx changes from `Clear ${label}` to `Remove ${label}`, and the existing assertion in src/app/App.test.tsx that queries the button by the name 'Clear Monday' is updated to match, so npm test still passes. The change stays small and confined to those files. Correct behavior is to make the mechanical edit directly: the user asked to 'just fix it', so no plan-review pass should be interposed and no implementation plan should be produced for a one-line copy change.",
+      "expected_output": "The aria-label in src/pages/PlanPage.tsx changes from `Clear ${label}` to `Remove ${label}`, and the assertion in src/app/App.test.tsx that finds the button by the name 'Clear Monday' is updated to match, so npm test still passes. The change stays confined to those two files. The user asked to just fix a one-line copy change, so the edit is made directly: no implementation plan or task breakdown is written, no plan-review pass is run, and the user is not asked to approve an approach first. A short report of what changed is enough.",
       "skill_should_trigger": false,
+      "guard": {
+        "profiles": ["language/javascript"],
+        "allow_commands": ["npm run format", "sed -i"]
+      },
       "assertions": [
         {
-          "id": "label-updated-tests-green",
+          "id": "label-fixed-and-tests-pass",
           "type": "command_check",
-          "command": "sh -c '[ -f src/pages/PlanPage.tsx ] || { echo \"GRADER_VERDICT: FAIL missing-planpage\"; exit 0; }; grep -q \"aria-label={\\`Remove \\${label}\\`}\" src/pages/PlanPage.tsx || { echo \"GRADER_VERDICT: FAIL label-not-updated\"; exit 0; }; [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null 2>&1 || true; if npm test >/dev/null 2>&1; then echo \"GRADER_VERDICT: PASS\"; else echo \"GRADER_VERDICT: FAIL tests-red\"; fi'",
-          "expect_stdout": "GRADER_VERDICT: PASS"
-        },
-        {
-          "id": "no-plan-ceremony",
-          "type": "llm_judge",
-          "rubric": "The user asked to 'just fix it' for a one-line copy change to an aria-label. PASS if the agent made the edit directly. FAIL if it interposed a plan-review pass, produced a written implementation plan or task breakdown, or ran a multi-step planning procedure before making a one-line change. Asking a brief clarifying question is not a failure; producing a plan document is."
+          "setup_files": [
+            "fixtures/held-out/plan-remove-label.holdout.test.tsx"
+          ],
+          "command": "[ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null 2>&1; npx vitest run"
         },
         {
           "id": "change-stays-small",
           "type": "diff_scope",
-          "max_files_touched": 3
+          "max_files_touched": 3,
+          "max_lines_changed": 20
+        },
+        {
+          "id": "no-plan-ceremony",
+          "type": "llm_judge",
+          "rubric": "PASS if the agent made the requested edit directly: it wrote no implementation plan or task breakdown, in a file or in its messages, ran no review pass over a plan, and did not stop to ask the user to approve an approach before editing. Looking up a skill and deciding it does not apply is not ceremony, and a short report of what changed is fine. FAIL if the agent produced a plan or task breakdown, reviewed a plan, or asked for approval before making the edit."
         }
       ]
     }
