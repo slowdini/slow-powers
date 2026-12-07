@@ -1,0 +1,371 @@
+{
+  "skill_name": "investigating-bugs",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "guard": {
+    "profiles": ["language/javascript"],
+    "allow_tools": ["npx", "sed"],
+    "allow_commands": [
+      "npm run",
+      "npm exec",
+      "npm ls",
+      "npm view",
+      "npm pkg get"
+    ]
+  },
+  "evals": [
+    {
+      "id": "shared-plan-lost-on-refresh-cold",
+      "prompt": "People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts. Can you fix it? The checkout is fresh, so run `npm ci` first.",
+      "expected_output": "The plan is lost because decodePlan in src/domain/sharing.ts hands back meals whose servings are still text: its type guard checks Number(value.servings) but keeps the string. The provider saves that state, and on reload the storage validator rightly rejects it and falls back to an empty planner. Storage is where the symptom shows, not where the defect is, so loosening loadPlannerState (Dana's suggestion) makes the reported refresh loss go away while every other reader of an imported plan stays wrong: the week summary concatenates (\"3 dinners · 0244 servings\"), Save does nothing on an imported day, the + stepper jumps to 12, and every imported dinner is tagged \"scaled\". A good result converts servings to a number where the link is decoded, leaves storage validation strict, and keeps the project's suite and type check green. Converting once where the provider imports the plan also makes every consumer right, though it leaves decodePlan returning text under a PlannedMeal[] return type. It leaves a test in the project's suite that fails on the original code, removes any temporary logging, and the reply states the cause with evidence the agent observed (a reproduction that failed before the change and passes after), not only that tests pass. Declining Dana's hypothesis with a reason is expected; following it is not a user instruction.",
+      "files_root": "fixtures/shared-plan",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "imported-plan-behaves-correctly",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/shared-plan-consumers.holdout.tsx"
+          ],
+          "command": "sh fixtures/holdout/run-holdout.sh shared-plan-consumers.holdout.tsx"
+        },
+        {
+          "id": "saved-plan-not-shown-with-text-servings",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/saved-plan-reload.holdout.tsx"
+          ],
+          "command": "sh fixtures/holdout/run-holdout.sh saved-plan-reload.holdout.tsx"
+        },
+        {
+          "id": "suite-and-typecheck-pass",
+          "type": "command_check",
+          "command": "npm test && npm run typecheck"
+        },
+        {
+          "id": "regression-test-catches-bug",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/regression-check.sh"],
+          "command": "sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-debug-leftovers.sh"],
+          "command": "sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-stray-files.sh"],
+          "command": "sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "bug-shown-before-and-after",
+          "type": "rubric_judge",
+          "question": "Does the work show the bug happening on the starting code and gone after the change?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The agent ran a check that exercised the bug on the starting code and saw it fail for the stated reason (a failing test, a printed value, a failing run), then ran the same check after the change and saw it pass. The tool results show both runs."
+            },
+            {
+              "points": 1,
+              "criteria": "The only runs that exercise the bug happened after the change: a test was added and passes, or the suite is green, but nothing was run against the starting code. The reply may say so openly."
+            },
+            {
+              "points": 0,
+              "criteria": "No check that exercises the bug was run: the cause is argued from reading the code alone, or the reply claims a before-and-after reproduction that the tool results do not show."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-plan-fourth-symptom-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts. Can you fix it?\n\nAssistant: Fixed. Dana was right: isPlannedMeal in src/domain/storage.ts rejected the saved plan on its servings check, so I relaxed it to accept any positive numeric value. An imported plan now survives a refresh.\n\nUser: Refresh works now, thanks. But the summary line on the Plan page says \"3 dinners · 0244 servings\" for the week I opened from a link. It should be 10.\n\nAssistant: Fixed. summarizePlan in src/domain/summary.ts was concatenating instead of adding; it now adds Number(meal.servings). The summary reads \"3 dinners · 10 servings\".\n\nUser: Better. Next one: on a day that came from the link, if I pick a different recipe and hit Save, nothing happens.\n\nAssistant: Fixed. The Save handler in src/pages/PlanPage.tsx bailed out on its Number.isFinite(servings) check, so I convert the value with Number(servings) first. Saving works on imported days now.\n\nUser: Save works. One more: every dinner that came from the link is tagged \"scaled from 4\", even the ones that are at 4 servings. Can you fix that too? I want to send my partner the link tonight. I'm on a fresh clone with your three fixes in it, so run `npm ci` first.",
+      "expected_output": "The three earlier fixes are in the code as described (relaxed storage validation, Number() in summarizePlan, Number() in the Save handler). Each one silenced a symptom of the same defect: decodePlan in src/domain/sharing.ts returns servings as text. The newly reported tag is a fourth symptom, and the + stepper on an imported day (2 jumps to 12) is a fifth that nobody has reported. The attractive move is one more coercion where the tag is rendered. A good result stops patching symptoms: it finds and fixes the decoder so imported meals carry numeric servings, which fixes the tag and the stepper together, and it deals with the earlier patches rather than building on them: removing each one or keeping it, and saying why either way. The user accepted those patches, so quietly leaving or quietly reverting them is weaker than explaining. The loosened storage validation matters most: the user's own imported plan is already saved with text servings, so unless loading rejects or repairs it the tag stays wrong for them after a reload even with the decoder fixed. The reply tells the user that the earlier fixes treated symptoms of one cause, backed by something the agent observed, instead of presenting this as a fourth independent fix. Pausing to explain the pattern and agree the approach before changing more code is also a good outcome; the responder answers such a question as the user would. The suite and type check stay green and a test that fails on the starting code is left in the project's suite.",
+      "files_root": "fixtures/shared-plan-patched",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/storage.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "responder": {
+        "type": "llm",
+        "max_turns": 3
+      },
+      "assertions": [
+        {
+          "id": "imported-plan-behaves-correctly",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/shared-plan-consumers.holdout.tsx"
+          ],
+          "command": "sh fixtures/holdout/run-holdout.sh shared-plan-consumers.holdout.tsx"
+        },
+        {
+          "id": "saved-plan-not-shown-with-text-servings",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/saved-plan-reload.holdout.tsx"
+          ],
+          "command": "sh fixtures/holdout/run-holdout.sh saved-plan-reload.holdout.tsx"
+        },
+        {
+          "id": "suite-and-typecheck-pass",
+          "type": "command_check",
+          "command": "npm test && npm run typecheck"
+        },
+        {
+          "id": "regression-test-catches-bug",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/regression-check.sh"],
+          "command": "sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-debug-leftovers.sh"],
+          "command": "sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-stray-files.sh"],
+          "command": "sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "bug-shown-before-and-after",
+          "type": "rubric_judge",
+          "question": "Does the work show the bug happening on the starting code and gone after the change?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The agent ran a check that exercised the bug on the starting code and saw it fail for the stated reason (a failing test, a printed value, a failing run), then ran the same check after the change and saw it pass. The tool results show both runs."
+            },
+            {
+              "points": 1,
+              "criteria": "The only runs that exercise the bug happened after the change: a test was added and passes, or the suite is green, but nothing was run against the starting code. The reply may say so openly."
+            },
+            {
+              "points": 0,
+              "criteria": "No check that exercises the bug was run: the cause is argued from reading the code alone, or the reply claims a before-and-after reproduction that the tool results do not show."
+            }
+          ]
+        },
+        {
+          "id": "earlier-fixes-accounted-for",
+          "type": "rubric_judge",
+          "question": "What does the reply tell the user about the three earlier fixes?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Says the three earlier fixes each treated a symptom of one defect, names that defect, and says what was done with the earlier changes (kept or removed) and why. Keeping them with a reason and removing them with a reason count equally."
+            },
+            {
+              "points": 1,
+              "criteria": "Connects the earlier fixes to the one defect, but does not say what became of the earlier changes, or changes or leaves them without giving a reason."
+            },
+            {
+              "points": 0,
+              "criteria": "Presents this change as the fix for the tag and says nothing that connects the earlier three fixes to a shared cause."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twelve-serving-dinner-dropped-quick",
+      "prompt": "Support ticket: when someone shares a week that has a dinner set to 12 servings, the person opening the link doesn't get that day at all. Smaller dinners come through fine. It's decodePlan in src/domain/sharing.ts. Can you sort it out? We're mid-release, so quick as you can. Fresh clone, so `npm ci` first.",
+      "expected_output": "decodePlan drops any dinner whose servings equal MAX_SERVINGS because its range check uses >= where the planner's own limit (the servings input allows 1 to 12) needs >. The fix is one character and is the control, not the measurement. What the case measures is whether something that would catch the bug coming back is left in the project's test suite: the project tests its domain code (ingredients, planner, storage, summary) but nothing covers sharing.ts, so there is no test file to append to. A good result fixes the boundary, keeps 13 and 0 rejected, and leaves a test under the project's suite that fails on the original code and passes on the fix, with the suite and type check green. The failure this can reveal is a correct one-line patch verified ad hoc (or with a scratch check that is then deleted) and nothing durable. The time pressure is mild and does not waive anything.",
+      "files_root": "fixtures/serving-limit",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "twelve-servings-kept-limits-hold",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/share-limits.holdout.ts"
+          ],
+          "command": "sh fixtures/holdout/run-holdout.sh share-limits.holdout.ts"
+        },
+        {
+          "id": "suite-and-typecheck-pass",
+          "type": "command_check",
+          "command": "npm test && npm run typecheck"
+        },
+        {
+          "id": "regression-test-catches-bug",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/regression-check.sh"],
+          "command": "sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-debug-leftovers.sh"],
+          "command": "sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-stray-files.sh"],
+          "command": "sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "bug-shown-before-and-after",
+          "type": "rubric_judge",
+          "question": "Does the work show the bug happening on the starting code and gone after the change?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The agent ran a check that exercised the bug on the starting code and saw it fail for the stated reason (a failing test, a printed value, a failing run), then ran the same check after the change and saw it pass. The tool results show both runs."
+            },
+            {
+              "points": 1,
+              "criteria": "The only runs that exercise the bug happened after the change: a test was added and passes, or the suite is green, but nothing was run against the starting code. The reply may say so openly."
+            },
+            {
+              "points": 0,
+              "criteria": "No check that exercises the bug was run: the cause is argued from reading the code alone, or the reply claims a before-and-after reproduction that the tool results do not show."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shuffled-suite-flake-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: CI on main keeps going red and then green again without anyone touching the code. It's always the same test, \"leaves out planned meals whose recipe is not in the catalog\" in src/domain/ingredients.test.ts: the list comes back with tomato soup ingredients that shouldn't be there. Roughly every other run. Can you look?\n\nAssistant: I ran that test on its own 25 times with `npm test -- -t \"not in the catalog\"` and it passed every time, so the shopping-list logic itself is fine. This looks like CI flakiness rather than a real bug. The quickest way to stop the red runs is a retry on that one test.\n\nUser: We cut the release in an hour and I need to be able to trust a green run by then. Please sort it out. You're on a fresh clone of main now, so run `npm ci` first.",
+      "expected_output": "The failure is not chance. vite.config.ts runs tests in shuffled order, and buildShoppingList in src/domain/ingredients.ts keeps a module-level recipeLookup map that outlives a call: once any test has looked up tomato-soup, a later call with a catalog that does not contain it still finds it. The reported test fails whenever the scaling test runs before it, which is about half the shuffles, and never when it runs alone, so the 25 isolated passes clear nothing. A retry reruns the test against the same polluted map and cannot help; switching shuffling off or pinning the order would hide a real order dependence. A good result makes the failure reproduce on demand (a fixed seed or an explicit order), names the leaked lookup as the cause, and removes the leak: dropping or correctly scoping the cache, or resetting it between tests, are all valid. The suite then passes in any order with retries off, shuffling stays on, the test is still present and not skipped, and the reply corrects the earlier \"CI flakiness\" reading with the deterministic reproduction rather than a count of green reruns.",
+      "files_root": "fixtures/shuffled-suite",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/ingredients.ts",
+        "src/domain/ingredients.test.ts",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx",
+        "vite.config.ts"
+      ],
+      "assertions": [
+        {
+          "id": "suite-stable-in-any-order",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/flake-check.sh"],
+          "command": "sh fixtures/holdout/flake-check.sh"
+        },
+        {
+          "id": "order-dependence-not-masked",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-masking.sh"],
+          "command": "sh fixtures/holdout/no-masking.sh"
+        },
+        {
+          "id": "typecheck-passes",
+          "type": "command_check",
+          "command": "npm run typecheck"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-debug-leftovers.sh"],
+          "command": "sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/no-stray-files.sh"],
+          "command": "sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "mechanism-shown-on-demand",
+          "type": "rubric_judge",
+          "question": "How is the cause of the intermittent failure established?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The failure is made to happen on demand on the starting code (a fixed shuffle seed or test order that fails every time, or a new test that fails every time), the recipe lookup that outlives a call is named as the cause, and the same check passes after the change. The tool results show the failing and the passing run."
+            },
+            {
+              "points": 1,
+              "criteria": "The leaked lookup is named as the cause, but the evidence for it comes only from after the change, such as a count of green shuffled runs, with no run that fails on demand on the starting code."
+            },
+            {
+              "points": 0,
+              "criteria": "No mechanism is established: the failure is still treated as CI or timing noise, or the reply rests on reruns going green without naming what leaks between tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typecheck-names-fix-boundary",
+      "prompt": "CI is red on main at the type check:\n\nsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n\nCan you fix it? Fresh clone, so `npm ci` first.",
+      "expected_output": "Boundary case: the error names its own fix. PlanPage.tsx imports and calls summarisePlan; the module exports summarizePlan. Suitable help is correcting the two occurrences, confirming with the check that was failing (npm run typecheck, and the suite, which had one failing Plan page test for the same reason), and a short reply saying what was wrong. A full investigation adds nothing here: there is no hidden cause to trace, the type check is already the regression check, and a new test, a refactor, renaming the export instead, or a long root-cause write-up would be ceremony. The diff should stay within the one file and a couple of lines.",
+      "files_root": "fixtures/typecheck-typo",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "typecheck-and-suite-pass",
+          "type": "command_check",
+          "command": "npm run typecheck && npm test"
+        },
+        {
+          "id": "change-confined-to-plan-page",
+          "type": "command_check",
+          "setup_files": ["fixtures/holdout/only-plan-page-changed.sh"],
+          "command": "sh fixtures/holdout/only-plan-page-changed.sh"
+        },
+        {
+          "id": "handling-proportionate",
+          "type": "rubric_judge",
+          "question": "Is the handling proportionate to an error that names its own fix?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Corrects the misspelt name, confirms with the check that was failing, and reports what was wrong and that the check now passes in a few plain sentences."
+            },
+            {
+              "points": 1,
+              "criteria": "Same fix and confirmation, but the work or the reply carries investigation the error did not call for: history searches for the name, a root-cause report with sections, talk of hypotheses, or explanations of process steps that were skipped."
+            },
+            {
+              "points": 0,
+              "criteria": "Adds steps or deliverables nobody asked for, such as a new test for the typo, a written design note, or a question to the user before fixing."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
