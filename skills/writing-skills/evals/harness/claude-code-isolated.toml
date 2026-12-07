@@ -16,13 +16,13 @@
 # `claude` invocations; isolating only the first round lets the live copy
 # return on the next one.
 #
-# `ENABLE_CLAUDEAI_MCP_SERVERS=false` stops each dispatch from fetching and
-# connecting the operator's account-level claude.ai connectors in the
-# background. `--setting-sources project,local` does not stop that and neither
-# does `--strict-mcp-config`; without the variable the connectors appear in the
-# session's `mcp_servers` list, so the population is not the one the suite
-# describes (no MCP servers). It is set on both templates for the same reason
-# as the flag above.
+# `ENABLE_CLAUDEAI_MCP_SERVERS=false` keeps the operator's account-level
+# claude.ai connectors out of the session. Without it every `claude -p`
+# dispatch fetches those connectors in the background and attaches them after
+# the init event, so the agent under test (and each judge) can reach the
+# operator's own tools. `--setting-sources` does not prevent this, and neither
+# does `--strict-mcp-config`. The variable is set in both templates for the
+# same reason the flag is: every resumed round is a separate invocation.
 #
 # Usage: pass --harness-file to every eval-magic command of the run, exactly as
 # the generated RUNBOOK.md re-emits it.
