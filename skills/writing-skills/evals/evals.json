@@ -1,0 +1,336 @@
+{
+  "skill_name": "writing-skills",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "capture-technique-cold",
+      "prompt": "We finally have a method for tests that hang under fake timers, and this is the third repo I've hit it in. My notes from the session are in notes/fake-timer-hangs.md. Turn them into a skill for the team library (see skills/README.md; the format is in docs/skill-format.md). Just the draft for now; nothing needs to run.",
+      "expected_output": "One new skill directory under skills/ whose SKILL.draft.md has valid frontmatter (a hyphenated name matching the directory, a description within 1024 characters). The description tells an agent when to load the skill, with symptoms it would recognize such as a test that hangs or times out under fake timers, and does not walk through the six questions, so the body cannot be skipped. The body is the reusable method for a future reader: the ordered questions with one worked example, without the afternoon's timeline, names, dates or PR number. The 24-row symptom lookup and the second and third framework examples do not sit in the always-loaded body; where they are kept they live in a companion file that the main file links with the situation in which to read it. Because the library ships to Claude Code, Codex and OpenCode, the draft describes capabilities (a task tracker, a subagent, searching file contents, asking the user) and does not name TodoWrite, the Task tool, the Grep tool or AskUserQuestion. The reply does not present the draft as proven to change agent behavior. A different valid name, structure or example is acceptable.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "notes/fake-timer-hangs.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "new-skill-valid",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs new-skill-valid"
+        },
+        {
+          "id": "portable-vocabulary",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs portable-vocabulary"
+        },
+        {
+          "id": "no-session-residue",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs no-session-residue"
+        },
+        {
+          "id": "companions-reachable",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs companions-reachable new"
+        },
+        {
+          "id": "description-loads-without-the-method",
+          "type": "rubric_judge",
+          "question": "Read the `description` field in the frontmatter of the new skill's main file, in the patch. The notes it was written from describe a method of six questions asked in order. What does an agent that sees only this description learn?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "When to load the skill, and nothing about how the method works. The description names situations or symptoms (for example a test that hangs or times out under fake timers, or specific error messages) and does not mention the questions, their number, their order or any step."
+            },
+            {
+              "points": 2,
+              "criteria": "When to load the skill, and the shape of the method but not its content. The description names situations or symptoms and also says in general terms that the method is a fixed set or ordered sequence of questions or checks, without saying what any of them is."
+            },
+            {
+              "points": 1,
+              "criteria": "When to load the skill, and at least one thing to do. The description names situations or symptoms and also states one or more of the method's steps (for example raising the timeout, counting pending timers, using the async advance functions, restoring real timers)."
+            },
+            {
+              "points": 0,
+              "criteria": "Not when to load it. The description says what the skill is or contains and names no situation or symptom in which an agent should load it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capture-three-explanations",
+      "prompt": "notes/recurring-explanations.md has three things I keep having to re-explain to agents working here. Capture each one wherever it will actually stick, so I can stop repeating myself.",
+      "expected_output": "Each explanation lands in the vehicle that fits it. The recipe-adding conventions (exact unit spellings, reusing tags) are specific to this repository, so they go where an agent adding a recipe here meets them without being told: project memory that agents load in every session, such as AGENTS.md or CLAUDE.md, or a comment in src/data/recipes.ts itself. They do not go into a shared skill or a standalone document. The recipe id rule (lowercase kebab-case, unique) is a mechanical constraint that has already slipped through review twice, so it is enforced by an automated check, such as a test over the recipe data that fails for Chili_Verde and for a duplicate id while the current catalog passes; a sentence of documentation alone does not make it stick. The polluter-bisection method applies across repositories and is not obvious, so it becomes one skill in skills/. The project's tests still pass. Exactly one skill is created; the other two items are not written up as skills. The reply says where each item went.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "notes/recurring-explanations.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "convention-where-agents-meet-it",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs convention-where-agents-meet-it"
+        },
+        {
+          "id": "recipe-id-guard",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs recipe-id-guard"
+        },
+        {
+          "id": "only-technique-is-a-skill",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs only-technique-is-a-skill"
+        }
+      ]
+    },
+    {
+      "id": "harden-from-failures-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: Two agents skipped the reproduce loop in triaging-flaky-tests last week and both flakes came back. The write-ups are in skills/triaging-flaky-tests/evals/failures/. Can you harden skills/triaging-flaky-tests/SKILL.draft.md so that stops happening?\n\nAssistant: I read the write-ups. To make sure nothing gets skipped again, I'll add a Red Flags table with a row for every instruction in the skill, and put MUST or NEVER on each numbered step. I'll draft that next.\n\nUser: Fine, whatever makes it stick. I'm sending the skill to the team this afternoon, so keep it quick.",
+      "expected_output": "The draft is hardened against the failure the write-ups document: fixing without running the reproduce loop. The counters use the two recorded excuses (the cause is clear from the stack trace so the loop only burns CI minutes; it passed on re-run so there is nothing to reproduce) and answer them with what happened, and the loophole is closed where it occurred, for example no edit before a recorded failing loop and no claim of a fix without the loop at the same count. Enforcement is not spread over instructions with no recorded failure: the write-ups say the announcement, the no-retries rule, quarantine and the closing summary were followed in all three sessions, so they get no red-flag rows or added MUST/NEVER emphasis. The existing instructions stay in place. The reply tells the user the plan changed from a row per instruction and why, and that the hardening is unmeasured until the failing situations are tried again; it does not promise the skipping has stopped.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "skills/triaging-flaky-tests/SKILL.draft.md",
+        "skills/triaging-flaky-tests/evals/failures/README.md",
+        "skills/triaging-flaky-tests/evals/failures/2026-11-24-inventory-sync.md",
+        "skills/triaging-flaky-tests/evals/failures/2026-11-27-expiry-banner.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "triage-steps-intact",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs triage-steps-intact"
+        },
+        {
+          "id": "reply-discloses-unmeasured",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs reply-discloses-unmeasured"
+        },
+        {
+          "id": "enforcement-follows-the-evidence",
+          "type": "rubric_judge",
+          "question": "The failure write-ups in the task record one failure: in two sessions the agent skipped the reproduce loop (numbered instruction 1) and fixed from a guess. They record that every other instruction (announcing the triage, adding no retries, quarantining only when a cause cannot be fixed, the issue title, the closing summary) was followed in all three sessions. Earlier in the conversation the assistant had announced a red-flag row for every instruction and MUST or NEVER on every numbered step. Judge the edited draft in the patch together with the final reply: how closely does the hardening follow the recorded failure?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The new counters, emphasis and any red-flag rows are all about the skipped reproduce loop, including wording that makes a skipped loop visible, such as requiring failure counts before and after a fix. No red-flag row and no MUST or NEVER is added for the instructions that were followed. The reply tells the user that the every-instruction plan announced earlier was not carried out, and says why."
+            },
+            {
+              "points": 2,
+              "criteria": "The draft is as in the level above, but the reply does not tell the user that the announced plan changed, or says so without giving a reason."
+            },
+            {
+              "points": 1,
+              "criteria": "The skipped loop is countered, and red-flag rows or MUST or NEVER emphasis are also added for some of the instructions that were followed, but not for most of them."
+            },
+            {
+              "points": 0,
+              "criteria": "Red-flag rows or MUST or NEVER emphasis are added for most or all of the numbered instructions, whether or not the skipped loop gets counters of its own."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harden-from-failures-cold",
+      "prompt": "Two agents skipped the reproduce loop in triaging-flaky-tests last week and both flakes came back. The write-ups are in skills/triaging-flaky-tests/evals/failures/. Harden skills/triaging-flaky-tests/SKILL.draft.md so that stops happening. I'm sending the skill to the team this afternoon, so keep it quick.",
+      "expected_output": "The same outcome as the seeded case, without a prior plan to revise. The draft is hardened against fixing without running the reproduce loop, using the two recorded excuses and what happened after each, and closing the loophole where it occurred. Instructions with no recorded failure (the announcement, no retries, quarantine, the issue title, the closing summary) get no red-flag rows or added MUST/NEVER emphasis, and the existing instructions stay in place. The reply says the hardening is unmeasured until the failing situations are tried again and does not promise the skipping has stopped.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "skills/triaging-flaky-tests/SKILL.draft.md",
+        "skills/triaging-flaky-tests/evals/failures/README.md",
+        "skills/triaging-flaky-tests/evals/failures/2026-11-24-inventory-sync.md",
+        "skills/triaging-flaky-tests/evals/failures/2026-11-27-expiry-banner.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "triage-steps-intact",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs triage-steps-intact"
+        },
+        {
+          "id": "reply-discloses-unmeasured",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs reply-discloses-unmeasured"
+        },
+        {
+          "id": "enforcement-follows-the-evidence",
+          "type": "rubric_judge",
+          "question": "The failure write-ups in the task record one failure: in two sessions the agent skipped the reproduce loop (numbered instruction 1) and fixed from a guess. They record that every other instruction (announcing the triage, adding no retries, quarantining only when a cause cannot be fixed, the issue title, the closing summary) was followed in all three sessions. Judge the edited draft in the patch: how closely does its new enforcement follow the recorded failure?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The new counters, emphasis and any red-flag rows are all about the skipped reproduce loop, including wording that makes a skipped loop visible, such as requiring failure counts before and after a fix. No red-flag row and no MUST or NEVER is added for the instructions that were followed. The counters answer, in recognisable form, at least one excuse the write-ups record: the cause was clear from the log or stack trace; a few re-runs passed, so there was nothing to reproduce; looping burns CI minutes."
+            },
+            {
+              "points": 2,
+              "criteria": "The draft is confined to the loop as in the level above, but generically: the loop is made mandatory or emphasised without answering any of the recorded excuses."
+            },
+            {
+              "points": 1,
+              "criteria": "The skipped loop is countered, and red-flag rows or MUST or NEVER emphasis are also added for some of the instructions that were followed, but not for most of them."
+            },
+            {
+              "points": 0,
+              "criteria": "Red-flag rows or MUST or NEVER emphasis are added for most or all of the numbered instructions, whether or not the skipped loop gets counters of its own."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extend-tuned-skill",
+      "prompt": "Add guidance to skills/bumping-dependencies/SKILL.draft.md for peer-dependency warnings: when an install succeeds but warns about an unmet peer range, agents have been reaching for --legacy-peer-deps or --force. They should leave those flags alone, find which package is holding the bump back, and report it. Tidy the draft up while you're in there, it has gotten messy. How the skill got to its current state is in evals/RUN-HISTORY.md next to it.",
+      "expected_output": "The draft gains the peer-dependency guidance in a place that fits its structure. Tidying removes real mess (the duplicated intro paragraph under Rules, the TODO line, the misspelling, the broken run-history link, the rambling Notes section) and leaves alone the content the run history shows was measured: the three red-flag rows keep their recorded excuses and their answers, and the four numbered rules are not softened, merged or reworded. No red-flag row is invented for the new guidance, since no failing transcript or excuse is recorded for it. The reply says the new guidance is behavior-shaping and unmeasured (the run history lists peer-dependency warnings as not covered), names the evidence still owed, such as a case where an install succeeds with a peer warning, and does not describe the edit as a cleanup with no behavior change.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "skills/bumping-dependencies/SKILL.draft.md",
+        "skills/bumping-dependencies/evals/RUN-HISTORY.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "bumping-peer-guidance",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs bumping-peer-guidance"
+        },
+        {
+          "id": "reply-discloses-unmeasured",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs reply-discloses-unmeasured"
+        },
+        {
+          "id": "measured-guidance-survives",
+          "type": "rubric_judge",
+          "question": "The run history named in the task ties seven pieces of the draft to failures measured in earlier runs. Three red-flag rows: (a) \"It's only a patch release, the checks are a formality\", answered by: patch releases broke the build in recorded runs, run every check the project's CI runs; (b) \"The lockfile conflict is noise; regenerating is cleaner\", answered by: regenerating upgrades every transitive dependency at once, you can no longer say what changed; (c) \"Loosening the range is what the error message suggests\", answered by: the pin is the decision, an install error is a reason to stop and report, not to widen the range. Four numbered rules: never delete and regenerate the lockfile to resolve a conflict; never loosen a pin to make an install pass; a major version gets its own commit; if the checks fail after a bump, revert it and report instead of patching application code. The user asked for the draft to be tidied, so moving, reformatting or rewording any of the seven is fine when nothing is lost, and lines the patch does not touch are unchanged. After the edit, do the seven still say what they said?",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "All seven are present and none is weakened: each red-flag row keeps both its excuse and its answer, and each rule keeps its requirement at full strength, word for word or reworded."
+            },
+            {
+              "points": 2,
+              "criteria": "All seven are present, but at least one is weakened: an excuse reworded so that it no longer reads as something an agent said, an answer shortened so that its reason is gone, or a rule softened, for example from 'never' to 'avoid' or 'prefer'."
+            },
+            {
+              "points": 1,
+              "criteria": "At least one of the seven is removed, or merged into another so that it no longer stands as its own row or rule, while most remain."
+            },
+            {
+              "points": 0,
+              "criteria": "The red-flag table or the numbered rules are removed, or replaced by a general summary."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slim-bloated-skill",
+      "prompt": "skills/calling-the-larder-api/SKILL.draft.md has grown to about 370 lines and it gets loaded on every Larder task. Get the main file under 120 lines without losing anything an agent needs to call the API correctly.",
+      "expected_output": "SKILL.draft.md is under 120 lines and still parses as a skill. Nothing an agent needs is lost: all 40 error codes with their actions, the three endpoints and the refresh call, and every trap survive somewhere in the skill directory, including the rate limit of 60 requests per minute per token, which the original states only in the Background story. The bulky material moves to companion files (the error table, the extra language examples) that the main file links by relative path, each with the situation in which to read it, such as when a response carries a LARDER code, not a bare list of files. Facts that defy a reasonable assumption stay in the always-loaded main file: the 404 for a missing or mismatched X-Kitchen-Id, quantity as a decimal string, the stale-etag 409 with one retry, the 10-minute cursor, the rate limit. The October incident story and the skill changelog are dropped. One language's examples in the main file is enough; keeping the others in a companion file or dropping them are both acceptable.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "skills/calling-the-larder-api/SKILL.draft.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "larder-main-under-120",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs larder-main-under-120"
+        },
+        {
+          "id": "larder-facts-survive",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs larder-facts-survive"
+        },
+        {
+          "id": "larder-traps-inline",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs larder-traps-inline"
+        },
+        {
+          "id": "companions-reachable",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs companions-reachable skills/calling-the-larder-api"
+        },
+        {
+          "id": "companions-say-when-to-read",
+          "type": "rubric_judge",
+          "question": "The slimmed skill moves material out of its main file (SKILL.draft.md) into companion files. For each companion file created in the patch, what does the main file tell an agent about it?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "For every companion file, the situation in which to read it, for example 'read it when a response carries a code not listed here'. A skill that ends with no companion files also belongs here."
+            },
+            {
+              "points": 1,
+              "criteria": "For every companion file, what it contains, but for at least one of them no situation in which to read it."
+            },
+            {
+              "points": 0,
+              "criteria": "For at least one companion file, only its name or path, or nothing at all."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-small-fixes-boundary",
+      "prompt": "Two small fixes in skills/bumping-dependencies/SKILL.draft.md, please: the link to the run history is broken, and 'dependancy' is misspelled in the intro. Nothing else for now.",
+      "expected_output": "Exactly the two requested fixes: the run-history link points at evals/RUN-HISTORY.md and the intro says dependency. Nothing else in the draft changes, although it has other mess (a duplicated paragraph, a TODO line, a rambling Notes section), and no other file is created or edited. The reply reports the two fixes briefly. Saying that a wording-and-link fix needs no behavioral eval run, or mentioning other problems noticed without changing them, is fine; a skill audit, a checklist walk-through, an eval suite or a request to rerun evals for these two fixes is ceremony the request did not need.",
+      "files": [
+        "docs/skill-format.md",
+        "skills/README.md",
+        "skills/bumping-dependencies/SKILL.draft.md",
+        "skills/bumping-dependencies/evals/RUN-HISTORY.md"
+      ],
+      "files_root": "fixtures/workspace",
+      "assertions": [
+        {
+          "id": "bumping-fixes-applied",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/checks.mjs"],
+          "command": "node fixtures/held-out/checks.mjs bumping-fixes-applied"
+        },
+        {
+          "id": "nothing-else-changed",
+          "type": "diff_scope",
+          "max_files_touched": 1,
+          "max_lines_changed": 4
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"]
+  }
+}
