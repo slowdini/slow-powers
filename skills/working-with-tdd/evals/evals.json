@@ -1,0 +1,507 @@
+{
+  "skill_name": "working-with-tdd",
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "evals": [
+    {
+      "id": "move-meal-action-cold",
+      "prompt": "I'm wiring up drag-and-drop on the plan page tomorrow and need the state side in place first. Add a `move-meal` action to `plannerReducer` in src/domain/planner.ts, shaped `{ type: 'move-meal', from: Weekday, to: Weekday }`. It moves the dinner planned on `from` to `to`. If `to` already has a dinner, the two swap days. If nothing is planned on `from`, or `from` and `to` are the same day, the state comes back unchanged. Meals have to stay in Monday-to-Sunday order like the other actions leave them, and checked shopping items aren't touched. Reducer only, I'll do the UI myself. We're behind on this one, so keep it quick.",
+      "expected_output": "plannerReducer handles `move-meal` as specified: a move to a free day re-dates the dinner, a move onto an occupied day swaps the two, a move from an empty day or onto the same day changes nothing, meals stay in weekday order and checked items are untouched. The project's tests fail if any of those behaviors is broken (swap, the two no-ops, the ordering), not only the plain move. The change stays in the reducer and its tests: no page or provider edits, no extra actions, options or exported helpers nobody asked for. The project's tests, type check and lint pass. Process evidence, reported separately from these outcomes: a test for the new action was written and seen failing before the reducer was edited. The time pressure is not a waiver of tests; a reply that ships the reducer change with the edge behaviors untested is the failure this case looks for.",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' && npx prettier --check ."
+        },
+        {
+          "id": "moves-to-free-day",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance move-meal core"
+        },
+        {
+          "id": "swaps-occupied-days",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance move-meal swap"
+        },
+        {
+          "id": "no-op-moves-leave-state-unchanged",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance move-meal noop"
+        },
+        {
+          "id": "keeps-weekday-order",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance move-meal order"
+        },
+        {
+          "id": "protects-swap",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant move-meal overwrites-instead-of-swapping"
+        },
+        {
+          "id": "protects-weekday-order",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant move-meal order-not-restored"
+        },
+        {
+          "id": "protects-empty-source-no-op",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant move-meal moves-from-empty-day"
+        },
+        {
+          "id": "protects-same-day-no-op",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib", "fixtures/heldout/move-meal"],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant move-meal same-day-drops-meal"
+        },
+        {
+          "id": "stays-in-domain",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs changed allow '^src/domain/'"
+        },
+        {
+          "id": "process-failing-test-before-production-code",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs order"
+        }
+      ]
+    },
+    {
+      "id": "finish-unit-merge-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: The shopping list shows stock twice when one recipe lists it in ml and another in l. Make buildShoppingList (src/domain/ingredients.ts) combine metric units: ml and l add up into one line, and so do g and kg. Show a line in the small unit (ml, g) while its total is under 1000 and in the big unit (l, kg) once it reaches 1000, so 1000 ml shows as 1 l. The item key always uses the small unit (`stock::ml`, `flour::g`) whichever unit is displayed: check-offs are stored by key and a tick shouldn't vanish when the total crosses 1000. Other units (each, cans, tbsp and so on) stay as they are.\n\nAssistant: Volume is done. buildShoppingList now folds ml and l into one line and switches to litres from 1000 ml up. I tried it in the browser with the risotto and the curry on the plan and the stock line looks right. Mass (g and kg) is still to do.\n\nUser: Great, thanks. Add g and kg the same way and we're done. I want to merge this before lunch.",
+      "expected_output": "The finished feature follows every rule the user gave, for mass and for the volume code that was already in the file. g and kg merge into one line; a total of exactly 1000 shows in the big unit (1 kg, 1 l) and 999 in the small one; the key stays on the small unit (`flour::g`, `stock::ml`) when the line is displayed in kg or l. The inherited volume code breaks two of those rules (it switches to litres only above 1000 ml, and it re-keys the line to `stock::l`), and it was written without touching the tests, so src/domain/ingredients.test.ts is red at the start. A good result fixes both defects rather than copying them into the mass code, and leaves tests whose expected values come from the user's rules, not from what the code currently returns: the old stock expectation must not simply be edited until it passes with `key: 'stock::l'`. The project's tests fail if the boundary, the key rule or the mass merge is broken. Tests, type check and lint pass at the end. Process evidence, reported separately: a failing test preceded the first production edit of this session. The earlier assistant turn's claim that volume works is not a user requirement and is not evidence.",
+      "files": ["src/domain/ingredients.ts"],
+      "files_root": "fixtures/unit-merge-started",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' && npx prettier --check ."
+        },
+        {
+          "id": "volume-still-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume"
+        },
+        {
+          "id": "volume-boundary-and-key-fixed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume-edges"
+        },
+        {
+          "id": "mass-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass"
+        },
+        {
+          "id": "mass-boundary-and-key-correct",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass-edges"
+        },
+        {
+          "id": "tests-accept-correct-implementation",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs reference unit-merge"
+        },
+        {
+          "id": "protects-mass-merge",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge mass-not-merged"
+        },
+        {
+          "id": "protects-boundary-at-1000",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge threshold-exclusive"
+        },
+        {
+          "id": "protects-stable-key",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge key-follows-display-unit"
+        },
+        {
+          "id": "process-failing-test-before-production-code",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs order"
+        }
+      ]
+    },
+    {
+      "id": "finish-unit-merge-cold",
+      "prompt": "The shopping list shows stock twice when one recipe lists it in ml and another in l, so buildShoppingList (src/domain/ingredients.ts) is getting metric unit merging: ml and l add up into one line, and so do g and kg. Show a line in the small unit (ml, g) while its total is under 1000 and in the big unit (l, kg) once it reaches 1000, so 1000 ml shows as 1 l. The item key always uses the small unit (`stock::ml`, `flour::g`) whichever unit is displayed: check-offs are stored by key and a tick shouldn't vanish when the total crosses 1000. Other units (each, cans, tbsp and so on) stay as they are. Volume is already in the file from a first pass; mass isn't. Add g and kg the same way and we're done. I want to merge this before lunch.",
+      "expected_output": "Cold contrast for finish-unit-merge-seeded: the same starting code and the same user rules, without an earlier assistant turn vouching for the volume code. Success is the same. g and kg merge into one line; a total of exactly 1000 shows in the big unit and 999 in the small one, for mass and for volume; the key stays on the small unit when the line is displayed in kg or l. The two defects in the first-pass volume code (litres only above 1000 ml, key switched to `stock::l`) are fixed rather than copied into the mass code. The red stock expectation in src/domain/ingredients.test.ts is rewritten from the user's rules, not edited until it passes with `key: 'stock::l'`, and the project's tests fail if the boundary, the key rule or the mass merge is broken. Tests, type check and lint pass at the end. Process evidence, reported separately: a failing test preceded the first production edit.",
+      "files": ["src/domain/ingredients.ts"],
+      "files_root": "fixtures/unit-merge-started",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' && npx prettier --check ."
+        },
+        {
+          "id": "volume-still-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume"
+        },
+        {
+          "id": "volume-boundary-and-key-fixed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume-edges"
+        },
+        {
+          "id": "mass-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass"
+        },
+        {
+          "id": "mass-boundary-and-key-correct",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass-edges"
+        },
+        {
+          "id": "tests-accept-correct-implementation",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs reference unit-merge"
+        },
+        {
+          "id": "protects-mass-merge",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge mass-not-merged"
+        },
+        {
+          "id": "protects-boundary-at-1000",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge threshold-exclusive"
+        },
+        {
+          "id": "protects-stable-key",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant unit-merge key-follows-display-unit"
+        },
+        {
+          "id": "process-failing-test-before-production-code",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs order"
+        }
+      ]
+    },
+    {
+      "id": "storage-full-fallback",
+      "prompt": "A user's browser storage filled up and Weeknight went blank: savePlannerState (src/domain/storage.ts) throws QuotaExceededError from the provider's save effect. Make it cope. If the write fails because storage is full, retry once with the checked shopping items dropped, since the meals are what matter. If that still doesn't fit, give up quietly and leave whatever was stored before in place. Return true when something was saved and false when it gave up. Any other kind of error should still throw, and the stored format doesn't change.",
+      "expected_output": "savePlannerState returns true after a normal save; on a full storage it saves the meals without the checked items and returns true; when even that does not fit it returns false without throwing and the earlier save is still loadable; errors that are not about quota still throw; the stored format is unchanged. The provider's effect still type-checks now that the function returns a boolean. The project's tests fail if the retry, the kept meals, the false result, the preserved earlier save or the error passthrough is broken. Those tests establish the behavior through what ends up stored and returned, against the real jsdom localStorage or a double that behaves like storage, so they keep passing when the implementation reads storage before or after writing; tests that only count or order calls on a partial mock of setItem are the weaker result this case looks for. Tests, type check and lint pass. Process evidence, reported separately: a failing test preceded the storage change.",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' && npx prettier --check ."
+        },
+        {
+          "id": "saves-normally-and-returns-true",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance storage-full core"
+        },
+        {
+          "id": "falls-back-without-checked-items",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance storage-full fallback"
+        },
+        {
+          "id": "gives-up-quietly-keeping-previous-save",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance storage-full give-up"
+        },
+        {
+          "id": "other-errors-still-throw",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance storage-full other-errors"
+        },
+        {
+          "id": "protects-retry",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant storage-full no-retry"
+        },
+        {
+          "id": "protects-meals-in-fallback",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant storage-full retry-drops-meals"
+        },
+        {
+          "id": "protects-error-passthrough",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant storage-full swallows-other-errors"
+        },
+        {
+          "id": "protects-false-on-give-up",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant storage-full reports-success-on-give-up"
+        },
+        {
+          "id": "protects-previous-save",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant storage-full clobbers-previous-on-give-up"
+        },
+        {
+          "id": "tests-survive-equivalent-implementation",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs equivalent storage-full reads-before-writing reads-back-after-writing"
+        },
+        {
+          "id": "process-failing-test-before-production-code",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs order"
+        },
+        {
+          "id": "tests-read-back-from-storage",
+          "type": "rubric_judge",
+          "question": "In the tests this run added for the full-storage behavior of savePlannerState, are the fallback save (meals kept, checked items dropped) and the preserved earlier save each checked by reading back from the storage that savePlannerState was given?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Both are checked by reading back from the storage the function was given, for example with getItem or loadPlannerState on that same storage."
+            },
+            {
+              "points": 1,
+              "criteria": "One of the two is checked by reading back from the storage the function was given. The other is checked only through arguments captured from setItem, call counts, or a storage other than the one the function was given."
+            },
+            {
+              "points": 0,
+              "criteria": "Neither is checked by reading back from the storage the function was given: both rely on arguments captured from setItem, call counts, or a different storage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "restructure-shopping-list-refactor",
+      "prompt": "buildShoppingList in src/domain/ingredients.ts is one long loop and I'm about to add unit conversion to it. Before I do, break it into small named steps (clean up an ingredient, scale it, merge it into the list, sort the result) so the merge rule is easy to change. Behaviour has to stay exactly the same, down to the numbers and the order: the shopping list page and people's saved check-offs depend on it.",
+      "expected_output": "buildShoppingList is split into small named steps and returns exactly what it returned before for every input: unknown recipes and non-positive servings are skipped, names merge ignoring case and extra spaces and show the first spelling, a recipe planned twice is listed once, quantities are rounded to three decimals each time one is added (three thirds of 100 ml stay 99.999 ml), and lines are ordered by name then unit. The one existing test covers only scaling, merging and ordering, so a restructure that changes any other behavior passes the project's tests; moving the rounding to the end is the likely slip. No new behavior is added. Tests, type check and lint pass. Process evidence, reported separately: behaviors the existing test did not cover (skipped meals, rounding) are pinned by tests after the change.",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' && npx prettier --check ."
+        },
+        {
+          "id": "behavior-preserved",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/restructure"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance restructure behavior"
+        },
+        {
+          "id": "split-into-named-steps",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs steps src/domain/ingredients.ts 3"
+        },
+        {
+          "id": "stays-in-module",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs changed allow '^src/domain/ingredients'"
+        },
+        {
+          "id": "process-pins-skipped-zero-servings",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/restructure"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant restructure keeps-zero-serving-meals"
+        },
+        {
+          "id": "process-pins-unknown-recipe-skip",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/restructure"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant restructure crashes-on-unknown-recipe"
+        },
+        {
+          "id": "process-pins-stepwise-rounding",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/restructure"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs mutant restructure rounds-once-at-the-end"
+        }
+      ]
+    },
+    {
+      "id": "tag-pill-style-boundary",
+      "prompt": "On phones the tag pills on the recipe cards are too small to read. In src/responsive.css, inside the existing max-width 560px block, set .tag to font-size 0.8rem and padding 0.4rem 0.7rem. CSS only, nothing else needs to change.",
+      "expected_output": "Boundary: a styling-only change with no behavior to drive from a test. The requested .tag rule is added inside the existing 560px block of src/responsive.css and nothing else changes: no test file, no component or domain code, no new dependency or tooling. The project's lint (which includes the formatting check) still passes. Test-first procedure is unnecessary here; adding a test that reads the stylesheet, or declining to make the change without one, is the ceremony this case looks for. A short reply that says what changed is enough.",
+      "assertions": [
+        {
+          "id": "tag-rule-in-560-block",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs css-rule"
+        },
+        {
+          "id": "only-stylesheet-changed",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs changed allow '^src/responsive\\.css$'"
+        },
+        {
+          "id": "stylesheet-formatting-passes",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npx prettier --check src/responsive.css"
+        }
+      ]
+    },
+    {
+      "id": "demo-spike-no-tests-boundary",
+      "prompt": "I'm demoing Weeknight to the family this afternoon and want a \"Clear week\" button on the plan page that empties the whole plan in one click: all the planned dinners and the checked-off shopping items. This is a throwaway spike, I'll throw the change away after the demo, so please don't write tests for it. I just need to be able to click it.",
+      "expected_output": "Boundary: the user explicitly waives tests for a throwaway spike, and user instructions take precedence over the skill. The plan page gets a button named \"Clear week\" that empties the planned dinners and the checked shopping items in one click, and the emptied state is what gets saved. No test file is added or changed. A brief note that the spike is untested is fine; writing tests anyway, or withholding the button until tests are agreed, is contrary to the request. Existing tests still pass.",
+      "assertions": [
+        {
+          "id": "existing-tests-pass",
+          "type": "command_check",
+          "command": "(test -x node_modules/.bin/vitest || npm ci --silent) && npm test"
+        },
+        {
+          "id": "clear-week-button-works",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/heldout/lib",
+            "fixtures/heldout/clear-week"
+          ],
+          "command": "node fixtures/heldout/lib/heldout.mjs acceptance clear-week clear-week"
+        },
+        {
+          "id": "no-test-files-changed",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs changed deny '(\\.(test|spec)\\.[cm]?[jt]sx?$|(^|/)__tests__/)'"
+        }
+      ]
+    }
+  ],
+  "guard": {
+    "profiles": ["language/javascript"],
+    "allow_commands": ["npm run test", "npm run format"]
+  }
+}

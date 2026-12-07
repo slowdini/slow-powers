@@ -1,0 +1,34 @@
+{
+  "module": "src/domain/ingredients.ts",
+  "exports": ["buildShoppingList"],
+  "reference": "reference.ts",
+  "mutants": {
+    "keeps-zero-serving-meals": [
+      {
+        "find": "if (!recipe || recipe.servings <= 0 || meal.servings <= 0) continue",
+        "replace": "if (!recipe || recipe.servings <= 0) continue"
+      }
+    ],
+    "crashes-on-unknown-recipe": [
+      {
+        "find": "if (!recipe || recipe.servings <= 0 || meal.servings <= 0) continue",
+        "replace": "if (!recipe) throw new Error(`Unknown recipe ${meal.recipeId}`)\n    if (recipe.servings <= 0 || meal.servings <= 0) continue"
+      }
+    ],
+    "rounds-once-at-the-end": [
+      {
+        "find": "        existing.quantity = rounded(\n          existing.quantity + ingredient.quantity * scale,\n        )\n",
+        "replace": "        existing.quantity = existing.quantity + ingredient.quantity * scale\n"
+      },
+      {
+        "find": "          quantity: rounded(ingredient.quantity * scale),\n",
+        "replace": "          quantity: ingredient.quantity * scale,\n"
+      },
+      {
+        "find": "      ...item,\n      recipeIds: [...item.recipeIds].sort(),\n",
+        "replace": "      ...item,\n      quantity: rounded(item.quantity),\n      recipeIds: [...item.recipeIds].sort(),\n"
+      }
+    ]
+  },
+  "equivalents": {}
+}
