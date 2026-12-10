@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: slowdini/solo-developer-toolkit/actions/publish-release@v0
+      - uses: slowdini/developer-toolkit/actions/publish-release@v0
         id: release
         with:
           version-command: jq -r .version package.json

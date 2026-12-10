@@ -6,7 +6,7 @@ Work merges into `dev`, the default branch. It reaches users when a release merg
 
 - **The version lives in `package.json`.** The plugin manifests repeat it. `scripts/bump-version.ts` writes them all together, and `scripts/manifest-files.ts` lists them. Every release raises the version. The **Release guard** check fails a pull request into `main` whose version isn't newer than the latest `vX.Y.Z` tag.
 - **A merge into `main` is the release.** `.github/workflows/release.yml` tags the merge commit `vX.Y.Z`, publishes a GitHub release titled "Slow-powers vX.Y.Z", then publishes `@slowdini/slow-powers-opencode` to npm.
-- **The release logic is shared.** The Release PR workflow, `release.yml` and the **Release guard** job call the `open-release-pr`, `publish-release` and `release-guard` actions of [slowdini/solo-developer-toolkit](https://github.com/slowdini/solo-developer-toolkit) at `@v0`. The workflows here hold what is this repository's own: where the version lives, how to bump it, the release title and the npm publish.
+- **The release logic is shared.** The Release PR workflow, `release.yml` and the **Release guard** job call the `open-release-pr`, `publish-release` and `release-guard` actions of [slowdini/developer-toolkit](https://github.com/slowdini/developer-toolkit) at `@v0`. The workflows here hold what is this repository's own: where the version lives, how to bump it, the release title and the npm publish.
 
 ## Cutting a release
 

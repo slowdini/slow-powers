@@ -29,7 +29,7 @@ jobs:
       # The bump command runs on bun.
       - uses: oven-sh/setup-bun@v2
 
-      - uses: slowdini/solo-developer-toolkit/actions/open-release-pr@v0
+      - uses: slowdini/developer-toolkit/actions/open-release-pr@v0
         with:
           version: ${{ inputs.version }}
           version-command: jq -r .version package.json
