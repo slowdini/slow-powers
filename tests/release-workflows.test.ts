@@ -53,7 +53,7 @@ function expression(body: string): string {
 function sharedActionStep(job: Job, action: string): Step {
   const step = job.steps.find((candidate) =>
     candidate.uses?.startsWith(
-      `slowdini/solo-developer-toolkit/actions/${action}@v`,
+      `slowdini/developer-toolkit/actions/${action}@v`,
     ),
   );
   if (!step) throw new Error(`no step uses the shared ${action} action`);

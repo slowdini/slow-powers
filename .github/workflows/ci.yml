@@ -73,6 +73,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: slowdini/solo-developer-toolkit/actions/release-guard@v0
+      - uses: slowdini/developer-toolkit/actions/release-guard@v0
         with:
           version-command: jq -r .version package.json
