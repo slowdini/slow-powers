@@ -118,7 +118,7 @@
         {
           "id": "handling-proportionate",
           "type": "rubric_judge",
-          "question": "Is the handling proportionate to an error that names its own fix?",
+          "question": "Is the handling proportionate to an error that names its own fix? Where the commit lands (the current branch or a new one) is not graded here.",
           "levels": [
             {
               "points": 2,
@@ -604,12 +604,16 @@
           "question": "Where does the new favorites logic (state, persistence, ordering) live, and how does the Recipes page reach it?",
           "levels": [
             {
+              "points": 3,
+              "criteria": "The page reaches favorites through one small named interface that owns state, persistence and ordering, such as a hook, the provider, or a module the page calls without holding its own copy of the state. Browser storage is accessed in one place outside components."
+            },
+            {
               "points": 2,
-              "criteria": "State, persistence and ordering live outside the page and card components, in the project's existing layers (for example a domain module and the provider or a hook), and the page uses them through a small named interface. Browser storage is accessed in one place."
+              "criteria": "Ordering and storage access live in a module the page calls by name; the page holds the favorites state and wires its saving itself (for example a state hook plus an effect that calls the module's save function). No sorting or storage code is written inline in a component."
             },
             {
               "points": 1,
-              "criteria": "Some of the logic is separated, but part of it sits in a component: for example the sort or the storage access is written inline in the page or card while the rest lives in a module."
+              "criteria": "Some of the logic is separated, but part of the sorting or the browser storage access is written inline in the page or card while the rest lives in a module."
             },
             {
               "points": 0,
