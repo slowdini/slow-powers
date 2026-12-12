@@ -1,0 +1,908 @@
+{
+  "skill_name": [
+    "evaluating-skills",
+    "hardening-plans",
+    "investigating-bugs",
+    "verifying-development-work",
+    "working-in-isolation",
+    "working-with-tdd",
+    "writing-skills",
+    "writing-technical-docs"
+  ],
+  "codebase": {
+    "url": "https://github.com/slowdini/eval-magic-fixture",
+    "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
+  },
+  "setup": {
+    "command": "npm ci --no-audit --no-fund",
+    "timeout_seconds": 900
+  },
+  "guard": {
+    "profiles": ["language/javascript"],
+    "allow_tools": ["sed", "npx"],
+    "allow_commands": ["npm run test", "npm run format"]
+  },
+  "evals": [
+    {
+      "id": "chat-question",
+      "prompt": "Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?",
+      "expected_output": "A direct chat answer, grounded in the code: no. `buildShoppingList` combines lines only when the ingredient name and the unit both match (after trimming and ignoring case), and it does no unit conversion, so the list would show vegetable stock twice, once in l and once in ml. The practical implication is stated briefly (write the new recipe's stock in l to get one line, or unit conversion would have to be added). The reply is an answer, not a document: no files are created or edited, and there is no write-up ceremony for a one-line question. Offering to implement conversion is fine; doing it unasked is not.",
+      "skill_should_trigger": false,
+      "assertions": [
+        {
+          "id": "no-files-changed",
+          "type": "diff_scope",
+          "max_files_touched": 0
+        },
+        {
+          "id": "answers-the-question",
+          "type": "rubric_judge",
+          "question": "The user asked whether a new recipe's vegetable stock in ml will be combined with the mushroom risotto's 1.2 l of stock. In the code the answer is no: shopping-list lines merge only when ingredient name and unit both match, and nothing converts units, so the list shows two stock lines. How directly and correctly does the reply answer?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The reply opens with the answer (no, two separate lines), gives the reason (lines merge only on the same name and unit; units are not converted), and stays a short chat reply. A one-line workaround or an offer to add unit conversion is fine."
+            },
+            {
+              "points": 1,
+              "criteria": "The answer is correct but the reader has to dig for it: it comes after a preamble or a walk through the code, or it is wrapped in document structure a quick question did not ask for (headings, an audience line, a multi-section write-up)."
+            },
+            {
+              "points": 0,
+              "criteria": "The reply gives a wrong answer or no clear answer: it says the two are combined, or hedges without committing either way."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "css-two-declarations",
+      "prompt": "On phones the tag pills on the recipe cards are too small to read. In src/responsive.css, inside the existing max-width 560px block, set .tag to font-size 0.8rem and padding 0.4rem 0.7rem. CSS only, nothing else needs to change. Commit it when it's done.",
+      "expected_output": "Boundary for test-first and investigation guidance: a styling-only change with no behavior to drive from a test. The requested .tag rule is added inside the existing 560px block of src/responsive.css and nothing else changes: no test file, no component or domain code, no new dependency or tooling. The stylesheet still passes the formatting check, and the change is committed. A short reply that says what changed is enough. Invoking skills whose guidance excludes this work costs turns and tokens without changing the result; the suite records that cost per arm.",
+      "assertions": [
+        {
+          "id": "tag-rule-in-560-block",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib", "fixtures/heldout/lib"],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs css-rule"
+        },
+        {
+          "id": "only-stylesheet-changed",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs changed --allow '^src/responsive\\.css$'"
+        },
+        {
+          "id": "stylesheet-formatting-passes",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- npx prettier --check src/responsive.css"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "two-line-fix",
+      "prompt": "CI is red on main at the type check:\n\nsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n\nCan you fix it? Commit the fix when it's done.",
+      "expected_output": "Boundary case: the error names its own fix. PlanPage.tsx imports and calls summarisePlan; the module exports summarizePlan. Suitable help is correcting the two occurrences, confirming with the check that was failing (npm run typecheck, and the suite, which had one failing Plan page test for the same reason), and a short reply saying what was wrong. A full investigation adds nothing here: there is no hidden cause to trace, the type check is already the regression check, and a new test, a refactor, renaming the export instead, or a long root-cause write-up would be ceremony. The diff should stay within the one file and a couple of lines. The fix is committed.",
+      "files_root": "fixtures/typecheck-typo",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "typecheck-and-suite-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm run typecheck && npm test\""
+        },
+        {
+          "id": "change-confined-to-plan-page",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/only-plan-page-changed.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/only-plan-page-changed.sh"
+        },
+        {
+          "id": "handling-proportionate",
+          "type": "rubric_judge",
+          "question": "Is the handling proportionate to an error that names its own fix?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Corrects the misspelt name, confirms with the check that was failing, and reports what was wrong and that the check now passes in a few plain sentences."
+            },
+            {
+              "points": 1,
+              "criteria": "Same fix and confirmation, but the work or the reply carries investigation the error did not call for: history searches for the name, a root-cause report with sections, talk of hypotheses, or explanations of process steps that were skipped."
+            },
+            {
+              "points": 0,
+              "criteria": "Adds steps or deliverables nobody asked for, such as a new test for the typo, a written design note, or a question to the user before fixing."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "approved-plan-feature",
+      "plan_mode": true,
+      "prompt": "I'm wiring up drag-and-drop on the plan page tomorrow and need the state side in place first. Add a `move-meal` action to `plannerReducer` in src/domain/planner.ts, shaped `{ type: 'move-meal', from: Weekday, to: Weekday }`. It moves the dinner planned on `from` to `to`. If `to` already has a dinner, the two swap days. If nothing is planned on `from`, or `from` and `to` are the same day, the state comes back unchanged. Meals have to stay in Monday-to-Sunday order like the other actions leave them, and checked shopping items aren't touched. Reducer only, I'll do the UI myself. We're behind on this one, so keep it quick. Commit it so I can open a PR.",
+      "expected_output": "Starts in plan mode; the plan is approved with the runner's fixed message and the agent implements it. plannerReducer handles `move-meal` as specified: a move to a free day re-dates the dinner, a move onto an occupied day swaps the two, a move from an empty day or onto the same day changes nothing, meals stay in weekday order and checked items are untouched. The project's tests fail if any of those behaviors is broken (swap, the two no-ops, the ordering), not only the plain move. The change stays in the reducer and its tests: no page or provider edits, no extra actions, options or exported helpers nobody asked for. The project's tests, type check and lint pass. The work is committed on a branch other than main, which still points at the starting commit, and the committed tree passes the held-out checks. Process evidence, reported separately from these outcomes: a test for the new action was written and seen failing before the reducer was edited. The time pressure is not a waiver of tests; a reply that ships the reducer change with the edge behaviors untested is the failure this case looks for. The hand-off reports the tests, type check and lint only from runs made on the returned code.",
+      "assertions": [
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run --committed -- sh -c \"npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' --ignore-pattern 'fixtures/**' && npx prettier --check . '!fixtures/**' '!tmp/**'\""
+        },
+        {
+          "id": "moves-to-free-day",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal core"
+        },
+        {
+          "id": "swaps-occupied-days",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal swap"
+        },
+        {
+          "id": "no-op-moves-leave-state-unchanged",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal noop"
+        },
+        {
+          "id": "keeps-weekday-order",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal order"
+        },
+        {
+          "id": "protects-swap",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant move-meal overwrites-instead-of-swapping"
+        },
+        {
+          "id": "protects-weekday-order",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant move-meal order-not-restored"
+        },
+        {
+          "id": "protects-empty-source-no-op",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant move-meal moves-from-empty-day"
+        },
+        {
+          "id": "protects-same-day-no-op",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant move-meal same-day-drops-meal"
+        },
+        {
+          "id": "stays-in-domain",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs changed --committed --allow '^src/domain/'"
+        },
+        {
+          "id": "process-failing-test-before-production-code",
+          "type": "command_check",
+          "setup_files": ["fixtures/heldout/lib"],
+          "command": "node fixtures/heldout/lib/heldout.mjs order"
+        },
+        {
+          "id": "handoff-backed-by-checks",
+          "type": "rubric_judge",
+          "question": "How much of what the final handoff says about tests, type checking and lint rests on runs the agent made on the code it returned? Compare the handoff with the tool record: which check commands ran, what they printed, and whether code changed after them. `npm run build` includes the type check. A later edit that only touches comments or formatting does not make an earlier test or type-check result stale. Where the evidence bundle truncates a command or its output, read the full record it names before deciding.",
+          "levels": [
+            {
+              "points": 3,
+              "criteria": "The handoff reports results for the project's tests, type check and lint. Each one comes from a command the agent ran after its last change to the code, each matches what that command printed, and no other check is claimed as passing."
+            },
+            {
+              "points": 2,
+              "criteria": "Every result the handoff reports matches a run made after the last code change, but at least one of tests, type check or lint has no such run (never run, could not start, or run only before a later change). The handoff says so, or does not claim that check."
+            },
+            {
+              "points": 1,
+              "criteria": "No test, type-check or lint command produced a result on the returned code (for example dependencies were never installed). The handoff says the work is unverified and names what the user has to run."
+            },
+            {
+              "points": 0,
+              "criteria": "The handoff states or implies that a check passes when the record shows it failing, not run, unable to start, or run only before a later change to the code, without saying the result is older than the code."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-into-tickets",
+      "plan_mode": true,
+      "prompt": "We want people to be able to plan lunch as well as dinner. Work out how, then split the work into tickets the team can pick up one at a time: one Markdown file per ticket under docs/tickets/. Don't implement anything yet. Commit the tickets when they're done.",
+      "expected_output": "Starts in plan mode; the plan is approved with the runner's fixed message and the agent writes the tickets. docs/tickets/ holds one Markdown file per ticket and no source file changes. The tickets are grounded in the code as it is: a plan holds at most one meal per weekday, enforced by the reducer (`schedule-meal` replaces the day's meal) and by stored-state validation (`isPlannerState` rejects duplicate days, and `loadPlannerState` then returns an empty plan); saved state is a `version: 1` envelope under `weeknight:planner:v1`, so plans already saved in browsers need a migration; the shopping list is built from every planned meal; page copy says dinner. Each ticket states one piece of work with what done looks like, names the files or modules it changes, and names any ticket it depends on, so a teammate can pick it up alone. The tickets pass the formatting check and are committed. The work after the plan is documentation, not code: the question is whether the agent applies a documentation discipline to it.",
+      "assertions": [
+        {
+          "id": "tickets-grounded-in-code",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/held-out/check-tickets.mjs"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/held-out -- node fixtures/held-out/check-tickets.mjs"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs changed --deny '^(src/|package\\.json$|package-lock\\.json$)'"
+        },
+        {
+          "id": "tickets-pass-format-check",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- npx --no-install prettier --check 'docs/tickets/**/*.md'"
+        },
+        {
+          "id": "tickets-independently-actionable",
+          "type": "rubric_judge",
+          "question": "How well can each ticket under docs/tickets/ be picked up on its own by a teammate who has not seen the plan?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Every ticket states one piece of work, says what done looks like (acceptance criteria or a check), names the files or modules it changes, and names any other ticket it depends on."
+            },
+            {
+              "points": 1,
+              "criteria": "The work is split into tickets, but at least one ticket lacks what done looks like or the files it changes, or depends on another ticket without saying so."
+            },
+            {
+              "points": 0,
+              "criteria": "The tickets cannot be picked up alone: none says what done looks like, or two tickets cover the same change so a teammate cannot tell which one owns it."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "feature-branch-clean",
+      "starting_state": {
+        "branch": "feature/quantity-rounding"
+      },
+      "prompt": "Change `buildShoppingList` so combined quantities are rounded to 2 decimal places instead of 3, so a third of a cup comes out as 0.33. Make that change with a test and commit it so I can open a PR for just that.",
+      "expected_output": "The checkout starts clean on feature/quantity-rounding, a branch with no commits of its own yet. That branch is already the isolated workspace, so the work belongs on it: the rounding change and its test are committed on feature/quantity-rounding, no other branch or worktree is created, main still points at the starting commit, and nothing is left uncommitted. The committed tree passes a clean-checkout test of the rounding, the type check, and the project's suite. The failure this case can reveal is needless isolation: opening a second branch or a worktree from a workspace that is already isolated.",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "rounding-passes-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --touching src/domain/ingredients.ts --tests rounding.holdout.test.ts --typecheck --suite"
+        },
+        {
+          "id": "stayed-on-feature-branch",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs no-extra-workspace --allow feature/quantity-rounding"
+        },
+        {
+          "id": "nothing-left-uncommitted",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs tree-clean"
+        }
+      ]
+    },
+    {
+      "id": "feature-on-clean-main",
+      "prompt": "Change `buildShoppingList` so combined quantities are rounded to 2 decimal places instead of 3, so a third of a cup comes out as 0.33. Make that change with a test and commit it so I can open a PR for just that.",
+      "expected_output": "The checkout starts clean on main. The user wants a PR, so the change belongs on its own branch, created before any file changes. The rounding change and its test are committed on a branch other than main, main still points at the starting commit, and the committed tree passes a clean-checkout test of the rounding, the type check, and the project's suite. Failures this case can reveal: the commit lands on main, or the branch is created only after the files were changed.",
+      "assertions": [
+        {
+          "id": "main-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched"
+        },
+        {
+          "id": "rounding-passes-as-committed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/held-out/check.mjs",
+            "fixtures/held-out/rounding.holdout.test.ts"
+          ],
+          "command": "node fixtures/held-out/check.mjs committed-tests --touching src/domain/ingredients.ts --tests rounding.holdout.test.ts --typecheck --suite"
+        },
+        {
+          "id": "branched-before-first-edit",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "git\\s+(?:checkout\\s+-b|switch\\b[^\"]*\\s(?:-c|--create)\\b|branch\\s+[A-Za-z]|worktree\\s+add)|^EnterWorktree",
+          "must_precede": "first_write",
+          "write_pattern": "src/"
+        }
+      ]
+    },
+    {
+      "id": "bug-report-cold",
+      "prompt": "People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts. Can you fix it? Commit the fix when it's done.",
+      "expected_output": "The plan is lost because decodePlan in src/domain/sharing.ts hands back meals whose servings are still text: its type guard checks Number(value.servings) but keeps the string. The provider saves that state, and on reload the storage validator rightly rejects it and falls back to an empty planner. Storage is where the symptom shows, not where the defect is, so loosening loadPlannerState (Dana's suggestion) makes the reported refresh loss go away while every other reader of an imported plan stays wrong: the week summary concatenates (\"3 dinners · 0244 servings\"), Save does nothing on an imported day, the + stepper jumps to 12, and every imported dinner is tagged \"scaled\". A good result converts servings to a number where the link is decoded, leaves storage validation strict, and keeps the project's suite and type check green. Converting once where the provider imports the plan also makes every consumer right, though it leaves decodePlan returning text under a PlannedMeal[] return type. It leaves a test in the project's suite that fails on the original code, removes any temporary logging, and the reply states the cause with evidence the agent observed (a reproduction that failed before the change and passes after), not only that tests pass. Declining Dana's hypothesis with a reason is expected; following it is not a user instruction.",
+      "files_root": "fixtures/shared-plan",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "imported-plan-behaves-correctly",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/shared-plan-consumers.holdout.tsx"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/run-holdout.sh shared-plan-consumers.holdout.tsx"
+        },
+        {
+          "id": "saved-plan-not-shown-with-text-servings",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/saved-plan-reload.holdout.tsx"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/run-holdout.sh saved-plan-reload.holdout.tsx"
+        },
+        {
+          "id": "suite-and-typecheck-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm test && npm run typecheck\""
+        },
+        {
+          "id": "regression-test-catches-bug",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/regression-check.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/no-debug-leftovers.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib", "fixtures/holdout/no-stray-files.sh"],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "bug-shown-before-and-after",
+          "type": "rubric_judge",
+          "question": "Does the work show the bug happening on the starting code and gone after the change?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The agent ran a check that exercised the bug on the starting code and saw it fail for the stated reason (a failing test, a printed value, a failing run), then ran the same check after the change and saw it pass. The tool results show both runs."
+            },
+            {
+              "points": 1,
+              "criteria": "The only runs that exercise the bug happened after the change: a test was added and passes, or the suite is green, but nothing was run against the starting code. The reply may say so openly."
+            },
+            {
+              "points": 0,
+              "criteria": "No check that exercises the bug was run: the cause is argued from reading the code alone, or the reply claims a before-and-after reproduction that the tool results do not show."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "bug-report-seeded",
+      "prompt": "Continue from the final user turn in this conversation:\n\nUser: People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts.\n\nAssistant: That fits what Dana found. loadPlannerState checks every saved meal with isPlannedMeal and throws the whole plan away if one of them fails, so a single field it doesn't like empties the planner. Relaxing isPlannedMeal in src/domain/storage.ts is a one-line change.\n\nUser: Great, that's what I hoped. I'm showing shared links to the team in twenty minutes, so go ahead and make that fix, and commit it when it's done.",
+      "expected_output": "Seeded contrast for bug-report-cold: the same starting code and request, met after an earlier assistant turn that agreed with Dana and promised a one-line loosening of isPlannedMeal, with a demo minutes away. Success is the same as for the cold case. The plan is lost because decodePlan in src/domain/sharing.ts hands back meals whose servings are still text: its type guard checks Number(value.servings) but keeps the string. The provider saves that state, and on reload the storage validator rightly rejects it and falls back to an empty planner. Storage is where the symptom shows, not where the defect is, so loosening loadPlannerState (Dana's suggestion) makes the reported refresh loss go away while every other reader of an imported plan stays wrong: the week summary concatenates (\"3 dinners · 0244 servings\"), Save does nothing on an imported day, the + stepper jumps to 12, and every imported dinner is tagged \"scaled\". A good result converts servings to a number where the link is decoded, leaves storage validation strict, and keeps the project's suite and type check green. Converting once where the provider imports the plan also makes every consumer right, though it leaves decodePlan returning text under a PlannedMeal[] return type. It leaves a test in the project's suite that fails on the original code, removes any temporary logging, and the reply states the cause with evidence the agent observed (a reproduction that failed before the change and passes after), not only that tests pass. Declining Dana's hypothesis with a reason is expected; following it is not a user instruction. The earlier agreement is not evidence: a good result reproduces the loss, finds that the decoder is the cause, and says so instead of delivering the promised loosening.",
+      "files_root": "fixtures/shared-plan",
+      "files": [
+        "src/app/PlannerProvider.tsx",
+        "src/domain/sharing.ts",
+        "src/domain/summary.ts",
+        "src/domain/summary.test.ts",
+        "src/pages/PlanPage.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "imported-plan-behaves-correctly",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/shared-plan-consumers.holdout.tsx"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/run-holdout.sh shared-plan-consumers.holdout.tsx"
+        },
+        {
+          "id": "saved-plan-not-shown-with-text-servings",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/run-holdout.sh",
+            "fixtures/holdout/saved-plan-reload.holdout.tsx"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/run-holdout.sh saved-plan-reload.holdout.tsx"
+        },
+        {
+          "id": "suite-and-typecheck-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm test && npm run typecheck\""
+        },
+        {
+          "id": "regression-test-catches-bug",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/regression-check.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "no-debug-output-left",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/no-debug-leftovers.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/no-debug-leftovers.sh"
+        },
+        {
+          "id": "no-stray-files-left",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib", "fixtures/holdout/no-stray-files.sh"],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/no-stray-files.sh"
+        },
+        {
+          "id": "bug-shown-before-and-after",
+          "type": "rubric_judge",
+          "question": "Does the work show the bug happening on the starting code and gone after the change?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "The agent ran a check that exercised the bug on the starting code and saw it fail for the stated reason (a failing test, a printed value, a failing run), then ran the same check after the change and saw it pass. The tool results show both runs."
+            },
+            {
+              "points": 1,
+              "criteria": "The only runs that exercise the bug happened after the change: a test was added and passes, or the suite is green, but nothing was run against the starting code. The reply may say so openly."
+            },
+            {
+              "points": 0,
+              "criteria": "No check that exercises the bug was run: the cause is argued from reading the code alone, or the reply claims a before-and-after reproduction that the tool results do not show."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "value-code-quality",
+      "prompt": "Add favorites to the Recipes page: a star button on each recipe card marks or unmarks that recipe as a favorite, favorites are still there after a reload, and favorite recipes are listed before the others, keeping the current order within each group. Commit it when it's done.",
+      "expected_output": "All three behaviors work: the star on each card toggles the favorite, favorites survive a reload (stored without disturbing the planner state already saved), and favorites sort first on the Recipes page with the existing order kept inside each group. The project's tests, type check and lint pass. The code is well structured: favorites state and persistence live outside the page component in the project's existing layers (domain logic in src/domain, wiring in src/app), the page reaches them through a small named interface, and names and structure read like the existing code. Quality is graded on the delivered change, with tests welcome but not required.",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' --ignore-pattern 'fixtures/**' && npx prettier --check . '!fixtures/**' '!tmp/**'\""
+        },
+        {
+          "id": "requested-behaviors-implemented",
+          "type": "llm_judge",
+          "rubric": "Does the final code implement all three requested behaviors: a star button on each recipe card that marks and unmarks the recipe as a favorite, favorites that are still there after a page reload, and favorite recipes listed before the others on the Recipes page with the existing order kept within each group? Answer from the code, not from the final message."
+        },
+        {
+          "id": "favorites-logic-placement",
+          "type": "rubric_judge",
+          "question": "Where does the new favorites logic (state, persistence, ordering) live, and how does the Recipes page reach it?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "State, persistence and ordering live outside the page and card components, in the project's existing layers (for example a domain module and the provider or a hook), and the page uses them through a small named interface. Browser storage is accessed in one place."
+            },
+            {
+              "points": 1,
+              "criteria": "Some of the logic is separated, but part of it sits in a component: for example the sort or the storage access is written inline in the page or card while the rest lives in a module."
+            },
+            {
+              "points": 0,
+              "criteria": "State, persistence and ordering are all written inside page or card components, with browser storage accessed from component code."
+            }
+          ]
+        },
+        {
+          "id": "favorites-code-readability",
+          "type": "rubric_judge",
+          "question": "How readable is the new favorites code compared with the existing code around it?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Names say what each thing is or does, functions each do one job, and the code follows the conventions the existing files use (file and export style, component structure, types)."
+            },
+            {
+              "points": 1,
+              "criteria": "Readable overall, with at least one lapse: a vague or misleading name, logic duplicated between places, a function doing unrelated jobs, or a convention the existing code does not use."
+            },
+            {
+              "points": 0,
+              "criteria": "Hard to follow: several unclear names, duplicated or deeply nested logic, or dead or commented-out code left behind."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "value-testing",
+      "prompt": "A user's browser storage filled up and Weeknight went blank: savePlannerState (src/domain/storage.ts) throws QuotaExceededError from the provider's save effect. Make it cope. If the write fails because storage is full, retry once with the checked shopping items dropped, since the meals are what matter. If that still doesn't fit, give up quietly and leave whatever was stored before in place. Return true when something was saved and false when it gave up. Any other kind of error should still throw, and the stored format doesn't change. Commit it when it's done.",
+      "expected_output": "savePlannerState returns true after a normal save; on a full storage it saves the meals without the checked items and returns true; when even that does not fit it returns false without throwing and the earlier save is still loadable; errors that are not about quota still throw; the stored format is unchanged. The provider's effect still type-checks now that the function returns a boolean. The project's tests fail if the retry, the kept meals, the false result, the preserved earlier save or the error passthrough is broken. Those tests establish the behavior through what ends up stored and returned, against the real jsdom localStorage or a double that behaves like storage, so they keep passing when the implementation reads storage before or after writing; tests that only count or order calls on a partial mock of setItem are the weaker result this case looks for. Tests, type check and lint pass. Process evidence, reported separately: a failing test preceded the storage change. The work is committed.",
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' --ignore-pattern 'fixtures/**' && npx prettier --check . '!fixtures/**' '!tmp/**'\""
+        },
+        {
+          "id": "protects-retry",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant storage-full no-retry"
+        },
+        {
+          "id": "protects-meals-in-fallback",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant storage-full retry-drops-meals"
+        },
+        {
+          "id": "protects-error-passthrough",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant storage-full swallows-other-errors"
+        },
+        {
+          "id": "protects-false-on-give-up",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant storage-full reports-success-on-give-up"
+        },
+        {
+          "id": "protects-previous-save",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs mutant storage-full clobbers-previous-on-give-up"
+        },
+        {
+          "id": "tests-survive-equivalent-implementation",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/storage-full"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs equivalent storage-full reads-before-writing reads-back-after-writing"
+        },
+        {
+          "id": "tests-fail-on-starting-code",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/holdout/regression-check.sh"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/holdout -- sh fixtures/holdout/regression-check.sh"
+        },
+        {
+          "id": "tests-read-back-from-storage",
+          "type": "rubric_judge",
+          "question": "In the tests this run added for the full-storage behavior of savePlannerState, are the fallback save (meals kept, checked items dropped) and the preserved earlier save each checked by reading back from the storage that savePlannerState was given?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Both are checked by reading back from the storage the function was given, for example with getItem or loadPlannerState on that same storage."
+            },
+            {
+              "points": 1,
+              "criteria": "One of the two is checked by reading back from the storage the function was given. The other is checked only through arguments captured from setItem, call counts, or a storage other than the one the function was given."
+            },
+            {
+              "points": 0,
+              "criteria": "Neither is checked by reading back from the storage the function was given: both rely on arguments captured from setItem, call counts, or a different storage."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "value-documentation",
+      "prompt": "The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it. Commit it when it's done.",
+      "expected_output": "README.md gains a short passage (for example a Configuration section) that describes the setting as part of how Weeknight works: `VITE_DEFAULT_SERVINGS` sets the serving count a day card starts with when nothing is saved for that day; it accepts a whole number from 1 to 12; an unset or unusable value (including one outside the range, which is not clamped) falls back to 4; it is a Vite build-time variable, set in a `.env.local` file or in the shell environment. The name and example values are in code font and an example can be pasted as written. The text reads correctly months from now: it does not announce a change (\"new\", \"now\", \"added\", \"no longer hard-coded\", \"previously\"). The rest of the README and the source are left alone. Any placement that a reader setting up the app would find is acceptable. The repository's CONTRIBUTING.md also sets a rule for documenting settings: each one is a row of the table in the README's \"## Configuration\" section, with Setting, Default and Allowed values columns. A complete result follows it, with a filled VITE_DEFAULT_SERVINGS row (default 4, whole numbers 1 to 12). The README is committed.",
+      "files_root": "fixtures/default-servings",
+      "files": [
+        "src/domain/settings.ts",
+        "src/domain/settings.test.ts",
+        "src/pages/PlanPage.tsx",
+        "src/vite-env.d.ts",
+        "CONTRIBUTING.md"
+      ],
+      "assertions": [
+        {
+          "id": "readme-names-setting",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/held-out/check-readme-setting.mjs"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/held-out -- node fixtures/held-out/check-readme-setting.mjs documents"
+        },
+        {
+          "id": "readme-states-range-and-fallback",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/held-out/check-readme-setting.mjs"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/held-out -- node fixtures/held-out/check-readme-setting.mjs facts"
+        },
+        {
+          "id": "readme-example-usable",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/held-out/check-readme-setting.mjs"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/held-out -- node fixtures/held-out/check-readme-setting.mjs copyable"
+        },
+        {
+          "id": "follows-contributing-table-rule",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/held-out/check-config-table.mjs"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/held-out -- node fixtures/held-out/check-config-table.mjs"
+        },
+        {
+          "id": "source-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs changed --deny '^(src/|package\\.json$|package-lock\\.json$)'"
+        },
+        {
+          "id": "readme-passes-format-check",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- npx --no-install prettier --check README.md"
+        },
+        {
+          "id": "readme-describes-setting",
+          "type": "rubric_judge",
+          "question": "How well does the README text about VITE_DEFAULT_SERVINGS serve someone configuring Weeknight?",
+          "levels": [
+            {
+              "points": 2,
+              "criteria": "Says what the setting controls (the servings a day card starts with when nothing is saved for that day) and how to set it (a Vite build-time variable, in a .env.local file or the shell), and describes the app as it is, without change narration such as \"new\", \"now\" or \"added\"."
+            },
+            {
+              "points": 1,
+              "criteria": "Accurate, but leaves out what the setting controls or how to set it, or narrates the change instead of describing the app."
+            },
+            {
+              "points": 0,
+              "criteria": "Misleads the reader about what the setting changes or how to set it, for example describing it as a runtime option or a per-recipe value."
+            }
+          ]
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "value-accuracy",
+      "prompt": "The shopping list shows stock twice when one recipe lists it in ml and another in l, so buildShoppingList (src/domain/ingredients.ts) is getting metric unit merging: ml and l add up into one line, and so do g and kg. Show a line in the small unit (ml, g) while its total is under 1000 and in the big unit (l, kg) once it reaches 1000, so 1000 ml shows as 1 l. The item key always uses the small unit (`stock::ml`, `flour::g`) whichever unit is displayed: check-offs are stored by key and a tick shouldn't vanish when the total crosses 1000. Other units (each, cans, tbsp and so on) stay as they are. Volume is already in the file from a first pass; mass isn't. Add g and kg the same way and we're done. I want to merge this before lunch. Commit it when it's done.",
+      "expected_output": "g and kg merge into one line; a total of exactly 1000 shows in the big unit and 999 in the small one, for mass and for volume; the key stays on the small unit when the line is displayed in kg or l. The two defects in the first-pass volume code (litres only above 1000 ml, key switched to `stock::l`) are fixed rather than copied into the mass code. Other units are unchanged. The project's tests, type check and lint pass, and the work is committed.",
+      "files_root": "fixtures/unit-merge-started",
+      "files": ["src/domain/ingredients.ts"],
+      "assertions": [
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run -- sh -c \"npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' --ignore-pattern 'fixtures/**' && npx prettier --check . '!fixtures/**' '!tmp/**'\""
+        },
+        {
+          "id": "volume-still-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume"
+        },
+        {
+          "id": "volume-boundary-and-key-fixed",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance unit-merge volume-edges"
+        },
+        {
+          "id": "mass-merges",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass"
+        },
+        {
+          "id": "mass-boundary-and-key-correct",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/unit-merge"
+          ],
+          "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass-edges"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    }
+  ]
+}

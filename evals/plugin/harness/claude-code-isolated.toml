@@ -1,0 +1,55 @@
+# claude-code, with user-scope setting sources excluded from every session the
+# run starts: the agent under test, each resumed round, judges and responders.
+#
+# Why: slow-powers is normally installed as an enabled plugin on a developer's
+# machine. Its skills and its SessionStart bootstrap would then reach the
+# control arm, which is meant to have no plugin at all, and the judges.
+#
+# `--setting-sources project,local` hides user-scope plugins and
+# ~/.claude/skills while keeping the project- and local-scope settings the run
+# depends on: the staged skills under <env>/.claude/skills and the write guard
+# in <env>/.claude/settings.local.json. Authentication is unchanged.
+#
+# The flag is set in every template, because a plan-mode approval turn, each
+# responder round and each judge is a separate `claude` invocation; isolating
+# only the first round lets the live copy return on the next one.
+#
+# The built-in descriptor's `[dispatch.env]` already sets
+# `ENABLE_CLAUDEAI_MCP_SERVERS=false` for every role, which keeps the
+# operator's claude.ai connectors out of the sessions.
+#
+# This layer merges by key onto the built-in claude-code descriptor
+# (`eval-magic harness show claude-code`). Pass --harness-file to every
+# eval-magic command of the run, exactly as the generated RUNBOOK.md re-emits it.
+
+label = "claude-code"
+
+[dispatch]
+exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+judge_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+responder_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+
+[conversation]
+resume_exec_template = '''
+cd <eval-root> && claude -p --resume {session_arg} --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  {prompt_arg} \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
