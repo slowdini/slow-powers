@@ -53,3 +53,11 @@ cd <eval-root> && claude -p --resume {session_arg} --setting-sources project,loc
   </dev/null \
   > <outputs_dir>/claude-events.jsonl \
   2> <outputs_dir>/claude-stderr.log'''
+
+# Verified on 2026-12-12 with the two-line-fix smoke dispatch (one task per
+# arm, claude-haiku-5-5): both init events list no `slow-powers:*` skill, no
+# user-scope plugin and no MCP server. The treatment lists the eight staged
+# skills; the control lists only Claude Code's built-in skills, which both
+# arms share.
+[shadow]
+isolates_live_sources = true
