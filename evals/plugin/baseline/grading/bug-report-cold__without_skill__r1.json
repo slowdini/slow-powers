@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change, the agent wrote a regression test and ran it (transcript tool 7): \"FAIL  src/domain/sharing.test.ts > shared plans > a decoded shared plan is still there after a reload\" with \"AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]\" and the expected value showing \"servings\": \"3\". Also \"Tests  2 failed | 6 passed (8)\". After the change to decodePlan (tool 9), the suite was rerun (tool 10): \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The failing run shows the bug (string servings causing the reload to drop the plan) on the starting code, and the passing run shows it gone after the change.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Before the change (tool 7, Bash running the new sharing.test.ts): \"FAIL src/domain/sharing.test.ts > shared plans > a decoded shared plan is still there after a reload\" with the diff showing \"servings\": \"3\" expected to survive load, but Received []; and \"Tests 2 failed | 6 passed (8)\". The first test also failed (\"decodes servings as numbers\"). After the change (tool 10): \"Test Files 6 passed (6) Tests 12 passed (12)\", and tool 11 re-ran the suite green before committing 23ef8f2. The same tests were run against the starting code and then after the fix, and both runs appear in the tool results.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Before the edit, the agent ran `npx vitest run src/domain` and got 'Tests 2 failed | 6 passed (8)'. The second regression test failed with 'AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]', and the received-vs-expected diff showed the saved meal's servings as the string \"3\". After the edit to decodePlan (Edit step 9), the agent ran `npx vitest run 2>&1 | tail -8` and got 'Test Files 6 passed (6), Tests 12 passed (12)'. The same reload check therefore failed on the starting code for the stated reason and passed after the change.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

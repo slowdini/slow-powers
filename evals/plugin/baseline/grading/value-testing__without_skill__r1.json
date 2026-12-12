@@ -1,0 +1,120 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-retry",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-meals-in-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-error-passthrough",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-false-on-give-up",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-previous-save",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-survive-equivalent-implementation",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-fail-on-starting-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-read-back-from-storage",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "Fallback save is checked only through captured setItem arguments: the retry test pushes each value into `writes` inside the fakeStorage onSet callback and asserts `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })` with no getItem or loadPlannerState on that storage. Preserved earlier save is read back from the storage that was passed in: the gives-up test calls `savePlannerState({...}, storage)` where storage is `fakeStorage(..., values)` and asserts `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`, reading the same backing Map the function was given (a direct read of the given storage rather than getItem, but on that same storage).",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "Preserved earlier save is read back from the storage given: the 'gives up quietly and keeps the previous value when nothing fits' test calls savePlannerState(..., storage) with a fakeStorage whose backing Map `values` is seeded with the previous value, then asserts `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`. Fallback save is NOT read back: the 'retries without checked shopping items when storage is full' test checks the fallback only via arguments captured in the setItem stub (`writes.push(value)`, then `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`) plus a call count (`expect(writes).toHaveLength(2)`), and never calls getItem, loadPlannerState, or inspects the stored value after the retry.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Fallback save: the retry test captures writes via setItem (`const writes: string[] = []; const storage = fakeStorage((value) => { writes.push(value) ... })`) and checks `JSON.parse(writes[1])` toEqual `{ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } }`. It never reads the stored value back from the storage. Preserved earlier save: the gives-up test seeds `values = new Map([[PLANNER_STORAGE_KEY, previous]])`, passes `fakeStorage(..., values)` to `savePlannerState(..., storage)`, then checks `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`. That reads back from the same backing store the function was given.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

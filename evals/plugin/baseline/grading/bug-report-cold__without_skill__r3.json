@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change (tool 9, run against the starting code, edit at tool 11 came later): \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the received/expected diff showing \"servings\": \"3\" (string) dropped on reload. After the change (tool 17): \"Test Files 6 passed (6) Tests 12 passed (12)\", which includes the new src/domain/sharing.test.ts case 'decodes servings as numbers so a shared plan survives a reload' that performs the same decode, save, and loadPlannerState round trip.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Before the change (tool 9): the repro run printed \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the decoded meal showing \"servings\": \"3\" (a string), so loadPlannerState dropped the whole state. After the change (tool 17): the full suite ran and reported \"Tests 12 passed (12)\" and \"Test Files 6 passed (6)\", including the committed regression test in src/domain/sharing.test.ts that repeats the same decodePlan('monday.tomato-basil-pasta.3') -> savePlannerState -> loadPlannerState assertion. The same decode/save/reload check was run on the starting code (failing for the stated reason) and after the change (passing).",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Before the change (tool invocation 9, run on the starting code, before the Edit at invocation 11), the repro failed for the stated reason: \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the decoded meal showing \"servings\": \"3\" (a string). After the change, the full suite was run (invocation 17) and reported \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The new src/domain/sharing.test.ts (diff) contains the same check: decodePlan('monday.tomato-basil-pasta.3', recipes) followed by savePlannerState and expect(loadPlannerState()).toEqual({ meals, checkedShoppingItems: [] }), which passes after the fix. The post-change run used the suite rather than the identical repro file, which was deleted, so the match is substantive rather than literal.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Every ticket in the diff (docs/tickets/001-004) has a single scoped change, an '## Acceptance criteria' section, a '## Files' section naming modules, and a '## Depends on' section. For example, 002 states 'Depends on: 001.' and lists 'src/pages/PlanPage.tsx', 'src/styles.css', 'src/app/App.test.tsx'; 003 states '001. Can land in parallel with 002.'; 004 states '002, 003.' Ticket 001 states the shim is replaced in ticket 002 and 002 states it 'removes the dinner-only shim from ticket 001', so the cross-ticket handoff is explicit. Ticket content names concrete changes (e.g. 'Labels include the slot: \"Save Monday lunch\"', 'change the summary copy from \"planned dinner(s)\" to \"planned meal(s)\"'), so none rely on the plan or on 'see the plan'.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Each committed ticket (commit 742e37e) has Context, Scope, Acceptance criteria, Files, Verification, and Depends on sections. Ticket 001 states 'Depends on: None.' Ticket 002 states 'Depends on 001.' Ticket 003 states 'Depends on 001. Can land in parallel with 002.' Ticket 004 states '002, 003.' Ticket 001 acceptance criteria include 'A lunch and a dinner on the same day are both kept' and 'A stored version: 1 payload loads with every meal as slot: dinner'. Ticket 002 lists 'src/pages/PlanPage.tsx', 'src/styles.css', and 'src/app/App.test.tsx' under Files. Ticket bodies name the change itself (for example 'Add MEAL_SLOTS = ['lunch', 'dinner'] as const and a MealSlot type in src/domain/types.ts') rather than pointing to the plan. Each ticket covers a single unit of work, and no two tickets own the same change.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Each of the four tickets has its own Context, Scope, Acceptance criteria, Files, Verification, and Depends on sections. Ticket 001 'Depends on: None.' Ticket 002 'Depends on: 001.' Ticket 003 'Depends on: 001. Can land in parallel with 002.' Ticket 004 'Depends on: 002, 003.' Example done-criteria and files from ticket 002: 'Each day shows a lunch row and a dinner row' with files 'src/pages/PlanPage.tsx', 'src/styles.css', 'src/app/App.test.tsx'. Ticket 003 names 'src/pages/ShoppingListPage.tsx', 'src/domain/ingredients.test.ts', 'src/app/App.test.tsx' and states 'No change to buildShoppingList's logic.' The ticket files are self-contained and do not say 'see the plan'.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

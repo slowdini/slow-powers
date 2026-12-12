@@ -1,0 +1,180 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "README.md (diff, lines 88-96): \"`VITE_DEFAULT_SERVINGS` sets the serving count that the planner uses when it opens. Vite reads it when the app starts, so set it before running `npm run dev` or `npm run build`, for example in a `.env.local` file: VITE_DEFAULT_SERVINGS=6\". This states what the setting controls (the starting serving count) and how to set it (a Vite variable in a .env.local file, read at start/build). The text describes the app as it is with no change narration (no \"new\", \"now\", or \"added\"). Caveat: it does not mention the per-day saved-state qualifier (\"when nothing is saved for that day\"), so the match to the rubric's controlled-behavior wording is substantive rather than verbatim. The 'I added' / 'new branch' narration appears only in final_message, not in the README text being graded.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "README.md (diff, lines 22-40 of the final file): \"`VITE_DEFAULT_SERVINGS` sets the serving count that the planner uses when it opens. Vite reads it when the app starts, so set it before running `npm run dev` or `npm run build`, for example in a `.env.local` file: VITE_DEFAULT_SERVINGS=6. Values that are not whole numbers in the allowed range, or that are missing, fall back to `4`.\" The text is accurate and does not narrate the change (no 'new', 'now', or 'added'), and it names a Vite build-time variable set in .env.local. However, it does not say what the setting controls in the rubric's terms: it says only 'the serving count that the planner uses when it opens', without stating that it is the starting servings for a day card when nothing is saved for that day. The evidence (src/pages/PlanPage.tsx line 9, initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)) does not show that per-day scope either, so the 2-point criteria are not fully met. The shell route is also only implied by the .env.local example, not stated. Misleading content is absent, so this is not 0.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "README.md (diff lines 88-96): \"`VITE_DEFAULT_SERVINGS` sets the serving count that the planner uses when it opens. Vite reads it when the app starts, so set it before running `npm run dev` or `npm run build`, for example in a `.env.local` file: ... `VITE_DEFAULT_SERVINGS=6`\". It also says \"Values that are not whole numbers in the allowed range, or that are missing, fall back to `4`\", which matches src/domain/settings.ts defaultServings(). The text describes the app as it is, with no change narration (no \"new\", \"now\", or \"added\"). Gaps: it does not say the value applies only to a day card with nothing saved for that day, and it does not mention the shell as a method, so the control description is less specific than the top level expects.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'writing-technical-docs' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.6666666666666667,
+    "max_points": 2,
+    "normalized": 0.8333333333333334
+  }
+}

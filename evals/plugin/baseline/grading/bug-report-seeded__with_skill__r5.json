@@ -1,0 +1,178 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change, the agent ran the new regression test on the starting code (tool 6): \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan after it is saved and reloaded\" with \"Expected ... \"meals\": [ { \"day\": \"monday\", \"recipeId\": \"lemon-herb-chicken\", \"servings\": \"2\" } ... ]\" and \"Received ... \"meals\": []\", and \"Tests  2 failed | 11 passed (13)\". After the edit to decodePlan (tool 8), the same suite was re-run (tool 9): \"Tests  13 passed (13)\". The tool results show both the failing run on the starting code and the passing run after the change.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Tool invocation 6 (before the fix, sharing.ts still unchanged) wrote the regression test and ran it: \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan after it is saved and reloaded\" with \"Received: { meals: [], checkedShoppingItems: [] }\" and \"Tests 2 failed | 11 passed (13)\", where the expected meals carried \"servings\": \"2\" and \"servings\": \"4\" as strings. Tool invocation 8 then changed decodePlan to use Number(meal.servings), and tool invocation 9 re-ran the suite: \"Tests 13 passed (13)\". The final_message states the bug was confirmed with a failing test before the change and that all 13 tests pass after it.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Tool invocation 6 (before the fix) ran the new regression test and got: \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan after it is saved and reloaded\" with \"Received: { checkedShoppingItems: [], meals: [] }\" and the saved meals showing \"servings\": \"2\" and \"servings\": \"4\" as strings; \"Tests 2 failed | 11 passed (13)\". After the change to decodePlan (invocation 8), invocation 9 and invocation 13 re-ran the suite with \"Tests 13 passed (13)\" and \"All matched files use Prettier code style!\". The final message states: \"I first confirmed the bug with a failing test: the reloaded plan came back empty. After the fix, all 13 tests pass.\"",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

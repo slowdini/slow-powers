@@ -1,0 +1,135 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "requested-behaviors-implemented",
+      "grader": "llm_judge",
+      "votes": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "proportion": 1.0,
+        "pass_power_k": 1.0
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "passed": true,
+          "evidence": "Star toggle: src/pages/RecipesPage.tsx renders a button with aria-pressed={isFavorite}, aria-label={`Favorite ${recipe.name}`}, onClick dispatching { type: 'toggle-favorite', recipeId: recipe.id }; src/domain/planner.ts 'toggle-favorite' case removes the id if present and appends it if absent. Persistence: src/app/PlannerProvider.tsx loads state via loadPlannerState and saves on every state change (useEffect(() => savePlannerState(state), [state])); src/domain/storage.ts isPlannerState validates favoriteRecipeIds and loadPlannerState returns it, and the App.test.tsx test 'marks favorite recipes, lists them first, and keeps them after reload' unmounts and re-renders to confirm aria-pressed='true' persists. Ordering: RecipesPage.tsx returns [...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id))], where matching preserves the recipes.filter catalog order.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "passed": true,
+          "evidence": "Star toggle: RecipesPage.tsx renders `<button type=\"button\" className=\"favorite-button\" aria-pressed={isFavorite} aria-label={`Favorite ${recipe.name}`} onClick={() => dispatch({ type: 'toggle-favorite', recipeId: recipe.id })}>` with `isFavorite ? '★' : '☆'`; planner.ts `toggle-favorite` case removes the id if present and appends it otherwise. Persistence: PlannerProvider.tsx `useEffect(() => savePlannerState(state), [state])` saves the state including favoriteRecipeIds, and storage.ts `loadPlannerState` restores it (`favoriteRecipeIds: stored.state.favoriteRecipeIds ?? []`); App.test.tsx 'marks favorite recipes, lists them first, and keeps them after reload' remounts and checks aria-pressed='true'. Ordering: RecipesPage.tsx returns `[...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id))]` with the comment 'Favorites first; filter keeps the catalog order within each group.' The matching list is built by filtering the catalog array in order, so catalog order is preserved within each group.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "passed": true,
+          "evidence": "RecipesPage.tsx (final contents in diff evidence): each card renders `<button type=\"button\" className=\"favorite-button\" aria-pressed={isFavorite} aria-label={`Favorite ${recipe.name}`} onClick={() => dispatch({ type: 'toggle-favorite', recipeId: recipe.id })}>`. planner.ts reducer case 'toggle-favorite' removes the id if present and appends it otherwise. Persistence: PlannerProvider.tsx `useEffect(() => savePlannerState(state), [state])` saves on every change and `useReducer(plannerReducer, undefined, loadPlannerState)` restores it; App.test.tsx 'marks favorite recipes, lists them first, and keeps them after reload' unmounts and re-renders and asserts aria-pressed stays 'true'. Ordering: RecipesPage.tsx `return [...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id))]` with comment 'Favorites first; filter keeps the catalog order within each group.' The test also asserts the un-favorited toggle moves 'Lemon herb chicken' back to first. All 11 tests passed per the tool invocation summary.",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "id": "favorites-logic-placement",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.3333333333333333,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "Favorites state, reducer and persistence are separated into modules: src/domain/planner.ts adds `favoriteRecipeIds` and a `toggle-favorite` case, src/domain/storage.ts handles load/save with the back-compat default, and the page reaches them via `const { state, dispatch } = usePlanner()` (src/app/plannerContext.ts). However, the ordering is written inline in the page component in RecipesPage.tsx: `// Favorites first; filter keeps the catalog order within each group.` followed by `return [ ...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id)), ]` inside the useMemo. Ordering is not owned by a named module, so level 2 (ordering and storage in a module the page calls by name) is not met; level 1 applies because part of the sorting is inline in the page while the state and persistence live in modules.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "Favorites state and reducer live in src/domain/planner.ts ('toggle-favorite' case) and persistence in src/domain/storage.ts (loadPlannerState/savePlannerState), but the ordering is written inline in the page's useMemo in src/pages/RecipesPage.tsx (lines 946-950): '// Favorites first; filter keeps the catalog order within each group.' followed by 'return [ ...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id)), ]'. The page reaches state through usePlanner() and dispatches toggle-favorite, so it does not touch storage directly. The sorting is in a component, which fails the level 2 requirement that no sorting code be inline in a component, so the mixed-placement level 1 applies.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The ordering is written inline in the page's useMemo in src/pages/RecipesPage.tsx (diff hunk @@ -16,7 +22,12 @@): \"// Favorites first; filter keeps the catalog order within each group.\" followed by `return [ ...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id)), ]`. The page also holds the favorites Set itself (`const favoriteIds = useMemo(() => new Set(state.favoriteRecipeIds), ...)`). The state side is in a module: src/domain/planner.ts adds the `toggle-favorite` reducer case, and src/domain/storage.ts handles persistence (`loadPlannerState` default-fills `favoriteRecipeIds ?? []`, `isPlannerState` validates the field). The page reaches state only through `usePlanner()` and `dispatch`. Sorting is therefore inline in a component while the rest is in modules, which matches level 1 and not level 2 (ordering is not in a named module the page calls).",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "favorites-code-readability",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Names say what they do: the reducer action is 'toggle-favorite' with state field 'favoriteRecipeIds', and RecipesPage uses 'favoriteIds' and 'isFavorite'. The reducer case mirrors the existing 'toggle-shopping-item' case in src/domain/planner.ts (same spread-and-ternary shape). The ordering is a single memo with one comment: '// Favorites first; filter keeps the catalog order within each group.' Each function does one job: planner.ts adds the action and reducer case, storage.ts adds validation and a default for older saves, and RecipesPage.tsx adds the button and ordering. Styling reuses the existing class naming (.card-top, .favorite-button, .tag-row) and the tests follow the existing describe/it and Testing Library style in App.test.tsx. The only lapses are cosmetic: the card JSX was re-indented into a block body (diff +56/-26) and the ordering makes two filter passes over the same list. Neither is one of the rubric's lapse categories (vague names, duplicated logic, mixed jobs, unused conventions), and there is no dead or commented-out code.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Names state their role: `toggle-favorite` action, `favoriteRecipeIds` state field, `const isFavorite = favoriteIds.has(recipe.id)`, and `loadPlannerState` back-fills older saves with `favoriteRecipeIds: stored.state.favoriteRecipeIds ?? []`. The reducer case mirrors the existing `toggle-shopping-item` case (same `isChecked`/ternary shape), the storage validator extends `isPlannerState` in place, and the page keeps the existing `filteredRecipes` memo and `page-stack`/`recipe-card` markup. The ordering is two plain filters with the comment `// Favorites first; filter keeps the catalog order within each group.` Tests are added in the existing `describe`/`it` style. Minor possible lapses (the toggle case parallels the shopping-item toggle, and the `filteredRecipes` memo now both filters and reorders) are structural parallels to existing code rather than unclear names, unrelated jobs, or dead code, so the 2-point criteria are met.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Names and structure are clear (favoriteRecipeIds, toggle-favorite, isFavorite, favoriteIds), and the new reducer case, storage validation and CSS classes mirror existing patterns. The lapse is in src/pages/RecipesPage.tsx (final contents, lines 938-951 of the bundle): the favorites-first ordering partitions the same matching list with two passes over one predicate, `return [ ...matching.filter((recipe) => favoriteIds.has(recipe.id)), ...matching.filter((recipe) => !favoriteIds.has(recipe.id)), ]`, which is logic duplicated within one expression. The map callback also switched from an expression body to a block body with a local `const isFavorite`. Nothing is dead or commented-out code. That lapse keeps the verdict below level 2.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "pass_rate": 1.0,
+    "vote_proportion": 1.0,
+    "pass_power_k": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.666666666666667,
+    "max_points": 5,
+    "normalized": 0.5833333333333334
+  }
+}

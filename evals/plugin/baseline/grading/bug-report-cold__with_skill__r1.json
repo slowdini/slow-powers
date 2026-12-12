@@ -1,0 +1,181 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Starting-code run: the 'keeps an imported plan after it is saved and reloaded' test failed with 'AssertionError: expected [] to deeply equal [ { day: 'friday', ...(2) } ]' (tool 12 and tool 16/17 output), and a debug run on the unmodified decoder printed the stored value as \"servings\": \"3\" (tool 22: out: [{\"day\":\"friday\",\"recipeId\":\"tomato-basil-pasta\",\"servings\":\"3\"}]). After the edit to sharing.ts (tool 25), the full suite passed: 'Test Files 6 passed (6), Tests 12 passed (12)' (tool 26), and the final rerun on the frozen code was green with exit=0 (tool 35), including the 'decodes servings as numbers' and 'keeps an imported plan after it is saved and reloaded' tests. Caveat: the red test run's failure message was [] rather than a direct string-servings message, and the agent's final reply says the RED step is confirmed by the decoder output rather than a saved failing run; the debug printout is the stated-reason evidence.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "Starting-code runs: the new tests failed with \"expected [] to deeply equal [ { day: 'friday', …(2) } ]\" (tool 17), a failure caused by the wrong recipe id, which the agent itself acknowledged in the final message. The only starting-code run showing the stated cause was the debug printout (tool 22): {\"day\":\"friday\",\"recipeId\":\"tomato-basil-pasta\",\"servings\":\"3\"}, which shows the string servings but is not the reload path that loses the plan. After the change, the full suite passed (tool 26; tool 35: \"Tests 12 passed (12)\"). The final message says: \"I did not capture the final pre-fix failure message after correcting my test's recipe id, so the RED step is confirmed by that decoder output rather than a saved failing run.\" No starting-code run shows the reload-loses-plan symptom failing for the stated reason, and the same check was not rerun after the change, so this is between level 1 and level 2 and scores 1.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "On the starting code the agent ran a debug test (transcript tool 22) that wrote decodePlan output to a file: `\"out\": [ { \"day\": \"friday\", \"recipeId\": \"tomato-basil-pasta\", \"servings\": \"3\" } ]`, showing servings as the string \"3\" for the stated reason. Earlier, the new sharing.test.ts failed on the unchanged code (tool 17, `Tests 2 failed (2)`). After the edit to decodePlan, the full suite passed (tool 26 and tool 35: `Test Files 6 passed (6)`, `Tests 12 passed (12)`), and the 'decodes servings as numbers' test is in that passing run. The post-fix run is the full suite, not a repeat of the debug printout, and the failing run at tool 17 showed an empty array rather than the string-servings symptom, so the evidence is strong but not a perfectly matched pair.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 23 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 23 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 23 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 23 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 23 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 3,
+    "failed": 5,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.6666666666666667,
+    "max_points": 2,
+    "normalized": 0.8333333333333334
+  }
+}

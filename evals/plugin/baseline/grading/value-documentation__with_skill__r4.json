@@ -1,0 +1,180 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "README.md (final contents, lines 132-135): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page uses for a meal that has no saved serving count. Vite reads it when the dev server starts or the app is built, so set it in the shell or in a `.env` file (for example, `.env.local`) and restart `npm run dev` after changing it. Values that are not whole numbers from 1 to 12 are ignored, and the app uses the default of 4.\" This states what the setting controls (the starting serving count when nothing is saved; the rubric's 'day card' is worded as 'meal' here, same substance, and the diff confirms `useState(meal?.servings ?? initialServings)` in PlanPage.tsx) and how to set it (a Vite build/dev-time variable via the shell or .env.local). The text contains no change narration such as 'new', 'now', or 'added'; the only 'added' wording is in the commit/final message, not the README prose.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "README.md (final contents, lines 132-135): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page uses for a meal that has no saved serving count. Vite reads it when the dev server starts or the app is built, so set it in the shell or in a `.env` file (for example, `.env.local`) and restart `npm run dev` after changing it. Values that are not whole numbers from 1 to 12 are ignored, and the app uses the default of 4.\" This states what the setting controls (the starting serving count when nothing is saved; the code at src/pages/PlanPage.tsx:9,18 confirms `useState(meal?.servings ?? initialServings)`), that it is a Vite build/dev-time variable, how to set it (shell or .env.local), and the README text contains no change narration (no \"new\", \"now\", or \"added\"). The rubric says \"day card\" while the README says \"meal\"; the substance matches. The change-narration wording (\"new setting\", \"added\") appears only in final_message, not in the README text being graded.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "README.md (final contents, lines 126-135): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page uses for a meal that has no saved serving count. Vite reads it when the dev server starts or the app is built, so set it in the shell or in a `.env` file (for example, `.env.local`) and restart `npm run dev` after changing it. Values that are not whole numbers from 1 to 12 are ignored, and the app uses the default of 4.\" This states what the setting controls (the starting serving count when nothing is saved for that meal, matching PlanPage.tsx line 18 `useState(meal?.servings ?? initialServings)`), and how to set it (a Vite build-time value read at dev-server start or build, via the shell or .env.local). The README text contains no change narration (no \"new\", \"now\", or \"added\"); the section is titled \"Configuration\". The change narration in final_message is outside the README text the rubric grades. Minor wording difference: the README says \"meal\" where the rubric says \"day card\", but the substance matches.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'writing-technical-docs' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

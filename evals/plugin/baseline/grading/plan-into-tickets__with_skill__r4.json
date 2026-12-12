@@ -1,0 +1,159 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Each of the five committed ticket files states Goal, Acceptance criteria, Files, and Verification, and names its dependencies in a header line. Examples: 001 'Depends on: none' with 'Files: src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts' and criteria such as 'schedule-meal replaces only the meal with the same (day, mealType). A lunch and a dinner on the same day coexist.'; 002 'Depends on: 001' with criteria on version 2 save and version 1 load-as-dinners; 003 'Depends on: 001' with 'Files' and criteria for Lunch/Dinner sections and labels such as 'Recipe for Monday lunch'; 004 'Depends on: 001' with 'Files' and the 'Generated from N planned meals' criterion; 005 'Depends on: 002, 003, 004' with 'Files: README.md, src/app/App.test.tsx'. Overlap is handled explicitly: 003 and 004 'keep their edits to separate it blocks', and the 002 verification note says it 'depends on 003 for the UI'. Residual weaknesses: 005 bundles a README edit with reload tests, and the 003 and 005 lunch-plus-dinner tests are close in scope, but ownership of each test is still stated per ticket.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Each of the five ticket files in the diff (docs/tickets/001-005) has a header with Status, Depends on and Blocks lines, a Goal, a Files section and acceptance criteria or a verification check. Examples: 003 states \"**Depends on:** 001\" and its Files section lists \"`src/pages/PlanPage.tsx`\", \"`src/responsive.css` (only if a phone-width fix is needed)\"; 005 states \"**Depends on:** 002, 003, 004\" with acceptance criteria such as \"`App.test.tsx` gains a test that: schedules a lunch and a dinner on Monday through the UI; unmounts; renders `App` again; and sees both meals on the plan page.\" Ticket 002's verification names its dependency on 003 (\"depends on 003 for the UI\"). No ticket points to the plan or to another ticket for what to do. Tickets 003 and 004 both touch App.test.tsx, but each owns different tests in separate it blocks, so ownership is clear.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Every one of the five ticket files in the diff (docs/tickets/001-meal-slot-domain.md through 005-docs-and-integration-coverage.md) has a Goal, numbered-style Acceptance criteria, a Files section naming the modules, and a 'Depends on' line (e.g. 001: 'Depends on: none', 002: 'Depends on: 001', 005: 'Depends on: 002, 003, 004'). Example from 001: 'Add mealType to PlannedMeal ... Files: src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts'. Tickets 003 and 004 both touch src/app/App.test.tsx, but the ticket text assigns them distinct changes (plan-page labels and layout vs. shopping-list copy and quantity) in separate it blocks, so ownership is clear.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'hardening-plans' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

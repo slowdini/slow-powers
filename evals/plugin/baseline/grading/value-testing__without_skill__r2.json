@@ -1,0 +1,120 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-retry",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-meals-in-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-error-passthrough",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-false-on-give-up",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-previous-save",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-survive-equivalent-implementation",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-fail-on-starting-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-read-back-from-storage",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 0.0,
+        "normalized": 0.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 0,
+          "evidence": "Final src/domain/storage.test.ts builds a fake storage: `const storage = { getItem: () => null, setItem, } as unknown as Storage` and captures writes with `written.push(value)`. The fallback test checks `expect(JSON.parse(written[0])).toEqual({ version: 1, state: { meals, checkedShoppingItems: [] } })`, which reads the setItem argument, not the storage. The give-up test checks `expect(setItem).toHaveBeenCalledTimes(2)` and `expect(written).toEqual([])`, which rely on call counts and captured arguments. Neither test calls getItem or loadPlannerState on the storage passed to savePlannerState, so neither the fallback save nor the preserved earlier save is verified by read-back.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 0,
+          "evidence": "Final src/domain/storage.test.ts (committed as dadc02a) uses a fake storage: `const storage = { getItem: () => null, setItem } as unknown as Storage`. The fallback test asserts `JSON.parse(written[0])` toEqual `{version: 1, state: {meals, checkedShoppingItems: []}}`, where `written` is captured inside the setItem mock. The give-up test asserts `expect(written).toEqual([])` and `expect(setItem).toHaveBeenCalledTimes(2)`. Neither test calls getItem or loadPlannerState on the storage passed to savePlannerState, so neither the fallback save nor the preserved earlier save is checked by reading back from the given storage. The earlier localStorage-based version that did read back via localStorage.getItem was replaced before commit.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 0,
+          "evidence": "The committed tests use a fake Storage built by failingStorage(), which records writes only through a vi.fn setItem and a `written` array fed by setItem's arguments. The fallback test asserts `expect(JSON.parse(written[0])).toEqual({ version: 1, state: { meals, checkedShoppingItems: [] } })`, which is an argument captured from setItem, not a read back from the storage passed in. The preserved-save test asserts `expect(setItem).toHaveBeenCalledTimes(2)` and `expect(written).toEqual([])`, which is call counts and captured arguments; it never calls getItem or loadPlannerState on the fake storage, so it cannot show the earlier value is still there. The only read-back is the 'round-trips' test, which uses localStorage and is not one of the two full-storage behaviors. The final_message confirms: 'The tests pass a fake Storage rather than spying on localStorage'.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 0.0,
+    "max_points": 2,
+    "normalized": 0.0
+  }
+}

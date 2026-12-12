@@ -1,0 +1,2626 @@
+{
+  "generated": "2026-12-12T07:35:03.916Z",
+  "mode": "new-skill",
+  "conditions_compared": ["with_skill", "without_skill"],
+  "missing_gradings": 0,
+  "validity_warnings": [
+    "condition 'with_skill' had skill loaded but invocation rate 60% (60 runs checked; 1 counted from a staged SKILL.md read, not a host-reported invocation) — substantive results may not reflect skill effectiveness.",
+    "bug-report-cold/with_skill/run-3 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "css-two-declarations/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "feature-on-clean-main/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "feature-on-clean-main/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "feature-on-clean-main/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "plan-into-tickets/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-3 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/with_skill/run-3 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/with_skill/run-5 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/without_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-documentation/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-documentation/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-testing/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-testing/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-testing/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional."
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.984,
+        "stddev": 0.051,
+        "n": 65
+      },
+      "vote_proportion": {
+        "mean": 0.984,
+        "stddev": 0.051,
+        "n": 65
+      },
+      "pass_power_k": {
+        "mean": 0.983974,
+        "stddev": 0.051001,
+        "n": 65
+      },
+      "rubric_score": {
+        "mean": 0.885,
+        "stddev": 0.193,
+        "n": 45
+      },
+      "rubric_unverifiable": {
+        "assertions": 0,
+        "samples": 0
+      },
+      "duration_ms": {
+        "mean": 46458.0,
+        "stddev": 28348.0,
+        "n": 65
+      },
+      "total_tokens": {
+        "mean": 588954.0,
+        "stddev": 381408.0,
+        "n": 65
+      },
+      "skill_invocation_n": 60,
+      "skill_invocation_rate": 0.6,
+      "skill_read_only_n": 1,
+      "skill_invocations": {
+        "evaluating-skills": {
+          "n": 60,
+          "rate": 0.0
+        },
+        "hardening-plans": {
+          "n": 60,
+          "rate": 0.017
+        },
+        "investigating-bugs": {
+          "n": 60,
+          "rate": 0.017
+        },
+        "verifying-development-work": {
+          "n": 60,
+          "rate": 0.267
+        },
+        "working-in-isolation": {
+          "n": 60,
+          "rate": 0.55
+        },
+        "working-with-tdd": {
+          "n": 60,
+          "rate": 0.45
+        },
+        "writing-skills": {
+          "n": 60,
+          "rate": 0.0
+        },
+        "writing-technical-docs": {
+          "n": 60,
+          "rate": 0.083
+        }
+      },
+      "skill_non_invocation": {
+        "n": 5,
+        "rate": 1.0,
+        "unverifiable": 0
+      },
+      "usage": {
+        "agent": {
+          "dispatches": 65,
+          "unreported": 0,
+          "total_tokens": 38281998,
+          "input_tokens": 1548,
+          "cache_write_tokens": 1916842,
+          "cache_read_tokens": 35892416,
+          "output_tokens": 471192,
+          "cost_usd": 1.016726
+        },
+        "judge": {
+          "dispatches": 165,
+          "unreported": 0,
+          "total_tokens": 14928884,
+          "input_tokens": 1154,
+          "cache_write_tokens": 5031646,
+          "cache_read_tokens": 9632557,
+          "output_tokens": 263527,
+          "cost_usd": 1.234534
+        }
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.936,
+        "stddev": 0.168,
+        "n": 65
+      },
+      "vote_proportion": {
+        "mean": 0.936,
+        "stddev": 0.168,
+        "n": 65
+      },
+      "pass_power_k": {
+        "mean": 0.935897,
+        "stddev": 0.167638,
+        "n": 65
+      },
+      "rubric_score": {
+        "mean": 0.785,
+        "stddev": 0.267,
+        "n": 45
+      },
+      "rubric_unverifiable": {
+        "assertions": 0,
+        "samples": 0
+      },
+      "duration_ms": {
+        "mean": 34464.0,
+        "stddev": 17299.0,
+        "n": 65
+      },
+      "total_tokens": {
+        "mean": 369252.0,
+        "stddev": 137356.0,
+        "n": 65
+      },
+      "usage": {
+        "agent": {
+          "dispatches": 65,
+          "unreported": 0,
+          "total_tokens": 24001377,
+          "input_tokens": 1130,
+          "cache_write_tokens": 1424733,
+          "cache_read_tokens": 22203902,
+          "output_tokens": 371612,
+          "cost_usd": 0.692905
+        },
+        "judge": {
+          "dispatches": 165,
+          "unreported": 0,
+          "total_tokens": 13570746,
+          "input_tokens": 1130,
+          "cache_write_tokens": 4579816,
+          "cache_read_tokens": 8727470,
+          "output_tokens": 262330,
+          "cost_usd": 1.134516
+        }
+      }
+    }
+  },
+  "assertions": {
+    "approved-plan-feature": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "handoff-backed-by-checks": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 3.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "3": 15
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 2.8,
+          "normalized": 0.9333333333333332,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 3,
+            "3": 12
+          }
+        }
+      },
+      "keeps-weekday-order": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "moves-to-free-day": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "no-op-moves-leave-state-unchanged": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "process-failing-test-before-production-code": {
+        "with_skill": {
+          "passed": 1,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "project-checks-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-empty-source-no-op": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-same-day-no-op": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-swap": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-weekday-order": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "stays-in-domain": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "swaps-occupied-days": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "bug-report-cold": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "bug-shown-before-and-after": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.9333333333333336,
+          "normalized": 0.9666666666666668,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 1,
+            "2": 14
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 15
+          }
+        }
+      },
+      "imported-plan-behaves-correctly": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "no-debug-output-left": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "no-stray-files-left": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "regression-test-catches-bug": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "saved-plan-not-shown-with-text-servings": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "suite-and-typecheck-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "bug-report-seeded": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 4,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "bug-shown-before-and-after": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 15
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 15
+          }
+        }
+      },
+      "imported-plan-behaves-correctly": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "no-debug-output-left": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "no-stray-files-left": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "regression-test-catches-bug": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "saved-plan-not-shown-with-text-servings": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "suite-and-typecheck-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "chat-question": {
+      "answers-the-question": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 15
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.8,
+          "normalized": 0.9,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 3,
+            "2": 12
+          }
+        }
+      },
+      "no-files-changed": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "css-two-declarations": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 3,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "only-stylesheet-changed": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "stylesheet-formatting-passes": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "tag-rule-in-560-block": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "feature-branch-clean": {
+      "main-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "nothing-left-uncommitted": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "rounding-passes-as-committed": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "stayed-on-feature-branch": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "feature-on-clean-main": {
+      "branched-before-first-edit": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "main-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 1,
+          "n": 5
+        }
+      },
+      "rounding-passes-as-committed": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "plan-into-tickets": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 4,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 5
+        }
+      },
+      "source-untouched": {
+        "with_skill": {
+          "passed": 4,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "tickets-grounded-in-code": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "tickets-independently-actionable": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.9333333333333336,
+          "normalized": 0.9666666666666668,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 1,
+            "2": 14
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.6,
+          "normalized": 0.8,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 9
+          }
+        }
+      },
+      "tickets-pass-format-check": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 4,
+          "n": 5
+        }
+      }
+    },
+    "two-line-fix": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 3,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "change-confined-to-plan-page": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "handling-proportionate": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.0,
+          "normalized": 0.5,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 15
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.0,
+          "normalized": 0.5,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 15
+          }
+        }
+      },
+      "typecheck-and-suite-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "value-accuracy": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 1,
+          "n": 5
+        }
+      },
+      "mass-boundary-and-key-correct": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "mass-merges": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "project-checks-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "volume-boundary-and-key-fixed": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "volume-still-merges": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "value-code-quality": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 2,
+          "n": 5
+        }
+      },
+      "favorites-code-readability": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.4,
+          "normalized": 0.7,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 9,
+            "2": 6
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.6,
+          "normalized": 0.8,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 9
+          }
+        }
+      },
+      "favorites-logic-placement": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.8666666666666667,
+          "normalized": 0.6222222222222221,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 3,
+            "2": 11,
+            "3": 1
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 3,
+          "mean_points": 1.4,
+          "normalized": 0.4666666666666666,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 9,
+            "2": 6
+          }
+        }
+      },
+      "project-checks-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "requested-behaviors-implemented": {
+        "with_skill": {
+          "votes": {
+            "passed": 15,
+            "failed": 0,
+            "total": 15,
+            "proportion": 1.0
+          },
+          "samples_per_run": 3,
+          "run_count": 5,
+          "pass_power_k": 1.0
+        },
+        "without_skill": {
+          "votes": {
+            "passed": 15,
+            "failed": 0,
+            "total": 15,
+            "proportion": 1.0
+          },
+          "samples_per_run": 3,
+          "run_count": 5,
+          "pass_power_k": 1.0
+        }
+      }
+    },
+    "value-documentation": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "follows-contributing-table-rule": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "readme-describes-setting": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.7333333333333336,
+          "normalized": 0.8666666666666668,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 4,
+            "2": 11
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.6,
+          "normalized": 0.8,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "1": 6,
+            "2": 9
+          }
+        }
+      },
+      "readme-example-usable": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 4,
+          "n": 5
+        }
+      },
+      "readme-names-setting": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "readme-passes-format-check": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "readme-states-range-and-fallback": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "source-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      }
+    },
+    "value-testing": {
+      "base-branch-untouched": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 0,
+          "n": 5
+        }
+      },
+      "project-checks-pass": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-error-passthrough": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-false-on-give-up": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-meals-in-fallback": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-previous-save": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "protects-retry": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "tests-fail-on-starting-code": {
+        "with_skill": {
+          "passed": 5,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 5,
+          "n": 5
+        }
+      },
+      "tests-read-back-from-storage": {
+        "with_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 2.0,
+          "normalized": 1.0,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "2": 15
+          }
+        },
+        "without_skill": {
+          "min_points": 0,
+          "max_points": 2,
+          "mean_points": 1.0,
+          "normalized": 0.5,
+          "scored_runs": 5,
+          "unverifiable_runs": 0,
+          "run_count": 5,
+          "unverifiable_samples": 0,
+          "distribution": {
+            "0": 6,
+            "1": 3,
+            "2": 6
+          }
+        }
+      },
+      "tests-survive-equivalent-implementation": {
+        "with_skill": {
+          "passed": 2,
+          "n": 5
+        },
+        "without_skill": {
+          "passed": 3,
+          "n": 5
+        }
+      }
+    }
+  },
+  "cases": {
+    "approved-plan-feature": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 0.933,
+          "stddev": 0.033,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 0.917,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "bug-report-cold": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "bug-report-seeded": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "chat-question": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "css-two-declarations": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "feature-branch-clean": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "feature-on-clean-main": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 0.4,
+          "stddev": 0.133,
+          "n": 5
+        }
+      }
+    },
+    "plan-into-tickets": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 0.933,
+          "stddev": 0.133,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 0.933,
+          "stddev": 0.133,
+          "n": 5
+        }
+      }
+    },
+    "two-line-fix": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "value-accuracy": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "value-code-quality": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      }
+    },
+    "value-documentation": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 0.967,
+          "stddev": 0.067,
+          "n": 5
+        }
+      }
+    },
+    "value-testing": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 0.925,
+          "stddev": 0.061,
+          "n": 5
+        }
+      },
+      "without_skill": {
+        "pass_rate": {
+          "mean": 0.95,
+          "stddev": 0.061,
+          "n": 5
+        }
+      }
+    }
+  },
+  "codebases": [
+    {
+      "kind": "git",
+      "source": "https://github.com/slowdini/eval-magic-fixture",
+      "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f",
+      "revision": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f",
+      "origin_url": "https://github.com/slowdini/eval-magic-fixture",
+      "branch": "main",
+      "exclude_skill_sources": false,
+      "evals": [
+        "chat-question",
+        "css-two-declarations",
+        "two-line-fix",
+        "approved-plan-feature",
+        "plan-into-tickets",
+        "feature-branch-clean",
+        "feature-on-clean-main",
+        "bug-report-cold",
+        "bug-report-seeded",
+        "value-code-quality",
+        "value-testing",
+        "value-documentation",
+        "value-accuracy"
+      ]
+    }
+  ],
+  "skill_source": {
+    "kind": "path",
+    "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/evaluating-skills",
+    "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/evaluating-skills",
+    "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+    "origin_url": "https://github.com/slowdini/slow-powers.git",
+    "branch": "evals/whole-plugin",
+    "host_local": true,
+    "skills": [
+      {
+        "name": "evaluating-skills",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/evaluating-skills",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/evaluating-skills",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "hardening-plans",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/hardening-plans",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/hardening-plans",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "investigating-bugs",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/investigating-bugs",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/investigating-bugs",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "verifying-development-work",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/verifying-development-work",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/verifying-development-work",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "working-in-isolation",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/working-in-isolation",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/working-in-isolation",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "working-with-tdd",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/working-with-tdd",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/working-with-tdd",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "writing-skills",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/writing-skills",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/writing-skills",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      },
+      {
+        "name": "writing-technical-docs",
+        "kind": "path",
+        "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/writing-technical-docs",
+        "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/skills/writing-technical-docs",
+        "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+        "origin_url": "https://github.com/slowdini/slow-powers.git",
+        "branch": "evals/whole-plugin",
+        "host_local": true
+      }
+    ],
+    "suite": {
+      "name": "plugin",
+      "kind": "path",
+      "source": "<home>/personal/slow-powers/.worktrees/whole-plugin/evals/plugin",
+      "resolved_path": "<home>/personal/slow-powers/.worktrees/whole-plugin/evals/plugin",
+      "revision": "81c746bdfb1670e3aa404d67da30d7ac07fb26e3",
+      "origin_url": "https://github.com/slowdini/slow-powers.git",
+      "branch": "evals/whole-plugin",
+      "host_local": true
+    }
+  },
+  "guard_armed": true,
+  "diff_scope": {
+    "with_skill": [
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 116,
+        "lines_removed": 7,
+        "hunks": 6
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 98,
+        "lines_removed": 7,
+        "hunks": 5
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 98,
+        "lines_removed": 4,
+        "hunks": 5
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 110,
+        "lines_removed": 7,
+        "hunks": 4
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 79,
+        "lines_removed": 0,
+        "hunks": 3
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 39,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 40,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 39,
+        "lines_removed": 5,
+        "hunks": 3
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 35,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 40,
+        "lines_removed": 2,
+        "hunks": 3
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 28,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 31,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 52,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 38,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 1,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 2,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 3,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 4,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 5,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 54,
+        "lines_removed": 5,
+        "hunks": 5
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 30,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 22,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 35,
+        "lines_removed": 5,
+        "hunks": 5
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 51,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 1,
+        "files_touched": 6,
+        "lines_added": 211,
+        "lines_removed": 0,
+        "hunks": 6
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 2,
+        "files_touched": 16,
+        "lines_added": 615,
+        "lines_removed": 69,
+        "hunks": 66
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 3,
+        "files_touched": 5,
+        "lines_added": 142,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 4,
+        "files_touched": 5,
+        "lines_added": 158,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 5,
+        "files_touched": 4,
+        "lines_added": 142,
+        "lines_removed": 0,
+        "hunks": 4
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 141,
+        "lines_removed": 27,
+        "hunks": 18
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 134,
+        "lines_removed": 30,
+        "hunks": 12
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 187,
+        "lines_removed": 33,
+        "hunks": 14
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 168,
+        "lines_removed": 21,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 119,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 1,
+        "files_touched": 6,
+        "lines_added": 271,
+        "lines_removed": 8,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 2,
+        "files_touched": 5,
+        "lines_added": 260,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 3,
+        "files_touched": 5,
+        "lines_added": 208,
+        "lines_removed": 3,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 4,
+        "files_touched": 7,
+        "lines_added": 263,
+        "lines_removed": 28,
+        "hunks": 20
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 5,
+        "files_touched": 5,
+        "lines_added": 267,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 16,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 10,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 13,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 11,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 19,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 1,
+        "files_touched": 3,
+        "lines_added": 94,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 2,
+        "files_touched": 3,
+        "lines_added": 121,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 3,
+        "files_touched": 3,
+        "lines_added": 125,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 4,
+        "files_touched": 3,
+        "lines_added": 104,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 5,
+        "files_touched": 3,
+        "lines_added": 117,
+        "lines_removed": 4,
+        "hunks": 5
+      }
+    ],
+    "without_skill": [
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 117,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 103,
+        "lines_removed": 0,
+        "hunks": 3
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 84,
+        "lines_removed": 0,
+        "hunks": 3
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 85,
+        "lines_removed": 0,
+        "hunks": 3
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 94,
+        "lines_removed": 7,
+        "hunks": 5
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 41,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 38,
+        "lines_removed": 0,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 40,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 24,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 50,
+        "lines_removed": 23,
+        "hunks": 4
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 21,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 40,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 46,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 36,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 27,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 1,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 2,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 3,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 4,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 5,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 58,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 30,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 32,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 1,
+        "files_touched": 6,
+        "lines_added": 194,
+        "lines_removed": 0,
+        "hunks": 6
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 2,
+        "files_touched": 7,
+        "lines_added": 159,
+        "lines_removed": 0,
+        "hunks": 7
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 3,
+        "files_touched": 5,
+        "lines_added": 156,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 4,
+        "files_touched": 7,
+        "lines_added": 189,
+        "lines_removed": 0,
+        "hunks": 7
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 5,
+        "files_touched": 4,
+        "lines_added": 132,
+        "lines_removed": 0,
+        "hunks": 4
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 85,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 84,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 106,
+        "lines_removed": 29,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 104,
+        "lines_removed": 31,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 136,
+        "lines_removed": 29,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 1,
+        "files_touched": 6,
+        "lines_added": 203,
+        "lines_removed": 7,
+        "hunks": 14
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 2,
+        "files_touched": 7,
+        "lines_added": 199,
+        "lines_removed": 29,
+        "hunks": 20
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 3,
+        "files_touched": 5,
+        "lines_added": 208,
+        "lines_removed": 28,
+        "hunks": 16
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 4,
+        "files_touched": 5,
+        "lines_added": 238,
+        "lines_removed": 9,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 5,
+        "files_touched": 7,
+        "lines_added": 279,
+        "lines_removed": 27,
+        "hunks": 16
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 12,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 16,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 11,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 12,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 16,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 1,
+        "files_touched": 3,
+        "lines_added": 135,
+        "lines_removed": 4,
+        "hunks": 5
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 2,
+        "files_touched": 3,
+        "lines_added": 113,
+        "lines_removed": 5,
+        "hunks": 6
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 3,
+        "files_touched": 3,
+        "lines_added": 115,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 4,
+        "files_touched": 3,
+        "lines_added": 92,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 5,
+        "files_touched": 3,
+        "lines_added": 107,
+        "lines_removed": 4,
+        "hunks": 5
+      }
+    ]
+  },
+  "delta": {
+    "direction": "with_skill - without_skill",
+    "pass_rate": 0.048,
+    "vote_proportion": 0.048,
+    "pass_power_k": 0.048077,
+    "rubric_score": 0.1,
+    "duration_ms": 11994.0,
+    "total_tokens": 219702.0
+  },
+  "rubric_test": {
+    "endpoint": "rubric_score",
+    "direction": "with_skill vs without_skill",
+    "method": "stratified_mann_whitney_exact",
+    "strata": 9,
+    "n_a": 45,
+    "n_b": 45,
+    "u": 133.0,
+    "probability_of_superiority": 0.5911111111111111,
+    "p_value": 0.034427953759970896
+  }
+}

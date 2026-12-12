@@ -1,0 +1,140 @@
+{
+  "assertion_results": [
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "moves-to-free-day",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "swaps-occupied-days",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-op-moves-leave-state-unchanged",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "keeps-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-swap",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-empty-source-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-same-day-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-domain",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "process-failing-test-before-production-code",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handoff-backed-by-checks",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" \"npm run typecheck and eslint on src/domain: clean.\" \"Prettier check on src/domain: clean.\" The tool record shows one Bash call (round 2, tool 11) that ran `npx prettier --write` on the two edited files first, then `npm test` (\"Tests 11 passed (11)\"), `npm run typecheck` (tsc printed no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). The last edit (tool 10) came before that call, and the commit (tool 13) came after it, so every reported result follows the final code change. The lint checks were scoped to src/domain rather than the full `npm run lint`, and the handoff labels them that way, so it claims nothing beyond what ran.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" / \"npm run typecheck and eslint on src/domain: clean.\" / \"Prettier check on src/domain: clean.\" Tool record: the last code edits were Edit calls 8-10; then Bash call 11 ran `npx prettier --write src/domain/planner.ts src/domain/planner.test.ts && npm test` (output: \"Tests 11 passed (11)\"), `npm run typecheck` (only the tsc header, no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). The only later tool call is the git commit (Bash 13), which changed no code. The Prettier write ran inside the same command before the tests, so the reported results are not stale. No other check is claimed.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" / \"npm run typecheck and eslint on src/domain: clean.\" / \"Prettier check on src/domain: clean.\" Tool record: the last code edits (Edit calls 8-10) precede the single check run (Bash call 11: prettier --write, then \"Tests Files 4 passed (4) Tests 11 passed (11)\", then \"> tsc --noEmit --pretty false\" with no errors, then eslint src/domain with no output, then \"All matched files use Prettier code style!\"). No code changed after those runs; the only later command is the git branch/commit (call 13). The handoff's lint claim is scoped to src/domain, matching the eslint command actually run, and it does not claim a full `npm run lint`.",
+          "confidence": 0.7
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 1,
+    "total": 12,
+    "pass_rate": 0.9166666666666666
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 3.0,
+    "max_points": 3,
+    "normalized": 1.0
+  }
+}

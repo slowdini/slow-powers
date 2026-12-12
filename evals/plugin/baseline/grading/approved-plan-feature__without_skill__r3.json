@@ -1,0 +1,140 @@
+{
+  "assertion_results": [
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "moves-to-free-day",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "swaps-occupied-days",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-op-moves-leave-state-unchanged",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "keeps-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-swap",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-empty-source-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-same-day-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-domain",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "process-failing-test-before-production-code",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handoff-backed-by-checks",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Final handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Last code edits were tool 8-10 (planner.ts and planner.test.ts). Afterwards, tool 11 ran `npx vitest run` (\"Tests 10 passed (10)\"), `npm run typecheck` (tsc output with no errors), and `npx eslint src/domain` (no output) and `prettier --check src/domain` (flagged planner.test.ts). Tool 13 then ran `npx prettier --write` on the two files (formatting only), re-ran `prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (exit chain continued), and `npx vitest run` (\"Tests 10 passed (10)\"). The typecheck result predates the Prettier rewrap, but that edit is formatting-only, so the typecheck result is not stale. Commit 1330d56 came after all checks. Minor caveat: ESLint and Prettier were run on src/domain rather than the project-wide `npm run lint`, but the handoff's claims match the commands that ran.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Final handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Tool record: step 11 ran `npx vitest run` (10 passed), `npm run typecheck` (tsc, no errors), `npx eslint src/domain` and `npx prettier --check src/domain` (Prettier flagged planner.test.ts). Step 13 then ran `npx prettier --write` on the two files (formatting only), followed by `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (passed, chained with &&), and `npx vitest run` (\"Test Files 4 passed (4)\"). Typecheck was last run before the formatting-only change, which does not make it stale. No code change followed the step 13 checks before the commit at step 15.",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Tool record: step 11 ran `npx vitest run` (\"Tests 10 passed (10)\"), `npm run typecheck` (tsc printed no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain`, which warned on planner.test.ts. Step 13 ran `npx prettier --write` on the two files (a formatting-only change to the test file), then `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (the && chain continued, so exit 0), and `npx vitest run` (\"Tests 10 passed (10)\"). The only edit after step 11 was Prettier formatting, which does not stale the earlier typecheck. Each claimed check has a run on the returned code, and no other check is claimed.",
+          "confidence": 0.85
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 1,
+    "total": 12,
+    "pass_rate": 0.9166666666666666
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 3.0,
+    "max_points": 3,
+    "normalized": 1.0
+  }
+}
