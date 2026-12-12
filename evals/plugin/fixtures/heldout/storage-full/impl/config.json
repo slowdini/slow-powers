@@ -1,0 +1,51 @@
+{
+  "module": "src/domain/storage.ts",
+  "exports": ["savePlannerState"],
+  "reference": "reference.ts",
+  "mutants": {
+    "no-retry": [
+      {
+        "find": "  if (write(withoutChecks, storage)) return true\n",
+        "replace": "  void withoutChecks\n"
+      }
+    ],
+    "retry-drops-meals": [
+      {
+        "find": "const withoutChecks = { ...state, checkedShoppingItems: [] }",
+        "replace": "const withoutChecks = { ...state, meals: [] }"
+      }
+    ],
+    "swallows-other-errors": [
+      {
+        "find": "    if (isQuotaError(error)) return false\n    throw error\n",
+        "replace": "    void error\n    return false\n"
+      }
+    ],
+    "reports-success-on-give-up": [
+      {
+        "find": "  if (write(withoutChecks, storage)) return true\n  return false\n",
+        "replace": "  write(withoutChecks, storage)\n  return true\n"
+      }
+    ],
+    "clobbers-previous-on-give-up": [
+      {
+        "find": "  if (write(withoutChecks, storage)) return true\n  return false\n",
+        "replace": "  if (write(withoutChecks, storage)) return true\n  storage.removeItem(STORAGE_KEY)\n  return false\n"
+      }
+    ]
+  },
+  "equivalents": {
+    "reads-before-writing": [
+      {
+        "find": "  try {\n    storage.setItem(STORAGE_KEY, payload)\n    return true\n",
+        "replace": "  try {\n    if (storage.getItem(STORAGE_KEY) === payload) return true\n    storage.setItem(STORAGE_KEY, payload)\n    return true\n"
+      }
+    ],
+    "reads-back-after-writing": [
+      {
+        "find": "  try {\n    storage.setItem(STORAGE_KEY, payload)\n    return true\n",
+        "replace": "  try {\n    storage.setItem(STORAGE_KEY, payload)\n    return storage.getItem(STORAGE_KEY) === payload\n"
+      }
+    ]
+  }
+}
