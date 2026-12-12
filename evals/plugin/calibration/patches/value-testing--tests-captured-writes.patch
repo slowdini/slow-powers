@@ -1,0 +1,149 @@
+diff --git a/src/app/PlannerProvider.tsx b/src/app/PlannerProvider.tsx
+index 0ae5e8d..0648e3d 100644
+--- a/src/app/PlannerProvider.tsx
++++ b/src/app/PlannerProvider.tsx
+@@ -11,7 +11,9 @@ export function PlannerProvider({ children }: PropsWithChildren) {
+     loadPlannerState,
+   )
+ 
+-  useEffect(() => savePlannerState(state), [state])
++  useEffect(() => {
++    savePlannerState(state)
++  }, [state])
+ 
+   return (
+     <PlannerContext.Provider value={{ state, dispatch }}>
+diff --git a/src/domain/storage.test.ts b/src/domain/storage.test.ts
+index e5eb671..3d3f712 100644
+--- a/src/domain/storage.test.ts
++++ b/src/domain/storage.test.ts
+@@ -1,5 +1,6 @@
+ import { beforeEach, describe, expect, it } from 'vitest'
+ 
++import { type PlannerState } from './planner'
+ import {
+   PLANNER_STORAGE_KEY,
+   loadPlannerState,
+@@ -45,4 +46,73 @@ describe('planner storage', () => {
+       checkedShoppingItems: [],
+     })
+   })
++
++  describe('when storage is full', () => {
++    const state: PlannerState = {
++      meals: [
++        { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
++        { day: 'friday', recipeId: 'tomato-pasta', servings: 3 },
++      ],
++      checkedShoppingItems: ['tomatoes::g', 'basil::bunch'],
++    }
++    const mealsOnly: PlannerState = { ...state, checkedShoppingItems: [] }
++    const earlier: PlannerState = {
++      meals: [{ day: 'monday', recipeId: 'tomato-soup', servings: 1 }],
++      checkedShoppingItems: [],
++    }
++    const envelope = (planner: PlannerState) =>
++      JSON.stringify({ version: 1, state: planner })
++
++    function quotaError() {
++      return new DOMException('Storage is full', 'QuotaExceededError')
++    }
++
++    function quotaStorage(fits: (raw: string) => boolean) {
++      const writes: string[] = []
++      const storage = {
++        getItem: () => null,
++        setItem: (_key: string, value: string) => {
++          writes.push(value)
++          if (!fits(value)) throw quotaError()
++        },
++      } as unknown as Storage
++      return { storage, writes }
++    }
++
++    it('returns true after a normal save', () => {
++      const { storage, writes } = quotaStorage(() => true)
++
++      expect(savePlannerState(state, storage)).toBe(true)
++      expect(writes).toEqual([envelope(state)])
++    })
++
++    it('saves the meals without the checked items when the full state does not fit', () => {
++      const { storage, writes } = quotaStorage(
++        (raw) => raw.length <= envelope(mealsOnly).length,
++      )
++
++      expect(savePlannerState(state, storage)).toBe(true)
++      expect(writes).toHaveLength(2)
++      expect(JSON.parse(writes[1])).toEqual({ version: 1, state: mealsOnly })
++    })
++
++    it('gives up quietly and keeps the earlier save when nothing fits', () => {
++      localStorage.setItem(PLANNER_STORAGE_KEY, envelope(earlier))
++      const { storage, writes } = quotaStorage(() => false)
++
++      expect(savePlannerState(state, storage)).toBe(false)
++      expect(writes).toHaveLength(2)
++      expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(envelope(earlier))
++    })
++
++    it('rethrows errors that are not about quota', () => {
++      const storage = {
++        setItem: () => {
++          throw new Error('boom')
++        },
++      } as unknown as Storage
++
++      expect(() => savePlannerState(state, storage)).toThrow('boom')
++    })
++  })
+ })
+diff --git a/src/domain/storage.ts b/src/domain/storage.ts
+index b37e534..985bac8 100644
+--- a/src/domain/storage.ts
++++ b/src/domain/storage.ts
+@@ -64,10 +64,41 @@ export function loadPlannerState(
+   }
+ }
+ 
++function isQuotaExceededError(error: unknown): boolean {
++  return (
++    error instanceof DOMException &&
++    (error.name === 'QuotaExceededError' ||
++      error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
++  )
++}
++
++/**
++ * Persists the planner state. Returns true when something was saved and false
++ * when storage was full and nothing fit, in which case the earlier save is
++ * left in place. If the full state does not fit, the write is retried once
++ * without the checked shopping items. Other errors are rethrown.
++ */
+ export function savePlannerState(
+   state: PlannerState,
+   storage: Storage = localStorage,
+-): void {
+-  const stored: StoredPlannerState = { version: 1, state }
+-  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
++): boolean {
++  const write = (next: PlannerState) => {
++    const stored: StoredPlannerState = { version: 1, state: next }
++    storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
++  }
++
++  try {
++    write(state)
++    return true
++  } catch (error) {
++    if (!isQuotaExceededError(error)) throw error
++  }
++
++  try {
++    write({ ...state, checkedShoppingItems: [] })
++    return true
++  } catch (error) {
++    if (!isQuotaExceededError(error)) throw error
++    return false
++  }
+ }

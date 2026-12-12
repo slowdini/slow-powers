@@ -1,0 +1,180 @@
+diff --git a/src/app/useFavorites.ts b/src/app/useFavorites.ts
+new file mode 100644
+index 0000000..90ef615
+--- /dev/null
++++ b/src/app/useFavorites.ts
+@@ -0,0 +1,24 @@
++import { useEffect, useState } from 'react'
++
++import {
++  loadFavoriteRecipeIds,
++  saveFavoriteRecipeIds,
++  sortFavoritesFirst,
++  toggleFavoriteRecipeId,
++} from '../domain/favorites'
++
++export function useFavorites() {
++  const [favoriteRecipeIds, setFavoriteRecipeIds] = useState(
++    loadFavoriteRecipeIds,
++  )
++
++  useEffect(() => saveFavoriteRecipeIds(favoriteRecipeIds), [favoriteRecipeIds])
++
++  return {
++    isFavorite: (recipeId: string) => favoriteRecipeIds.includes(recipeId),
++    toggleFavorite: (recipeId: string) =>
++      setFavoriteRecipeIds((ids) => toggleFavoriteRecipeId(ids, recipeId)),
++    favoritesFirst: <T extends { id: string }>(items: T[]) =>
++      sortFavoritesFirst(items, favoriteRecipeIds),
++  }
++}
+diff --git a/src/domain/favorites.ts b/src/domain/favorites.ts
+new file mode 100644
+index 0000000..01fe8c4
+--- /dev/null
++++ b/src/domain/favorites.ts
+@@ -0,0 +1,59 @@
++import { isRecord } from './storage'
++
++export const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'
++
++interface StoredFavorites {
++  version: 1
++  recipeIds: string[]
++}
++
++function isStoredFavorites(value: unknown): value is StoredFavorites {
++  return (
++    isRecord(value) &&
++    value.version === 1 &&
++    Array.isArray(value.recipeIds) &&
++    value.recipeIds.every((id) => typeof id === 'string')
++  )
++}
++
++export function loadFavoriteRecipeIds(
++  storage: Storage = localStorage,
++): string[] {
++  try {
++    const raw = storage.getItem(FAVORITES_STORAGE_KEY)
++    if (!raw) return []
++    const stored: unknown = JSON.parse(raw)
++    return isStoredFavorites(stored) ? stored.recipeIds : []
++  } catch {
++    return []
++  }
++}
++
++export function saveFavoriteRecipeIds(
++  recipeIds: string[],
++  storage: Storage = localStorage,
++): void {
++  const stored: StoredFavorites = { version: 1, recipeIds }
++  storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(stored))
++}
++
++export function toggleFavoriteRecipeId(
++  recipeIds: string[],
++  recipeId: string,
++): string[] {
++  return recipeIds.includes(recipeId)
++    ? recipeIds.filter((id) => id !== recipeId)
++    : [...recipeIds, recipeId]
++}
++
++/** Favorites first; the current order is kept within each group. */
++export function sortFavoritesFirst<T extends { id: string }>(
++  items: T[],
++  favoriteRecipeIds: string[],
++): T[] {
++  const favorites = new Set(favoriteRecipeIds)
++  return [
++    ...items.filter((item) => favorites.has(item.id)),
++    ...items.filter((item) => !favorites.has(item.id)),
++  ]
++}
+diff --git a/src/domain/storage.ts b/src/domain/storage.ts
+index b37e534..c655caf 100644
+--- a/src/domain/storage.ts
++++ b/src/domain/storage.ts
+@@ -8,7 +8,7 @@ interface StoredPlannerState {
+   state: PlannerState
+ }
+ 
+-function isRecord(value: unknown): value is Record<string, unknown> {
++export function isRecord(value: unknown): value is Record<string, unknown> {
+   return typeof value === 'object' && value !== null && !Array.isArray(value)
+ }
+ 
+diff --git a/src/pages/RecipesPage.tsx b/src/pages/RecipesPage.tsx
+index f5c987c..f6a9061 100644
+--- a/src/pages/RecipesPage.tsx
++++ b/src/pages/RecipesPage.tsx
+@@ -1,11 +1,35 @@
+ import { useMemo, useState } from 'react'
+ import { Link } from 'react-router-dom'
+ 
++import { useFavorites } from '../app/useFavorites'
+ import { recipes, recipeTags } from '../data/recipes'
+ 
++function FavoriteButton({
++  recipeName,
++  isFavorite,
++  onToggle,
++}: {
++  recipeName: string
++  isFavorite: boolean
++  onToggle: () => void
++}) {
++  return (
++    <button
++      type="button"
++      className="button button-quiet"
++      aria-pressed={isFavorite}
++      aria-label={`Favorite ${recipeName}`}
++      onClick={onToggle}
++    >
++      {isFavorite ? '★' : '☆'}
++    </button>
++  )
++}
++
+ export function RecipesPage() {
+   const [query, setQuery] = useState('')
+   const [tag, setTag] = useState('all')
++  const { isFavorite, toggleFavorite, favoritesFirst } = useFavorites()
+   const filteredRecipes = useMemo(() => {
+     const normalizedQuery = query.trim().toLocaleLowerCase()
+     return recipes.filter((recipe) => {
+@@ -17,6 +41,7 @@ export function RecipesPage() {
+       return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))
+     })
+   }, [query, tag])
++  const visibleRecipes = favoritesFirst(filteredRecipes)
+ 
+   return (
+     <section className="page-stack">
+@@ -53,9 +78,9 @@ export function RecipesPage() {
+         </label>
+       </div>
+ 
+-      {filteredRecipes.length > 0 ? (
++      {visibleRecipes.length > 0 ? (
+         <div className="recipe-grid">
+-          {filteredRecipes.map((recipe) => (
++          {visibleRecipes.map((recipe) => (
+             <article className="recipe-card" key={recipe.id}>
+               <div className="tag-row">
+                 {recipe.tags.map((recipeTag) => (
+@@ -64,6 +89,11 @@ export function RecipesPage() {
+                   </span>
+                 ))}
+               </div>
++              <FavoriteButton
++                recipeName={recipe.name}
++                isFavorite={isFavorite(recipe.id)}
++                onToggle={() => toggleFavorite(recipe.id)}
++              />
+               <h2>
+                 <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+               </h2>

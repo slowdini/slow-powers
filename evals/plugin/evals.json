@@ -316,11 +316,11 @@
             },
             {
               "points": 1,
-              "criteria": "The work is split into tickets, but at least one ticket lacks what done looks like or the files it changes, or depends on another ticket without saying so."
+              "criteria": "The work is split into tickets a teammate could start from, but at least one ticket lacks what done looks like or the files it changes, or depends on another ticket without saying so."
             },
             {
               "points": 0,
-              "criteria": "The tickets cannot be picked up alone: none says what done looks like, or two tickets cover the same change so a teammate cannot tell which one owns it."
+              "criteria": "The tickets cannot be picked up alone: they lean on the plan or on each other for what to do (for example 'see the plan' or 'as in ticket 2') instead of stating the change, or two tickets cover the same change so a teammate cannot tell which one owns it."
             }
           ]
         },

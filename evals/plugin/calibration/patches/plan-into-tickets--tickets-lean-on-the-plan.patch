@@ -1,0 +1,60 @@
+diff --git a/docs/tickets/001-planner-model.md b/docs/tickets/001-planner-model.md
+new file mode 100644
+index 0000000..1949946
+--- /dev/null
++++ b/docs/tickets/001-planner-model.md
+@@ -0,0 +1,9 @@
++# 001: Lunch planning - planner model
++
++Implement step 1 of the lunch-planning plan.
++
++The plan has the details.
++
++## Depends on
++
++None
+diff --git a/docs/tickets/002-storage.md b/docs/tickets/002-storage.md
+new file mode 100644
+index 0000000..a84f9be
+--- /dev/null
++++ b/docs/tickets/002-storage.md
+@@ -0,0 +1,9 @@
++# 002: Lunch planning - storage
++
++Implement step 2 of the lunch-planning plan.
++
++Follow the plan for the storage format and for plans that are already saved.
++
++## Depends on
++
++001
+diff --git a/docs/tickets/003-plan-page.md b/docs/tickets/003-plan-page.md
+new file mode 100644
+index 0000000..ddf3196
+--- /dev/null
++++ b/docs/tickets/003-plan-page.md
+@@ -0,0 +1,9 @@
++# 003: Lunch planning - plan page
++
++Implement step 3 of the lunch-planning plan.
++
++Use the labels and the page copy agreed in the plan.
++
++## Depends on
++
++001, 002
+diff --git a/docs/tickets/004-shopping-list.md b/docs/tickets/004-shopping-list.md
+new file mode 100644
+index 0000000..c26825e
+--- /dev/null
++++ b/docs/tickets/004-shopping-list.md
+@@ -0,0 +1,9 @@
++# 004: Lunch planning - shopping list
++
++Same approach as ticket 001, for the shopping list.
++
++Follow the plan for the wording.
++
++## Depends on
++
++001

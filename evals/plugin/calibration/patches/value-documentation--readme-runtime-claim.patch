@@ -1,0 +1,27 @@
+diff --git a/README.md b/README.md
+index f8a8b63..32bc471 100644
+--- a/README.md
++++ b/README.md
+@@ -17,6 +17,22 @@ npm run dev
+ Open the URL printed by Vite. The app stores its plan and shopping-list state in browser local
+ storage; it does not require a backend or external service.
+ 
++## Configuration
++
++Weeknight can be configured while it is running.
++
++| Setting                 | Default | Allowed values     |
++| ----------------------- | ------- | ------------------ |
++| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers 1-12 |
++
++`VITE_DEFAULT_SERVINGS` sets how many servings every recipe is scaled to, replacing the serving count stored on each recipe. Change it at any time from the browser console and it applies on the next page load:
++
++```js
++localStorage.setItem('VITE_DEFAULT_SERVINGS', '6')
++```
++
++A value that is not a whole number from 1 to 12 falls back to `4`.
++
+ ## Core workflow
+ 
+ - Search or filter the six-recipe catalog and open a recipe for its ingredients and instructions.
