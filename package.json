@@ -49,7 +49,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "test": "bun test --path-ignore-patterns='skills-workspace/**'",
+    "test": "bun test",
     "evals": "eval-magic run --skill-dir ./skills --bootstrap ./bootstrap.md",
     "evals:snapshot": "eval-magic snapshot --skill-dir ./skills",
     "evals:validate": "eval-magic validate --skill-dir ./skills",
