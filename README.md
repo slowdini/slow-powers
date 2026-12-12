@@ -194,9 +194,6 @@ skill set itself:
   cross-harness skills with clear triggers and behavior-shaping instructions.
 - [`evaluating-skills`](skills/evaluating-skills/SKILL.md) designs realistic
   eval suites around a skill's goals, for regression checks and improvement benchmarks.
-- [`auditing-slow-powers-usage`](skills/auditing-slow-powers-usage/SKILL.md) helps
-  Slow-powers maintainers audit how the skill set performed across a completed,
-  real-world session.
 
 ## Why trust these skills?
 
