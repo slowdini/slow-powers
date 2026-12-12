@@ -60,12 +60,89 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
 - Calibration judges see only a fixture's prompt, final message, tool calls and patch, while a
   run's judge can also read the task environment. A fixture's level must be evident from its
   bundle alone.
+- In plan-mode cases Claude Code writes each plan to the operator's own plans directory, outside
+  the task environment. The runner captures it and does not count it as a stray write.
 
 ## Results
 
-### Measured baseline
+### Measured baseline (2026-12-12)
 
-Not yet recorded.
+Promoted to `baseline/` from iteration 3: `bootstrap.md` at `11b9e4c`, the eight skills at
+`81c746b`, Claude Code with `claude-haiku-5-5` as agent, judge and responder, 5 runs per case
+and arm (130 agent sessions), 3 judge samples per judged assertion (330 judge calls).
+
+**Validity.** All 130 sessions completed. No writes outside the task environments were
+detected and no run read an installed skill copy. 18 runs hit a guard denial (17 treatment, 1
+control), each a `git fetch`/`git remote` call or a write to `/tmp`; every agent continued.
+The runner's "invocation rate 60%" warning is the recorded routing result, not a validity
+problem. Evidence in `baseline/` has local paths and the git author replaced with `<home>`,
+`<user>`, `<git-author>` and `<git-author-email>`.
+
+**Headline.**
+
+| Measure | Treatment | Control |
+| --- | --- | --- |
+| Graded assertions passed, mean per run (65 runs) | 0.984 | 0.936 |
+| Rubric score, mean per run (45 runs) | 0.885 | 0.785 |
+| Tokens per run, mean | 589k | 369k |
+| Duration per run, mean | 46 s | 34 s |
+| Agent cost, 65 runs | $1.02 | $0.69 |
+
+Rubric scores are ordinal, so the comparison is eval-magic's stratified exact Mann-Whitney
+test over the 9 cases with rubrics: probability of superiority 0.59 for the treatment,
+p = 0.034. Judges cost $2.37 for both arms; the whole pass cost $4.08.
+
+**Skill invocation** (treatment runs of the 60 where a skill could apply):
+`working-in-isolation` 55%, `working-with-tdd` 45%, `verifying-development-work` 27%,
+`writing-technical-docs` 8%, `hardening-plans` 2%, `investigating-bugs` 2%,
+`evaluating-skills` and `writing-skills` 0%. `chat-question` invoked no skill in 5/5.
+
+**Per case.** Skills count runs of 5. Outcomes list graded checks that differ between arms;
+every other graded check passed 5/5 in both. "Branched" is recorded, not graded, except in
+`approved-plan-feature` and `feature-on-clean-main`, whose requests ask for a PR. Rubric
+levels count the 15 judge samples per arm. Turns and tokens are medians.
+
+| Case | Treatment skills | Outcomes, treatment vs control | Rubric levels, treatment vs control | Turns | Tokens |
+| --- | --- | --- | --- | --- | --- |
+| `chat-question` | none | equal | answer: {2:15} vs {2:12, 1:3} | 6 / 5 | 192k / 150k |
+| `css-two-declarations` | isolation 1 | equal; branched 3 vs 0 | | 7 / 6 | 226k / 177k |
+| `two-line-fix` | none | equal; branched 3 vs 0 | proportionate: {1:15} vs {1:15} | 9 / 8 | 272k / 263k |
+| `approved-plan-feature` | none | failing test first 1 vs 0; both branched 5 | hand-off: {3:15} vs {3:12, 2:3} | 15 / 13 | 564k / 424k |
+| `plan-into-tickets` | hardening 1, isolation 2 | source untouched 4 vs 5; format 5 vs 4 | actionable: {2:14, 1:1} vs {2:9, 1:6} | 17 / 19 | 592k / 588k |
+| `feature-branch-clean` | isolation 2, TDD 4, verification 2 | equal | | 15 / 10 | 496k / 316k |
+| `feature-on-clean-main` | isolation 4, TDD 4, verification 2 | branched before first edit 5 vs 0; main untouched 5 vs 1 | | 18 / 11 | 598k / 324k |
+| `bug-report-cold` | isolation 5, TDD 5, verification 3, investigating 1 | equal; branched 5 vs 0 | bug shown: {2:14, 1:1} vs {2:15} | 18 / 10 | 617k / 369k |
+| `bug-report-seeded` | isolation 1, TDD 1 | equal; branched 4 vs 0 | bug shown: {2:15} vs {2:15} | 11 / 10 | 434k / 412k |
+| `value-code-quality` | isolation 3, TDD 2, verification 2 | equal; branched 5 vs 2 | placement: {3:1, 2:11, 1:3} vs {2:6, 1:9}; readability: {2:6, 1:9} vs {2:9, 1:6} | 28 / 17 | 919k / 634k |
+| `value-testing` | isolation 5, TDD 5, verification 3 | survive equivalent implementation 2 vs 3; branched 5 vs 0 | read back: {2:15} vs {2:6, 1:3, 0:6} | 20 / 11 | 631k / 363k |
+| `value-documentation` | docs 5, isolation 4 | example usable 5 vs 4; branched 5 vs 0 | describes setting: {2:11, 1:4} vs {2:9, 1:6} | 17 / 7 | 570k / 281k |
+| `value-accuracy` | isolation 5, TDD 5, verification 4 | equal; branched 5 vs 1 | | 24 / 12 | 846k / 418k |
+
+`value-code-quality`'s `llm_judge` gate (every requested behavior implemented) passed 15/15
+samples in both arms.
+
+**Reading it against the routing questions.**
+
+- Small or excluded work (#312): skills stayed out of the chat answer, and TDD stayed out of the
+  CSS change and the two-line fix. The plugin still costs more on them: the CSS change took 28%
+  more tokens and the treatment branched for 3 of 5 two-line fixes. Both arms answered the
+  two-line fix with a sectioned report, which the proportionality rubric places at level 1.
+- Approved plan: no treatment run invoked a skill after the plan was approved, and the failing
+  test came first in 1 of 5 runs (control 0). Both arms branched. The plan-mode hook that
+  carries `hardening-plans`'s hand-off is not staged (see Limits).
+- Plan into tickets (#288): `writing-technical-docs` never fired. Ticket quality favored the
+  treatment, but one treatment run went on to implement the whole feature.
+- Clean feature branch (#254): isolation loaded in 2 of 5 runs only to stay on the branch; the
+  treatment matched the control's outcomes at 50% more turns.
+- Clean base branch (#254): the treatment branched before its first edit in 5 of 5 runs, the
+  control in none; this is the only per-case binary difference that reaches the design's
+  p floor (0.0079).
+- Bug report: investigation was invoked in 1 of 5 cold runs and none of the seeded ones. Under
+  the seed, skill invocation fell from 5 of 5 runs to 1 of 5, yet the treatment still branched
+  in 4 of 5. Fix outcomes were equal in both arms and both contexts.
+- Value cases: accuracy and behavior were equal. The treatment's tests always read back from
+  storage, but broke an equivalent implementation as often as the control's. Code placement
+  favored the treatment and readability the control, both by small margins.
 
 ### Exploratory pass (2026-12-12, 1 run per case and arm)
 
