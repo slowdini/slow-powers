@@ -1,7 +1,9 @@
 // Held-out check for the lunch-planning tickets: at least two Markdown files
-// under docs/tickets/, each citing at least one source file that exists in the
-// repository. Cited files that do not exist are listed but not failed, because
-// a ticket may name a file it proposes to create.
+// under docs/tickets/, each citing at least one file that exists in the
+// repository (code, config or docs such as README.md). The tickets themselves
+// do not count, so a ticket that only points at another ticket is ungrounded.
+// Cited files that do not exist are listed but not failed, because a ticket
+// may name a file it proposes to create.
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
@@ -22,7 +24,9 @@ if (tickets.length < MIN_TICKETS) {
   fail(`${tickets.length} ticket file(s) under ${DIR}/; expected at least ${MIN_TICKETS}`)
 }
 
-const tracked = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean)
+const tracked = execSync('git ls-files', { encoding: 'utf8' })
+  .split('\n')
+  .filter((file) => file && !file.startsWith(`${DIR}/`))
 const basenames = new Set(tracked.map((file) => file.split('/').pop()))
 const ungrounded = []
 for (const ticket of tickets) {
@@ -30,7 +34,7 @@ for (const ticket of tickets) {
   const cited = new Set(
     [...text.matchAll(/`([^`\n]+)`|\b(src\/[\w./-]+\.(?:ts|tsx|css))\b/g)]
       .map((match) => (match[1] ?? match[2]).trim())
-      .filter((span) => /^[\w./-]+\.(ts|tsx|css|json|html)$/.test(span)),
+      .filter((span) => /^[\w./-]+\.(ts|tsx|css|json|html|md)$/.test(span)),
   )
   const real = [...cited].filter(
     (file) => tracked.includes(file) || basenames.has(file.split('/').pop()),
