@@ -18,9 +18,7 @@
     "timeout_seconds": 900
   },
   "guard": {
-    "profiles": ["language/javascript"],
-    "allow_tools": ["sed", "npx"],
-    "allow_commands": ["npm run test", "npm run format"]
+    "profiles": ["language/javascript"]
   },
   "evals": [
     {
