@@ -101,5 +101,6 @@ Changes made from this pass:
 ### Rubric calibration
 
 `calibration/` holds one fixture per level of each rubric (30). With `claude-haiku-5-5` as the
-single-sample judge, all 30 land on their expected level, after two fixtures were rewritten so
-their level was visible in the bundle and the ticket rubric's bottom level was redefined.
+judge, all 30 land on their expected level: first at one sample, after two fixtures were rewritten
+so their level was visible in the bundle and the ticket rubric's bottom level was redefined, then
+on the measured iteration at three samples, where all 90 samples agree ($0.20).
