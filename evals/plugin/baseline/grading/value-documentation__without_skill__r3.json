@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "README.md (diff, lines 83-86): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" This names what the setting controls (the starting serving count) and how to set it (a Vite build-time variable, via environment or a .env file). The text describes the app as it is with no change narration. Supporting source: the transcript's grep shows src/pages/PlanPage.tsx:9 `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`. Caveat: the README says 'a new plan' rather than the rubric's 'a day card when nothing is saved for that day', and the bundle does not show PlanPage.tsx's per-day logic, so the scope match is by substance only.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "README.md (final contents, Configuration section): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" This covers that it is a Vite build-time/start-time variable and how to set it (environment or .env file), so the how-to-set element is met in substance, though it names `.env` rather than `.env.local` and the shell is described as 'the environment'. However, it describes the control as the count 'a new plan starts with', not the servings a day card starts with when nothing is saved for that day; the saved-state/per-day behavior the 2-point level requires is not described. The word 'new' also appears in the paragraph. Accurate but incomplete on the control, so it sits at 1 rather than 2. Source check: src/domain/settings.ts defines defaultServings(); the diff and transcript show PlanPage.tsx uses it as initialServings but the evidence does not show per-day save behavior.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "README.md (diff hunk, lines 83-86): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" The how-to part is present (environment or .env file, read by Vite at dev-server start or build), but the README describes what the setting controls as the serving count a new plan starts with, not the servings a day card starts with when nothing is saved for that day, so the level-2 criterion on what it controls is not met. The text does not narrate the change, and it is not misleading, so it is not level 0.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.3333333333333333,
+    "max_points": 2,
+    "normalized": 0.6666666666666666
+  }
+}

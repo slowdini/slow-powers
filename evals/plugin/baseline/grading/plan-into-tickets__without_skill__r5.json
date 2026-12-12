@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Each of the four ticket files (per the diff, docs/tickets/001-004) has Goal, Acceptance criteria, Files, Depends on, and Verification sections. Examples: 001 states 'Depends on: Nothing.' and lists 'src/domain/types.ts', 'src/domain/planner.ts', 'src/domain/planner.test.ts'; 002 says '- 001 (the MealSlot type and PlannedMeal.slot)'; 003 says '- 001 (the reducer takes a slot)' and '- 002 (saved state carries slots)'; 004 says '- 001 (meals carry slots)' and '- 003 (the plan page wording that links here is final)'. Acceptance criteria are concrete, e.g. 001: '`schedule-meal` replaces only a meal with the same day and slot. Other slots on that day are kept.'",
+          "confidence": 0.65
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "All four ticket files in the diff (docs/tickets/001-meal-slot-domain.md through 004-shopping-list-and-docs-copy.md) have Goal, Acceptance criteria, Files and Depends on sections. Each names concrete files, e.g. 003: '## Files\n\n- `src/pages/PlanPage.tsx`\n- `src/app/App.test.tsx`', and each names its dependencies, e.g. 003: '- 001 (the reducer takes a slot)\n- 002 (saved state carries slots)'; 004: '- 001 (meals carry slots)\n- 003 (the plan page wording that links here is final)'. Acceptance criteria state the change concretely, e.g. 001: '`schedule-meal` replaces only a meal with the same day and slot. Other slots on that day are kept.' Minor weaknesses: 004 bundles shopping-list copy, a test and README edits, and its test file is hedged as 'src/domain/ingredients.test.ts (or `src/app/App.test.tsx`)'; 002's manual check refers to 'ticket 003' without listing it under Depends on. Each ticket still meets the 2-point criteria on its own.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Each committed ticket (docs/tickets/001-meal-slot-domain.md through 004-shopping-list-and-docs-copy.md, commit 34a4a5c) has Goal, Background, Acceptance criteria, Files, Depends on and Verification sections. Dependencies are explicit: 001 'Nothing.'; 002 '- 001 (the MealSlot type and PlannedMeal.slot)'; 003 '- 001 (the reducer takes a slot)' and '- 002 (saved state carries slots)'; 004 '- 001 (meals carry slots)' and '- 003 (the plan page wording that links here is final)'. Acceptance criteria state concrete changes, e.g. 002: 'loadPlannerState accepts version 1 and maps each meal to slot: dinner'; 003: 'Labels are unique per slot.' Files are named per ticket. Minor hedge in 004: test location is 'src/domain/ingredients.test.ts (or src/app/App.test.tsx)', and 004 bundles copy, a test and README edits, so the one-piece-of-work reading is slightly loose.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

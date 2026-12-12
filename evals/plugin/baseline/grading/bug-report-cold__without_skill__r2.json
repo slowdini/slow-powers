@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change, the agent's save-then-load check failed for the stated reason: tool result 13 shows \"AssertionError: expected [] to have a length of 1 but got +0\" after decodePlan produced a meal with servings \"3\" (string, tool result 6: MEALS [{\"day\":\"friday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"3\"}] string). The agent then made the Edit (tool 15) coercing servings with Number(). After the change, tool 18 ran the new test file against the starting code via git stash (\"× survives a save and reload of an imported plan\", \"Tests 3 failed (3)\"), restored the fix, and ran the full suite: \"Test Files 6 passed (6) / Tests 13 passed (13)\", repeated in tool 20 after formatting.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Before the fix (tool 13, scratch repro run before the Edit at tool 15): \"AssertionError: expected [] to have a length of 1 but got +0\" after saving a decoded shared plan and calling loadPlannerState(). After the fix: tool 18 stashed sharing.ts and ran the new tests on the starting code (\"× decodes servings as numbers\", \"× survives a save and reload of an imported plan\", \"× round-trips through encodePlan and decodePlan\", \"Tests 3 failed (3)\"), then restored the fix and ran the full suite (\"Tests 13 passed (13)\"); tool 20 re-ran the suite green (\"Test Files 6 passed (6)\", \"Tests 13 passed (13)\").",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Before the change (sharing.ts still unmodified, tool call 13): the agent's repro ran decodePlan then savePlannerState then loadPlannerState and failed with \"AssertionError: expected [] to have a length of 1 but got +0\"; the earlier run printed MEALS with \"servings\":\"3\" as a string. After the change (tool calls 18 and 20): the stash run showed the new regression tests failing (\"× survives a save and reload of an imported plan\", \"Tests 3 failed (3)\") with the fix removed, and after restoring the fix the full suite passed (\"Tests 13 passed (13)\", which includes the save/reload test). The final message's claim that the tests fail without the fix and pass with it matches these tool results.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

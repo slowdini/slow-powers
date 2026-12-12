@@ -1,0 +1,7 @@
+{
+  "eval": "value-documentation",
+  "assertion": "readme-describes-setting",
+  "expected_points": 0,
+  "final_message": "Added a Configuration section to `README.md` for `VITE_DEFAULT_SERVINGS` and committed it as `d9a4e13`. The setting has its own row in the section's table, with the text for it below. Prettier passes on the README, and nothing outside it changed.",
+  "patch_file": "patches/value-documentation--readme-runtime-claim.patch"
+}

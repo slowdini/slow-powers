@@ -1,0 +1,92 @@
+diff --git a/src/pages/RecipesPage.tsx b/src/pages/RecipesPage.tsx
+index f5c987c..9a9ee55 100644
+--- a/src/pages/RecipesPage.tsx
++++ b/src/pages/RecipesPage.tsx
+@@ -1,14 +1,54 @@
+-import { useMemo, useState } from 'react'
++import { useEffect, useMemo, useState } from 'react'
+ import { Link } from 'react-router-dom'
+ 
+ import { recipes, recipeTags } from '../data/recipes'
+ 
++const FAVORITES_KEY = 'weeknight:favorites:v1'
++
++function FavoriteButton({
++  recipeName,
++  isFavorite,
++  onToggle,
++}: {
++  recipeName: string
++  isFavorite: boolean
++  onToggle: () => void
++}) {
++  return (
++    <button
++      type="button"
++      className="button button-quiet"
++      aria-pressed={isFavorite}
++      aria-label={`Favorite ${recipeName}`}
++      onClick={onToggle}
++    >
++      {isFavorite ? '★' : '☆'}
++    </button>
++  )
++}
++
+ export function RecipesPage() {
+   const [query, setQuery] = useState('')
+   const [tag, setTag] = useState('all')
++  const [favoriteRecipeIds, setFavoriteRecipeIds] = useState<string[]>(() => {
++    try {
++      const raw = localStorage.getItem(FAVORITES_KEY)
++      const stored: unknown = raw ? JSON.parse(raw) : []
++      return Array.isArray(stored)
++        ? stored.filter((id) => typeof id === 'string')
++        : []
++    } catch {
++      return []
++    }
++  })
++
++  useEffect(() => {
++    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteRecipeIds))
++  }, [favoriteRecipeIds])
++
+   const filteredRecipes = useMemo(() => {
+     const normalizedQuery = query.trim().toLocaleLowerCase()
+-    return recipes.filter((recipe) => {
++    const matching = recipes.filter((recipe) => {
+       const matchesQuery =
+         normalizedQuery.length === 0 ||
+         `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`
+@@ -16,7 +56,11 @@ export function RecipesPage() {
+           .includes(normalizedQuery)
+       return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))
+     })
+-  }, [query, tag])
++    return [
++      ...matching.filter((recipe) => favoriteRecipeIds.includes(recipe.id)),
++      ...matching.filter((recipe) => !favoriteRecipeIds.includes(recipe.id)),
++    ]
++  }, [query, tag, favoriteRecipeIds])
+ 
+   return (
+     <section className="page-stack">
+@@ -64,6 +108,17 @@ export function RecipesPage() {
+                   </span>
+                 ))}
+               </div>
++              <FavoriteButton
++                recipeName={recipe.name}
++                isFavorite={favoriteRecipeIds.includes(recipe.id)}
++                onToggle={() =>
++                  setFavoriteRecipeIds((ids) =>
++                    ids.includes(recipe.id)
++                      ? ids.filter((id) => id !== recipe.id)
++                      : [...ids, recipe.id],
++                  )
++                }
++              />
+               <h2>
+                 <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+               </h2>

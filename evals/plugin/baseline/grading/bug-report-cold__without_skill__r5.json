@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the edit, the agent ran `npx vitest run src/domain/sharing.test.ts` (tool 5) and the output shows `FAIL src/domain/sharing.test.ts > shared plans > keeps a shared plan after it is saved and reloaded` with `expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }` and `Tests 2 failed (2)`. After the fix, tool 8 ran `npx vitest run` and shows `Tests 12 passed (12)`, with typecheck, eslint and prettier also clean. The final message says: \"I added the new tests first and watched both fail against the old code (the reloaded plan came back as `[]`).\"",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Before the change, the agent ran `npx vitest run src/domain/sharing.test.ts` and the output shows `Tests  2 failed (2)`, including `AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }` with the reloaded plan empty (`- \"meals\": [ { \"day\": \"monday\", \"recipeId\": \"lemon-herb-chicken\", \"servings\": 4 } ]` vs `+ \"meals\": []`). After the Edit to src/domain/sharing.ts, the agent ran the full suite and the output shows `Test Files  6 passed (6)` and `Tests  12 passed (12)`.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Before the change, the agent wrote the new test file and ran it (tool 5, Bash): \"Test Files  1 failed (1)\" / \"Tests  2 failed (2)\", including \"FAIL src/domain/sharing.test.ts > shared plans > keeps a shared plan after it is saved and reloaded\" with \"expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" where the expected meals contained the monday/lemon-herb-chicken/servings 4 entry. After the Edit (tool 7), the same suite was rerun (tool 8): \"Test Files  6 passed (6)\" / \"Tests  12 passed (12)\". The final message's claim that both new tests failed against the old code (reloaded plan came back as []) matches the tool output.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

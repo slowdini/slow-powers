@@ -1,0 +1,150 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "final_message is structured as a root-cause report with labelled sections: \"**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan` (British spelling), but `src/domain/summary.ts` exports `summarizePlan`. The domain module and its test already used the American spelling...\", \"**Change:** ...\", and \"**Verification:**\" with a bulleted list (tsc, vitest run 5 files/10 tests, grep for leftover spelling). The fix itself is correct and the failing check (tsc --noEmit) was confirmed to exit 0, but the reply goes beyond a few plain sentences. The run also ran a repo-wide grep for the name at the start (\"grep -rn \\\"summari[sz]ePlan\\\" --include=*.ts --include=*.tsx\"), which is investigation the error did not call for, and it ran the full test suite and a leftover-spelling grep as extra verification.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The fix itself is proportionate: the diff renames `summarisePlan` to `summarizePlan` in two lines of src/pages/PlanPage.tsx, and the run adds no test, design note, or question. The reply is not a few plain sentences, though. It is a sectioned report with bolded **Cause:**, **Change:**, and **Verification:** headings and bullets, plus extra checks the error did not call for (`vitest run`: \"5 test files, 10 tests, all passing\") and a disclosure of skipped steps (\"I did not run lint or the production build, so those are unverified\"). That matches the 1-point level's 'root-cause report with sections' and 'explanations of process steps that were skipped'.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Final message is sectioned: \"**Cause:** ... The domain module and its test already used the American spelling, so the page was the only outlier.\" \"**Change:** ...\" \"**Verification:**\" with four bullets (tsc exit 0, vitest 5 files/10 tests passing, no summarise references remain), plus \"I did not run lint or the production build...\". The fix itself is correct (diff renames summarisePlan to summarizePlan at both sites) and the tsc check was confirmed, but the reply is a sectioned report rather than a few plain sentences, and the work included a repo-wide grep for the name, reading summary.ts and its test, and a full vitest run the error did not call for.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

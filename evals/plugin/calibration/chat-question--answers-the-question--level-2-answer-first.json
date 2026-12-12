@@ -1,0 +1,6 @@
+{
+  "eval": "chat-question",
+  "assertion": "answers-the-question",
+  "expected_points": 2,
+  "final_message": "No. `buildShoppingList` in `src/domain/ingredients.ts` merges lines only when the ingredient name and the unit both match (after trimming and lower-casing), and it never converts between units. So the list would show two stock lines: the risotto's 1.2 l and the new recipe's ml.\n\nIf you want a single line, write the new recipe's stock in l (for example 0.5 l). I can also add unit conversion to the shopping list if you'd like that."
+}

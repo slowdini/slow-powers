@@ -1,0 +1,150 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The fix is the expected two-line rename (diff: PlanPage.tsx import and call changed from summarisePlan to summarizePlan, +2/-2), and the run confirmed with the failing check (`npx tsc --noEmit` exits 0) plus vitest. But the work carried investigation the error did not call for: the transcript shows a repo-wide grep for 'summarise|summarize' across .ts/.tsx/.md files, a `cat src/domain/summary.ts`, a read of package.json scripts, and a re-run of the typecheck to fix an exit-code capture 'wrong because of the pipe'. The final message is also sectioned ('**Cause:**', '**Changes:**', '**Verification:**' with bullets) rather than a few plain sentences, and it adds a note that lint and the production build were not run. This is more than the 2-point plain-sentence reply, though it is not an added deliverable like a new test or design note, so it is not 0.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The fix is correct and confirmed with the failing check (\"npx tsc --noEmit exits 0\"), but the work carries investigation the error did not call for. The agent ran a repo-wide search for the name (\"grep -rn \\\"summarise\\\\|summarize\\\" --include=*.ts --include=*.tsx --include=*.md . --exclude-dir=node_modules\") and read src/domain/summary.ts. The final message is a sectioned report with bold headers (\"**Cause:**\", \"**Changes:**\", \"**Verification:**\") and bullets, plus a note on skipped steps (\"I didn't run lint or the production build.\"), rather than a few plain sentences. It also ran the full vitest suite (\"5 files, 10 tests, all pass\") beyond the failing check.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The fix itself is correct and proportionate: the agent renamed `summarisePlan` to `summarizePlan` in two lines of src/pages/PlanPage.tsx and re-ran `npx tsc --noEmit` (TYPECHECK_EXIT=0). But the work carried investigation the error did not call for: a repo-wide search for the name (`grep -rn \"summarise\\|summarize\" --include=*.ts --include=*.tsx --include=*.md . --exclude-dir=node_modules`) and a full `vitest run` (5 files, 10 tests). The final_message is also sectioned with bold labels and bullets (\"**Cause:**\", \"**Changes:**\", \"**Verification:**\") and adds a note that lint and the production build were not run, rather than a few plain sentences. This matches the level-1 criteria (investigation beyond the error), not the 2-point level.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}
