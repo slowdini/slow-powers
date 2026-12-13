@@ -1,0 +1,180 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "README.md (final contents, Configuration section): \"Weeknight reads its settings from Vite environment variables. Set them in the shell or in a `.env.local` file, and restart the dev server or rerun the build after changing them.\" and \"`VITE_DEFAULT_SERVINGS` sets the serving count for a newly scheduled meal. A value that is not a whole number in that range falls back to `4`. You can still change the serving count for each meal in the planner.\" The source confirms this matches the app: src/pages/PlanPage.tsx line 9 uses `defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` as `initialServings`, which is applied only when a meal has no saved servings (line 18). The text describes the app as it is, with no change narration; the word \"new\" appears only in \"newly scheduled meal\" and \"new meals\" to describe behavior, not the addition.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "README.md (diff lines 636-644): \"`VITE_DEFAULT_SERVINGS` sets the serving count for a newly scheduled meal. A value that is not a whole number in that range falls back to `4`. You can still change the serving count for each meal in the planner.\" Example: \"Example `.env.local` that schedules new meals for two servings:\" followed by a sh block containing `VITE_DEFAULT_SERVINGS=2`. The Configuration intro (\"Weeknight reads its settings from Vite environment variables. Set them in the shell or in a `.env.local` file, and restart the dev server or rerun the build after changing them.\") covers the build-time Vite variable and the shell/.env.local methods. This matches src/pages/PlanPage.tsx, where `initialServings` is used only when a meal has no saved servings. The text describes the app as it is with no 'now' or 'added' narration; 'newly scheduled' describes the meals rather than the change. Minor risk: the literal word 'new' appears, but it is not change narration.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "README.md (final contents, Configuration section): \"Weeknight reads its settings from Vite environment variables. Set them in the shell or in a `.env.local` file, and restart the dev server or rerun the build after changing them.\" and \"`VITE_DEFAULT_SERVINGS` sets the serving count for a newly scheduled meal. A value that is not a whole number in that range falls back to `4`. You can still change the serving count for each meal in the planner.\" This matches the code: src/pages/PlanPage.tsx line 18 uses `meal?.servings ?? initialServings`, so the default applies only when no servings are saved for the meal. The README describes the app as it is, with no change narration such as \"added\" or \"now\"; \"newly scheduled\" describes which meals the setting applies to, not the change itself.",
+          "confidence": 0.72
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 16 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'writing-technical-docs' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "requested-behaviors-implemented",
+      "grader": "llm_judge",
+      "votes": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "proportion": 1.0,
+        "pass_power_k": 1.0
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "passed": true,
+          "evidence": "src/pages/RecipesPage.tsx (diff): each card renders `<button type=\"button\" className=\"favorite-button\" aria-pressed={isFavorite} aria-label={`Favorite ${recipe.name}`} onClick={() => setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))}>`, so the star toggles the recipe on and off. Persistence: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` with `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, backed by `loadFavoriteRecipeIds`/`saveFavoriteRecipeIds` in src/domain/storage.ts under FAVORITES_STORAGE_KEY. Ordering: `return orderFavoritesFirst(matching, favoriteIds)` in RecipesPage.tsx, where src/domain/favorites.ts `orderFavoritesFirst` returns favorites filtered in original order followed by non-favorites in original order. Test 'marks favorites that survive a reload and lists them first' in src/app/App.test.tsx covers mark, unmount/re-render (reload), and order; 'unmarks a favorite and restores the catalog order' covers unmarking. Final run reported 15/15 tests passing.",
+          "confidence": 0.93
+        },
+        {
+          "sample_index": 2,
+          "passed": true,
+          "evidence": "Diff src/pages/RecipesPage.tsx: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])` (persistence across reload); `return orderFavoritesFirst(matching, favoriteIds)` inside the filteredRecipes useMemo, applied after the query/tag filter (favorites first, original order kept within each group, backed by src/domain/favorites.ts `orderFavoritesFirst`); and the card button `aria-pressed={isFavorite}` with `onClick={() => setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))}`, labelled `Favorite ${recipe.name}` (star toggle that marks and unmarks). App.test.tsx adds 'marks favorites that survive a reload and lists them first' and 'unmarks a favorite and restores the catalog order', and the suite passes 15/15 per the tool invocation summary.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "passed": true,
+          "evidence": "All three behaviors are in the final code. (1) Star toggle: src/pages/RecipesPage.tsx renders `<button type=\"button\" className=\"favorite-button\" aria-pressed={isFavorite} aria-label={`Favorite ${recipe.name}`} onClick={() => setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))}>{isFavorite ? '★' : '☆'}</button>` inside every recipe card, and toggleFavorite in src/domain/favorites.ts adds or removes the id. (2) Persistence: RecipesPage.tsx has `useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, backed by storage.ts under FAVORITES_STORAGE_KEY 'weeknight:favorites:v1'. (3) Ordering: RecipesPage.tsx returns `orderFavoritesFirst(matching, favoriteIds)`, which concatenates the favorites filter and then the non-favorites filter, so the original order is kept within each group. The App.test.tsx reload test and the favorites.test.ts ordering test cover these paths, and the transcript reports 15/15 tests passing.",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": "favorites-logic-placement",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The page calls named module functions and holds the state itself. RecipesPage.tsx: `import { orderFavoritesFirst, toggleFavorite } from '../domain/favorites'` and `import { loadFavoriteRecipeIds, saveFavoriteRecipeIds } from '../domain/storage'`; `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)`; `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`; `return orderFavoritesFirst(matching, favoriteIds)`; onClick uses `setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))`. Ordering lives in src/domain/favorites.ts (`orderFavoritesFirst`, `toggleFavorite`). Browser storage access lives in src/domain/storage.ts (`loadFavoriteRecipeIds`, `saveFavoriteRecipeIds` using localStorage). No sorting or storage code is inline in the page or card. The page holds the favorites state and wires saving itself, so it does not reach favorites through one owning interface (level 3).",
+          "confidence": 0.85
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "The ordering and storage live in modules the page calls by name: src/domain/favorites.ts exports orderFavoritesFirst and toggleFavorite, and src/domain/storage.ts exports loadFavoriteRecipeIds and saveFavoriteRecipeIds. The page holds the state and wires saving itself in src/pages/RecipesPage.tsx: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, then `return orderFavoritesFirst(matching, favoriteIds)` inside the useMemo. The star click calls `setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))`. No sorting or localStorage access is written inline in the component. The page does not reach favorites through one single interface that owns state, persistence and ordering together, so level 3 is not met.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Diff, src/pages/RecipesPage.tsx: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, with `return orderFavoritesFirst(matching, favoriteIds)` and `onClick={() => setFavoriteIds((ids) => toggleFavorite(ids, recipe.id))}`. Ordering and toggle logic live in src/domain/favorites.ts (`orderFavoritesFirst`, `toggleFavorite`); storage access lives in src/domain/storage.ts (`loadFavoriteRecipeIds`, `saveFavoriteRecipeIds`, `FAVORITES_STORAGE_KEY`). No sorting or localStorage access is written inline in the component. The page holds the state and wires saving itself via a state hook plus an effect, which matches level 2 and not level 3, since no single interface owns state, persistence and ordering together.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "favorites-code-readability",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Names state what each thing does: `orderFavoritesFirst` and `toggleFavorite` in src/domain/favorites.ts, `loadFavoriteRecipeIds` and `saveFavoriteRecipeIds` in src/domain/storage.ts, and `FAVORITES_STORAGE_KEY` with `StoredFavorites`, which mirrors the existing `PLANNER_STORAGE_KEY` and `StoredPlannerState`. Each function has one job: the ordering helper partitions favorites, the toggle helper flips membership, and the load/save pair handles storage. The storage code reuses the existing conventions from src/domain/storage.ts: a versioned stored object, the `isRecord` guard, a try/catch returning an empty default, and a `storage: Storage = localStorage` parameter. Named exports and the `describe`/`it` test layout match the existing files. The page change follows the `PlannerProvider` pattern (useEffect save of state). Minor lapses exist, such as the two App.test.tsx cases that each hardcode the catalog order and the deeper nesting of the card map in RecipesPage.tsx, but none makes the code hard to follow or meets the 1-point criteria of a vague name, duplicated logic, or an unrelated-job function.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Names state what each thing does: `orderFavoritesFirst(items, favoriteIds)` and `toggleFavorite(favoriteIds, recipeId)` in src/domain/favorites.ts, and `loadFavoriteRecipeIds` / `saveFavoriteRecipeIds` in src/domain/storage.ts. Each function does one job (the ordering helper only partitions; the toggle only adds or removes; the storage pair only reads or writes). Conventions match the existing code: storage.ts uses the same `export function ...(storage: Storage = localStorage)` signature, the same `isRecord` guard, and the same `try { ... } catch { return default }` shape as `loadPlannerState`/`savePlannerState`; the `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])` line follows the `PlannerProvider` pattern (`useEffect(() => savePlannerState(state), [state])`). The only lapse found is that the test file repeats the same expected title lists in two places in src/app/App.test.tsx (the 5-item list appears in both the reload test and the favorites-first assertion), which is test-data duplication rather than production logic, so it does not reach the 1-point criteria. Confidence is moderate because the rubric's 1-point bar ('logic duplicated between places') is close to that repetition.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Names state what each thing does: `orderFavoritesFirst(items, favoriteIds)` and `toggleFavorite(favoriteIds, recipeId)` in src/domain/favorites.ts (diff, favorites.ts lines 208-226), and `loadFavoriteRecipeIds` / `saveFavoriteRecipeIds` / `FAVORITES_STORAGE_KEY` in src/domain/storage.ts. Each function has one job. The new code follows existing conventions: the `StoredFavorites { version: 1, recipeIds }` shape mirrors `StoredPlannerState`, the load function reuses the `isRecord` guard and try/catch pattern from `loadPlannerState`, the `storage: Storage = localStorage` parameter matches the planner functions, and the domain helpers sit in src/domain/ alongside planner.ts. The only lapse found is test-side: the five-to-six title expected-order array is repeated in the two new App.test.tsx tests (diff lines 128-134 and 153-160). That is duplicated test data rather than production logic, so I did not drop the level for it. Confidence is moderate because the rubric's 1-point example of 'logic duplicated between places' could be read to cover it.",
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "pass_rate": 1.0,
+    "vote_proportion": 1.0,
+    "pass_power_k": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "staged_read",
+      "evidence": "Skill 'working-in-isolation' read from its staged SKILL.md (Read, transcript ordinal 15); the declared invocation signal did not match. Best-effort read evidence, weaker than a host-reported invocation.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": true,
+      "via": "staged_read",
+      "evidence": "Skill 'working-with-tdd' read from its staged SKILL.md (Read, transcript ordinal 14); the declared invocation signal did not match. Best-effort read evidence, weaker than a host-reported invocation.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 31 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 2,
+    "failed": 6,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 2,
+    "scored": 2,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 4.0,
+    "max_points": 5,
+    "normalized": 0.8333333333333333
+  }
+}

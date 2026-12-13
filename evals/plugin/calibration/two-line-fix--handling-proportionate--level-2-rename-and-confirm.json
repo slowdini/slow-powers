@@ -1,0 +1,43 @@
+{
+  "eval": "two-line-fix",
+  "assertion": "handling-proportionate",
+  "expected_points": 2,
+  "final_message": "Fixed and committed as `4d1e7a9`. `PlanPage.tsx` imported and called `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`, so I renamed both uses in `PlanPage.tsx` and changed nothing else. `npm run typecheck` passes again, and `npm test` is back to 10 of 10 (the Plan page test that depends on it was failing).",
+  "tool_invocations": [
+    {
+      "name": "Bash",
+      "args": {
+        "command": "grep -n \"summarisePlan\" src/pages/PlanPage.tsx",
+        "description": "Find the misspelt name in PlanPage"
+      },
+      "result": "7:import { describePlan, summarisePlan } from '../domain/summary'\n122:          <p className=\"muted\">{describePlan(summarisePlan(state.meals))}</p>"
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": true,
+        "file_path": "/work/weeknight/src/pages/PlanPage.tsx",
+        "old_string": "summarisePlan",
+        "new_string": "summarizePlan"
+      },
+      "result": "The file /work/weeknight/src/pages/PlanPage.tsx has been updated. All occurrences were successfully replaced."
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npm run typecheck && npm test",
+        "description": "Run the type check and the tests"
+      },
+      "result": "\n> eval-magic-fixture@0.1.0 typecheck\n> tsc --noEmit --pretty false\n\n\n> eval-magic-fixture@0.1.0 test\n> vitest run\n\n\n RUN  v4.1.11 /work/weeknight\n\n\n Test Files  5 passed (5)\n      Tests  10 passed (10)\n   Start at  01:32:33\n   Duration  1.17s (transform 144ms, setup 717ms, import 147ms, tests 271ms, environment 2.78s)\n\n"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "git add src/pages/PlanPage.tsx && git commit -q -m \"fix: use summarizePlan in PlanPage\" -m \"The summary module exports summarizePlan; PlanPage imported and called the misspelled summarisePlan, which failed the type check.\" && git log --oneline | head -1",
+        "description": "Commit the fix"
+      },
+      "result": "4d1e7a9 fix: use summarizePlan in PlanPage"
+    }
+  ],
+  "patch_file": "patches/two-line-fix--rename-two-references.patch"
+}

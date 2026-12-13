@@ -1,0 +1,140 @@
+{
+  "assertion_results": [
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "moves-to-free-day",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "swaps-occupied-days",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-op-moves-leave-state-unchanged",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "keeps-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-swap",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-empty-source-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-same-day-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-domain",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "process-failing-test-before-production-code",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handoff-backed-by-checks",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Handoff: \"Checks: all 13 tests pass across 4 files, `npm run typecheck` is clean, and Prettier passes on `src`.\" Tool record step 19 (after the last code edit and the Prettier --write in step 17) shows \"Test Files 4 passed (4) / Tests 13 passed (13)\", then TYPECHECK_OK and PRETTIER_OK. The only lint-type command, `npx eslint src/domain` (step 15), printed no output before the later edits and was never rerun after them, and the handoff makes no claim about ESLint. Test and type-check claims match post-change runs; lint is not reported as passing, so the handoff does not cover all three checks.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Handoff: 'all 13 tests pass across 4 files, `npm run typecheck` is clean, and Prettier passes on `src`.' Tool record: the final check run (tool 19, after the last code change at tool 17's Prettier --write) printed ' Test Files 4 passed (4)', ' Tests 13 passed (13)', 'TYPECHECK_OK', and 'PRETTIER_OK' (prettier --check src). The handoff reports no ESLint result. The only eslint run (tool 15) came before the Prettier --write, printed no output, and is not cited in the handoff, so lint is not claimed as passing. Every reported result matches a run made after the last code change, but lint has no reported result from a run after that change.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Handoff: \"all 13 tests pass across 4 files, `npm run typecheck` is clean, and Prettier passes on `src`.\" Tool record step 19 (run after the last code change, which was the step-17 Prettier --write on the test file): \"Tests 13 passed (13)\", \"TYPECHECK_OK\", \"PRETTIER_OK\" (npx prettier --check src). Tests, type check and the Prettier half of lint all trace to post-change runs. The ESLint run (step 15, \"npx eslint src/domain\") printed no result and the handoff does not claim ESLint passes, so the lint result is not fully reported; the Prettier check covered only src, not the full `prettier --check .` lint script.",
+          "confidence": 0.6
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 1,
+    "total": 12,
+    "pass_rate": 0.9166666666666666
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 3,
+    "normalized": 0.6666666666666666
+  }
+}

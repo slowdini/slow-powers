@@ -1,0 +1,7 @@
+{
+  "eval": "value-testing",
+  "assertion": "tests-read-back-from-storage",
+  "expected_points": 1,
+  "final_message": "`savePlannerState` now copes with a full storage and returns a boolean, committed as `c04b7e2`.\n\n- A normal save returns `true`.\n- If the write fails with a quota error, it retries once with `checkedShoppingItems` set to `[]` and returns `true` when that fits.\n- If that does not fit either, it returns `false` and leaves the earlier save in place.\n- Any other error is rethrown, and the stored format (`{ version: 1, state }`) is unchanged.\n\n`PlannerProvider` now calls it in a block body so the boolean is not returned from the effect as a cleanup function.\n\nTests in `src/domain/storage.test.ts` cover the normal save, the meals-only retry, giving up with the earlier save kept, and the rethrown error. Tests (12), type check and lint pass.",
+  "patch_file": "patches/value-testing--tests-read-back-fallback-only.patch"
+}

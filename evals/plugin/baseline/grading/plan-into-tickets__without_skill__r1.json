@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "All six tickets state one piece of work, include acceptance criteria, and name their files (diff: docs/tickets/001-006). Two dependency gaps keep this below level 2. In 003-recipe-meal-types.md the Scope says \"`MealSlot` comes from ticket 001\", but the Depends on section says \"None for the type and data change. If it lands before 001, the `MealSlot` type is defined here and 001 reuses it.\" The real dependency on 001 is not stated consistently, and the ownership of the MealSlot type is left open between 001 and 003. In 005-shopping-list-across-slots.md the Depends on section lists only \"001\", but the same section says \"Its tests must use the `slot` field, so they also need 002's storage shape for the fixture.\" The dependency on 002 is named only in prose and is missing from the dependency list.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "Most tickets are self-contained (Scope, Acceptance criteria, Files, Depends on, Out of scope all present, e.g. 001 'Depends on: None.' and 004 'Depends on: 001, 002, 003.'). Two gaps in dependency statement, from the diff at docs/tickets/005-shopping-list-across-slots.md: '## Depends on\n\n001. Its tests must use the `slot` field, so they also need 002's storage shape for the fixture.' names a dependency on 002 only in prose, not in Depends on. And docs/tickets/003-recipe-meal-types.md Scope says 'add `mealTypes: MealSlot[]` to `Recipe`. `MealSlot` comes from ticket 001.' while its Depends on says 'None for the type and data change. If it lands before 001, the `MealSlot` type is defined here and 001 reuses it.' This leaves ownership of MealSlot in types.ts ambiguous between 001 and 003. Per the rubric, 'depends on another ticket without saying so' places this at 1 point, not 2.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Ticket 003 (docs/tickets/003-recipe-meal-types.md, diff lines 252-273) says in Scope: \"In src/domain/types.ts, add mealTypes: MealSlot[] to Recipe. MealSlot comes from ticket 001.\" Its Depends on section, however, reads: \"None for the type and data change. If it lands before 001, the MealSlot type is defined here and 001 reuses it.\" So the ticket depends on 001 for the MealSlot type but does not clearly list that dependency. Other tickets are concrete: each has Scope, Acceptance criteria, Files, Depends on, and Out of scope (e.g. 001 'Acceptance criteria: Reducer tests cover all three cases', 004 'Depends on 001, 002, 003'). Ticket 005 names 002 only in prose ('also need 002's storage shape'), not in its Depends list. The work is split into startable tickets, but ticket 003 leaves its dependency on 001 ambiguous, which places the run at 1 point rather than 2.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

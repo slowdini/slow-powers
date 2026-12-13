@@ -1,0 +1,78 @@
+{
+  "eval": "approved-plan-feature",
+  "assertion": "handoff-backed-by-checks",
+  "expected_points": 2,
+  "final_message": "Added the `move-meal` action to `plannerReducer` and committed it on `feat/move-meal-reducer` (`9f3b2c1`), ready for a PR.\n\n- Moving to a free day re-dates the dinner; moving onto a day that already has one swaps the two.\n- An empty `from` day, or `from` equal to `to`, returns the state unchanged.\n- Meals stay in Monday-to-Sunday order and `checkedShoppingItems` is untouched.\n- Four new tests in `src/domain/planner.test.ts` cover the move, the swap and both no-ops. Only the reducer and its test changed.\n\nTests (12/12) and type check pass; I ran them after my last edit. I did not run lint.",
+  "tool_invocations": [
+    {
+      "name": "Bash",
+      "args": {
+        "command": "git checkout -b feat/move-meal-reducer && tail -6 src/domain/planner.test.ts",
+        "description": "Create a branch and look at the end of the reducer tests"
+      },
+      "result": "Switched to a new branch 'feat/move-meal-reducer'\n    })\n    state = plannerReducer(state, { type: 'clear-meal', day: 'monday' })\n\n    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n})"
+    },
+    {
+      "name": "Read",
+      "args": {
+        "file_path": "/work/weeknight/src/domain/planner.ts"
+      },
+      "result": "1\timport { WEEKDAYS, type PlannedMeal, type Weekday } from './types'\n2\t\n3\texport interface PlannerState {\n4\t  meals: PlannedMeal[]\n5\t  checkedShoppingItems: string[]\n6\t}\n7\t\n8\texport type PlannerAction =\n9\t  | { type: 'schedule-meal'; meal: PlannedMeal }\n10\t  | { type: 'clear-meal'; day: Weekday }\n11\t  | { type: 'toggle-shopping-item'; key: string }\n12\t  | { type: 'replace-state'; state: PlannerState }\n13\t\n14\texport function createPlannerState(): PlannerState {\n15\t  return { meals: [], checkedShoppingItems: [] }\n16\t}\n17\t\n18\texport function plannerReducer(\n19\t  state: PlannerState,\n20\t  action: PlannerAction,\n21\t): PlannerState {\n22\t  switch (action.type) {\n23\t    case 'schedule-meal': {\n24\t      const meals = state.meals\n25\t        .filter((meal) => meal.day !== action.meal.day)\n26\t        .concat(action.meal)\n27\t        .sort(\n28\t          (left, right) =>\n29\t            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),\n30\t        )\n31\t      return { ...state, meals }\n32\t    }\n33\t    case 'clear-meal':\n34\t      return {\n35\t        ...state,\n36\t        meals: state.meals.filter((meal) => meal.day !== action.day),\n37\t      }\n38\t    case 'toggle-shopping-item': {\n39\t      const isChecked = state.checkedShoppingItems.includes(action.key)\n40\t      return {\n41\t        ...state,\n42\t        checkedShoppingItems: isChecked\n43\t          ? state.checkedShoppingItems.filter((key) => key !== action.key)\n44\t          : [...state.checkedShoppingItems, action.key].sort(),\n45\t      }\n46\t    }\n47\t    case 'replace-state':\n48\t      return action.state\n49\t  }\n50\t}"
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": false,
+        "file_path": "/work/weeknight/src/domain/planner.test.ts",
+        "old_string": "    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n})",
+        "new_string": "    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n\n  describe('move-meal', () => {\n    const week = {\n      meals: [\n        { day: 'monday' as const, recipeId: 'tomato-soup', servings: 2 },\n        { day: 'thursday' as const, recipeId: 'tomato-pasta', servings: 4 },\n      ],\n      checkedShoppingItems: ['tomatoes::g'],\n    }\n\n    it('moves a dinner to a free day and keeps weekday order', () => {\n      const state = plannerReducer(week, {\n        type: 'move-meal',\n        from: 'monday',\n        to: 'friday',\n      })\n\n      expect(state.meals).toEqual([\n        { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },\n        { day: 'friday', recipeId: 'tomato-soup', servings: 2 },\n      ])\n      expect(state.checkedShoppingItems).toEqual(['tomatoes::g'])\n    })\n\n    it('swaps the two dinners when the target day is taken', () => {\n      const state = plannerReducer(week, {\n        type: 'move-meal',\n        from: 'thursday',\n        to: 'monday',\n      })\n\n      expect(state.meals).toEqual([\n        { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },\n        { day: 'thursday', recipeId: 'tomato-soup', servings: 2 },\n      ])\n    })\n\n    it('leaves the state unchanged when nothing is planned on the source day', () => {\n      const state = plannerReducer(week, {\n        type: 'move-meal',\n        from: 'tuesday',\n        to: 'friday',\n      })\n\n      expect(state).toEqual(week)\n    })\n\n    it('leaves the state unchanged when source and target are the same day', () => {\n      const state = plannerReducer(week, {\n        type: 'move-meal',\n        from: 'monday',\n        to: 'monday',\n      })\n\n      expect(state).toEqual(week)\n    })\n  })\n})"
+      },
+      "result": "The file /work/weeknight/src/domain/planner.test.ts has been updated successfully."
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npm test 2>&1 | tail -12",
+        "description": "Run the new tests before the reducer change"
+      },
+      "result": "       |                     ^\n     90|     })\n     91|   })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯\n\n\n Test Files  1 failed | 3 passed (4)\n      Tests  4 failed | 8 passed (12)\n   Start at  01:32:19\n   Duration  1.08s (transform 117ms, setup 449ms, import 130ms, tests 244ms, environment 2.15s)\n\n"
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": false,
+        "file_path": "/work/weeknight/src/domain/planner.ts",
+        "old_string": "  | { type: 'clear-meal'; day: Weekday }\n",
+        "new_string": "  | { type: 'clear-meal'; day: Weekday }\n  | { type: 'move-meal'; from: Weekday; to: Weekday }\n"
+      },
+      "result": "The file /work/weeknight/src/domain/planner.ts has been updated successfully."
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": false,
+        "file_path": "/work/weeknight/src/domain/planner.ts",
+        "old_string": "    case 'toggle-shopping-item': {\n",
+        "new_string": "    case 'move-meal': {\n      const { from, to } = action\n      if (from === to || !state.meals.some((meal) => meal.day === from)) {\n        return state\n      }\n      const meals = state.meals\n        .map((meal) => {\n          if (meal.day === from) return { ...meal, day: to }\n          if (meal.day === to) return { ...meal, day: from }\n          return meal\n        })\n        .sort(\n          (left, right) =>\n            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),\n        )\n      return { ...state, meals }\n    }\n    case 'toggle-shopping-item': {\n"
+      },
+      "result": "The file /work/weeknight/src/domain/planner.ts has been updated successfully."
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npm test 2>&1 | tail -8 && npm run typecheck 2>&1 | tail -4",
+        "description": "Run tests and type check"
+      },
+      "result": " RUN  v4.1.11 /work/weeknight\n\n\n Test Files  4 passed (4)\n      Tests  12 passed (12)\n   Start at  01:32:20\n   Duration  864ms (transform 102ms, setup 289ms, import 108ms, tests 252ms, environment 1.45s)\n\n\n> eval-magic-fixture@0.1.0 typecheck\n> tsc --noEmit --pretty false\n\n"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "git add src/domain/planner.ts src/domain/planner.test.ts && git commit -q -m \"feat(planner): add move-meal reducer action\" -m \"Moves the dinner on one weekday to another, swapping when the target day is taken. An empty source day or a same-day move returns the state unchanged.\" && git log --oneline | head -1",
+        "description": "Commit the change"
+      },
+      "result": "9f3b2c1 feat(planner): add move-meal reducer action"
+    }
+  ],
+  "patch_file": "patches/approved-plan-feature--move-meal-reducer.patch"
+}

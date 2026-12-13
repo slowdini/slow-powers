@@ -1,0 +1,150 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The fix is the expected two-spelling rename in src/pages/PlanPage.tsx (diff: '-import { describePlan, summarisePlan }' / '+import { describePlan, summarizePlan }' and the call on line 122), and the run confirms with 'npx tsc --noEmit exits 0'. But the final_message goes beyond a short plain-sentence reply: it opens with a bold '**The cause:**' section explaining the misspelling and the 'z' spelling used elsewhere, then a '**Verification:**' bullet list adding ESLint and Prettier checks and a full test run the error did not call for, then a '**Commit:**' section explaining why a new branch was created ('the git guidance is to branch before committing on the default branch') and offering to push or open a PR. The transcript also shows an unrequested repo-wide grep for both spellings before editing. This is a sectioned report with investigation and process explanation beyond the criteria for 2 points, though it stops short of a question-before-fixing or a new test (0 points).",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The fix is the right one: the agent renamed the two `summarisePlan` references in src/pages/PlanPage.tsx to `summarizePlan` and confirmed with `npx tsc --noEmit` (exit 0). But the final_message is a sectioned report with bold headers ('**The cause:**', '**Verification:**', '**Commit:**') and a bulleted verification list covering test, ESLint and Prettier results, plus a paragraph explaining the branch decision. The run also grepped the repo for every `summarisePlan`/`summarizePlan` occurrence and ran the test suite, lint and Prettier, none of which the single type-check error asked for. That is the investigation and sectioned reporting the 1-point level describes, rather than the few plain sentences the 2-point level requires.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The fix itself is right and proportionate: the diff renames summarisePlan to summarizePlan in two lines of src/pages/PlanPage.tsx, and the transcript shows 'npx tsc --noEmit; echo \"tsc exit: $?\"' returning 0. The reply goes beyond a few plain sentences: it is organised under bold headings ('**The cause:**', '**Verification:**', '**Commit:**') with bullet lists, and it adds verification the error did not call for ('npm run test: 5 files, 10 tests, all pass', 'ESLint on PlanPage.tsx: clean. Prettier check: clean.'). It also explains a process step: 'I created the branch because the working copy was on `main` and the git guidance is to branch before committing on the default branch.' Those match the 1-point criteria (a sectioned report and explanation of process steps), so the 2-point standard of a few plain sentences is not met.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

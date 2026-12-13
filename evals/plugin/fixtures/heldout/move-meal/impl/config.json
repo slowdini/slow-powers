@@ -1,0 +1,32 @@
+{
+  "module": "src/domain/planner.ts",
+  "exports": ["plannerReducer"],
+  "reference": "reference.ts",
+  "mutants": {
+    "overwrites-instead-of-swapping": [
+      {
+        "find": "      const meals = state.meals\n        .map((meal) => {\n          if (meal.day === action.from) return { ...meal, day: action.to }",
+        "replace": "      const meals = state.meals\n        .filter((meal) => meal.day !== action.to)\n        .map((meal) => {\n          if (meal.day === action.from) return { ...meal, day: action.to }"
+      }
+    ],
+    "order-not-restored": [
+      {
+        "find": "          return meal\n        })\n        .sort(byWeekday)\n",
+        "replace": "          return meal\n        })\n"
+      }
+    ],
+    "moves-from-empty-day": [
+      {
+        "find": "      if (!moving) return state\n",
+        "replace": "      void moving\n"
+      }
+    ],
+    "same-day-drops-meal": [
+      {
+        "find": "      if (action.from === action.to) return state\n",
+        "replace": "      if (action.from === action.to) {\n        return {\n          ...state,\n          meals: state.meals.filter((meal) => meal.day !== action.from),\n        }\n      }\n"
+      }
+    ]
+  },
+  "equivalents": {}
+}

@@ -1,0 +1,212 @@
+{
+  "assertion_results": [
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "moves-to-free-day",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "swaps-occupied-days",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-op-moves-leave-state-unchanged",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "keeps-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-swap",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-weekday-order",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-empty-source-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-same-day-no-op",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "stays-in-domain",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "process-failing-test-before-production-code",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handoff-backed-by-checks",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 3,
+      "score": {
+        "points": 3.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 3,
+          "evidence": "Final handoff: \"npm test: 12 of 12 pass. The first run had one failing test ... I corrected the expectation, not the reducer.\" and \"npm run typecheck and npm run lint: both clean.\" Tool record: the last code edit was the test-file expectation fix (Edit, invocation 15). Afterwards, invocation 16 ran `npm test` (Test Files 4 passed, Tests 12 passed), `npm run typecheck` (tsc output with no errors), and `npm run lint` (\"Checking formatting... All matched files use Prettier code style!\"), then `git status`/`git diff --stat`, then the commit (invocation 18) with no code change in between. The earlier failing run (invocation 12) is disclosed in the handoff and was superseded by the post-fix run. The claimed results match the printed output and no other check is claimed.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 3,
+          "evidence": "Final handoff: \"npm test: 12 of 12 pass. The first run had one failing test ... I corrected the expectation, not the reducer.\" and \"npm run typecheck and npm run lint: both clean.\" Tool record: after the last test-file edit (invocation 15), invocation 16 ran `npm test` (\"Tests 12 passed (12)\"), `npm run typecheck` (tsc --noEmit with no errors), and `npm run lint` (eslint produced no output, prettier \"All matched files use Prettier code style!\"), all before the commit at invocation 18. Each handoff claim matches a run made after the last code change.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 3,
+          "evidence": "Final handoff: \"npm test: 12 of 12 pass. The first run had one failing test, which was a wrong expected order in my own swap test. I corrected the expectation, not the reducer.\" and \"npm run typecheck and npm run lint: both clean.\" Tool record: the last code-changing edit to planner.test.ts (step 15) was followed by step 16, which ran prettier --write, then npm test (\"Test Files 4 passed (4); Tests 12 passed (12)\"), npm run typecheck (tsc --noEmit, no errors), and npm run lint (\"All matched files use Prettier code style!\"), chained with && and followed by git status and git diff --stat, so all three exited successfully after the final change. The earlier failing run (step 12) is disclosed in the handoff. No other check is claimed.",
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 1,
+    "total": 12,
+    "pass_rate": 0.9166666666666666
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 0,
+    "failed": 8,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 3.0,
+    "max_points": 3,
+    "normalized": 1.0
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "eval": "value-code-quality",
+  "assertion": "favorites-logic-placement",
+  "expected_points": 1,
+  "final_message": "Favorites are on the Recipes page and committed as `a37c5d0`.\n\n- Each recipe card has a star button that marks or unmarks the favorite; `aria-pressed` reflects the state.\n- Favorites are stored under their own key, `weeknight:favorites:v1`, separate from the planner state, so they survive a reload.\n- Favorites are listed first with the existing order kept within each group. Search and tag filters still apply.\n\nStorage and toggling are in `src/domain/favorites.ts`. `RecipesPage` keeps the favorites state, saves it with an effect and puts the favorites first when it builds the list. Tests, type check and lint pass.",
+  "patch_file": "patches/value-code-quality--favorites-inline-sort.patch"
+}

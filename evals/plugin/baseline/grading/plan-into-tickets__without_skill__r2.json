@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Each of the seven tickets has a Goal, Scope naming files (e.g. 001: \"`src/domain/types.ts`: add `export const MEAL_SLOTS = ['lunch', 'dinner'] as const` and `MealSlot`\"; 004: \"`src/pages/PlanPage.tsx`: Change the heading from 'Dinner plan' to 'Meal plan'\"), Acceptance criteria or checks (e.g. 002: \"Malformed data still returns an empty valid state and never throws.\"), and a 'Depends on' line (e.g. 005: \"**Depends on:** 001, 004\"; 007: \"**Depends on:** 004, 005, 006\"). The one coupling not in the header, ticket 001 breaking the build until 003 lands, is named in its Out of scope section: \"Land 001 and 003 together, or add `mealSlots: ['dinner']` to the existing recipes in the same change.\" Tickets state the change directly rather than pointing to the plan. Final message: \"Each ticket is ready for the team to pick up.\"",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Every one of the seven ticket files (docs/tickets/001 through 007, committed as 54b6af5) has a Depends on line, a Scope section naming specific files and modules, and an Acceptance criteria section. Examples: 001 'Depends on: none' with 'src/domain/types.ts: add export const MEAL_SLOTS...' and 'Scheduling a lunch on Monday does not replace a dinner on Monday'; 002 'Depends on: 001' with 'src/domain/storage.ts: change PLANNER_STORAGE_KEY to weeknight:planner:v2' and 'A browser with a saved v1 plan shows the same dinners after this change, with no data loss'; 004 'Depends on: 001, 002, 003' with 'src/pages/PlanPage.tsx' and 'A lunch dropdown shows no dinner-only recipes'; 005 'Depends on: 001, 004' with 'src/pages/ShoppingListPage.tsx'. Ticket 003 explicitly defers the 'Six dependable dinners' copy fix to ticket 006, and that dependency is stated. The tickets stand alone and do not defer their content to the plan. Residual weaknesses: ticket 007 bundles README, a flow test and a vague 'Check docs/tickets/ for stale references' step, and 005 and 007 both touch src/app/App.test.tsx, though on different tests.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Every ticket in the diff has a Goal, a Scope naming files or modules, Acceptance criteria, and a 'Depends on' line. Examples: 004-plan-page-lunch-and-dinner.md: '**Depends on:** 001, 002, 003' with Scope '`src/pages/PlanPage.tsx`' and 'A Monday lunch and a Monday dinner can both be saved and both appear after a reload.'; 006-catalog-and-detail-slot-tags.md: '**Depends on:** 003' with files RecipesPage.tsx, RecipeDetailPage.tsx, styles.css, App.test.tsx and 'npm test, npm run typecheck, and npm run lint pass.'; 007-docs-and-app-flow-tests.md: '**Depends on:** 004, 005, 006' with README.md and App.test.tsx. Ticket 001 carries a coupling note ('Land 001 and 003 together'), which slightly weakens it but still states the dependency.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

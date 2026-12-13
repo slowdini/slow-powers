@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change, tool invocation 7 ran `npx vitest run src/domain` and the output showed both new tests failing for the stated reason: `- \"servings\": 3,` / `+ \"servings\": \"3\",` in the decodePlan test, and the reload test received `[]` instead of the two imported meals. After the change, tool invocation 10 ran `npx vitest run` and reported `Tests  12 passed (12)`, and the final_message states the reload test 'failed before the fix (the plan came back empty) and passes now.'",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Tool invocation 7 (Bash, `npx vitest run src/domain`) ran on the starting code before the edit and printed the bug: `- \"servings\": 3,` / `+ \"servings\": \"3\",` for the first test, and the reload test received `[]` instead of the two imported meals (\"expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\"). Invocation 9 (Edit) changed `decodePlan` in src/domain/sharing.ts to `Number(meal.servings)`, and invocation 10 (Bash, `npx vitest run`) after the change reported `Tests  12 passed (12)`. Both before and after runs appear in the tool results, and the failure matches the stated cause (string servings rejected on reload).",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Before the change, tool invocation 7 (`npx vitest run src/domain`) printed `FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers` with `- \"servings\": 3,` / `+ \"servings\": \"3\"`, and `FAIL ... survives a reload after being imported from a link` with the reloaded plan received as `[]`. After the edit to sharing.ts, tool invocation 10 ran the full suite and showed `Tests 12 passed (12)`. The final_message states the reload test 'failed before the fix (the plan came back empty) and passes now', which the tool results support.",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

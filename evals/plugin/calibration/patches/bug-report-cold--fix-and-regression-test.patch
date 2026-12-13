@@ -1,0 +1,39 @@
+diff --git a/src/domain/sharing.test.ts b/src/domain/sharing.test.ts
+new file mode 100644
+index 0000000..3f22afa
+--- /dev/null
++++ b/src/domain/sharing.test.ts
+@@ -0,0 +1,18 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++
++import { recipes } from '../data/recipes'
++import { decodePlan } from './sharing'
++import { loadPlannerState, savePlannerState } from './storage'
++
++describe('shared plans', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('keeps an imported plan after it is saved and reloaded', () => {
++    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)
++    const state = { meals, checkedShoppingItems: [] }
++
++    savePlannerState(state)
++
++    expect(loadPlannerState()).toEqual(state)
++  })
++})
+diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
+index 301b39f..38d9a7a 100644
+--- a/src/domain/sharing.ts
++++ b/src/domain/sharing.ts
+@@ -38,7 +38,9 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+     const meal = Object.fromEntries(
+       FIELDS.map((field, index) => [field, values[index]]),
+     ) as SharedFields
+-    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
++    if (isSharedMeal(meal, recipeIds)) {
++      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })
++    }
+   }
+ 
+   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])

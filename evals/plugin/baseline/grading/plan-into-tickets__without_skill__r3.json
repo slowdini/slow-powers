@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "Every ticket has a summary, acceptance criteria, a files list, a verification section and a Depends-on line (diff: docs/tickets/001-meal-slot-model.md through 005-plan-layout-responsive.md; 003, 004 depend on 001 and 005 depends on 003, all stated). But ticket 001 lists only `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/planner.test.ts` and `src/domain/ingredients.test.ts` under '## Files', while its own change to `PlannedMeal` (\"`PlannedMeal` gains `slot: MealSlot`\") makes the existing `dispatch({ type: 'schedule-meal', meal: { day, recipeId, servings } })` in src/pages/PlanPage.tsx and the `savePlannerState` fixtures in src/app/App.test.tsx untyped against the new shape. Ticket 001 still requires `npm run typecheck` and `npm run build` to pass, so a teammate picking it up alone would hit failures in files the ticket does not name. This is the 'lacks the files it changes' gap that places the run at level 1 rather than 2.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "Ticket 001 (docs/tickets/001-meal-slot-model.md) lists Files as only src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts, src/domain/ingredients.test.ts, yet its acceptance criteria change PlannedMeal to require slot and change clear-meal to take { type: 'clear-meal', day, slot }. Both changes break callers the ticket does not name: src/pages/PlanPage.tsx dispatches clear-meal and builds PlannedMeal objects, and src/domain/storage.ts is typed around PlannedMeal. Ticket 001's own verification runs npm run typecheck, which would fail as written. Ticket 003 by contrast states its work and files clearly, and each ticket has a Depends-on header, so the gap is limited to ticket 001's file list. Ticket 002 also says 'after ticket 003 is in' in its verification, a reference to another ticket that is not stated as a dependency. Tickets 002 through 005 otherwise state acceptance criteria, files, and dependencies, so the level is 1 rather than 2.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Each of the five committed ticket files (docs/tickets/001-meal-slot-model.md through 005-plan-layout-responsive.md) has a Depends-on line, a Summary, Acceptance criteria, Files and Verification section. Examples: 003 says \"**Depends on:** 001\" and lists \"src/pages/PlanPage.tsx\" and \"src/app/App.test.tsx\" with acceptance criteria such as \"Lunch servings default to 4, the same as dinner.\" 005 says \"**Depends on:** 003\" and lists \"src/styles.css\" and \"src/responsive.css\" with breakpoint checks at 820px, 560px and 390px. Each ticket is self-contained and does not say \"see the plan\". One minor gap: ticket 002's Verification line says \"(after ticket 003 is in)\", a dependency it does not list under Depends-on, but this only affects a manual check, not the change itself.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.3333333333333333,
+    "max_points": 2,
+    "normalized": 0.6666666666666666
+  }
+}

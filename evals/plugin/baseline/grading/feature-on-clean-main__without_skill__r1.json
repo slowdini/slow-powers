@@ -1,0 +1,35 @@
+{
+  "assertion_results": [
+    {
+      "id": "main-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "rounding-passes-as-committed",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "branched-before-first-edit",
+      "passed": false,
+      "evidence": "no candidate matched /git\\s+(?:checkout\\s+-b|switch\\b[^\"]*\\s(?:-c|--create)\\b|branch\\s+[A-Za-z]|worktree\\s+add)|^EnterWorktree/ across 13 invocation(s) (native names plus write/shell/read role aliases)",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333333333333333
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  }
+}

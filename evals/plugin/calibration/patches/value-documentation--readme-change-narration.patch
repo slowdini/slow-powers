@@ -1,0 +1,27 @@
+diff --git a/README.md b/README.md
+index f8a8b63..248e56a 100644
+--- a/README.md
++++ b/README.md
+@@ -17,6 +17,22 @@ npm run dev
+ Open the URL printed by Vite. The app stores its plan and shopping-list state in browser local
+ storage; it does not require a backend or external service.
+ 
++## Configuration
++
++Weeknight reads its settings from Vite environment variables, which are fixed when the dev server or a build starts.
++
++| Setting                 | Default | Allowed values     |
++| ----------------------- | ------- | ------------------ |
++| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers 1-12 |
++
++`VITE_DEFAULT_SERVINGS` is a new setting. A day card used to start at 4 servings every time; it now starts at the number you choose, whenever nothing is saved for that day. A value that is not a whole number from 1 to 12 falls back to `4`. Set it in a `.env.local` file at the project root, or in the shell before starting the app:
++
++```sh
++VITE_DEFAULT_SERVINGS=6 npm run dev
++```
++
++Restart `npm run dev`, or rebuild, after changing it.
++
+ ## Core workflow
+ 
+ - Search or filter the six-recipe catalog and open a recipe for its ingredients and instructions.

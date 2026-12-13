@@ -192,31 +192,50 @@ describe("shared assets (delivered by every harness)", () => {
     },
   );
 
-  const evalConfigs = fs
-    .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => ({
-      skill: entry.name,
-      path: path.join(REPO_ROOT, "skills", entry.name, "evals", "evals.json"),
-    }))
-    .filter((entry) => fs.existsSync(entry.path));
+  const evalConfigs = [
+    ...fs
+      .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({
+        suite: `skills/${entry.name}/evals`,
+        path: path.join(REPO_ROOT, "skills", entry.name, "evals", "evals.json"),
+      })),
+    {
+      suite: "evals/plugin",
+      path: path.join(REPO_ROOT, "evals", "plugin", "evals.json"),
+    },
+  ].filter((entry) => fs.existsSync(entry.path));
 
   test.each(evalConfigs)(
-    "$skill/evals/evals.json references existing fixture files",
+    "$suite/evals.json references existing fixture and held-out files",
     ({ path: evalsPath }) => {
       const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
-        evals?: Array<{ files?: string[]; files_root?: string; id?: string }>;
+        evals?: Array<{
+          files?: string[];
+          files_root?: string;
+          id?: string;
+          assertions?: Array<{ id?: string; setup_files?: string[] }>;
+        }>;
       };
       const missing: string[] = [];
 
       for (const ev of config.evals ?? []) {
+        const name = ev.id ?? "(unknown eval)";
         const filesRoot = path.join(
           path.dirname(evalsPath),
           ev.files_root ?? ".",
         );
         for (const file of ev.files ?? []) {
           if (!fs.existsSync(path.join(filesRoot, file))) {
-            missing.push(`${ev.id ?? "(unknown eval)"}: ${file}`);
+            missing.push(`${name}: ${file}`);
+          }
+        }
+        // Held-out files resolve against the suite's directory, not files_root.
+        for (const assertion of ev.assertions ?? []) {
+          for (const file of assertion.setup_files ?? []) {
+            if (!fs.existsSync(path.join(path.dirname(evalsPath), file))) {
+              missing.push(`${name}/${assertion.id ?? "(unknown)"}: ${file}`);
+            }
           }
         }
       }

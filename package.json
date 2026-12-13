@@ -49,8 +49,10 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "test": "bun test --path-ignore-patterns='skills-workspace/**'",
+    "test": "bun test",
     "evals": "eval-magic run --skill-dir ./skills --bootstrap ./bootstrap.md",
+    "evals:plugin": "eval-magic run --skill-dir ./skills --evals-dir ./evals/plugin --bootstrap ./bootstrap.md --bootstrap-scope treatment --neutral-prompt --harness-file ./evals/plugin/harness/claude-code-isolated.toml",
+    "evals:plugin:validate": "eval-magic validate --skill-dir ./skills --evals-dir ./evals/plugin",
     "evals:snapshot": "eval-magic snapshot --skill-dir ./skills",
     "evals:validate": "eval-magic validate --skill-dir ./skills",
     "evals:ingest": "eval-magic ingest --skill-dir ./skills",

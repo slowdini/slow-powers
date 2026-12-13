@@ -1,0 +1,195 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-retry",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-meals-in-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-error-passthrough",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-false-on-give-up",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-previous-save",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-survive-equivalent-implementation",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-fail-on-starting-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-read-back-from-storage",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "The added tests build the storage with `cappedStorage(...)`, which returns `{ storage, items }`, where `items` is the Map backing the stub that is passed to `savePlannerState(full, storage)`. The fallback test checks `expect(savePlannerState(full, storage)).toBe(true)` and then `expect(JSON.parse(items.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: mealsOnly })`. The preserved-value test checks `expect(savePlannerState(full, storage)).toBe(false)` and then `expect(items.get(PLANNER_STORAGE_KEY)).toBe(previous)`. Both checks read the contents of the same storage object given to the function, not setItem arguments, call counts, or a different storage.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Fallback test (diff src/domain/storage.test.ts): `const { storage, items } = cappedStorage(size(mealsOnly) + 10)`; `expect(savePlannerState(full, storage)).toBe(true)`; `expect(JSON.parse(items.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: mealsOnly })`. Preserved-save test: `const { storage, items } = cappedStorage(size(mealsOnly) - 1, { [PLANNER_STORAGE_KEY]: previous })`; `expect(savePlannerState(full, storage)).toBe(false)`; `expect(items.get(PLANNER_STORAGE_KEY)).toBe(previous)`. In both, the `items` Map is the backing store of the same storage object passed to savePlannerState, so each check reads the stored contents back from that storage rather than from captured setItem arguments or call counts.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Diff, src/domain/storage.test.ts: the retry test builds `const { storage, items } = cappedStorage(size(mealsOnly) + 10)`, calls `expect(savePlannerState(full, storage)).toBe(true)`, then reads back `expect(JSON.parse(items.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: mealsOnly })`. The preserved-save test seeds `cappedStorage(size(mealsOnly) - 1, { [PLANNER_STORAGE_KEY]: previous })`, calls `savePlannerState(full, storage)`, and checks `expect(items.get(PLANNER_STORAGE_KEY)).toBe(previous)`. In both, `items` is the backing Map of the same storage object passed to savePlannerState, so both the fallback save and the preserved earlier value are read back from the storage the function was given. No assertion relies on setItem argument capture or call counts.",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  },
+  "meta_results": [
+    {
+      "id": "__skill_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "hardening-plans",
+      "passed": false,
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-skills",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 3,
+    "failed": 5,
+    "total": 8,
+    "skill_invoked": true
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

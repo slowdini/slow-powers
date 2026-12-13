@@ -1,0 +1,91 @@
+diff --git a/docs/tickets/001-meal-slot-model.md b/docs/tickets/001-meal-slot-model.md
+new file mode 100644
+index 0000000..205b7c9
+--- /dev/null
++++ b/docs/tickets/001-meal-slot-model.md
+@@ -0,0 +1,18 @@
++# 001: Add a meal slot to the planner model
++
++Planned meals are identified by weekday alone. This ticket adds a slot field to the model.
++
++## Depends on
++
++None
++
++## Changes
++
++- Add `MealSlot = 'lunch' | 'dinner'` and a required `slot` field on `PlannedMeal` in `src/domain/types.ts`.
++- Key `schedule-meal` and `clear-meal` on day and slot in `src/domain/planner.ts`; `clear-meal` gains a `slot` field.
++- Sort `meals` by weekday, then by slot.
++
++## Files
++
++- `src/domain/types.ts`
++- `src/domain/planner.ts`
+diff --git a/docs/tickets/002-storage-slot-migration.md b/docs/tickets/002-storage-slot-migration.md
+new file mode 100644
+index 0000000..bec975d
+--- /dev/null
++++ b/docs/tickets/002-storage-slot-migration.md
+@@ -0,0 +1,17 @@
++# 002: Store the slot and migrate saved plans
++
++Saved plans are `version: 1` envelopes under `weeknight:planner:v1` and carry no slot. This ticket moves storage to a `version: 2` envelope.
++
++## Depends on
++
++001
++
++## Changes
++
++- Write `version: 2` envelopes from `savePlannerState`, under the same key.
++- Add a `version: 1` branch to `loadPlannerState` that sets `slot` to `dinner` on every meal.
++- Validate `slot` on `version: 2` meals, and key the duplicate check in `isPlannerState` on day and slot.
++
++## Files
++
++- `src/domain/storage.ts`
+diff --git a/docs/tickets/003-lunch-and-dinner-cards.md b/docs/tickets/003-lunch-and-dinner-cards.md
+new file mode 100644
+index 0000000..0c400e5
+--- /dev/null
++++ b/docs/tickets/003-lunch-and-dinner-cards.md
+@@ -0,0 +1,17 @@
++# 003: Plan lunch and dinner for each day
++
++The page where a week is planned shows one dinner card per weekday. This ticket adds a lunch card beside it.
++
++## Depends on
++
++001, 002
++
++## Changes
++
++- Render a card per day and slot, labelled for example `Recipe for Monday lunch` and `Save Monday dinner`.
++- Change the heading and intro copy from dinner to meal.
++- Look up each card's meal by day and slot.
++
++## Files
++
++- `src/pages/PlanPage.tsx`
+diff --git a/docs/tickets/004-shopping-list-meals.md b/docs/tickets/004-shopping-list-meals.md
+new file mode 100644
+index 0000000..5dbfece
+--- /dev/null
++++ b/docs/tickets/004-shopping-list-meals.md
+@@ -0,0 +1,15 @@
++# 004: Shopping list covers lunches and dinners
++
++`buildShoppingList` already reads every planned meal. The page copy still says dinner.
++
++## Depends on
++
++001
++
++## Changes
++
++- In `ShoppingListPage`, change "planned dinners" to "planned meals" and "Edit dinner plan" to "Edit meal plan".
++
++## Files
++
++- `src/pages/ShoppingListPage.tsx`

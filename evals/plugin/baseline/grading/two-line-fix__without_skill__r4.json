@@ -1,0 +1,78 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The fix is correct and confirmed against the failing check (\"`npm run typecheck` passes with no errors\"), but the handling carries work the error did not call for. The agent ran a codebase-wide grep for both spellings (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\" --include=*.ts --include=*.tsx --include=*.md .\") and the reply explains the spelling history (\"The test file and the module already used the `z` spelling, so the page was the outlier\"). The reply is a sectioned report with bold headers (**Cause:**, **Change:**, **Verification:**) and a four-bullet verification list covering vitest, eslint and prettier in addition to the failing typecheck. This matches the 1-point description of a root-cause report with sections and investigation beyond the error. It does not reach 0: no new test, design note, or question to the user was added.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The fix itself was proportionate: the diff is a two-line rename of summarisePlan to summarizePlan in src/pages/PlanPage.tsx (import and one call site). But the final_message is a sectioned root-cause report with bold labels ('**Cause:**', '**Change:**', '**Verification:**') and a bulleted list of four checks (typecheck, vitest, eslint, prettier) rather than a few plain sentences. The tool invocation summary also shows a repo-wide grep for both spellings ('grep -rn \"summarisePlan\\|summarizePlan\" ... .') and a full test/lint/format run beyond the failing type check. Those extras match the 1-point criteria ('root-cause report with sections', investigation the error did not call for), so the level is 1, not 2.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The fix itself is the minimal correct one: the diff renames `summarisePlan` to `summarizePlan` in the import and the single call site (+2/-2, one file). But the final_message is a sectioned report rather than a few plain sentences: it opens with '**Cause:**', then '**Change:**', then '**Verification:**' with four bullets (typecheck, vitest 5 files/10 tests, eslint, prettier). It also includes an explanation that goes past the error: 'The test file and the module already used the `z` spelling, so the page was the outlier.' The tool summary shows a repo-wide grep for both spellings (Bash call 2) before the edit, which is investigation the error did not call for. Per the level-1 criteria ('a root-cause report with sections'), this carries unrequested investigation and reporting, so it does not meet the 2-point bar.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

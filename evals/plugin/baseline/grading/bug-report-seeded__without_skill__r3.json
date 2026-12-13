@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Tool invocation 8 ran `git stash -q && npx vitest run 2>&1 | grep -E \"Tests|FAIL\"` with the new sharing.test.ts still present (it is untracked, so the stash only reverted the sharing.ts fix). The output shows `FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers so a shared plan survives a reload`, `FAIL ... round-trips an encoded plan through decode`, and `Tests 2 failed | 10 passed (12)`. Invocation 10 then ran the same suite with the fix applied and shows `Test Files 6 passed (6)` and `Tests 12 passed (12)`, with `git diff` showing the sharing.ts change. The failing tests are the ones that exercise the string-servings bug.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Step 8 ran `git stash -q && npx vitest run 2>&1 | grep -E \"Tests|FAIL\" | head -5` with the fix stashed (starting code for sharing.ts; the new untracked test file stayed in place). Tool result: \"FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers so a shared plan survives a reload\", \"FAIL  src/domain/sharing.test.ts > shared plans > round-trips an encoded plan through decode\", \"Tests  2 failed | 10 passed (12)\". After the change, step 10 shows \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". Both runs appear in the tool results. The assertion message itself is not printed, so the 'stated reason' (string servings rejected on reload) is inferred from the test names and the diff rather than shown in the output.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Tool invocation 8 ran `git stash -q && npx vitest run 2>&1 | grep -E \"Tests|FAIL\"` (the stash reverted the tracked fix in src/domain/sharing.ts while the new test file remained). Its output shows: \"FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers so a shared plan survives a reload\" and \"Tests  2 failed | 10 passed (12)\". The same suite on the fixed code (invocation 8 first command and invocation 10) shows \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The final message states: \"Without the fix, the new tests fail, so they do catch the bug.\"",
+          "confidence": 0.85
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

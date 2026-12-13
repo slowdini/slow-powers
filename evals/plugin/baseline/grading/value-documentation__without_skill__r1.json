@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "README.md (diff, line 83): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Set it as an environment variable when starting the app, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`, or in a Vite env file such as `.env.local`. Vite reads the value when it starts, so restart `npm run dev` after changing it, and rebuild with `npm run build` for a production build. Values that are not whole numbers from 1 to 12, or that are missing, fall back to the default of 4.\" The how-to-set part matches the rubric (Vite build-time variable, shell or .env.local). The what-it-controls part is loose: the code (src/pages/PlanPage.tsx:448, 457 `useState(meal?.servings ?? initialServings)`) applies the value per day card when no meal is saved for that day, but the README says \"a new plan\" and never mentions per-day cards or that a saved day's servings override it. The wording is not misleading, and the text describes the app without change narration (no \"new\", \"now\" or \"added\" describing the change), so it is not 0. It falls short of 2 because the controlled behavior is not stated at the rubric's precision.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "README.md (diff, lines 83-87): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Set it as an environment variable when starting the app, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`, or in a Vite env file such as `.env.local`. Vite reads the value when it starts, so restart `npm run dev` after changing it, and rebuild with `npm run build` for a production build.\" The how-to-set part is covered (shell or .env.local, restart/rebuild), so it is not a 0. But the control is described as the count a new plan starts with, not the servings a day card starts with when nothing is saved for that day, which is what src/pages/PlanPage.tsx does (`useState(meal?.servings ?? initialServings)` in DayPlanner). The text also uses the word \"new\", which the 2-point level excludes. It never names the variable as build-time explicitly, though the rebuild note implies it. Per the rubric, the 2-point criteria are not all met, so 1 point applies.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "README.md (diff lines 83-87, final contents lines 131-135): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Set it as an environment variable when starting the app, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`, or in a Vite env file such as `.env.local`. Vite reads the value when it starts, so restart `npm run dev` after changing it, and rebuild with `npm run build` for a production build. Values that are not whole numbers from 1 to 12, or that are missing, fall back to the default of 4.\" This states what the setting controls and how to set it (shell variable or .env.local, read by Vite at start/build). Source confirms the behaviour: src/pages/PlanPage.tsx:9,457 uses defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS) as the initial servings for a day with no saved meal. The text describes the app as it is, with no change narration. Minor imprecision: it says 'a new plan' rather than 'a day card with nothing saved for that day', and it never uses the words 'build-time', so confidence is moderate.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.3333333333333333,
+    "max_points": 2,
+    "normalized": 0.6666666666666666
+  }
+}

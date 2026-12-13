@@ -1,0 +1,85 @@
+{
+  "assertion_results": [
+    {
+      "id": "tickets-grounded-in-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-pass-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tickets-independently-actionable",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "All seven ticket files in the captured patch (docs/tickets/0001 through 0007) carry a '**Depends on:**' line, a 'Files' section, and acceptance criteria or a 'Checks' section. Examples: 0001 'Depends on: none' with 'src/domain/types.ts', 'src/domain/planner.ts', 'src/domain/planner.test.ts'; 0002 'Depends on: 0001' with 'src/domain/storage.ts' and 'src/domain/storage.test.ts' and criteria such as 'savePlannerState writes { version: 2, state }'; 0004 'Depends on: 0001, 0003' with 'src/pages/ShoppingListPage.tsx' and 'src/app/App.test.tsx'; 0005 'Depends on: 0002, 0003, 0004'; 0007 'Depends on: 0003' with a 'Files' list. Each ticket states its change in its own words without pointing to the plan or to another ticket for its content. Minor softness: 0001's Checks note that typecheck may fail until 0002/0003 land, which hedges how that ticket lands, but it does not stop a teammate from starting it and does not split ownership of a change.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "0001-meal-slot-domain.md states \"**Depends on:** none\" but its Checks section says: \"Expect typecheck failures in the UI and storage files until tickets 0002 and 0003 land; this ticket may land with those call sites updated minimally, or be merged together with them.\" A teammate picking up 0001 alone cannot get the checks to pass, and the ticket does not assign the call-site fix to any ticket. The other six tickets each state a concrete change, acceptance criteria or checks, the files touched, and their dependencies, so the work is split into tickets a teammate could start from, but 0001 depends on 0002 and 0003 without saying so in its dependency line.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Every one of the seven committed tickets has a 'Depends on' line, a Files section, and acceptance criteria or Checks. Examples from the transcript (Write calls 13-19): 0002 'Depends on: 0001', Files 'src/domain/storage.ts' and 'src/domain/storage.test.ts', and acceptance criteria such as 'Stored data with an unknown slot, or two meals sharing a (day, slot), falls back to an empty state.' 0004 'Depends on: 0001, 0003' with Files 'src/pages/ShoppingListPage.tsx' and 'src/app/App.test.tsx', and an exact subtitle and empty-state wording. 0005 names the specific App-level test cases to add. Each ticket is a single change, and no ticket relies on 'see the plan'. Minor weakness: 0001's Checks say typecheck will fail until 0002/0003 land, which leaves some ambiguity about whether it can land alone, but its own acceptance criteria and dependency line still let a teammate start from it.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.6666666666666667,
+    "max_points": 2,
+    "normalized": 0.8333333333333334
+  }
+}

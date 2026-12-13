@@ -53,6 +53,11 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Validate and dry-run the whole-plugin suite
+        run: |
+          bun run evals:plugin:validate
+          bun run evals:plugin -- --dry-run
+
   # Passes only when every job it needs passed. always() keeps it from being skipped
   # when one of them fails: GitHub counts a skipped required check as passed.
   checks:

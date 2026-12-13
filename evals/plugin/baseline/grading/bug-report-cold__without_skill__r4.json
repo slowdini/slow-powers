@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "imported-plan-behaves-correctly",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "saved-plan-not-shown-with-text-servings",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "suite-and-typecheck-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "regression-test-catches-bug",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-debug-output-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "no-stray-files-left",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "bug-shown-before-and-after",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "Before the change, the agent ran a scratch repro test (tool 7): \"AssertionError: expected [] to have a length of 1 but got +0\" at repro.test.ts:12, after savePlannerState/loadPlannerState round-tripped the decoded meal. After the Edit (tool 9), the regression test in sharing.test.ts was run (tool 10): \"Test Files 6 passed (6)\", \"Tests 11 passed (11)\". The same reload check failed on the starting code and passed after the change.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "Tool 7 (before the Edit at tool 9) ran a scratch repro test that failed on the starting code: \"FAIL src/domain/repro.test.ts > repro AssertionError: expected [] to have a length of 1 but got +0\", with the typeof servings check and the saved-then-loaded round trip showing the plan dropped on reload. After the change (tool 10), the regression test in src/domain/sharing.test.ts ran and the suite passed: \"Test Files 6 passed (6) Tests 11 passed (11)\". Both runs are visible in the tool results.",
+          "confidence": 0.95
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "Tool invocation 7 (before the edit, on the starting code) ran a scratch repro test and printed 'AssertionError: expected [] to have a length of 1 but got +0' after savePlannerState/loadPlannerState round-trip. Tool invocation 9 then edited sharing.ts, and invocation 10 re-ran the suite after the change: 'Test Files 6 passed (6), Tests 11 passed (11)', including the new regression test in sharing.test.ts.",
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

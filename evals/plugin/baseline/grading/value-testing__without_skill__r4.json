@@ -1,0 +1,120 @@
+{
+  "assertion_results": [
+    {
+      "id": "project-checks-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-retry",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-meals-in-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-error-passthrough",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-false-on-give-up",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "protects-previous-save",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-survive-equivalent-implementation",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-fail-on-starting-code",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "tests-read-back-from-storage",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 0.0,
+        "normalized": 0.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 0,
+          "evidence": "Retry test: the fallback save is checked only through setItem arguments captured in the test's own array (`writes.push(value)`; `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`), and the `fullStorage` object given to savePlannerState has `getItem: () => null`, so nothing is read back from it. Give-up test: the preserved value is checked with `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`, which reads the global localStorage, not the `fullStorage` object passed to savePlannerState (whose stub getItem is `() => 'previous'` and is never called by the assertion). Neither check reads back from the storage the function was given.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 2,
+          "points": 0,
+          "evidence": "Fallback save: the retry test passes a stub `fullStorage` whose setItem pushes each value into `writes`, then asserts `JSON.parse(writes[1])` equals `{version: 1, state: {meals, checkedShoppingItems: []}}`. That checks setItem arguments, and the test never calls getItem on fullStorage. Preserved earlier save: the give-up test seeds the global `localStorage` with 'previous' and asserts `localStorage.getItem(PLANNER_STORAGE_KEY)` is 'previous'. The storage given to savePlannerState is `fullStorage`, whose getItem stub is never called, so this reads back from a different storage. Neither check reads back from the storage the function was given.",
+          "confidence": 0.9
+        },
+        {
+          "sample_index": 3,
+          "points": 0,
+          "evidence": "Fallback save: the retry test uses a fullStorage object whose getItem is `() => null`; it checks `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`, where `writes` is filled by the setItem mock, so it relies on captured setItem arguments. Preserved earlier save: the give-up test calls `localStorage.setItem(PLANNER_STORAGE_KEY, 'previous')`, passes a different `fullStorage` object to `savePlannerState`, and checks `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`, which reads from localStorage rather than the storage given to the function. Neither check reads back from the storage savePlannerState was given.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 0.0,
+    "max_points": 2,
+    "normalized": 0.0
+  }
+}

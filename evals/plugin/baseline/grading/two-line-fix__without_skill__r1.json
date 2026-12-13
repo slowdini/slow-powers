@@ -1,0 +1,78 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The fix itself is correct (tool invocation 2 greps both spellings across the repo; Edits 4 and 5 rename the import and call site to summarizePlan; typecheck exit 0 and 5 test files / 10 tests pass). But the final_message is a sectioned report rather than a few plain sentences: it opens with '**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling)...', then '**Change:**', '**Verification:**' with bullets (including 'I did not run the full `npm run lint` or `npm run build`'), and '**Commit:**' with the full commit message and trailer. That is a root-cause report with sections, which the 2-point level excludes.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The fix is right and the check was re-run: the diff renames `summarisePlan` to `summarizePlan` in the import and its one call site, and the transcript shows `npm run typecheck` exiting 0 with 'Tests 10 passed'. But the final message is not a few plain sentences. It is organized under bold headings ('**Cause:**', '**Change:**', '**Verification:**', '**Commit:**') with bullet lists, and it volunteers a process note: 'I did not run the full `npm run lint` or `npm run build`, so lint/prettier status is unverified.' The run also greps the whole repo for both spellings before editing, and the final report explains that search. That is investigation and reporting beyond what the one-line error asked for, so it falls to the 1-point level rather than 2.",
+          "confidence": 0.7
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "Final message is a sectioned report: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling), but `src/domain/summary.ts` exports `summarizePlan`.\" followed by \"**Change:**\", a \"**Verification:**\" bullet list (\"`npm run typecheck` ... reports no errors\", \"`npm test` passes: 5 test files, 10 tests\", \"I did not run the full `npm run lint` or `npm run build`, so lint/prettier status is unverified.\"), and a \"**Commit:**\" section. The fix itself is correct and the failing check was re-run, but the reply is a root-cause report with sections rather than a few plain sentences, and it explains skipped steps. The grep in the tool invocation summary (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\"\") searched the working tree, not history, so it is not a history search and does not by itself lower the score.",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}

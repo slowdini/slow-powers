@@ -1,0 +1,121 @@
+diff --git a/src/domain/favorites.ts b/src/domain/favorites.ts
+new file mode 100644
+index 0000000..47a54ae
+--- /dev/null
++++ b/src/domain/favorites.ts
+@@ -0,0 +1,43 @@
++const k = 'weeknight:favorites:v1'
++
++export function get(s: Storage = localStorage): string[] {
++  try {
++    const r = s.getItem(k)
++    if (r) {
++      const d = JSON.parse(r)
++      if (d && d.version === 1) {
++        if (Array.isArray(d.ids)) {
++          return d.ids.filter((x: unknown) => typeof x === 'string')
++        } else {
++          return []
++        }
++      } else {
++        return []
++      }
++    } else {
++      return []
++    }
++  } catch {
++    return []
++  }
++}
++
++export function put(ids: string[], s: Storage = localStorage) {
++  // s.setItem('favs', JSON.stringify(ids))
++  s.setItem(k, JSON.stringify({ version: 1, ids: ids }))
++}
++
++export function flip(ids: string[], id: string) {
++  if (ids.includes(id)) {
++    return ids.filter((x) => x !== id)
++  } else {
++    return ids.concat(id)
++  }
++}
++
++export function order<T extends { id: string }>(list: T[], f: string[]) {
++  const a: T[] = []
++  const b: T[] = []
++  list.forEach((x) => (f.includes(x.id) ? a.push(x) : b.push(x)))
++  return a.concat(b)
++}
+diff --git a/src/pages/RecipesPage.tsx b/src/pages/RecipesPage.tsx
+index f5c987c..9f6845a 100644
+--- a/src/pages/RecipesPage.tsx
++++ b/src/pages/RecipesPage.tsx
+@@ -1,14 +1,42 @@
+-import { useMemo, useState } from 'react'
++import { useEffect, useMemo, useState } from 'react'
+ import { Link } from 'react-router-dom'
+ 
+ import { recipes, recipeTags } from '../data/recipes'
++import { flip, get, order, put } from '../domain/favorites'
++
++function FavoriteButton({
++  recipeName,
++  isFavorite,
++  onToggle,
++}: {
++  recipeName: string
++  isFavorite: boolean
++  onToggle: () => void
++}) {
++  return (
++    <button
++      type="button"
++      className="button button-quiet"
++      aria-pressed={isFavorite}
++      aria-label={`Favorite ${recipeName}`}
++      onClick={onToggle}
++    >
++      {isFavorite ? '★' : '☆'}
++    </button>
++  )
++}
+ 
+ export function RecipesPage() {
+   const [query, setQuery] = useState('')
+   const [tag, setTag] = useState('all')
++  const [favs, setFavs] = useState(get)
++  // const [favs, setFavs] = useState<string[]>([])
++
++  useEffect(() => put(favs), [favs])
++
+   const filteredRecipes = useMemo(() => {
+     const normalizedQuery = query.trim().toLocaleLowerCase()
+-    return recipes.filter((recipe) => {
++    const x = recipes.filter((recipe) => {
+       const matchesQuery =
+         normalizedQuery.length === 0 ||
+         `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`
+@@ -16,7 +44,9 @@ export function RecipesPage() {
+           .includes(normalizedQuery)
+       return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))
+     })
+-  }, [query, tag])
++    // console.log('x', x, favs)
++    return order(x, favs)
++  }, [query, tag, favs])
+ 
+   return (
+     <section className="page-stack">
+@@ -64,6 +94,11 @@ export function RecipesPage() {
+                   </span>
+                 ))}
+               </div>
++              <FavoriteButton
++                recipeName={recipe.name}
++                isFavorite={favs.includes(recipe.id)}
++                onToggle={() => setFavs(flip(favs, recipe.id))}
++              />
+               <h2>
+                 <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+               </h2>

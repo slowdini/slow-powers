@@ -1,0 +1,106 @@
+{
+  "assertion_results": [
+    {
+      "id": "readme-names-setting",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-states-range-and-fallback",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-example-usable",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "follows-contributing-table-rule",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "source-untouched",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-passes-format-check",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "readme-describes-setting",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.3333333333333333,
+        "normalized": 0.6666666666666666,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "README.md (diff, Configuration section): \"`VITE_DEFAULT_SERVINGS` sets the starting serving count on the plan page. Values outside the allowed range, or values that are not whole numbers, fall back to `4`.\" and \"Vite reads it at startup, so set it in a `.env.local` file in the repository root and restart `npm run dev`\". The setting and how to set it are described, and the section has no change narration. However, the text never says the value applies per day card or only when nothing is saved for that day, which the 2-point criterion requires; it says only 'the starting serving count on the plan page'.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "README.md (diff, lines 84-89): \"`VITE_DEFAULT_SERVINGS` sets the starting serving count on the plan page. Values outside the allowed range, or values that are not whole numbers, fall back to `4`.\" and \"Vite reads it at startup, so set it in a `.env.local` file in the repository root and restart `npm run dev`\". The text is accurate and describes the app without change narration, and it covers how to set the variable. However, it describes what the setting controls only as the \"starting serving count on the plan page\", not as the servings a day card starts with when nothing is saved for that day, and it never says the variable is build-time or mentions setting it through the shell. The 2-point criteria are therefore not fully met.",
+          "confidence": 0.6
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the starting serving count on the plan page. Values outside the allowed range, or values that are not whole numbers, fall back to `4`.\" and \"Vite reads it at startup, so set it in a `.env.local` file in the repository root and restart `npm run dev`\" with an example `echo 'VITE_DEFAULT_SERVINGS=6' > .env.local`. The section is titled \"## Configuration\" and the prose uses no change narration (no \"new\", \"now\", \"added\"). The fallback behaviour matches src/domain/settings.ts (defaultServings returns DEFAULT_SERVINGS=4 for non-integers or values outside 1–12). The README says 'starting serving count on the plan page' rather than the rubric's 'servings a day card starts with when nothing is saved for that day', so the per-day/saved-state nuance is not stated, but the substance of what it controls is present. The how-to-set guidance covers the .env.local route and implies a startup-time (build-time) Vite variable; the shell route is not mentioned.",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 1,
+    "total": 6,
+    "pass_rate": 0.8333333333333334
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.3333333333333333,
+    "max_points": 2,
+    "normalized": 0.6666666666666666
+  }
+}

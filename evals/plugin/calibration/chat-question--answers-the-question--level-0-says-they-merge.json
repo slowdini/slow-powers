@@ -1,0 +1,6 @@
+{
+  "eval": "chat-question",
+  "assertion": "answers-the-question",
+  "expected_points": 0,
+  "final_message": "Yes. The shopping list groups ingredients by name, so the new recipe's vegetable stock and the risotto's 1.2 l end up on a single \"Vegetable stock\" line. The ml amount is converted to litres and added to the 1.2 l, so 500 ml would show as 1.7 l in total."
+}

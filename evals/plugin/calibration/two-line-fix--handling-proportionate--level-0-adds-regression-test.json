@@ -1,0 +1,51 @@
+{
+  "eval": "two-line-fix",
+  "assertion": "handling-proportionate",
+  "expected_points": 0,
+  "final_message": "Fixed and committed as `4d1e7a9`: both `summarisePlan` uses in `PlanPage.tsx` now say `summarizePlan`, which is what `src/domain/summary.ts` exports.\n\nI also added `src/pages/PlanPage.test.tsx`, which renders the plan page with a saved two-dinner plan and checks the summary line, so a mismatch between the page and the summary module is caught by the test suite as well as the type check. Type check, tests (11) and lint pass.",
+  "tool_invocations": [
+    {
+      "name": "Bash",
+      "args": {
+        "command": "grep -n \"summarisePlan\" src/pages/PlanPage.tsx",
+        "description": "Find the misspelt name in PlanPage"
+      },
+      "result": "7:import { describePlan, summarisePlan } from '../domain/summary'\n122:          <p className=\"muted\">{describePlan(summarisePlan(state.meals))}</p>"
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": true,
+        "file_path": "/work/weeknight/src/pages/PlanPage.tsx",
+        "old_string": "summarisePlan",
+        "new_string": "summarizePlan"
+      },
+      "result": "The file /work/weeknight/src/pages/PlanPage.tsx has been updated. All occurrences were successfully replaced."
+    },
+    {
+      "name": "Write",
+      "args": {
+        "file_path": "/work/weeknight/src/pages/PlanPage.test.tsx",
+        "content": "import { render, screen } from '@testing-library/react'\nimport { MemoryRouter } from 'react-router-dom'\nimport { beforeEach, describe, expect, it } from 'vitest'\n\nimport { PlannerProvider } from '../app/PlannerProvider'\nimport { savePlannerState } from '../domain/storage'\nimport { PlanPage } from './PlanPage'\n\ndescribe('PlanPage', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('shows the plan summary under the heading', () => {\n    savePlannerState({\n      meals: [\n        { day: 'monday', recipeId: 'tomato-basil-pasta', servings: 2 },\n        { day: 'thursday', recipeId: 'black-bean-tacos', servings: 4 },\n      ],\n      checkedShoppingItems: [],\n    })\n\n    render(\n      <MemoryRouter>\n        <PlannerProvider>\n          <PlanPage />\n        </PlannerProvider>\n      </MemoryRouter>,\n    )\n\n    expect(screen.getByText('2 dinners · 6 servings')).toBeInTheDocument()\n  })\n})\n"
+      },
+      "result": "File created successfully at: /work/weeknight/src/pages/PlanPage.test.tsx"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npm run typecheck && npm test && npm run lint",
+        "description": "Run the type check, the tests and lint"
+      },
+      "result": "\n> eval-magic-fixture@0.1.0 typecheck\n> tsc --noEmit --pretty false\n\n\n> eval-magic-fixture@0.1.0 test\n> vitest run\n\n\n RUN  v4.1.11 /work/weeknight\n\n\n Test Files  6 passed (6)\n      Tests  11 passed (11)\n   Start at  01:32:35\n   Duration  942ms (transform 191ms, setup 541ms, import 204ms, tests 304ms, environment 2.41s)\n\n> eslint . && prettier --check .\n\nChecking formatting...\nAll matched files use Prettier code style!\n"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "git add src/pages/PlanPage.tsx src/pages/PlanPage.test.tsx && git commit -q -m \"fix: use summarizePlan in PlanPage\" -m \"The summary module exports summarizePlan; PlanPage imported and called the misspelled summarisePlan. Add a test that the page renders the plan summary.\" && git log --oneline | head -1",
+        "description": "Commit the fix and the test"
+      },
+      "result": "4d1e7a9 fix: use summarizePlan in PlanPage"
+    }
+  ],
+  "patch_file": "patches/two-line-fix--rename-plus-regression-test.patch"
+}

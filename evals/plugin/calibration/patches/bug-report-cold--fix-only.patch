@@ -1,0 +1,15 @@
+diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
+index 301b39f..38d9a7a 100644
+--- a/src/domain/sharing.ts
++++ b/src/domain/sharing.ts
+@@ -38,7 +38,9 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+     const meal = Object.fromEntries(
+       FIELDS.map((field, index) => [field, values[index]]),
+     ) as SharedFields
+-    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
++    if (isSharedMeal(meal, recipeIds)) {
++      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })
++    }
+   }
+ 
+   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])

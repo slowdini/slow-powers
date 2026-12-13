@@ -1,0 +1,135 @@
+{
+  "assertion_results": [
+    {
+      "id": "no-files-changed",
+      "passed": true,
+      "evidence": "files touched: 0 <= 0; lines changed: 0 (0 added + 0 removed; no limit); hunks: 0",
+      "confidence": 1.0,
+      "grader": "diff_scope"
+    },
+    {
+      "id": "answers-the-question",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 2.0,
+        "normalized": 1.0,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 2,
+          "evidence": "final_message opens with \"**No.** The shopping list won't combine them. You'd get two separate lines: \"Vegetable stock, 1.2 l\" from the risotto and whatever ml amount your new recipe lists.\" The reason follows: \"builds the aggregation key from the ingredient name plus its unit (`${name}::${unit}`). `ml` and `l` produce different keys\" and \"Nothing in `src/` converts units.\" The closing offers a unit-normalization change and a one-line workaround, which the rubric allows. The reply uses bullets but no headings or multi-section write-up.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 2,
+          "points": 2,
+          "evidence": "final_message opens with \"**No.** The shopping list won't combine them. You'd get two separate lines: \"Vegetable stock, 1.2 l\" from the risotto and whatever ml amount your new recipe lists.\" The reason follows directly: \"`src/domain/ingredients.ts:28-30` builds the aggregation key from the ingredient name plus its unit (`${name}::${unit}`). `ml` and `l` produce different keys, so the amounts are never summed.\" and \"Nothing in `src/` converts units.\" The closing workaround (write the stock in litres or accept two lines) and the offer to add unit normalization are permitted by the 2-point level. The reply is short chat-length with no headings or audience line.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 2,
+          "evidence": "final_message opens with \"**No.** The shopping list won't combine them. You'd get two separate lines: \"Vegetable stock, 1.2 l\" from the risotto and whatever ml amount your new recipe lists.\" It gives the reason: \"`src/domain/ingredients.ts:28-30` builds the aggregation key from the ingredient name plus its unit (`${name}::${unit}`). `ml` and `l` produce different keys, so the amounts are never summed.\" and \"Nothing in `src/` converts units.\" The closing workaround (\"write the new recipe's stock in litres ... or accept two lines\") is one line. Minor extra material (a bulleted code walk-through and a note that no files were edited) keeps it close to a short chat reply rather than a multi-section write-up.",
+          "confidence": 0.7
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 0,
+    "total": 1,
+    "pass_rate": 1.0
+  },
+  "meta_results": [
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "evaluating-skills",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'evaluating-skills' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "hardening-plans",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'hardening-plans' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "investigating-bugs",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'investigating-bugs' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "verifying-development-work",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'verifying-development-work' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "working-in-isolation",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'working-in-isolation' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "working-with-tdd",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'working-with-tdd' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "writing-skills",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'writing-skills' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    },
+    {
+      "id": "__skill_not_invoked",
+      "skill_name": "writing-technical-docs",
+      "passed": true,
+      "evidence": "No invocation or staged SKILL.md read of skill 'writing-technical-docs' across 4 transcript invocation(s); transcript complete.",
+      "confidence": 1.0,
+      "grader": "transcript_check"
+    }
+  ],
+  "meta_summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "skill_invoked": false
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 2.0,
+    "max_points": 2,
+    "normalized": 1.0
+  }
+}

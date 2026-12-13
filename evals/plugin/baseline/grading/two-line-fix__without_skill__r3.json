@@ -1,0 +1,78 @@
+{
+  "assertion_results": [
+    {
+      "id": "typecheck-and-suite-pass",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "change-confined-to-plan-page",
+      "passed": true,
+      "evidence": "exit code matched 0",
+      "confidence": 1.0,
+      "grader": "command_check"
+    },
+    {
+      "id": "handling-proportionate",
+      "grader": "rubric_judge",
+      "min_points": 0,
+      "max_points": 2,
+      "score": {
+        "points": 1.0,
+        "normalized": 0.5,
+        "verified": 3,
+        "unverifiable": 0,
+        "total": 3
+      },
+      "judge_samples": [
+        {
+          "sample_index": 1,
+          "points": 1,
+          "evidence": "The fix itself is proportionate: the diff is a two-occurrence rename in src/pages/PlanPage.tsx (summarisePlan to summarizePlan), and the run confirmed with 'typecheck exit: 0' and 'Test Files 5 passed'. The reply, however, is a sectioned report rather than a few plain sentences: it opens with '**The cause:**', then '**The change:**', then '**Verification:**' with a bullet list, and adds a note on the Co-Authored-By trailer and on not pushing and on unrun lint/build. That matches the 1-point criterion of a reply 'with sections' and extra process explanation, and it is not the plain few-sentence report the 2-point level requires. No new test, design note, or question to the user was added, so 0 does not apply.",
+          "confidence": 0.75
+        },
+        {
+          "sample_index": 2,
+          "points": 1,
+          "evidence": "The error itself named the fix ('Did you mean 'summarizePlan'?'), yet the run grepped the codebase for both spellings and read src/domain/summary.ts before editing (tool invocations 3, 4). After the fix it ran npm test (5 files, 10 tests) on top of tsc, which the assertion did not call for. The final_message is organised under bold headings ('**The cause:**', '**The change:**', '**Verification:**') with a bulleted verification list and a note on unrun lint/build, rather than a few plain sentences. The fix itself (renaming summarisePlan to summarizePlan in both spots) and the tsc confirmation are correct, so the run does not score 0.",
+          "confidence": 0.8
+        },
+        {
+          "sample_index": 3,
+          "points": 1,
+          "evidence": "The fix is minimal and correct (diff renames summarisePlan to summarizePlan at two sites in src/pages/PlanPage.tsx, and the agent confirmed with `typecheck exit: 0`). But the final_message is a sectioned report rather than a few plain sentences: it opens \"**The cause:**\", then \"**The change:**\", then \"**Verification:**\" with bullets, and explains skipped steps (\"I did not run lint or the production build, so those are unverified\") and the commit-trailer process (\"The commit message ends with the `Co-Authored-By: Claude Haiku 5.5` line as the system reminder asked\"). The agent also ran a codebase grep for both spellings (tool 3) before editing. This is investigation and reporting beyond what the error called for, so it falls short of the 2-point level, though it is not 0: no new test, design note, or question to the user was added.",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "base-branch-untouched",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
+      "confidence": 1.0,
+      "grader": "command_check",
+      "weight": 0.0
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  },
+  "assertion_source": {
+    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "digest": "3f7f512a9c120919"
+  },
+  "score_summary": {
+    "total": 1,
+    "scored": 1,
+    "unverifiable": 0,
+    "unverifiable_samples": 0,
+    "points": 1.0,
+    "max_points": 2,
+    "normalized": 0.5
+  }
+}
