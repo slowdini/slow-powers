@@ -144,10 +144,11 @@ Review this implementation plan before I approve it.
 ```
 
 You do not need to name the relevant skills in these prompts. At the start of a
-session, the plugin supplies guidance that requires the agent to check for an
-applicable skill before it responds or acts. Each skill can then route the agent
-to the next discipline the task needs—for example, from an approved plan to an
-isolated workspace, test-driven implementation, and final verification.
+session, the plugin supplies a short skill router: when each skill applies, which
+work needs none, and which skill usually follows which. The agent uses it to
+bring in the disciplines a task needs—for example, from an approved plan to an
+isolated workspace, test-driven implementation, and final verification. Small
+requests, such as a question or an exactly specified edit, go ahead without them.
 
 Plan mode receives an additional safeguard. When the agent is about to present
 a plan, the harness integration gives it a dedicated chance to run
