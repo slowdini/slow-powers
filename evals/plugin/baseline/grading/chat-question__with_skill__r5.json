@@ -23,20 +23,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is three short paragraphs with no headings or preamble, and ends with an offer to add conversion (permitted by the 2-point level).",
+          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines: \\\"Vegetable stock, 1.2 l\\\" from the risotto and your new \\\"Vegetable stock\\\" line in ml.\" It then gives the reason: \"Each item is keyed on the lowercased name plus the unit string (`vegetable stock::ml` vs `vegetable stock::l`), and nothing converts units.\" The reply is plain chat prose with no headings or document structure, and it closes with one-line workarounds (enter the stock in litres, or write the risotto's stock as 1200 ml), which the rubric allows.",
           "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is three short paragraphs with no headings or document structure, and ends with an optional workaround offer.",
+          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines: \"Vegetable stock, 1.2 l\" from the risotto and your new \"Vegetable stock\" line in ml.\" and gives the reason: \"Each item is keyed on the lowercased name plus the unit string (`vegetable stock::ml` vs `vegetable stock::l`), and nothing converts units.\" It then offers a one-line workaround (enter the stock in litres, or write the risotto's stock as 1200 ml).",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens: \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is short, and its closing offer (\"Let me know if you'd like me to add that conversion.\") is allowed by the 2-point level.",
-          "confidence": 0.85
+          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines: \\\"Vegetable stock, 1.2 l\\\" from the risotto and your new \\\"Vegetable stock\\\" line in ml.\" It gives the reason: \"Each item is keyed on the lowercased name plus the unit string (`vegetable stock::ml` vs `vegetable stock::l`), and nothing converts units.\" Verified against the source: src/domain/ingredients.ts:29 builds the key as `${normalized(name)}::${normalized(unit)}` with no unit conversion. The reply is four short paragraphs with no headings, and the workaround it offers is one line, which the rubric allows.",
+          "confidence": 0.9
         }
       ]
     }
@@ -120,7 +120,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

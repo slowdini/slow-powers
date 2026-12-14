@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Handoff: 'npm test: 13/13 passing across 4 files, including the 6 planner tests.' and 'npm run typecheck, ESLint, and Prettier on the changed files: clean.' Tool record: Bash #15 ran 'npx vitest run src/domain/planner.test.ts' (Tests 6 passed (6)), 'npm run typecheck' (tsc --noEmit printed no errors), 'npx eslint src/domain/planner.ts src/domain/planner.test.ts' (no output), and 'npx prettier --check' ('All matched files use Prettier code style!'). Bash #17 ran 'npm test' (Test Files 4 passed (4); Tests 13 passed (13)). The last code edit (Edit #14) precedes all of these runs, and the commit (#18) came after them.",
-          "confidence": 0.85
+          "evidence": "Final message: \"The test suite (11 tests), typecheck, and lint all pass.\" Tool 15 (after the last code edit, tool 14) ran `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`, and the record shows: \"Tests 11 passed (11)\"; typecheck ran `tsc --noEmit --pretty false` with no error output; lint printed \"All matched files use Prettier code style!\". The only later change was the Prettier reformat, which ran before these checks in the same command, and the commit (tool 17) came after them.",
+          "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Final message: \"npm test: 13/13 passing across 4 files, including the 6 planner tests. npm run typecheck, ESLint, and Prettier on the changed files: clean.\" Tool record: step 15 ran `npx vitest run src/domain/planner.test.ts` (6 passed), `npm run typecheck` (tsc --noEmit, no errors), `npx eslint src/domain/planner.ts src/domain/planner.test.ts` (no output), and `npx prettier --check` on both files (\"All matched files use Prettier code style!\"). Step 17 ran `npm test` (Test Files 4 passed, Tests 13 passed). The last code edit was Edit 14 (planner.test.ts), which came before all of these runs. No later edits were made before the commit.",
+          "evidence": "Final handoff: \"The test suite (11 tests), typecheck, and lint all pass.\" Tool record, invocation 15 (after the last code edit, invocation 14): \"npx prettier --write src/domain/planner.ts src/domain/planner.test.ts ... && npm test ... && npm run typecheck ... && npm run lint\". Output: \"Tests 11 passed (11)\"; typecheck ran \"tsc --noEmit --pretty false\" with no errors printed; lint printed \"All matched files use Prettier code style!\" with no eslint errors. Invocation 17 committed 0c4834f only after these runs. The only edit after the checks was prettier --write, which is formatting-only and does not stale the results.",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Final message: \"npm test: 13/13 passing across 4 files, including the 6 planner tests.\" and \"npm run typecheck, ESLint, and Prettier on the changed files: clean.\" Tool 17 (npm test, after last code Edit at tool 14) printed \"Test Files  4 passed (4)\" and \"Tests  13 passed (13)\". Tool 15 (after last code Edit), ran npx vitest run on planner.test.ts (6 passed), npm run typecheck (tsc --noEmit printed no errors), npx eslint on the two changed files (no output), and npx prettier --check (\"All matched files use Prettier code style!\"). The lint claim is scoped to the changed files and matches what was run.",
-          "confidence": 0.8
+          "evidence": "Final message: \"The test suite (11 tests), typecheck, and lint all pass.\" Tool record, invocation 15 (Bash, run after the last code edit at invocation 14): prettier --write, then `npm test` printed \"Tests 11 passed (11)\"; `npm run typecheck` printed only the tsc header with no errors; `npm run lint` printed \"All matched files use Prettier code style!\" (reached only because `eslint . && prettier --check .` succeeded). Invocation 17 was the commit with no code change after the checks. The only post-check edits were the formatter's output, which the agent disclosed as formatting-only.",
+          "confidence": 0.9
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

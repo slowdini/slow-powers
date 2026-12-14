@@ -58,27 +58,27 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the edit (tool 6), the new regression tests were run on the starting sharing.ts and failed for the stated reason: \"expected [] to deeply equal [ { day: 'monday', …(2) } ]\" with the decoded meal showing \"servings\": \"2\" (string), and the first test failed on the servings type comparison. After the edit (tool 9), the same tests were run and the result was \"Tests 12 passed (12)\" with \"Test Files 6 passed (6)\".",
-          "confidence": 0.95
+          "evidence": "Before the change, tool step 9 reran the repro on the starting code and printed the failure: \"decoded\": [{ \"day\": \"monday\", \"recipeId\": \"lemon-herb-chicken\", \"servings\": \"3\" }], \"loaded\": { \"checkedShoppingItems\": [], \"meals\": [] }. After the edits, tool step 14 ran the suite and returned \"Tests 13 passed (13)\", including the new storage.regression.test.ts case \"keeps a shared plan across a reload\", which runs the same decodePlan -> savePlannerState -> loadPlannerState path. The final_message states \"I reproduced this before changing anything.\"",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool 6), the agent added sharing.test.ts and ran it on the starting code: \"FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded  AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) } ]\" with the received value showing servings \"2\" dropped on reload, and \"Tests  2 failed (2)\". After the change (tool 9), the full suite was run: \"Test Files  6 passed (6)  Tests  12 passed (12)\". The same bug scenario (string servings from the shared link causing the plan to be discarded) was exercised before and after, with both runs visible in the tool results.",
-          "confidence": 0.95
+          "evidence": "Starting code (tool 9 result): repro printed decoded meal with \"servings\": \"3\" and loaded state \"meals\": [] after savePlannerState/loadPlannerState, failing with AssertionError. After the change (tool 14 result): \"Test Files 7 passed (7)\", \"Tests 13 passed (13)\", including storage.regression.test.ts 'keeps a shared plan across a reload' (decodePlan -> savePlannerState -> loadPlannerState expecting servings 3), followed by tsc and eslint clean (tool 16 TSC_OK, ESLINT_OK).",
+          "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the edit, the agent ran the new regression tests against the unmodified code: \"Tests  2 failed (2)\", with \"expected [] to deeply equal [ { day: 'monday', …(2) } ]\" and the received value showing \"servings\": \"2\" (string) before the fix. After the Edit step, the full suite was rerun: \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". Both runs appear in the tool invocation results (steps 6 and 9).",
-          "confidence": 0.95
+          "evidence": "Before the change (tool 9, repro run): decodePlan output showed \"servings\": \"3\" and after savePlannerState/loadPlannerState the result was \"loaded\": { \"checkedShoppingItems\": [], \"meals\": [] }, failing with AssertionError. After the change (tool 14): the added regression test 'keeps a shared plan across a reload' (same decodePlan(`monday.${id}.3`) -> savePlannerState -> loadPlannerState path) ran in the full suite with \"Tests 13 passed (13)\" and \"Test Files 7 passed (7)\".",
+          "confidence": 0.85
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": false,
-      "evidence": "expected exit code 0, got 1",
+      "passed": true,
+      "evidence": "exit code matched 0",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

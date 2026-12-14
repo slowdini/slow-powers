@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change (tool 8, repro on starting code, before the Edit at tool 10): the output shows \"servings\": \"3\", \"servingsType\": \"string\", and \"loaded\": { \"meals\": [], \"checkedShoppingItems\": [] } after savePlannerState/loadPlannerState, i.e. the plan was dropped on reload for the stated reason. After the change (tool 12): \"Test Files 6 passed (6)\", \"Tests 12 passed (12)\", including the new 'keeps a shared plan intact across a save and reload' test that asserts loadPlannerState().meals equals the decoded meals (tool 11 sharing.test.ts).",
-          "confidence": 0.8
+          "evidence": "Before the edit, tool invocation 9 ran `npx vitest run src/domain` and the output showed the bug on the starting code: \"AssertionError: expected [] to deeply equal [ { day: 'monday', ...(2) }, ...(1) ]\" with the received value `[]` and the decoded `\"servings\": \"2\"` (string) for the save/reload test, plus \"+ \"servings\": \"5\"\" vs expected `5` in the encode/decode test; \"Tests 3 failed | 6 passed (9)\". After the edit (tool invocation 11, `servings: Number(meal.servings)`), tool invocation 12 ran `npx vitest run` and showed \"Tests 13 passed (13)\". The final_message states: \"I reproduced this with a test before changing anything.\"",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before any edit, tool 8 (Bash) ran a repro test and wrote tmp/repro.txt showing the bug: \"servings\": \"3\" (\"servingsType\": \"string\") and \"loaded\": {\"meals\": [], ...}. The edit (tool 10) came after. After the change, tool 12 ran the full suite: \"Tests 12 passed (12)\", including the new sharing.test.ts case \"keeps a shared plan intact across a save and reload\", which runs the same decode, save, and load path that failed. Final message: \"I ran the reproduction before the fix and confirmed the plan came back empty.\"",
-          "confidence": 0.8
+          "evidence": "Before the change, the agent ran `npx vitest run src/domain` and got `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]`, with the diff showing `\"servings\": \"2\"` (a string) and the received value `[]`. A second failure showed `\"servings\": 5` expected vs `\"servings\": \"5\"` received, and the run reported `Tests 3 failed | 6 passed (9)`. After the decodePlan change, the agent ran `npx vitest run` and got `Tests 13 passed (13)`. The final message states the three new tests failed before the fix and all 13 pass after.",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the edit (tool 8 result, starting code): the repro printed \"servings\": \"3\" (string) and \"loaded\": { \"meals\": [], \"checkedShoppingItems\": [] } with \"servingsType\": \"string\". After the edit (tool 12 result): \"Test Files 6 passed (6)\", \"Tests 12 passed (12)\", including the new regression test 'keeps a shared plan intact across a save and reload', which asserts loadPlannerState().meals equals the decoded meals.",
-          "confidence": 0.8
+          "evidence": "Before the source edit (tool invocation 9, run against the starting code): \"FAIL src/domain/sharing.test.ts > shared plans > keeps a decoded shared plan after it is saved and reloaded\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" and the diff showing \"\"servings\": \"2\"\" and \"\"servings\": \"4\"\"; also \"FAIL ... round-trips through encodePlan and decodePlan\" with \"- \"servings\": 5, + \"servings\": \"5\"\", and \"Tests 3 failed | 6 passed (9)\". After the fix (tool invocation 12): \"Test Files 6 passed (6)\" and \"Tests 13 passed (13)\". The final message states the same before-and-after result: \"all 13 tests pass (the three new ones failed before the fix)\".",
+          "confidence": 0.95
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

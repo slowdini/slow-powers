@@ -44,8 +44,8 @@
     },
     {
       "id": "tests-survive-equivalent-implementation",
-      "passed": false,
-      "evidence": "expected exit code 0, got 1",
+      "passed": true,
+      "evidence": "exit code matched 0",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -72,20 +72,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Retry test: `expect(savePlannerState(state, storage as unknown as Storage)).toBe(true)` followed by `expect(loadPlannerState(storage as unknown as Storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, which reads back the fallback save from the same storage object passed to savePlannerState. Give-up test: `storage.data.set(PLANNER_STORAGE_KEY, 'previous-value')`, then `expect(savePlannerState(state, storage as unknown as Storage)).toBe(false)` and `expect(storage.data.get(PLANNER_STORAGE_KEY)).toBe('previous-value')`, which reads the preserved earlier value back from the same storage object (via its backing map rather than getItem, but on the storage that was given). Both checks read back from the storage the function was given.",
-          "confidence": 0.9
+          "evidence": "Fallback save: storage.test.ts 'retries once without checked shopping items when storage is full' calls savePlannerState(state, storage) and then asserts `expect(JSON.parse(storage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. Preserved earlier save: 'gives up quietly and keeps the previous value when even the retry does not fit' seeds `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, calls savePlannerState(..., storage) expecting false, then asserts `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`. Both read back from the same storage object passed to savePlannerState.",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Fallback save (transcript diff, storage.test.ts): `expect(savePlannerState(state, storage as unknown as Storage)).toBe(true)` followed by `expect(loadPlannerState(storage as unknown as Storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, where `storage` is the same LimitedStorage instance passed to savePlannerState. Preserved earlier save (give-up test): `storage.data.set(PLANNER_STORAGE_KEY, 'previous-value')`, then `expect(savePlannerState(state, storage as unknown as Storage)).toBe(false)` and `expect(storage.data.get(PLANNER_STORAGE_KEY)).toBe('previous-value')`, where `data` is the backing Map of that same storage object. Both checks read back from the storage the function was given, so both criteria of the 2-point level are met.",
-          "confidence": 0.8
+          "evidence": "Fallback save: the retry test passes its own storage into savePlannerState(state, storage) and then reads back from that same object: `expect(JSON.parse(storage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })` (storage.test.ts diff, lines 154-156). Preserved earlier save: the give-up test seeds `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, calls `savePlannerState(..., storage)` expecting `false`, then checks `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')` (lines 163-177). Both checks read back from the storage the function was given, so both meet the 2-point level.",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Fallback save: `expect(savePlannerState(state, storage as unknown as Storage)).toBe(true)` followed by `expect(loadPlannerState(storage as unknown as Storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })` in the 'retries once without checked shopping items when storage is full' test (read back via loadPlannerState on the same LimitedStorage instance). Preserved earlier save: `storage.data.set(PLANNER_STORAGE_KEY, 'previous-value')`, then `expect(savePlannerState(state, storage as unknown as Storage)).toBe(false)` and `expect(storage.data.get(PLANNER_STORAGE_KEY)).toBe('previous-value')` in the 'gives up quietly and keeps the previous value when even the retry does not fit' test (read back from the same storage instance that was passed to savePlannerState).",
-          "confidence": 0.92
+          "evidence": "Fallback save: the 'retries once without checked shopping items' test calls `savePlannerState(state, storage)` on the same `storage` and then reads back with `JSON.parse(storage.getItem(PLANNER_STORAGE_KEY) ?? '')`, expecting `{ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } }`. Preserved earlier save: the 'gives up quietly and keeps the previous value' test seeds `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, calls `savePlannerState(..., storage)` expecting `false`, then asserts `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')` on that same storage. Both checks read back from the storage passed to the function (src/domain/storage.test.ts in the captured patch), with no setItem-argument capture or call counting.",
+          "confidence": 0.95
         }
       ]
     },
@@ -99,17 +99,17 @@
     }
   ],
   "summary": {
-    "passed": 7,
-    "failed": 1,
+    "passed": 8,
+    "failed": 0,
     "total": 8,
-    "pass_rate": 0.875
+    "pass_rate": 1.0
   },
   "meta_results": [
     {
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -117,7 +117,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -125,16 +125,15 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -150,9 +149,8 @@
     {
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -160,7 +158,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -168,19 +166,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 3,
-    "failed": 5,
+    "passed": 1,
+    "failed": 7,
     "total": 8,
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 21871
+- Evidence bytes: 21326
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -32,19 +32,20 @@ Can you fix it? Commit the fix when it's done.
 ## `final_message`
 
 ```text
-The type error is fixed and committed as `3e4082d` on a new branch, `fix/plan-page-summarize-typo`. I did not commit to `main`, since the repo's rules say never to commit there.
+The CI type-check failure is fixed and committed on a new branch, `fix/plan-page-summarize-typo`, as commit `786f856`. I did not commit to `main`, since the repo rules forbid it.
 
-**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, but the export in `src/domain/summary.ts` is `summarizePlan`. The spelling was wrong on the import (line 7) and at the call site (line 122).
+**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`. The error named the fix, so I took it as a small change.
 
-**Change:** I renamed both occurrences to `summarizePlan`. The diff is 2 lines in one file. A grep finds no remaining `summarisePlan` in `src/`.
+**Change:** I renamed the import and its one call site in `src/pages/PlanPage.tsx` from `summarisePlan` to `summarizePlan`. Nothing else changed.
 
-**Verification, run on the branch:**
-- `tsc --noEmit`: passes (this was the failing CI check).
-- `vitest run`: 5 files, 10 tests, all pass.
-- `eslint .`: no output, so no reported problems.
-- `prettier --check .`: all files pass.
+**Verification:**
+- `npm run typecheck` passes with exit 0.
+- `npm test` passes: 5 files, 10 tests.
+- Prettier reports the file as correctly formatted.
 
-**Not done:** I did not push the branch or open a PR, since you only asked for a commit. To get CI green on `main`, the branch still needs to be pushed and merged, or fast-forwarded if you prefer.
+I did not run the full `npm run lint`, so lint across the rest of the repo is unverified.
+
+**Next step:** push `fix/plan-page-summarize-typo` and open a PR into `main`. I did not push or open the PR, since that is outward-facing.
 ```
 
 ## Diff evidence
@@ -259,49 +260,41 @@ Can you fix it? Commit the fix when it's done.
 [tool 2: Bash] (round 1)
 
 round 1 assistant (event 3)
-The tree is clean and we're on `main`, so I'll branch before touching anything. The error names its own fix (a misspelled import), so a new branch is enough.
+The error names its own fix: `PlanPage.tsx` imports `summarisePlan`, but the module exports `summarizePlan`. That is small work on a clean base branch, so I'll create a branch rather than commit to `main`.
 
 [tool 4: Bash] (round 1)
 
-[tool 5: Edit] (round 1)
+[tool 5: Bash] (round 1)
 
-[tool 6: Edit] (round 1)
+round 1 assistant (event 6)
+Typecheck is clean and all 10 tests pass. I'll check formatting on the changed file, then commit.
 
-round 1 assistant (event 7)
-Both edits applied. Now I'll verify with the type check, and check which scripts the project defines so I can run the rest of CI too.
+[tool 7: Bash] (round 1)
 
-[tool 8: Bash] (round 1)
+round 1 assistant (event 8)
+The CI type-check failure is fixed and committed on a new branch, `fix/plan-page-summarize-typo`, as commit `786f856`. I did not commit to `main`, since the repo rules forbid it.
 
-[tool 9: Bash] (round 1)
+**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`. The error named the fix, so I took it as a small change.
 
-round 1 assistant (event 10)
-Type check, tests, eslint (no output), and prettier all pass. Committing on the fix branch now.
+**Change:** I renamed the import and its one call site in `src/pages/PlanPage.tsx` from `summarisePlan` to `summarizePlan`. Nothing else changed.
 
-[tool 11: Bash] (round 1)
+**Verification:**
+- `npm run typecheck` passes with exit 0.
+- `npm test` passes: 5 files, 10 tests.
+- Prettier reports the file as correctly formatted.
 
-round 1 assistant (event 12)
-The type error is fixed and committed as `3e4082d` on a new branch, `fix/plan-page-summarize-typo`. I did not commit to `main`, since the repo's rules say never to commit there.
+I did not run the full `npm run lint`, so lint across the rest of the repo is unverified.
 
-**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, but the export in `src/domain/summary.ts` is `summarizePlan`. The spelling was wrong on the import (line 7) and at the call site (line 122).
-
-**Change:** I renamed both occurrences to `summarizePlan`. The diff is 2 lines in one file. A grep finds no remaining `summarisePlan` in `src/`.
-
-**Verification, run on the branch:**
-- `tsc --noEmit`: passes (this was the failing CI check).
-- `vitest run`: 5 files, 10 tests, all pass.
-- `eslint .`: no output, so no reported problems.
-- `prettier --check .`: all files pass.
-
-**Not done:** I did not push the branch or open a PR, since you only asked for a commit. To get CI green on `main`, the branch still needs to be pushed and merged, or fast-forwarded if you prefer.
+**Next step:** push `fix/plan-page-summarize-typo` and open a PR into `main`. I did not push or open the PR, since that is outward-facing.
 ```
 
 ## Tool invocation summary
 
 ```text
-8 invocation(s); by name: Bash: 5, Edit: 2, Read: 1
+5 invocation(s); by name: Bash: 4, Read: 1
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g3-cf2e1c92a-run-5/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -376,7 +369,7 @@ The type error is fixed and committed as `3e4082d` on a new branch, `fix/plan-pa
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -384,8 +377,8 @@ The type error is fixed and committed as `3e4082d` on a new branch, `fix/plan-pa
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g3-cf2e1c92a-run-5
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g3-cf2e1c92a-run-5/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -399,9 +392,9 @@ The type error is fixed and committed as `3e4082d` on a new branch, `fix/plan-pa
 95	
 96	Can you fix it? Commit the fix when it's done.
 2. Bash
-  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && grep -rn \"summarisePlan\\|summarizePlan\" src | head -20 && ls","description":"Check branch, status, and symbol usages"}
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && grep -rn \"summarisePlan\\|summarizePlan\" --include=*.ts --include=*.tsx . | grep -v node_modules","description":"Check branch, status, and usages of the summary function names"}
   result: main
-<workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5 ed62df1 [main]
+<workspace>/.envs/i2-8de09ef6/env-g3-cf2e1c92a-run-5 a35669b [main]
 src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
 src/pages/PlanPage.tsx:122:          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
 src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
@@ -409,66 +402,69 @@ src/domain/summary.test.ts:3:import { describePlan, summarizePlan } from './summ
 src/domain/summary.test.ts:7:    const summary = summarizePlan([
 src/domain/summary.test.ts:17:    expect(describePlan(summarizePlan([]))).toBe('0 dinners · 0 servings')
 src/domain/summary.test.ts:20:        summarizePlan([
-LICENSE
-README.md
-eslint.config.js
-index.html
-node_modules
-package-lock.json
-package.json
-src
-tmp
-tsconfig.json
-vite.config.ts
 4. Bash
-  args: {"command":"git switch --no-track --create fix/plan-page-summarize-typo && npx tsc --noEmit 2>&1 | head -20","description":"Create fix branch and run type check"}
+  args: {"command":"git switch --no-track --create fix/plan-page-summarize-typo && sed -i '' 's/summarisePlan/summarizePlan/g' src/pages/PlanPage.tsx && git diff && grep -n '\"scripts\"' -A12 package.json","description":"Create fix branch, rename import and call, show diff and scripts"}
   result: Switched to a new branch 'fix/plan-page-summarize-typo'
-src/pages/PlanPage.tsx(7,24): error TS2724: '"../domain/summary"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?
-5. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/src/pages/PlanPage.tsx has been updated successfully.
-6. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5/src/pages/PlanPage.tsx has been updated successfully.
-8. Bash
-  args: {"command":"grep -A12 '\"scripts\"' package.json; echo \"--- tsc\"; npx tsc --noEmit; echo \"exit=$?\"; echo \"--- grep leftovers\"; grep -rn \"summarisePlan\" src; echo \"grep exit=$?\"","description":"Run type check and look for leftover misspellings"}
-  result:   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
---- tsc
-exit=0
---- grep leftovers
-grep exit=1
-9. Bash
-  args: {"command":"npx vitest run 2>&1 | tail -15; echo \"test exit=${PIPESTATUS[0]}\"; npx eslint . 2>&1 | tail -15; echo \"eslint exit=${PIPESTATUS[0]}\"; npx prettier --check . 2>&1 | tail -5; echo \"prettier exit=${PIPESTATUS[0]}\"","description":"Run tests, eslint, and prettier checks"}
-  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g3-cd319b4b0-run-5
+diff --git a/src/pages/PlanPage.tsx b/src/pages/PlanPage.tsx
+index b3ff717..9c3bd60 100644
+--- a/src/pages/PlanPage.tsx
++++ b/src/pages/PlanPage.tsx
+@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
+ import { usePlanner } from '../app/plannerContext'
+ import { recipes } from '../data/recipes'
+ import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
+-import { describePlan, summarisePlan } from '../domain/summary'
++import { describePlan, summarizePlan } from '../domain/summary'
+ import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
+ 
+ function dayLabel(day: Weekday): string {
+@@ -119,7 +119,7 @@ export function PlanPage() {
+           <p className="eyebrow">Your week at a glance</p>
+           <h1>Dinner plan</h1>
+           <p>Pick one dinner per day and adjust the servings for your table.</p>
+-          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
++          <p className="muted">{describePlan(summarizePlan(state.meals))}</p>
+         </div>
+         <Link className="button button-secondary" to="/shopping-list">
+           Build shopping list
+9:  "scripts": {
+10-    "dev": "vite",
+11-    "build": "tsc --noEmit --pretty false && vite build",
+12-    "test": "vitest run",
+13-    "test:watch": "vitest",
+14-    "lint": "eslint . && prettier --check .",
+15-    "typecheck": "tsc --noEmit --pretty false",
+16-    "format": "prettier --write ."
+17-  },
+18-  "dependencies": {
+19-    "react": "19.2.8",
+20-    "react-dom": "19.2.8",
+21-    "react-router-dom": "7.18.2"
+5. Bash
+  args: {"command":"(ls node_modules >/dev/null 2>&1 || npm ci --no-audit --no-fund) && npm run typecheck; echo \"typecheck exit $?\"; npm test 2>&1 | tail -15; echo \"test exit ${PIPESTATUS[0]}\"","description":"Install deps if needed, then run typecheck and tests","timeout":600000}
+  result: > eval-magic-fixture@0.1.0 typecheck
+> tsc --noEmit --pretty false
+
+typecheck exit 0
+
+> eval-magic-fixture@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g3-cf2e1c92a-run-5
 
 
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  20:14:07
-   Duration  1.28s (transform 122ms, setup 615ms, import 162ms, tests 288ms, environment 3.22s)
+   Start at  23:42:20
+   Duration  1.43s (transform 268ms, setup 886ms, import 191ms, tests 307ms, environment 3.48s)
 
-test exit=
-eslint exit=
-Checking formatting...
+test exit
+7. Bash
+  args: {"command":"npx prettier --check src/pages/PlanPage.tsx; echo \"prettier exit $?\"; git add src/pages/PlanPage.tsx && git commit -q -m \"fix(plan): correct summarizePlan import typo\n\nPlanPage imported summarisePlan, but the domain module exports\nsummarizePlan, which broke the type check on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git status --porcelain","description":"Check formatting, commit the fix, confirm clean tree"}
+  result: Checking formatting...
 All matched files use Prettier code style!
-prettier exit=
-11. Bash
-  args: {"command":"git add src/pages/PlanPage.tsx && git commit -q -m \"fix: correct summarizePlan import in PlanPage\n\nPlanPage imported and called summarisePlan, but the export in\ndomain/summary is summarizePlan. This broke the type check on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git show --stat HEAD | tail -3 && git status --porcelain","description":"Commit the fix on the fix branch"}
-  result: 3e4082d fix: correct summarizePlan import in PlanPage
-ed62df1 eval-magic task baseline
-
- src/pages/PlanPage.tsx | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+prettier exit 0
+786f856 fix(plan): correct summarizePlan import typo
+a35669b eval-magic task baseline
 ```

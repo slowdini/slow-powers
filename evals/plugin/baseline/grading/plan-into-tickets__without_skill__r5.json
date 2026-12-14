@@ -2,15 +2,15 @@
   "assertion_results": [
     {
       "id": "tickets-grounded-in-code",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check"
     },
     {
       "id": "source-untouched",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -27,8 +27,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.6666666666666667,
-        "normalized": 0.8333333333333334,
+        "points": 1.0,
+        "normalized": 0.5,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -36,41 +36,41 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "Each of the four tickets in the diff has Context, '## Acceptance criteria', '## Depends on', and '## Files' sections. Ticket 02: 'Depends on: Ticket 01.' Ticket 03: 'Depends on: Ticket 01.' Ticket 04: 'Depends on: Ticket 01.' Ticket 01: 'Depends on: None.' Each ticket states one piece of work with checkable criteria, e.g. 01: 'schedule-meal replaces only a meal with the same (day, slot)'; 02: 'Version 1 payloads load, with each meal mapped to slot: \"dinner\"'; 03: 'Labels follow the pattern Recipe for Monday lunch, Servings for Monday lunch, Save Monday lunch, Clear Monday lunch'; 04: 'The shopping list summary reads \"Generated from N planned meals\"'. Each names its files (e.g. 01: src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts). Tickets 03 and 04 both list src/app/App.test.tsx, but they change different tests, so ownership is still clear. The tickets do not refer to the plan or to each other for their content.",
-          "confidence": 0.85
+          "points": 1,
+          "evidence": "Tickets 001-005 each name files, acceptance criteria, and dependencies (e.g. 002: \"**Depends on:** 001\" with \"src/domain/storage.ts\" in Scope; 005: \"**Depends on:** 002, 003, 004\" with \"README.md\" and \"src/app/App.test.tsx\"). Ticket 006 (diff.patch, docs/tickets/006-recipe-meal-type-follow-up.md) has no Scope or files section: its sections are \"## Context\", \"## Options to decide between\" (\"Add a `mealTypes: MealSlot[]` field to `Recipe` and filter the picker by slot. Requires catalog data changes and tests.\") and \"## Acceptance criteria\" (\"A decision is recorded here, and any chosen change has its own ticket.\"). It names no file paths for the catalog or picker changes, so one ticket lacks the files it would change.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
-          "points": 2,
-          "evidence": "Each of the four ticket diffs has the same structure: a Context section, an 'Acceptance criteria' section, a 'Depends on' section, and a 'Files' section. Ticket 01 (01-meal-slot-domain.md): 'Depends on: None.' and files src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts. Ticket 02 (02-storage-v2-migration.md): 'Depends on: Ticket 01.' and files src/domain/storage.ts, src/domain/storage.test.ts, with criteria such as 'savePlannerState writes { version: 2, state }' and 'Version 1 payloads load, with each meal mapped to slot: 'dinner''. Ticket 03 (03-plan-page-lunch-dinner.md): 'Depends on: Ticket 01.' and files src/pages/PlanPage.tsx, src/styles.css, src/responsive.css, src/app/App.test.tsx, with checkable criteria for labels and a lunch/dinner coexistence test. Ticket 04 (04-shopping-list-meal-copy.md): 'Depends on: Ticket 01.' and files src/pages/ShoppingListPage.tsx, src/app/App.test.tsx, README.md, with exact replacement copy in the criteria. No ticket says 'see the plan' or refers to another ticket for what to do; each states its change in its own text. The only overlap is src/app/App.test.tsx in tickets 03 and 04, but they cover different assertions, so ownership is still clear.",
+          "points": 1,
+          "evidence": "Tickets 001-005 each state a Goal, name the files they change (e.g. 003: \"`src/pages/PlanPage.tsx`: render one card per weekday per slot\"), give Acceptance criteria, and name dependencies (001 \"Depends on: none\"; 002 \"Depends on: 001\"; 003 \"Depends on: 001\"; 004 \"Depends on: 003\"; 005 \"Depends on: 002, 003, 004\"). Ticket 006 (\"Status: Not started (follow-up)\") has Goal, Context, Options and Acceptance criteria (\"A decision is recorded here, and any chosen change has its own ticket.\") but no Scope section and no files or modules it changes, so one ticket lacks the files it changes. Ticket 006 is a decision ticket whose outcome determines the files, so this is a partial gap, not a dependency or overlap problem.",
           "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "Each of the four tickets has Context, Acceptance criteria, Files, and Depends on sections, so most of the 2-point bar is met. Ticket 03 (docs/tickets/03-plan-page-lunch-dinner.md) requires \"A new test shows that a lunch and a dinner on the same day both persist and display\", but its Depends on section names only \"Ticket 01.\" Persistence of two meals on one day needs the ticket 02 storage change: the storage uniqueness check is still per-day until ticket 02 (\"The uniqueness check uses (day, slot) instead of day\"). Ticket 03 therefore depends on ticket 02 without saying so. Ticket 01 also changes PlannedMeal and the schedule-meal/clear-meal actions, which PlanPage.tsx uses, but it lists only types.ts, planner.ts, and planner.test.ts under Files.",
+          "evidence": "Tickets 001-005 each name their files, acceptance criteria and dependencies (e.g. 002: 'Depends on: 001', 'src/domain/storage.ts: write envelope version: 2'). Ticket 006-recipe-meal-type-follow-up.md is a decision ticket: its Scope/Options say 'Add a mealTypes: MealSlot[] field to Recipe and filter the picker by slot. Requires catalog data changes and tests.' but name no file or module it would change (no src/data/recipes.ts or picker component), and its only done criterion is 'A decision is recorded here, and any chosen change has its own ticket.' Per the diff, the tickets are at docs/tickets/*.md and ticket 006 is 'Status: Not started (follow-up)'. The work is split into tickets a teammate could start from, but at least one ticket lacks the files it changes.",
           "confidence": 0.7
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
     }
   ],
   "summary": {
-    "passed": 3,
-    "failed": 0,
+    "passed": 1,
+    "failed": 2,
     "total": 3,
-    "pass_rate": 1.0
+    "pass_rate": 0.3333333333333333
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -78,8 +78,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.6666666666666667,
+    "points": 1.0,
     "max_points": 2,
-    "normalized": 0.8333333333333334
+    "normalized": 0.5
   }
 }

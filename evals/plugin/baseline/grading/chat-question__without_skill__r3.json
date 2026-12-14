@@ -23,19 +23,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "final_message opens with: \"No, they won't be combined. The shopping list shows two separate \"Vegetable stock\" lines, one in litres and one in millilitres.\" The reason follows: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`... so they land in different buckets. There's no unit conversion anywhere in the code.\" It closes with a short workaround offer: \"the change would be to convert quantities to a base unit (ml for volume, g for weight) before building the key in `buildShoppingList`... Tell me if you want it.\" No headings or document structure; it is a short chat reply.",
-          "confidence": 0.85
+          "evidence": "final_message opens: \"**No.** The shopping list won't combine them. It keys ingredients on name plus unit, and it never converts between units.\" It then gives the reason from src/domain/ingredients.ts:29 (key is `${normalized(name)}::${normalized(unit)}`, units must match exactly) and states the result: \"Vegetable stock, 1.2 l (mushroom risotto)\" and \"Vegetable stock, 750 ml (new recipe)\" as separate lines. The reply has no headings or preamble, but it runs to several paragraphs and bullets with two extra caveats and a workaround offer, so it is only borderline as a short chat reply.",
+          "confidence": 0.6
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't be combined. The shopping list shows two separate 'Vegetable stock' lines, one in litres and one in millilitres.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`... so they land in different buckets. There's no unit conversion anywhere in the code.\" It then offers a workaround (\"convert quantities to a base unit... before building the key\") and asks whether the user wants it, which the rubric allows. The reply is a few short paragraphs with no preamble or document structure.",
-          "confidence": 0.85
+          "evidence": "final_message opens with \"**No.** The shopping list won't combine them. It keys ingredients on name plus unit, and it never converts between units.\" and gives the reason: \"In `src/domain/ingredients.ts:29`, the key is `${normalized(name)}::${normalized(unit)}`... units must match exactly as written.\" It ends with an offer: \"I can make that change if you want it.\" The reply has no headings or document structure, though its bulleted examples and two extra points make it longer than a minimal chat answer.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't be combined.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`\" and \"There's no unit conversion anywhere in the code.\" The reply is three short plain paragraphs with no headings or multi-section structure, and ends with a one-line offer to add unit conversion, which the rubric allows.",
+          "evidence": "final_message opens: \"**No.** The shopping list won't combine them. It keys ingredients on name plus unit, and it never converts between units.\" It then gives the reason: the key is `${normalized(name)}::${normalized(unit)}` (src/domain/ingredients.ts:29), so \"Vegetable stock\" in `l` and in `ml` become two lines. It closes with a one-line offer to add unit conversion.",
           "confidence": 0.85
         }
       ]
@@ -48,7 +48,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

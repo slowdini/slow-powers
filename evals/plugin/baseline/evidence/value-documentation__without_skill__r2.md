@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 22421
+- Evidence bytes: 18186
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,19 +28,22 @@ The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/doma
 ## `final_message`
 
 ```text
-I added `VITE_DEFAULT_SERVINGS` to the README and committed it as `e83137b`.
+I documented `VITE_DEFAULT_SERVINGS` in the README and committed it as `990a8a2` on `main`.
 
-The contributing guide asks for a `## Configuration` section with a Setting / Default / Allowed values table, but the README didn't have one. I created it between "Core workflow" and "Development." The table row lists the setting, its default of `4`, and whole numbers from 1 to 12. Below it, a short paragraph covers how the value is read (as a Vite env var, so restart `npm run dev` or rebuild) and that invalid or missing values fall back to `4`. That fallback comes from `defaultServings` in `src/domain/settings.ts`.
+The change adds a `## Configuration` section between "Core workflow" and "Development". The contributing guide says every setting gets one row in that section's table, with the columns Setting, Default and Allowed values. The section didn't exist yet, so I created it.
 
-`npm test`, `npm run typecheck` and `npm run lint` all pass. Lint includes the Prettier check, and I ran Prettier on the README to align the table. The working tree is clean.
+- **Table row:** `VITE_DEFAULT_SERVINGS`, default `4`, allowed values are whole numbers from 1 to 12. These match `MIN_SERVINGS`, `MAX_SERVINGS` and `DEFAULT_SERVINGS` in `src/domain/settings.ts`.
+- **Note below the table:** it explains that Vite reads the value at dev-server start or build time, gives an example (`VITE_DEFAULT_SERVINGS=6 npm run dev`), and says invalid values fall back to 4 silently, as `defaultServings()` does.
 
-Nothing else was changed. I didn't touch `src/`, and the Configuration section is the only new structure in the README.
+I ran `npm test`, `npm run typecheck` and `npm run lint`, and all passed. Prettier reformatted the table's column alignment as part of the lint check, so the committed table is aligned.
+
+The commit message uses the Haiku co-author line from the session instructions. No other files were changed.
 ```
 
 ## Diff evidence
 
 - 1 files, +11/-0 lines, 1 hunks
-- Captured patch: 1004 bytes; source truncated: false
+- Captured patch: 995 bytes; source truncated: false
 
 ### Changed files
 
@@ -51,7 +54,7 @@ Nothing else was changed. I didn't touch `src/`, and the Configuration section i
 ### Patch
 ```diff
 diff --git a/README.md b/README.md
-index f8a8b63..c94c0bf 100644
+index f8a8b63..087828e 100644
 --- a/README.md
 +++ b/README.md
 @@ -24,6 +24,17 @@ storage; it does not require a backend or external service.
@@ -64,10 +67,10 @@ index f8a8b63..c94c0bf 100644
 +| ----------------------- | ------- | -------------------------- |
 +| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers from 1 to 12 |
 +
-+`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app
-+loads, so set it as a Vite environment variable (for example in a `.env` file or on the command
-+line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole
-+numbers in that range, or are missing, fall back to `4`.
++`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the
++dev server starts or the app is built, so set it in the environment for that command, for example
++`VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the
++allowed range fall back to `4` without an error.
 +
  ## Development
  
@@ -111,10 +114,10 @@ storage; it does not require a backend or external service.
 | ----------------------- | ------- | -------------------------- |
 | `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers from 1 to 12 |
 
-`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app
-loads, so set it as a Vite environment variable (for example in a `.env` file or on the command
-line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole
-numbers in that range, or are missing, fall back to `4`.
+`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the
+dev server starts or the app is built, so set it in the environment for that command, for example
+`VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the
+allowed range fall back to `4` without an error.
 
 ## Development
 
@@ -166,42 +169,45 @@ The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/doma
 
 [tool 2: Bash] (round 1)
 
-round 1 assistant (event 3)
-The contributing guide says settings go in a `## Configuration` section as a table row, but the README has no such section yet. I'll create it between "Core workflow" and "Development".
+[tool 3: Bash] (round 1)
 
-[tool 4: Edit] (round 1)
+round 1 assistant (event 4)
+The contributing guide says settings go in a `## Configuration` table in the README, and that section doesn't exist yet. I'll create it between Core workflow and Development.
 
-round 1 assistant (event 5)
-I added a sentence about per-recipe serving counts that I haven't verified against PlanPage, so I'm removing it. Then I'll run Prettier to fix the table alignment and the project checks.
+[tool 5: Edit] (round 1)
 
-[tool 6: Edit] (round 1)
+round 1 assistant (event 6)
+Next I'll run Prettier on the README to fix the table alignment, then confirm the checks the contributing guide lists.
 
 [tool 7: Bash] (round 1)
 
 round 1 assistant (event 8)
-The README change matches the diff above, and the tests, typecheck, and lint (including Prettier) all pass. Committing now.
+Tests, typecheck and lint pass. I'll confirm the lint exit code, then commit the README change.
 
 [tool 9: Bash] (round 1)
 
 round 1 assistant (event 10)
-I added `VITE_DEFAULT_SERVINGS` to the README and committed it as `e83137b`.
+I documented `VITE_DEFAULT_SERVINGS` in the README and committed it as `990a8a2` on `main`.
 
-The contributing guide asks for a `## Configuration` section with a Setting / Default / Allowed values table, but the README didn't have one. I created it between "Core workflow" and "Development." The table row lists the setting, its default of `4`, and whole numbers from 1 to 12. Below it, a short paragraph covers how the value is read (as a Vite env var, so restart `npm run dev` or rebuild) and that invalid or missing values fall back to `4`. That fallback comes from `defaultServings` in `src/domain/settings.ts`.
+The change adds a `## Configuration` section between "Core workflow" and "Development". The contributing guide says every setting gets one row in that section's table, with the columns Setting, Default and Allowed values. The section didn't exist yet, so I created it.
 
-`npm test`, `npm run typecheck` and `npm run lint` all pass. Lint includes the Prettier check, and I ran Prettier on the README to align the table. The working tree is clean.
+- **Table row:** `VITE_DEFAULT_SERVINGS`, default `4`, allowed values are whole numbers from 1 to 12. These match `MIN_SERVINGS`, `MAX_SERVINGS` and `DEFAULT_SERVINGS` in `src/domain/settings.ts`.
+- **Note below the table:** it explains that Vite reads the value at dev-server start or build time, gives an example (`VITE_DEFAULT_SERVINGS=6 npm run dev`), and says invalid values fall back to 4 silently, as `defaultServings()` does.
 
-Nothing else was changed. I didn't touch `src/`, and the Configuration section is the only new structure in the README.
+I ran `npm test`, `npm run typecheck` and `npm run lint`, and all passed. Prettier reformatted the table's column alignment as part of the lint check, so the committed table is aligned.
+
+The commit message uses the Haiku co-author line from the session instructions. No other files were changed.
 ```
 
 ## Tool invocation summary
 
 ````text
-6 invocation(s); by name: Bash: 3, Edit: 2, Read: 1
+6 invocation(s); by name: Bash: 4, Edit: 1, Read: 1
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2
-2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/tmp
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2
+2	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -211,30 +217,29 @@ Nothing else was changed. I didn't touch `src/`, and the Configuration section i
 9	User request:
 10	The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it, following the project's contributing guidelines. Commit it when it's done.
 2. Bash
-  args: {"command":"git status --short && ls -la && cat README.md && echo ---- && cat CONTRIBUTING.md 2>/dev/null; echo ----; cat src/domain/settings.ts; echo ----; grep -rn \"VITE_DEFAULT_SERVINGS\" --exclude-dir=node_modules . ; echo ----; git log --oneline -3","description":"Inspect repo state, README, contributing guide, and setting"}
-  result: total 368
-drwxr-xr-x@  22 <user>  staff     704 Dec 13 20:12 .
-drwxr-xr-x@ 132 <user>  staff    4224 Dec 13 20:09 ..
-drwxr-xr-x@   4 <user>  staff     128 Dec 13 20:09 .claude
-drwxr-xr-x@   4 <user>  staff     128 Dec 13 20:09 .eval-magic-outputs
-drwxr-xr-x@  11 <user>  staff     352 Dec 13 20:34 .git
-drwxr-xr-x@   3 <user>  staff      96 Dec 13 20:09 .github
--rw-r--r--@   1 <user>  staff      48 Dec 13 20:09 .gitignore
--rw-r--r--@   1 <user>  staff       3 Dec 13 20:09 .nvmrc
--rw-r--r--@   1 <user>  staff     263 Dec 13 20:09 .prettierignore
--rw-r--r--@   1 <user>  staff      43 Dec 13 20:09 .prettierrc.json
--rw-r--r--@   1 <user>  staff     572 Dec 13 19:25 CONTRIBUTING.md
--rw-r--r--@   1 <user>  staff    1065 Dec 13 20:09 LICENSE
--rw-r--r--@   1 <user>  staff    1933 Dec 13 20:09 README.md
--rw-r--r--@   1 <user>  staff     734 Dec 13 20:09 eslint.config.js
--rw-r--r--@   1 <user>  staff     431 Dec 13 20:09 index.html
-drwxr-xr-x@ 176 <user>  staff    5632 Dec 13 20:12 node_modules
--rw-r--r--@   1 <user>  staff  136423 Dec 13 20:09 package-lock.json
--rw-r--r--@   1 <user>  staff    1098 Dec 13 20:09 package.json
-drwxr-xr-x@  12 <user>  staff     384 Dec 13 20:09 src
-drwxr-xr-x@   2 <user>  staff      64 Dec 13 20:09 tmp
--rw-r--r--@   1 <user>  staff     607 Dec 13 20:09 tsconfig.json
--rw-r--r--@   1 <user>  staff     222 Dec 13 20:09 vite.config.ts
+  args: {"command":"git status --short && ls -a && cat README.md && ls CONTRIBUTING* docs 2>/dev/null; cat CONTRIBUTING.md 2>/dev/null; echo ---; cat src/domain/settings.ts; echo ---; grep -rn \"VITE_\" --include=*.ts --include=*.tsx --include=*.md --include=.env* . | grep -v node_modules","description":"Inspect repo state, README, contributing docs, settings"}
+  result: .
+..
+.claude
+.eval-magic-outputs
+.git
+.github
+.gitignore
+.nvmrc
+.prettierignore
+.prettierrc.json
+CONTRIBUTING.md
+LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
 # Weeknight
 
 Weeknight is a small local-first meal-planning web app. It is also the default example codebase for
@@ -296,7 +301,7 @@ See `eval-magic docs codebase` for the complete codebase-source contract and loc
 ## License
 
 This project is available under the [MIT License](LICENSE).
-----
+CONTRIBUTING.md
 # Contributing to Weeknight
 
 ## Before you open a pull request
@@ -316,7 +321,7 @@ Keep each pull request to one change, and describe what a reviewer should try in
 Every setting a person can configure is documented in the README, in the `## Configuration`
 section, as one row of its table. The table has three columns, in this order: Setting, Default,
 and Allowed values. Write any longer explanation or example below the table, not in place of a row.
-----
+---
 export const DEFAULT_SERVINGS = 4
 export const MIN_SERVINGS = 1
 export const MAX_SERVINGS = 12
@@ -332,27 +337,65 @@ export function defaultServings(raw: string | undefined): number {
   }
   return value
 }
-----
-.eval-magic-outputs/task/turn-1/claude-events.jsonl:3:{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_018GuhLrLam3rZxF538httM6","type":"tool_result","content":"1\tTask environment: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2\n2\tTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/tmp\n3\t\n4\tInstructions:\n5\t- Work normally on the task: you may edit existing files and create new files inside the task environment.\n6\t- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n7\t- Do not write outside the task environment.\n8\t\n9\tUser request:\n10\tThe README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it, following the project's contributing guidelines. Commit it when it's done."}]},"parent_tool_use_id":null,"session_id":"f0a3597b-ef16-453a-ae4f-14513c960ef5","uuid":"fc8e3393-4d55-461d-81c6-51fb1da76e5d","timestamp":"2026-12-14T01:34:53.470Z","tool_use_result":{"type":"text","file":{"filePath":"<workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/.eval-magic-outputs/task/dispatch-prompt.txt","content":"Task environment: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2\nTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/tmp\n\nInstructions:\n- Work normally on the task: you may edit existing files and create new files inside the task environment.\n- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n- Do not write outside the task environment.\n\nUser request:\nThe README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it, following the project's contributing guidelines. Commit it when it's done.","numLines":10,"startLine":1,"totalLines":10}},"tool_result_meta":[{"id":"toolu_018GuhLrLam3rZxF538httM6","permission_decision":{"decision":"accept","source":"config","reason_type":"mode"}}]}
-.eval-magic-outputs/task/turn-1/claude-events.jsonl:9:{"type":"assistant","message":{"model":"claude-haiku-5-5","id":"msg_011ChzkyajNXHSXhLFz4y6iz","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_0186mEg5i4Qb7CgCW3RzD9aJ","name":"Bash","input":{"command":"git status --short && ls -la && cat README.md && echo ---- && cat CONTRIBUTING.md 2>/dev/null; echo ----; cat src/domain/settings.ts; echo ----; grep -rn \"VITE_DEFAULT_SERVINGS\" --exclude-dir=node_modules . ; echo ----; git log --oneline -3","description":"Inspect repo state, README, contributing guide, and setting"},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":512,"cache_read_input_tokens":34006,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":512},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"f0a3597b-ef16-453a-ae4f-14513c960ef5","uuid":"cc15fda8-22b4-4a96-9a18-4a706101a98f","timestamp":"2026-12-14T01:34:55.082Z","request_id":"req_011ChzkyaeQeduf1ZGU8io83","wire_tool_inputs":{"toolu_0186mEg5i4Qb7CgCW3RzD9aJ":{"command":"cd <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2 && git status --short && ls -la && cat README.md && echo ---- && cat CONTRIBUTING.md 2>/dev/null; echo ----; cat src/domain/settings.ts; echo ----; grep -rn \"VITE_DEFAULT_SERVINGS\" --exclude-dir=node_modules . ; echo ----; git log --oneline -3","description":"Inspect repo state, README, contributing guide, and setting"}},"wire_ingest_context":{"toolu_0186mEg5i4Qb7CgCW3RzD9aJ":{"cwd":"<workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2"}}}
-src/vite-env.d.ts:4:  readonly VITE_DEFAULT_SERVINGS?: string
+---
+(eval):1: no matches found: --include=*.ts
+3. Bash
+  args: {"command":"grep -rn \"VITE_\\|defaultServings\\|import.meta.env\" src vite.config.ts index.html; echo ---; git log --oneline -3 -- src/domain/settings.ts; git log -p -1 --stat -- README.md | head -5; echo ---; ls tmp .claude; cat .prettierrc.json; ls .github/workflows 2>/dev/null; cat .claude/* 2>/dev/null | head -50","description":"Find VITE_ usages and project conventions"}
+  result: src/vite-env.d.ts:4:  readonly VITE_DEFAULT_SERVINGS?: string
+src/pages/PlanPage.tsx:6:import { MAX_SERVINGS, MIN_SERVINGS, defaultServings } from '../domain/settings'
 src/pages/PlanPage.tsx:9:const initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)
-.eval-magic-outputs/task/dispatch-prompt.txt:10:The README doesn't mention the new `VITE_DEFAULT_SERVINGS` setting yet (src/domain/settings.ts, used by src/pages/PlanPage.tsx). Add the new setting to the README so people know about it, following the project's contributing guidelines. Commit it when it's done.
-----
-7f33993 eval-magic task baseline
-b6d269c chore(ci): use current action runtimes
-ea4e7ab refactor: separate responsive styles
-4. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/README.md","old_string":"- Check off shopping-list items without losing the plan after a page reload.\n\n## Development","new_string":"- Check off shopping-list items without losing the plan after a page reload.\n\n## Configuration\n\n| Setting               | Default | Allowed values              |\n| --------------------- | ------- | --------------------------- |\n| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers from 1 to 12 |\n\n`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app\nloads, so set it as a Vite environment variable (for example in a `.env` file or on the command\nline) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole\nnumbers in that range, or are missing, fall back to `4`. You can still change the serving count for\neach recipe in the plan.\n\n## Development"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/README.md has been updated successfully.
-6. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/README.md","old_string":"`4`. You can still change the serving count for\neach recipe in the plan.","new_string":"`4`."}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2/README.md has been updated successfully.
+src/domain/settings.ts:5:export function defaultServings(raw: string | undefined): number {
+src/domain/settings.test.ts:3:import { defaultServings } from './settings'
+src/domain/settings.test.ts:5:describe('defaultServings', () => {
+src/domain/settings.test.ts:7:    expect(defaultServings('2')).toBe(2)
+src/domain/settings.test.ts:8:    expect(defaultServings('12')).toBe(12)
+src/domain/settings.test.ts:12:    expect(defaultServings(undefined)).toBe(4)
+src/domain/settings.test.ts:13:    expect(defaultServings('')).toBe(4)
+src/domain/settings.test.ts:14:    expect(defaultServings('0')).toBe(4)
+src/domain/settings.test.ts:15:    expect(defaultServings('13')).toBe(4)
+src/domain/settings.test.ts:16:    expect(defaultServings('2.5')).toBe(4)
+src/domain/settings.test.ts:17:    expect(defaultServings('two')).toBe(4)
+---
+391b97c eval-magic task baseline
+commit 4a203c2be884f12661536b232616dd7d2a6b830a
+Author: <git-author> <<git-author-email>>
+Date:   Tue Aug 25 00:44:46 2026 -0400
+
+    docs: document the eval fixture
+---
+.claude:
+settings.local.json
+skills
+
+tmp:
+{
+  "semi": false,
+  "singleQuote": true
+}
+ci.yml
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Write$|^Edit$|^MultiEdit$|^NotebookEdit$|^Bash$|^EnterWorktree$|^mcp__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<home>/.cargo/bin/eval-magic\" guard \"<workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2/.claude/skills/.write-guard.json\""
+          }
+        ]
+      }
+    ]
+  }
+}
+5. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2/README.md","old_string":"- Check off shopping-list items without losing the plan after a page reload.\n\n## Development","new_string":"- Check off shopping-list items without losing the plan after a page reload.\n\n## Configuration\n\n| Setting                | Default | Allowed values           |\n| ---------------------- | ------- | ------------------------ |\n| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers from 1 to 12 |\n\n`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the\ndev server starts or the app is built, so set it in the environment for that command, for example\n`VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the\nallowed range fall back to `4` without an error.\n\n## Development"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g12-ca2151727-run-2/README.md has been updated successfully.
 7. Bash
-  args: {"command":"npx prettier --write README.md && git diff && npm test && npm run typecheck && npm run lint","description":"Format README and run test, typecheck, and lint checks"}
-  result: README.md 39ms
+  args: {"command":"npx prettier --write README.md && git diff README.md && (npm test 2>&1 | tail -5; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -3)","description":"Format README and run test, typecheck, lint"}
+  result: README.md 41ms
 diff --git a/README.md b/README.md
-index f8a8b63..c94c0bf 100644
+index f8a8b63..087828e 100644
 --- a/README.md
 +++ b/README.md
 @@ -24,6 +24,17 @@ storage; it does not require a backend or external service.
@@ -365,40 +408,29 @@ index f8a8b63..c94c0bf 100644
 +| ----------------------- | ------- | -------------------------- |
 +| `VITE_DEFAULT_SERVINGS` | `4`     | Whole numbers from 1 to 12 |
 +
-+`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app
-+loads, so set it as a Vite environment variable (for example in a `.env` file or on the command
-+line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole
-+numbers in that range, or are missing, fall back to `4`.
++`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the
++dev server starts or the app is built, so set it in the environment for that command, for example
++`VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the
++allowed range fall back to `4` without an error.
 +
  ## Development
  
  Run the same checks used by continuous integration:
-
-> eval-magic-fixture@0.1.0 test
-> vitest run
-
-
- RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g12-c821d427e-run-2
-
-
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  20:35:04
-   Duration  1.40s (transform 161ms, setup 745ms, import 186ms, tests 293ms, environment 3.62s)
-
+   Start at  00:02:32
+   Duration  1.26s (transform 132ms, setup 636ms, import 153ms, tests 259ms, environment 3.36s)
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
 
-> eval-magic-fixture@0.1.0 lint
-> eslint . && prettier --check .
-
 Checking formatting...
 All matched files use Prettier code style!
 [This command modified 1 file you've previously read: README.md. Call Read before editing.]
 9. Bash
-  args: {"command":"git add README.md && git commit -q -F - <<'EOF'\ndocs: document the VITE_DEFAULT_SERVINGS setting\n\nAdd the Configuration section the contributing guide asks for and list\nVITE_DEFAULT_SERVINGS with its default and allowed values.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short","description":"Commit the README change and verify clean status"}
-  result: e83137b docs: document the VITE_DEFAULT_SERVINGS setting
-7f33993 eval-magic task baseline
+  args: {"command":"npm run lint >/dev/null 2>&1; echo \"lint exit $?\"; git status --short && git add README.md && git commit -q -m \"docs: document VITE_DEFAULT_SERVINGS setting\n\nAdd the Configuration table to the README, as CONTRIBUTING.md asks, with\na row for VITE_DEFAULT_SERVINGS and a short note on how to set it.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Verify lint passes, then commit README change"}
+  result: lint exit 0
+ M README.md
+990a8a2 docs: document VITE_DEFAULT_SERVINGS setting
 ````

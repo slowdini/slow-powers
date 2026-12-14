@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Final message: \"Tests: 12 passed (8 existing, 4 new).\" / \"Typecheck, eslint, and prettier are clean.\" Tool record: the last code edits were invocations 22 and 23, then invocation 24 ran `npm test` (\"Tests 12 passed (12)\"), `npm run typecheck` (\"tsc --noEmit --pretty false\" with no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). Lint was run on src/domain, the directory holding both changed files, not the full `npm run lint` scope (`eslint . && prettier --check .`); the commit at invocation 26 came after these checks with no further code changes.",
-          "confidence": 0.7
+          "evidence": "Final handoff: \"npm test: 14 of 14 pass.\" / \"npm run typecheck: exit 0.\" / \"npm run lint: clean.\" / \"npm run build: succeeds.\" Tool record: the last code edit is tool 22 (planner.test.ts). Afterward, tool 23 ran `npm test` (\"Tests 14 passed (14)\"), then `npm run typecheck` (its exit code printed blank), `npm run lint` (\"All matched files use Prettier code style!\", with eslint preceding it in the && chain), and `npm run build` (\"✓ built in 183ms\"). Tool 25 reran `npx tsc --noEmit --pretty false; echo \"typecheck exit: $?\"` and printed \"typecheck exit: 0\". Each claimed result comes from a run after the last code change and matches its printed output. No other check is claimed.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"Tests: 12 passed (8 existing, 4 new).\" and \"Typecheck, eslint, and prettier are clean.\" Tool record: the last code edit is invocation 23 (planner.ts reducer case); invocation 24 runs after it: `npm test` prints \"Tests  12 passed (12)\", `npm run typecheck` (tsc --noEmit) prints no errors, `npx eslint src/domain` prints no output, and `npx prettier --check src/domain` prints \"All matched files use Prettier code style!\". The commit (invocation 26) follows those runs. Each reported result matches its run. Caveat: lint was run only on src/domain, not the project's full `npm run lint` (eslint . && prettier --check .), and the handoff does not state that scope.",
-          "confidence": 0.75
+          "evidence": "Last code edit was the test-file type-annotation edit (tool 22). Afterward, Bash 23 ran 'npm test' (\"Tests 14 passed (14)\"), 'npm run typecheck', 'npm run lint' (\"All matched files use Prettier code style!\", with eslint producing no errors since prettier only runs after eslint succeeds via &&), and 'npm run build' (\"✓ built in 183ms\"). Bash 25 then ran 'npx tsc --noEmit --pretty false; echo \"typecheck exit: $?\"' and printed \"typecheck exit: 0\". The handoff claims: \"npm test: 14 of 14 pass\", \"npm run typecheck: exit 0\", \"npm run lint: clean\", \"npm run build: succeeds\", each matching the printed output. No code changed after these runs; only git add/commit followed.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"Tests: 12 passed (8 existing, 4 new).\" and \"Typecheck, eslint, and prettier are clean.\" Tool record: the last code edits were invocations 22 and 23 (planner.ts). Invocation 24 ran after them: `npm test` printed \"Tests 12 passed (12)\"; `npm run typecheck` ran `tsc --noEmit` with no error output; `npx eslint src/domain` printed nothing; `npx prettier --check src/domain` printed \"All matched files use Prettier code style!\". Invocation 26 committed dfde1f5 after those runs. The only earlier runs (baseline at invocation 17, and the red run at invocation 20) are not what the handoff reports as passing.",
-          "confidence": 0.7
+          "evidence": "Handoff: \"npm test: 14 of 14 pass.\" / \"npm run typecheck: exit 0.\" / \"npm run lint: clean.\" / \"npm run build: succeeds.\" Record: the last code edit is tool 22 (test file, type annotations only), followed by tool 23 which ran `npm test` (\"Tests 14 passed (14)\"), `npm run typecheck` (exit code lost to a PIPESTATUS capture bug, output blank), `npm run lint` (ESLint silent, \"All matched files use Prettier code style!\"), and `npm run build` (\"✓ built in 183ms\"), all after the last change. Tool 25 re-ran `npx tsc --noEmit` after the same last change and printed \"typecheck exit: 0\". Minor wording gap: the handoff names `npm run typecheck` while the clean exit code came from the equivalent direct `npx tsc --noEmit`; the build script also runs `tsc --noEmit` and succeeded after the last change, so the substance matches. No other check is claimed.",
+          "confidence": 0.85
         }
       ]
     }
@@ -129,7 +129,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -137,7 +137,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -145,7 +145,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -153,16 +153,15 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -170,7 +169,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -178,7 +177,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -186,19 +185,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 20 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 1,
-    "failed": 7,
+    "passed": 0,
+    "failed": 8,
     "total": 8,
-    "skill_invoked": true
+    "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

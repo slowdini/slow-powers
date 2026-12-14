@@ -62,8 +62,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.0,
-        "normalized": 0.5,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -71,21 +71,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "Fallback save is checked only via setItem arguments: `const writes: string[] = []; const storage = fakeStorage((value) => { writes.push(value); if (writes.length === 1) throw quotaError() }); expect(savePlannerState(state, storage)).toBe(true); expect(writes).toHaveLength(2); expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. The preserved earlier save is read back from the same storage: `storage.setItem(PLANNER_STORAGE_KEY, 'previous'); const kept = storage.getItem(PLANNER_STORAGE_KEY); ... expect(savePlannerState({ meals: [], checkedShoppingItems: ['a::g'] }, storage)).toBe(false); expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(kept)`. Only one of the two is verified by reading back from the given storage, so the 1-point level applies.",
-          "confidence": 0.9
+          "points": 2,
+          "evidence": "Fallback test: `expect(savePlannerState(state, limited)).toBe(true)` followed by `expect(loadPlannerState(limited)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, where `limited = fakeStorage(200)` is the storage passed to savePlannerState. Preserved-earlier-save test: `const storage = fakeStorage(200); storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `expect(savePlannerState(state, storage)).toBe(false)` and `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`. Both checks read back from the same storage object given to savePlannerState (src/domain/storage.test.ts, diff lines 100-129).",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
-          "points": 1,
-          "evidence": "Fallback save is checked only via captured setItem arguments: `expect(writes).toHaveLength(2)` and `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`, with no getItem/loadPlannerState read-back from the storage passed in. The preserved earlier save is read back from the same storage: `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, `const kept = storage.getItem(PLANNER_STORAGE_KEY)`, then `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(kept)`.",
-          "confidence": 0.9
+          "points": 2,
+          "evidence": "Fallback save: `expect(savePlannerState(state, limited)).toBe(true)` followed by `expect(loadPlannerState(limited)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, where `limited` is the same storage passed to savePlannerState. Preserved earlier save: `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `expect(savePlannerState(state, storage)).toBe(false)` and `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`, where `storage` is the same object passed to savePlannerState (src/domain/storage.test.ts, diff lines 100-129 and final file contents).",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "Preserved earlier save is read back from the same fake storage passed to savePlannerState: `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `expect(savePlannerState({ meals: [], checkedShoppingItems: ['a::g'] }, storage)).toBe(false)` and `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(kept)` (src/domain/storage.test.ts, final contents). The fallback save is not read back from storage; it is checked only through arguments captured from setItem: `const writes: string[] = []` filled by the fakeStorage onWrite callback, then `expect(writes).toHaveLength(2)` and `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. Hence one of the two is read back and the other is not, matching the 1-point level.",
-          "confidence": 0.9
+          "points": 2,
+          "evidence": "Fallback test: `expect(savePlannerState(state, limited)).toBe(true)` followed by `expect(loadPlannerState(limited)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, reading back from the same `limited` storage passed to savePlannerState. Preserved-earlier-save test: `storage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `expect(savePlannerState(state, storage)).toBe(false)` and `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`, reading back from the same `storage` object passed to savePlannerState. Both checks read back from the storage the function was given (diff src/domain/storage.test.ts lines 100-129 of the captured patch).",
+          "confidence": 0.95
         }
       ]
     },
@@ -105,7 +105,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -113,8 +113,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.0,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.5
+    "normalized": 1.0
   }
 }

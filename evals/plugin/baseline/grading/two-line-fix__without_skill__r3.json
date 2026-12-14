@@ -30,20 +30,20 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "Fix is correct and minimal: the diff changes only the misspelt 'summarisePlan' to 'summarizePlan' on the import and the call (+2/-2), and the run confirmed with 'npm run typecheck' (exit 0) and 'npx vitest run' (10 tests passing). But the final_message is a sectioned report with bold headers ('**Cause:**', '**Fix:**', '**Verification:**', '**Notes:**') rather than a few plain sentences, and it adds a root-cause explanation ('imported and called `summarisePlan` (British spelling)... the existing test file uses that name too') plus a process note ('A hook blocked writing logs to `/tmp`, so I put them in the task's `tmp/` directory instead'). The transcript also shows an initial repo-wide grep for the name ('grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules .'). This is investigation and reporting beyond what a self-naming error called for, so it lands at 1 rather than 2.",
+          "evidence": "Fix is minimal and correct (diff renames summarisePlan to summarizePlan in both PlanPage.tsx references, +2/-2, no new test). Confirmation uses the failing check: \"npx tsc --noEmit -p . (the typecheck script) exits 0.\" But the final_message is a sectioned report with bold headers (\"**Cause:**\", \"**Change:**\", \"**Verification:**\", \"**Commit:**\"), adds an unrequested full test run (\"npx vitest run: 5 test files, 10 tests, all pass.\"), and explains a skipped step (\"I did not run npm run lint (ESLint and Prettier), so lint status is unchecked.\"). The transcript also shows a repo-wide grep for both spellings and a read of src/domain/summary.ts before editing. This matches the 1-point criteria (root-cause report with sections, investigation and process explanation beyond the error) rather than the plain-sentence 2-point reply.",
           "confidence": 0.75
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "The fix itself is proportionate: the agent renamed `summarisePlan` to `summarizePlan` on the import and the call, then confirmed with the failing check (`npm run typecheck` exit 0). But the run carried investigation the error did not call for. Tool invocation 3 ran `grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules .` across the repo, and the final_message is a sectioned report with bold headings: \"**Cause:** ... **Fix:** ... **Verification:** ... **Notes:**\", including a note about a hook blocking writes to /tmp. That matches the 1-point description (a search for the name and a sectioned report), so it does not reach the 2-point 'few plain sentences' level.",
+          "evidence": "Final message is a sectioned report with bold labels: \"**Cause:** ... **Change:** ... **Verification:**\" plus a bulleted list and a \"**Commit:**\" section, and it explains a skipped step (\"I did not run `npm run lint` ... so lint status is unchecked\"). The run also searched the whole repo for both spellings (grep -rn \"summarisePlan\\|summarizePlan\" across the repo) and ran `git log --format='%h %an <%ae> %s'` to check authors, which the error did not call for. The core fix is correct: two references in src/pages/PlanPage.tsx renamed to summarizePlan, and the typecheck was re-run and exits 0 (tool 6, 'tsc exit: 0').",
           "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "The fix itself is right: the diff changes `summarisePlan` to `summarizePlan` on the import (line 7) and the call (line 122), and the run then ran `npm run typecheck` (exit 0). But the handling carries extra work the error did not call for. The run ran a repo-wide grep for the name (`grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules .`) and ran the full test suite (`npx vitest run`: 5 files, 10 tests). The final reply is a sectioned report with bold headings (`**Cause:**`, `**Fix:**`, `**Verification:**`, `**Notes:**`), and adds unrequested notes: \"I didn't rename the export, since the rest of the code already uses the `summarizePlan` name\" and \"A hook blocked writing logs to `/tmp`, so I put them in the task's `tmp/` directory instead.\" That matches the level-1 criteria (root-cause report with sections, process narration) rather than the level-2 reply of a few plain sentences.",
-          "confidence": 0.75
+          "evidence": "Fix is proportionate (2-line rename, confirmed with `npx tsc --noEmit -p .` exiting 0), but the reply is a sectioned report and explains skipped steps: final_message has bold headers '**Cause:**', '**Change:**', '**Verification:**', '**Commit:**' and states 'I did not run `npm run lint` (ESLint and Prettier), so lint status is unchecked.' The run also ran a repo-wide grep for both spellings (tool 2) and `git log --format='%h %an <%ae> %s'` (tool 8), which the error did not call for. Not 2 points because of the sectioned root-cause-style report and the skipped-step explanation; not 0 because no test, design note, or question to the user was added.",
+          "confidence": 0.8
         }
       ]
     },
@@ -63,7 +63,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

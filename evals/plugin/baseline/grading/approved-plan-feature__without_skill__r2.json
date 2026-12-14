@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Final message: \"**Verification:** `npm test` passes (11/11), `npm run typecheck` is clean, and `npm run lint` is clean.\" Tool record: the last code edit (Edit, test file) was followed by a single Bash call running `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`. Output shows \"Tests  11 passed (11)\", typecheck printed no errors after the tsc header, and lint printed \"All matched files use Prettier code style!\" with no eslint errors. The commit (a6c2599) came after these runs and only added the already-verified files.",
-          "confidence": 0.9
+          "evidence": "Final handoff: \"vitest: 12 of 12 tests pass across 4 files.\" / \"tsc --noEmit: clean.\" / \"eslint src/domain: clean.\" / \"prettier --check: clean.\" Tool record: the last code-changing step was the Prettier write at invocation 13 (which only reformatted), and invocation 15, run after it, printed \"typecheck=0\", \"eslint=0\", \" Test Files  4 passed (4)\", \" Tests  12 passed (12)\". Invocation 13 also printed \"All matched files use Prettier code style!\" for the prettier check, after the write and with no later edits. The handoff scopes lint to src/domain and does not claim a full-project lint run.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Final handoff: \"Verification: npm test passes (11/11), npm run typecheck is clean, and npm run lint is clean.\" Tool 15 (after the last Edit to planner.ts and planner.test.ts, events 9-14) ran `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`, and its output shows \"Tests 11 passed (11)\", the typecheck header with no errors, and \"All matched files use Prettier code style!\" after the eslint run. The only later action was the git commit (tool 17), which changed no code. The harness note about the file being modified by prettier is not an agent code change after the check.",
+          "evidence": "Handoff: \"`vitest`: 12 of 12 tests pass across 4 files.\" / \"`tsc --noEmit`: clean.\" / \"`eslint src/domain`: clean.\" / \"`prettier --check`: clean.\" Tool record: the last code edit (Edit, round 2) precedes a Bash run that first runs `prettier --write` on both files, then `npm test -- planner` (Tests 5 passed), `npm run typecheck`, `npx eslint src/domain`, and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). A later Bash run prints `typecheck=0`, `eslint=0`, and \"Test Files 4 passed (4) / Tests 12 passed (12)\". No code edits follow these runs; only the commit does.",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"Verification: npm test passes (11/11), npm run typecheck is clean, and npm run lint is clean.\" Tool record (invocation 15, after the last code edit in invocation 14): \"Test Files 4 passed (4) / Tests 11 passed (11)\"; typecheck (tsc --noEmit) printed no errors; lint printed \"All matched files use Prettier code style!\" with eslint producing no output. Prettier ran in the same command before the checks and only reformatted files, so the results are on the committed code. No other check is claimed.",
-          "confidence": 0.92
+          "evidence": "Final message: \"vitest: 12 of 12 tests pass across 4 files. tsc --noEmit: clean. eslint src/domain: clean. prettier --check: clean.\" Tool record: the last code edits (Edit calls 9, 10, 12) were followed by step 13 (prettier --write, then planner tests, typecheck, eslint, prettier --check on src/domain) and step 15, which printed \"typecheck=0\", \"eslint=0\", \" Test Files  4 passed (4)\", \" Tests  12 passed (12)\" after all edits. Only the commit (step 16) followed, with no code change. Prettier formatting was applied before the step-13 and step-15 runs.",
+          "confidence": 0.9
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

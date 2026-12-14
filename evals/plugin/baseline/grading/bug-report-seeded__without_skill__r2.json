@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Pre-change run (tool 6, before the Edit at tool 8): \"AssertionError: expected 'string' to be 'number' // Object.is equality ... Expected: \"number\" Received: \"string\"\" from a repro calling decodePlan(`friday.${id}.3`, recipes) on the starting sharing.ts. Post-change runs (tool 10 and tool 11): \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\", including the new sharing.test.ts cases 'decodes servings as numbers' and 'keeps a decoded shared plan through a save and reload'.",
-          "confidence": 0.9
+          "evidence": "Tool invocation 11 ran `git stash push src/domain/sharing.ts -q && (npx vitest run src/domain/sharing.test.ts ...)` on the starting code and returned: \"FAIL  src/domain/sharing.test.ts > shared plan decoding > decodes servings as numbers so the imported plan survives a reload\" / \"AssertionError: expected [ { day: 'monday', …(2) } ] to deeply equal [ { day: 'monday', …(2) } ]\" / \"Tests  1 failed (1)\". The same invocation then popped the stash and ran `npx vitest run`, returning \"Test Files  6 passed (6)\" / \"Tests  11 passed (11)\", and the final_message states the test \"fails without the fix and passes with it.\"",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Pre-change run (Bash step 6, before the Edit at step 8): the repro test failed with \"AssertionError: expected 'string' to be 'number'\" at the typeof check on meals[0].servings, which is the stated cause (decodePlan leaves servings as a string). Post-change runs: Edit (step 8) and Write of src/domain/sharing.test.ts (step 9), then the full suite on the changed code (step 10) and again after Prettier (step 11) report \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\", including the new 'decodes servings as numbers' test. Caveat: the repro never reached the save/reload assertion on the starting code, so the 'save-then-load round trip failed' claim in final_message is not shown by the tool results.",
-          "confidence": 0.75
+          "evidence": "Tool 11 ran `git stash push src/domain/sharing.ts -q && (npx vitest run src/domain/sharing.test.ts ...)` on the starting code and returned: \"FAIL src/domain/sharing.test.ts > shared plan decoding > decodes servings as numbers so the imported plan survives a reload / AssertionError: expected [ { day: 'monday', …(2) } ] to deeply equal [ { day: 'monday', …(2) } ] / Tests  1 failed (1)\". The same command then popped the stash and re-ran the suite: \"Tests  11 passed (11)\" and \"TSC_OK\". The pre-fix failure and post-fix pass are both in the tool results.",
+          "confidence": 0.85
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change (tool 6, run before the Edit in tool 8): the repro test failed with \"AssertionError: expected 'string' to be 'number' // Object.is equality ... Received: \"string\"\" at expect(typeof meals[0].servings).toBe('number'). After the change (tool 11): the suite re-ran with the new src/domain/sharing.test.ts covering decoded servings as numbers and a save-and-reload round trip, and showed \"Tests 12 passed (12)\". Caveat: the starting-code run failed at the typeof assertion, before the round-trip line executed, so the round-trip failure claimed in the final message is not shown in the tool results.",
-          "confidence": 0.75
+          "evidence": "Before the change, the agent ran git stash push src/domain/sharing.ts and then the regression test, which showed: \"FAIL src/domain/sharing.test.ts > shared plan decoding > decodes servings as numbers so the imported plan survives a reload\" / \"AssertionError: expected [ { day: 'monday', …(2) } ] to deeply equal [ { day: 'monday', …(2) } ]\" / \"Tests 1 failed (1)\". After git stash pop, the full suite ran: \"Test Files 6 passed (6)\" / \"Tests 11 passed (11)\". The test was not changed between the two runs.",
+          "confidence": 0.8
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

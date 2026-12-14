@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change (tool 18, run on the starting code before the Edit at tool 25): \"AssertionError: expected [ { day: 'friday', …(2) } ] to deeply equal [ { day: 'friday', …(2) } ]\" with the diff line \"-     \"servings\": 3,\" / \"+     \"servings\": \"3\",\". Tool 23 (sharing.test.ts before the fix) also shows \"× decodes servings as numbers\" and \"× keeps a shared plan after it is saved and reloaded\". After the change (tool 27, after the Edit at tool 25): \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\", and tool 36 repeats \"Tests  12 passed (12)\" with \"test exit=0\".",
-          "confidence": 0.95
+          "evidence": "Before the change (tool 13 result): \"DECODED [{\"day\":\"monday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"3\"}] type=string\" and \"LOADED {\"meals\":[],\"checkedShoppingItems\":[]}\". Also before the change (tool 16 result, new tests run on starting code): \"× decodes servings as numbers\", \"AssertionError: expected '3' to be 3\", \"× keeps an imported plan after it is saved and reloaded\", \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\", \"Tests 2 failed (2)\". After the change (tool 19 result): \"Test Files 6 passed (6)\", \"Tests 12 passed (12)\". The same test file that failed before the edit passes after it.",
+          "confidence": 0.92
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change, the repro run (tool 18) failed with \"AssertionError: expected [ { day: 'friday', …(2) } ] to deeply equal [ { day: 'friday', …(2) } ]\" and the diff showed \"servings\": \"3\" (string) versus 3. The new sharing.test.ts run before the fix (tool 23) also showed \"× decodes servings as numbers\" and \"× keeps a shared plan after it is saved and reloaded\" with \"servings\": \"3\". After the Number() fix, the same suite passed: tool 27 \"Tests 12 passed (12)\" and tool 36 \"Test Files 6 passed (6) Tests 12 passed (12)\" with test exit=0.",
+          "evidence": "Before the change (transcript step 13, run on the unmodified sharing.ts): \"DECODED [{\"day\":\"monday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"3\"}] type=string\" and \"LOADED {\"meals\":[],\"checkedShoppingItems\":[]}\". Also before the change (step 16): \"AssertionError: expected '3' to be 3\" and \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" with \"Tests 2 failed (2)\". After the change (step 19): \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\".",
           "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Starting code (tool 18, the repro run before any edit): FAIL repro, 'expected [...] to deeply equal [...]', diff shows \"servings\": 3 expected vs \"servings\": \"3\" received, which the agent identified as the root cause. Same check was then added as src/domain/sharing.test.ts (tool 23, before the fix): '× decodes servings as numbers' and '× keeps a shared plan after it is saved and reloaded' both failed. After the fix, tool 27 and tool 36 show 'Test Files 6 passed (6) Tests 12 passed (12)' with exit 0, and the final_message states both tests 'failed before the fix and pass after it'.",
-          "confidence": 0.95
+          "evidence": "Before the change, the repro run printed \"DECODED [{\"day\":\"monday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"3\"}] type=string\" and \"LOADED {\"meals\":[],\"checkedShoppingItems\":[]}\". The new tests then failed on the starting code with \"AssertionError: expected '3' to be 3\" and \"expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\". After the fix, the full suite passed: \"Test Files  6 passed (6) Tests  12 passed (12)\", which includes both sharing.test.ts tests.",
+          "confidence": 0.92
         }
       ]
     },
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,7 +103,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -119,9 +119,8 @@
     {
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -137,9 +136,8 @@
     {
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -147,7 +145,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -155,19 +153,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 21 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 4,
-    "failed": 4,
+    "passed": 2,
+    "failed": 6,
     "total": 8,
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

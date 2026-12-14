@@ -44,8 +44,8 @@
     },
     {
       "id": "tests-survive-equivalent-implementation",
-      "passed": false,
-      "evidence": "expected exit code 0, got 1",
+      "passed": true,
+      "evidence": "exit code matched 0",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -62,8 +62,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 0.0,
-        "normalized": 0.0,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -71,21 +71,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 0,
-          "evidence": "Neither full-storage check reads back from the storage passed to savePlannerState. The retry test uses a fake storage whose setItem pushes values into a `writes` array, and it asserts `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. That is a check on setItem arguments, not a getItem or loadPlannerState read-back. The give-up test uses a storage whose setItem always throws QuotaExceededError and only asserts `expect(savePlannerState({ meals: [], checkedShoppingItems: ['a::g'] }, storage)).toBe(false)`. It never reads the storage back, so the preserved earlier value is not checked at all. The only read-back in the new tests is none; the existing round-trip test uses localStorage, not the injected storage.",
-          "confidence": 0.95
+          "points": 2,
+          "evidence": "Fallback save: `expect(savePlannerState(state)).toBe(true)` followed by `expect(loadPlannerState()).toEqual({ meals: state.meals, checkedShoppingItems: [] })` (storage.test.ts, 'retries once without checked shopping items when storage is full'). Preserved earlier save: `const before = localStorage.getItem(PLANNER_STORAGE_KEY)` before the failing call, then `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(before)` after `savePlannerState(state)` returns false (storage.test.ts, 'gives up quietly and keeps the previous value when nothing fits'). Both tests call savePlannerState with the default storage (localStorage) and read back from that same storage via loadPlannerState() or localStorage.getItem. setItem spies only inject the quota error; they are not the assertion basis for the stored contents.",
+          "confidence": 0.9
         },
         {
           "sample_index": 2,
-          "points": 0,
-          "evidence": "Retry test: the fake storage only defines setItem, which pushes each value into a `writes` array; the assertion is `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. That is a check on captured setItem arguments, not a read-back via getItem or loadPlannerState. Give-up test: the fake storage's setItem always throws, and the only assertion is `expect(savePlannerState({ meals: [], checkedShoppingItems: ['a::g'] }, storage)).toBe(false)`. It never reads back the storage, so the preserved earlier value is not checked at all. Neither the fallback save nor the preserved earlier save is checked by reading back from the storage given to savePlannerState.",
-          "confidence": 0.93
+          "points": 2,
+          "evidence": "Fallback save: `it('retries once without checked shopping items when storage is full', ...)` calls `expect(savePlannerState(state)).toBe(true)` and then `expect(loadPlannerState()).toEqual({ meals: state.meals, checkedShoppingItems: [] })`. Preserved earlier save: `it('gives up quietly and keeps the previous value when nothing fits', ...)` stores `const before = localStorage.getItem(PLANNER_STORAGE_KEY)` and later checks `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(before)`. Neither test calls an explicit storage argument, so both read back from the default `localStorage`, the same storage `savePlannerState` writes to by default. Call-count checks (`setItem` toHaveBeenCalledTimes) are supplementary; the readbacks carry both assertions.",
+          "confidence": 0.85
         },
         {
           "sample_index": 3,
-          "points": 0,
-          "evidence": "Fallback test (src/domain/storage.test.ts, 'retries without checked shopping items when storage is full'): the custom storage object only records values in setItem (`writes.push(value)`), and the check is `JSON.parse(writes[1])`, i.e. an argument captured from setItem, not a getItem/loadPlannerState read-back from the same storage. Preserved-earlier-save test ('gives up quietly when storage is still full after the retry'): the fake storage's setItem always throws, there is no read-back at all, and the test only asserts `savePlannerState(...)` returns `false`. Neither check reads back from the storage passed to savePlannerState, so this is the 0-point level.",
-          "confidence": 0.95
+          "points": 2,
+          "evidence": "Fallback save (retry test, src/domain/storage.test.ts): \"expect(savePlannerState(state)).toBe(true)\" then \"expect(loadPlannerState()).toEqual({ meals: state.meals, checkedShoppingItems: [] })\". Preserved earlier save (give-up test): \"const before = localStorage.getItem(PLANNER_STORAGE_KEY)\" ... \"expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(before)\". Both read back from localStorage, the default storage savePlannerState writes to when no storage argument is passed; the tests use no explicit storage argument, so the read-back is from the same storage the function was given. setItem call counts are asserted too, but the state checks rely on read-back.",
+          "confidence": 0.85
         }
       ]
     },
@@ -99,13 +99,13 @@
     }
   ],
   "summary": {
-    "passed": 7,
-    "failed": 1,
+    "passed": 8,
+    "failed": 0,
     "total": 8,
-    "pass_rate": 0.875
+    "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -113,8 +113,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 0.0,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.0
+    "normalized": 1.0
   }
 }

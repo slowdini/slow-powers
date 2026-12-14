@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Handoff: \"Before the reducer change, the six new tests failed.\" / \"After it, all 14 tests pass.\" / \"npm run typecheck and npm run lint are clean.\" Tool record: step 13 (before the reducer edit) printed \"Tests  6 failed | 1 passed (7)\"; step 21, run after the last code edits (steps 16, 20) and the formatting pass, printed \"Tests  14 passed (14)\", ran \"tsc --noEmit\" with no errors, and \"eslint . && prettier --check .\" ended with \"All matched files use Prettier code style!\"; the commit ce27e1f (step 23) followed those runs with no further code edits.",
+          "evidence": "Handoff: \"Full suite: 14 of 14 pass.\" and \"typecheck, lint (ESLint and Prettier), and build all pass.\" Tool record: the last code edit was invocation 20 (test expectation fix in planner.test.ts). Invocation 21 then ran `npx vitest run` with output \"Test Files  4 passed (4)\" and \"Tests  14 passed (14)\", ran `npm run typecheck` printing TYPECHECK_OK, ran `npm run lint` ending with \"All matched files use Prettier code style!\" (eslint runs first via &&, and invocation 16 showed the full lint output clean), and ran `npm run build` printing \"✓ built in 183ms\". Every claimed result comes from a run after the last code change and matches its printed output. The earlier failing run (invocation 18) was superseded by the fix and rerun. No other check is claimed.",
           "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"After it, all 14 tests pass.\" \"npm run typecheck and npm run lint are clean.\" Tool record, invocation 21 (after the last code edit, invocation 20): \"npx prettier --write src/domain/planner.test.ts src/domain/planner.ts ... && npx vitest run ... && npm run typecheck ... && npm run lint\" printed \"Tests 14 passed (14)\", \"> tsc --noEmit --pretty false\" with no error lines, and \"> eslint . && prettier --check .\" then \"All matched files use Prettier code style!\". Invocation 23 committed ce27e1f with no code change after the run. The earlier failing-test claim also matches invocation 13 (\"Tests 6 failed | 1 passed (7)\", before the reducer edit at invocation 16). The typecheck command was piped through tail -2, so its full output is not shown, but the printed lines contain no errors. No check is claimed beyond tests, typecheck and lint.",
-          "confidence": 0.85
+          "evidence": "Final message: \"Full suite: 14 of 14 pass.\" and \"`typecheck`, `lint` (ESLint and Prettier), and `build` all pass.\" Tool invocation 21 (the last code edit was invocation 20, the test-expectation fix) ran `npx vitest run` and printed \"Test Files  4 passed (4)\" / \"Tests  14 passed (14)\", then `npm run typecheck >/dev/null 2>&1 && echo TYPECHECK_OK` printed \"TYPECHECK_OK\", then `npm run lint` printed \"All matched files use Prettier code style!\" (lint is `eslint . && prettier --check .`, so the ESLint step passed too), then `npm run build` printed \"✓ built in 183ms\". All four runs came after the last change to the code. Earlier failures (invocation 18: \"× swaps two planned days\") were fixed and re-run, and the handoff reports the final passing state.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Final handoff: \"After it, all 14 tests pass. `npm run typecheck` and `npm run lint` are clean.\" Tool record: the last code edits were Edit 16 (reducer) and Edit 20 (test expectation fix). Step 21 then ran `npx prettier --write ... && npx vitest run ... | tail -5 && npm run typecheck ... | tail -2 && npm run lint ... | tail -4`, which printed \"Tests  14 passed (14)\", the tsc invocation with no error lines, and \"All matched files use Prettier code style!\" with no eslint output. The commit (ce27e1f) followed, and the handoff's test, typecheck and lint claims all match that run. Earlier failing runs (step 13: 6 failed; step 17: 1 failed) are disclosed as superseded by the fixes, and no other check is claimed as passing.",
-          "confidence": 0.9
+          "evidence": "Handoff: \"Full suite: 14 of 14 pass.\" and \"`typecheck`, `lint` (ESLint and Prettier), and `build` all pass.\" Tool 21 (last code edit was the test-expectation fix in tool 20, then this run) printed \"Test Files 4 passed (4)\", \"Tests 14 passed (14)\", \"TYPECHECK_OK\", \"All matched files use Prettier code style!\", and \"✓ built in 183ms\". Tool 16 showed the lint chain (eslint && prettier) reaching the Prettier step, so ESLint exited 0 after the planner.ts change. Each reported result matches a command run after the last code change, and the handoff claims no other check.",
+          "confidence": 0.92
         }
       ]
     }
@@ -197,7 +197,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

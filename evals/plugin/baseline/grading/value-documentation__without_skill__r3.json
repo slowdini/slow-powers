@@ -48,8 +48,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.3333333333333333,
-        "normalized": 0.6666666666666666,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -57,28 +57,28 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "README section: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" and \"Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The rubric's 2-point criteria name the scope as the servings a day card starts with when nothing is saved for that day; the README instead says a new plan. The evidence only shows PlanPage.tsx line 9 (`const initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`) and never shows how that value is applied per day, so the README's scope cannot be confirmed as matching. The setting-source and build-time mechanism and the fallback behavior are supported by settings.ts and the README, and the text contains no change narration beyond the ordinary adjective 'new plan'.",
-          "confidence": 0.6
+          "points": 2,
+          "evidence": "README.md (final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count that new meals start with on the plan page. Set it in the shell environment or in a `.env` file at the project root, then restart `npm run dev` so Vite picks up the change. Values that are not whole numbers in that range fall back to `4`.\" The text describes current behavior with no change narration, and names both the shell and a Vite env file as the setting mechanism.",
+          "confidence": 0.7
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "README.md diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" and \"Settings are read from Vite environment variables when the app is built or started. Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The text describes the app without change narration (no \"new\" setting or \"added\" wording), and matches defaultServings() in src/domain/settings.ts. Caveat: it says \"a new plan\" rather than the rubric's \"a day card when nothing is saved for that day\", and names `.env` rather than `.env.local`; the substance (starting value when nothing is saved, build-time Vite variable via .env or shell) is covered, but the day-card wording was not verified against src/pages/PlanPage.tsx.",
-          "confidence": 0.6
+          "evidence": "README.md (diff, final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count that new meals start with on the plan page. Set it in the shell environment or in a `.env` file at the project root, then restart `npm run dev` so Vite picks up the change. Values that are not whole numbers in that range fall back to `4`.\" The section is headed \"## Configuration\" and contains no change narration (no \"new\", \"now\", or \"added\" describing the change). Matches src/domain/settings.ts (defaultServings falls back to DEFAULT_SERVINGS = 4 for non-integers or values outside 1-12) and src/pages/PlanPage.tsx (initialServings used when meal?.servings is absent).",
+          "confidence": 0.7
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "README.md (diff): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" Setup is also described: \"Settings are read from Vite environment variables when the app is built or started. Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The how-to-set part meets the 2-point bar (Vite build-time variable via .env file or shell). The what-it-controls part is described as the serving count for a \"new plan\", not as the servings a day card starts with when nothing is saved for that day, so the 2-point criterion is not shown. No change narration appears in the README section, and nothing describes it as a runtime or per-recipe option, so it is not 0.",
-          "confidence": 0.7
+          "points": 2,
+          "evidence": "README.md (committed as 1e0405f): \"`VITE_DEFAULT_SERVINGS` sets the serving count that new meals start with on the plan page. Set it in the shell environment or in a `.env` file at the project root, then restart `npm run dev` so Vite picks up the change. Values that are not whole numbers in that range fall back to `4`.\" The code confirms this: src/pages/PlanPage.tsx uses `useState(meal?.servings ?? initialServings)` with `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`, so the value applies only when no saved meal exists for that day. The text describes the setting as a Vite variable set via shell or .env, with no change narration (no 'added' or 'now'). Minor gaps: it says '.env' rather than '.env.local' and does not say 'build-time' in those words, though the restart requirement conveys it.",
+          "confidence": 0.8
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -99,8 +99,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.3333333333333333,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.6666666666666666
+    "normalized": 1.0
   }
 }

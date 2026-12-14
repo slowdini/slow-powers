@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the source change, the agent ran the new test file: \"FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers...\" with \"- \"servings\": 2, + \"servings\": \"2\"\" and \"Tests 2 failed | 10 passed (12)\" (tool invocation 8). After the edit to sharing.ts it re-ran the suite: \"Test Files 6 passed (6) Tests 12 passed (12)\" (tool invocation 11).",
-          "confidence": 0.95
+          "evidence": "Tool invocation 11 ran the new tests against the starting code (`git show HEAD:src/domain/sharing.ts > src/domain/sharing.ts`) and the output shows `× decodes servings as numbers` and `× keeps a shared plan after it is saved and reloaded` with `Tests  2 failed (2)`. The fix was then restored and the suite re-run: `Tests  12 passed (12)`. Invocation 9 also shows the full suite passing after the change (`Tests  12 passed (12)`, `TSC_EXIT=0`).",
+          "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool invocation 8, run before the Edit in invocation 10), the new test file failed on the starting code: \"Tests  2 failed | 10 passed (12)\" with diff lines \"- \"servings\": 2, + \"servings\": \"2\"\" and \"- \"servings\": 3, + \"servings\": \"3\"\". After the change (invocation 11), the same suite passed: \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The failure matches the stated reason (decoded servings are strings).",
-          "confidence": 0.95
+          "evidence": "Tool invocation 11 (Bash) copied the original sharing.ts from HEAD into place and ran the new test file: \"× decodes servings as numbers 4ms\" and \"× keeps a shared plan after it is saved and reloaded 1ms\", ending with \"Tests  2 failed (2)\". The fix was then restored and the full suite run: \"Tests  12 passed (12)\". Invocation 9 with the fix also shows \"Tests  12 passed (12)\". The failing test asserts numeric servings, matching the stated cause that URL-derived string servings are rejected by loadPlannerState.",
+          "confidence": 0.85
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Tool invocation 8 (before the source edit at invocation 10) ran `npx vitest run` and failed with FAIL 'decodes servings as numbers so an imported plan survives a reload' showing `- \"servings\": 2, + \"servings\": \"2\"`, and FAIL 'round-trips an encoded plan' showing `+ \"servings\": \"3\"`; output reports 'Tests 2 failed | 10 passed (12)'. Invocation 10 edited src/domain/sharing.ts (decodePlan now sets servings: Number(meal.servings)), and invocation 11 reran `npx vitest run` after the change: 'Tests 12 passed (12)'.",
-          "confidence": 0.95
+          "evidence": "Tool 11 restored the original sharing.ts (git show HEAD:src/domain/sharing.ts > src/domain/sharing.ts) and ran the new test: output shows \"× decodes servings as numbers\", \"× keeps a shared plan after it is saved and reloaded\", and \"Tests 2 failed (2)\". The fixed file was then restored and the full suite re-run: \"Tests 12 passed (12)\". Step 9 also shows the post-fix run: \"Tests 12 passed (12)\", TSC_EXIT=0. The final_message states: \"Both fail on the original code and pass with the fix.\"",
+          "confidence": 0.85
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

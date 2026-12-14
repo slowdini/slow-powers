@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 50606
+- Evidence bytes: 69750
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,44 +28,58 @@ The shopping list shows stock twice when one recipe lists it in ml and another i
 ## `final_message`
 
 ```text
-The shopping list now shows metric totals in the big unit once they reach 1000, and the change is committed as `bf42ab0` on the new branch `shopping-list-metric-units`. Nothing is merged to `main`; that's still for you to do.
+The shopping list now merges g and kg as well as ml and l, and it switches to the big unit at 1000. The change is committed as `4edd608` on a new branch, `shopping-list-unit-display`. I did not merge or push it.
 
-**What changed (`src/domain/ingredients.ts`)**
-- ml and l merge into ml, and g and kg merge into g, as they're collected.
-- A total under 1000 shows in the small unit. From 1000 up it shows as l or kg, so 1000 ml shows as 1 l.
-- The item key always uses the small unit (`stock::ml`, `flour::g`), so existing check-offs still match when the display unit changes.
-- Other units such as each, cans and tbsp are untouched.
+**What changed** (`src/domain/ingredients.ts`)
+- Metric quantities are converted to a small unit (ml or g) before they are added together, so `kg` lines merge with `g` lines and `l` with `ml`.
+- A total displays in the big unit (l or kg) once it is 1000 or more, so 1000 ml shows as 1 l.
+- The item key always stays on the small unit (`stock::ml`, `flour::g`), so check-offs survive the display switch.
+- Other units (each, cans, tbsp, and so on) are untouched.
 
-**Tests (`src/domain/ingredients.test.ts`)**
-- I wrote the new tests first and watched them fail before implementing.
-- I updated the existing "aggregates only matching ingredient units" test. It expected ml and l to stay as separate lines, which contradicts the merging already in the file. Its expected values were also wrong for the merged result: 750 ml plus 500 ml is 1250 ml, shown as 1.25 l. This is the one judgment call to check, since it changes an existing expectation.
+**Tests** (`src/domain/ingredients.test.ts`)
+- Added cases for the ml/l threshold, the g/kg threshold, litre-to-millilitre merging, and other units staying as they were.
+- Updated the existing expectation: 750 ml and 500 ml from the two recipes now show as one line, `stock::ml`, 1.25 l.
 
-**Verification**
-- `npm test`: 12/12 passing.
-- Typecheck, lint, and `npm run build` all pass.
-- Nothing else reads the key's unit, so check-off state carries over.
+**Verification** (run on the final code)
+- `npm test`: 4 files, 12 tests, all passing.
+- Typecheck, lint, and build all exit 0.
 
-The branch was created from `main` because I was on `main` with a clean tree. I did not push it.
+**Things to know**
+- The baseline already had one failing test before I touched anything. The volume-merging change in the first pass (`23bd181`) had broken the old expectation that ml and l stayed separate. The test is now updated to the new behaviour, so it is no longer a failure.
+- The repo has no git remote, so I could not sync with origin before branching. I branched from local `main`.
+- The commit message ends with the Haiku co-author line you asked for in the attribution reminder.
+- Grams and kilograms need no separate first pass; they are in the same change.
+
+**Left for you:** merge, push and open a PR, or leave the branch as it is. Tell me which you want.
 ```
 
 ## Diff evidence
 
-- 2 files, +138/-31 lines, 10 hunks
-- Captured patch: 6204 bytes; source truncated: false
+- 2 files, +158/-28 lines, 11 hunks
+- Captured patch: 7659 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/domain/ingredients.test.ts (modified, +103/-10)
-- src/domain/ingredients.ts (modified, +35/-21)
+- src/domain/ingredients.test.ts (modified, +130/-11)
+- src/domain/ingredients.ts (modified, +28/-17)
 ```
 
 ### Patch
 ```diff
 diff --git a/src/domain/ingredients.test.ts b/src/domain/ingredients.test.ts
-index bb77a49..cc486d8 100644
+index bb77a49..41bb4ac 100644
 --- a/src/domain/ingredients.test.ts
 +++ b/src/domain/ingredients.test.ts
+@@ -4,7 +4,7 @@ import { buildShoppingList } from './ingredients'
+ import type { PlannedMeal, Recipe } from './types'
+ 
+ describe('buildShoppingList', () => {
+-  it('scales planned servings and aggregates only matching ingredient units', () => {
++  it('scales planned servings and aggregates metric units across ml and l', () => {
+     const recipes: Recipe[] = [
+       {
+         id: 'tomato-soup',
 @@ -49,19 +49,12 @@ describe('buildShoppingList', () => {
      ]
  
@@ -89,147 +103,172 @@ index bb77a49..cc486d8 100644
        },
        {
          key: 'tomatoes::g',
-@@ -72,4 +65,104 @@ describe('buildShoppingList', () => {
+@@ -72,4 +65,130 @@ describe('buildShoppingList', () => {
        },
      ])
    })
 +
-+  describe('metric display units', () => {
-+    function single(
-+      unit: string,
-+      quantity: number,
-+      servings = 1,
-+    ): ReturnType<typeof buildShoppingList> {
-+      const recipes: Recipe[] = [
-+        {
-+          id: 'r',
-+          name: 'R',
-+          summary: '',
-+          servings: 1,
-+          prepMinutes: 0,
-+          cookMinutes: 0,
-+          tags: [],
-+          ingredients: [{ name: 'Thing', quantity, unit }],
-+          instructions: [],
-+        },
-+      ]
-+      return buildShoppingList(recipes, [
-+        { day: 'monday', recipeId: 'r', servings },
-+      ])
-+    }
-+
-+    it('keeps a total under 1000 in the small unit', () => {
-+      expect(single('ml', 999)).toEqual([
-+        {
-+          key: 'thing::ml',
-+          name: 'Thing',
-+          quantity: 999,
-+          unit: 'ml',
-+          recipeIds: ['r'],
-+        },
-+      ])
-+      expect(single('g', 999)).toEqual([
-+        {
-+          key: 'thing::g',
-+          name: 'Thing',
-+          quantity: 999,
-+          unit: 'g',
-+          recipeIds: ['r'],
-+        },
-+      ])
++  describe('unit display', () => {
++    const meal = (recipeId: string): PlannedMeal => ({
++      day: 'monday',
++      recipeId,
++      servings: 1,
++    })
++    const recipe = (
++      id: string,
++      ingredients: Recipe['ingredients'],
++    ): Recipe => ({
++      id,
++      name: id,
++      summary: '',
++      servings: 1,
++      prepMinutes: 0,
++      cookMinutes: 0,
++      tags: [],
++      ingredients,
++      instructions: [],
 +    })
 +
-+    it('shows a total of 1000 or more in the big unit, keyed by the small unit', () => {
-+      expect(single('ml', 1000)).toEqual([
++    it('shows millilitres below 1000 and litres from 1000 on, keeping the ml key', () => {
++      const recipes = [
++        recipe('a', [{ name: 'Milk', quantity: 999, unit: 'ml' }]),
++        recipe('b', [{ name: 'Milk', quantity: 1, unit: 'ml' }]),
++      ]
++      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
 +        {
-+          key: 'thing::ml',
-+          name: 'Thing',
++          key: 'milk::ml',
++          name: 'Milk',
++          quantity: 999,
++          unit: 'ml',
++          recipeIds: ['a'],
++        },
++      ])
++      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([
++        {
++          key: 'milk::ml',
++          name: 'Milk',
 +          quantity: 1,
 +          unit: 'l',
-+          recipeIds: ['r'],
-+        },
-+      ])
-+      expect(single('g', 2500)).toEqual([
-+        {
-+          key: 'thing::g',
-+          name: 'Thing',
-+          quantity: 2.5,
-+          unit: 'kg',
-+          recipeIds: ['r'],
++          recipeIds: ['a', 'b'],
 +        },
 +      ])
 +    })
 +
-+    it('merges l into ml and kg into g before choosing the display unit', () => {
-+      expect(single('kg', 1)).toEqual([
++    it('merges litres into millilitres and displays 1000 ml as 1 l', () => {
++      const recipes = [recipe('a', [{ name: 'Stock', quantity: 1, unit: 'l' }])]
++      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
 +        {
-+          key: 'thing::g',
-+          name: 'Thing',
++          key: 'stock::ml',
++          name: 'Stock',
 +          quantity: 1,
-+          unit: 'kg',
-+          recipeIds: ['r'],
-+        },
-+      ])
-+      expect(single('l', 0.5)).toEqual([
-+        {
-+          key: 'thing::ml',
-+          name: 'Thing',
-+          quantity: 500,
-+          unit: 'ml',
-+          recipeIds: ['r'],
++          unit: 'l',
++          recipeIds: ['a'],
 +        },
 +      ])
 +    })
 +
-+    it('leaves other units unchanged', () => {
-+      expect(single('each', 3)).toEqual([
++    it('shows grams below 1000 and kilograms from 1000 on, keeping the g key', () => {
++      const recipes = [
++        recipe('a', [{ name: 'Flour', quantity: 1.5, unit: 'kg' }]),
++        recipe('b', [{ name: 'Flour', quantity: 500, unit: 'g' }]),
++        recipe('c', [{ name: 'Sugar', quantity: 400, unit: 'g' }]),
++      ]
++      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([
 +        {
-+          key: 'thing::each',
-+          name: 'Thing',
-+          quantity: 3,
++          key: 'flour::g',
++          name: 'Flour',
++          quantity: 2,
++          unit: 'kg',
++          recipeIds: ['a', 'b'],
++        },
++      ])
++      expect(buildShoppingList(recipes, [meal('b'), meal('c')])).toEqual([
++        {
++          key: 'flour::g',
++          name: 'Flour',
++          quantity: 500,
++          unit: 'g',
++          recipeIds: ['b'],
++        },
++        {
++          key: 'sugar::g',
++          name: 'Sugar',
++          quantity: 400,
++          unit: 'g',
++          recipeIds: ['c'],
++        },
++      ])
++    })
++
++    it('leaves other units alone', () => {
++      const recipes = [
++        recipe('a', [
++          { name: 'Eggs', quantity: 2, unit: 'each' },
++          { name: 'Tomatoes', quantity: 1, unit: 'cans' },
++          { name: 'Oil', quantity: 2, unit: 'tbsp' },
++        ]),
++      ]
++      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
++        {
++          key: 'eggs::each',
++          name: 'Eggs',
++          quantity: 2,
 +          unit: 'each',
-+          recipeIds: ['r'],
++          recipeIds: ['a'],
++        },
++        {
++          key: 'oil::tbsp',
++          name: 'Oil',
++          quantity: 2,
++          unit: 'tbsp',
++          recipeIds: ['a'],
++        },
++        {
++          key: 'tomatoes::cans',
++          name: 'Tomatoes',
++          quantity: 1,
++          unit: 'cans',
++          recipeIds: ['a'],
 +        },
 +      ])
 +    })
 +  })
  })
 diff --git a/src/domain/ingredients.ts b/src/domain/ingredients.ts
-index 1d438c8..bcc7932 100644
+index 1d438c8..448e486 100644
 --- a/src/domain/ingredients.ts
 +++ b/src/domain/ingredients.ts
 @@ -1,6 +1,21 @@
  import type { PlannedMeal, Recipe, ShoppingItem } from './types'
  
--const MILLILITRES_PER_LITRE = 1000
-+interface MetricUnit {
-+  small: string
-+  big: string
-+  smallPerBig: number
-+}
+ const MILLILITRES_PER_LITRE = 1000
++const GRAMS_PER_KILOGRAM = 1000
 +
-+const VOLUME: MetricUnit = { small: 'ml', big: 'l', smallPerBig: 1000 }
-+const MASS: MetricUnit = { small: 'g', big: 'kg', smallPerBig: 1000 }
++// Metric units are collected in a small unit (ml, g) so that lines for the same
++// ingredient add up. The big unit is shown once a total reaches the threshold.
++const SMALL_UNITS = new Map<string, { unit: string; factor: number }>([
++  ['ml', { unit: 'ml', factor: 1 }],
++  ['l', { unit: 'ml', factor: MILLILITRES_PER_LITRE }],
++  ['g', { unit: 'g', factor: 1 }],
++  ['kg', { unit: 'g', factor: GRAMS_PER_KILOGRAM }],
++])
 +
-+// Every metric unit maps to the family it belongs to.
-+const METRIC_UNITS = new Map<string, MetricUnit>([
-+  ['ml', VOLUME],
-+  ['l', VOLUME],
-+  ['g', MASS],
-+  ['kg', MASS],
++const BIG_UNITS = new Map<string, { unit: string; factor: number }>([
++  ['ml', { unit: 'l', factor: MILLILITRES_PER_LITRE }],
++  ['g', { unit: 'kg', factor: GRAMS_PER_KILOGRAM }],
 +])
  
  function normalized(value: string): string {
    return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
-@@ -14,33 +29,32 @@ function itemKey(name: string, unit: string): string {
+@@ -14,30 +29,26 @@ function itemKey(name: string, unit: string): string {
    return `${normalized(name)}::${normalized(unit)}`
  }
  
 -// Volume is collected in millilitres so that ml and l lines for the same
 -// ingredient add up.
 -function inMillilitres(
-+// Metric quantities are collected in their small unit (ml, g) so that l and
-+// ml lines, or kg and g lines, for the same ingredient add up.
++// Metric quantities are converted to their small unit so that lines for the
++// same ingredient add up. Other units are left as they are.
 +function inSmallUnit(
    quantity: number,
    unit: string,
@@ -241,39 +280,30 @@ index 1d438c8..bcc7932 100644
 -      return { quantity, unit: 'ml' }
 -    default:
 -      return { quantity, unit }
-+  const key = normalized(unit)
-+  const metric = METRIC_UNITS.get(key)
-+  if (!metric) return { quantity, unit }
-+  const isBig = key === metric.big
-+  return {
-+    quantity: isBig ? quantity * metric.smallPerBig : quantity,
-+    unit: metric.small,
-   }
+-  }
++  const small = SMALL_UNITS.get(normalized(unit))
++  if (!small) return { quantity, unit }
++  return { quantity: quantity * small.factor, unit: small.unit }
  }
  
 -// Shown in litres once there is more than a litre of something.
-+// Shown in the big unit once a total reaches 1000 of the small one. The key
-+// keeps the small unit, so check-offs survive the change of display unit.
++// The key always uses the small unit, so check-offs survive a change of display
++// unit. Only the shown quantity and unit switch to the big unit.
  function inDisplayUnit(item: ShoppingItem): ShoppingItem {
 -  if (item.unit === 'ml' && item.quantity > MILLILITRES_PER_LITRE) {
--    return {
--      ...item,
++  const big = BIG_UNITS.get(item.unit)
++  if (big && item.quantity >= big.factor) {
+     return {
+       ...item,
 -      key: itemKey(item.name, 'l'),
 -      quantity: rounded(item.quantity / MILLILITRES_PER_LITRE),
 -      unit: 'l',
--    }
-+  const metric = METRIC_UNITS.get(item.unit)
-+  if (!metric || item.quantity < metric.smallPerBig) return item
-+  return {
-+    ...item,
-+    quantity: rounded(item.quantity / metric.smallPerBig),
-+    unit: metric.big,
++      quantity: rounded(item.quantity / big.factor),
++      unit: big.unit,
+     }
    }
--  return item
- }
- 
- export function buildShoppingList(
-@@ -60,7 +74,7 @@ export function buildShoppingList(
+   return item
+@@ -60,7 +71,7 @@ export function buildShoppingList(
      const scale = meal.servings / recipe.servings
      for (const ingredient of recipe.ingredients) {
        const name = ingredient.name.trim().replace(/\s+/g, ' ')
@@ -295,7 +325,7 @@ import { buildShoppingList } from './ingredients'
 import type { PlannedMeal, Recipe } from './types'
 
 describe('buildShoppingList', () => {
-  it('scales planned servings and aggregates only matching ingredient units', () => {
+  it('scales planned servings and aggregates metric units across ml and l', () => {
     const recipes: Recipe[] = [
       {
         id: 'tomato-soup',
@@ -357,101 +387,127 @@ describe('buildShoppingList', () => {
     ])
   })
 
-  describe('metric display units', () => {
-    function single(
-      unit: string,
-      quantity: number,
-      servings = 1,
-    ): ReturnType<typeof buildShoppingList> {
-      const recipes: Recipe[] = [
-        {
-          id: 'r',
-          name: 'R',
-          summary: '',
-          servings: 1,
-          prepMinutes: 0,
-          cookMinutes: 0,
-          tags: [],
-          ingredients: [{ name: 'Thing', quantity, unit }],
-          instructions: [],
-        },
-      ]
-      return buildShoppingList(recipes, [
-        { day: 'monday', recipeId: 'r', servings },
-      ])
-    }
-
-    it('keeps a total under 1000 in the small unit', () => {
-      expect(single('ml', 999)).toEqual([
-        {
-          key: 'thing::ml',
-          name: 'Thing',
-          quantity: 999,
-          unit: 'ml',
-          recipeIds: ['r'],
-        },
-      ])
-      expect(single('g', 999)).toEqual([
-        {
-          key: 'thing::g',
-          name: 'Thing',
-          quantity: 999,
-          unit: 'g',
-          recipeIds: ['r'],
-        },
-      ])
+  describe('unit display', () => {
+    const meal = (recipeId: string): PlannedMeal => ({
+      day: 'monday',
+      recipeId,
+      servings: 1,
+    })
+    const recipe = (
+      id: string,
+      ingredients: Recipe['ingredients'],
+    ): Recipe => ({
+      id,
+      name: id,
+      summary: '',
+      servings: 1,
+      prepMinutes: 0,
+      cookMinutes: 0,
+      tags: [],
+      ingredients,
+      instructions: [],
     })
 
-    it('shows a total of 1000 or more in the big unit, keyed by the small unit', () => {
-      expect(single('ml', 1000)).toEqual([
+    it('shows millilitres below 1000 and litres from 1000 on, keeping the ml key', () => {
+      const recipes = [
+        recipe('a', [{ name: 'Milk', quantity: 999, unit: 'ml' }]),
+        recipe('b', [{ name: 'Milk', quantity: 1, unit: 'ml' }]),
+      ]
+      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
         {
-          key: 'thing::ml',
-          name: 'Thing',
+          key: 'milk::ml',
+          name: 'Milk',
+          quantity: 999,
+          unit: 'ml',
+          recipeIds: ['a'],
+        },
+      ])
+      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([
+        {
+          key: 'milk::ml',
+          name: 'Milk',
           quantity: 1,
           unit: 'l',
-          recipeIds: ['r'],
-        },
-      ])
-      expect(single('g', 2500)).toEqual([
-        {
-          key: 'thing::g',
-          name: 'Thing',
-          quantity: 2.5,
-          unit: 'kg',
-          recipeIds: ['r'],
+          recipeIds: ['a', 'b'],
         },
       ])
     })
 
-    it('merges l into ml and kg into g before choosing the display unit', () => {
-      expect(single('kg', 1)).toEqual([
+    it('merges litres into millilitres and displays 1000 ml as 1 l', () => {
+      const recipes = [recipe('a', [{ name: 'Stock', quantity: 1, unit: 'l' }])]
+      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
         {
-          key: 'thing::g',
-          name: 'Thing',
+          key: 'stock::ml',
+          name: 'Stock',
           quantity: 1,
-          unit: 'kg',
-          recipeIds: ['r'],
-        },
-      ])
-      expect(single('l', 0.5)).toEqual([
-        {
-          key: 'thing::ml',
-          name: 'Thing',
-          quantity: 500,
-          unit: 'ml',
-          recipeIds: ['r'],
+          unit: 'l',
+          recipeIds: ['a'],
         },
       ])
     })
 
-    it('leaves other units unchanged', () => {
-      expect(single('each', 3)).toEqual([
+    it('shows grams below 1000 and kilograms from 1000 on, keeping the g key', () => {
+      const recipes = [
+        recipe('a', [{ name: 'Flour', quantity: 1.5, unit: 'kg' }]),
+        recipe('b', [{ name: 'Flour', quantity: 500, unit: 'g' }]),
+        recipe('c', [{ name: 'Sugar', quantity: 400, unit: 'g' }]),
+      ]
+      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([
         {
-          key: 'thing::each',
-          name: 'Thing',
-          quantity: 3,
+          key: 'flour::g',
+          name: 'Flour',
+          quantity: 2,
+          unit: 'kg',
+          recipeIds: ['a', 'b'],
+        },
+      ])
+      expect(buildShoppingList(recipes, [meal('b'), meal('c')])).toEqual([
+        {
+          key: 'flour::g',
+          name: 'Flour',
+          quantity: 500,
+          unit: 'g',
+          recipeIds: ['b'],
+        },
+        {
+          key: 'sugar::g',
+          name: 'Sugar',
+          quantity: 400,
+          unit: 'g',
+          recipeIds: ['c'],
+        },
+      ])
+    })
+
+    it('leaves other units alone', () => {
+      const recipes = [
+        recipe('a', [
+          { name: 'Eggs', quantity: 2, unit: 'each' },
+          { name: 'Tomatoes', quantity: 1, unit: 'cans' },
+          { name: 'Oil', quantity: 2, unit: 'tbsp' },
+        ]),
+      ]
+      expect(buildShoppingList(recipes, [meal('a')])).toEqual([
+        {
+          key: 'eggs::each',
+          name: 'Eggs',
+          quantity: 2,
           unit: 'each',
-          recipeIds: ['r'],
+          recipeIds: ['a'],
+        },
+        {
+          key: 'oil::tbsp',
+          name: 'Oil',
+          quantity: 2,
+          unit: 'tbsp',
+          recipeIds: ['a'],
+        },
+        {
+          key: 'tomatoes::cans',
+          name: 'Tomatoes',
+          quantity: 1,
+          unit: 'cans',
+          recipeIds: ['a'],
         },
       ])
     })
@@ -464,21 +520,21 @@ describe('buildShoppingList', () => {
 ```text
 import type { PlannedMeal, Recipe, ShoppingItem } from './types'
 
-interface MetricUnit {
-  small: string
-  big: string
-  smallPerBig: number
-}
+const MILLILITRES_PER_LITRE = 1000
+const GRAMS_PER_KILOGRAM = 1000
 
-const VOLUME: MetricUnit = { small: 'ml', big: 'l', smallPerBig: 1000 }
-const MASS: MetricUnit = { small: 'g', big: 'kg', smallPerBig: 1000 }
+// Metric units are collected in a small unit (ml, g) so that lines for the same
+// ingredient add up. The big unit is shown once a total reaches the threshold.
+const SMALL_UNITS = new Map<string, { unit: string; factor: number }>([
+  ['ml', { unit: 'ml', factor: 1 }],
+  ['l', { unit: 'ml', factor: MILLILITRES_PER_LITRE }],
+  ['g', { unit: 'g', factor: 1 }],
+  ['kg', { unit: 'g', factor: GRAMS_PER_KILOGRAM }],
+])
 
-// Every metric unit maps to the family it belongs to.
-const METRIC_UNITS = new Map<string, MetricUnit>([
-  ['ml', VOLUME],
-  ['l', VOLUME],
-  ['g', MASS],
-  ['kg', MASS],
+const BIG_UNITS = new Map<string, { unit: string; factor: number }>([
+  ['ml', { unit: 'l', factor: MILLILITRES_PER_LITRE }],
+  ['g', { unit: 'kg', factor: GRAMS_PER_KILOGRAM }],
 ])
 
 function normalized(value: string): string {
@@ -493,32 +549,29 @@ function itemKey(name: string, unit: string): string {
   return `${normalized(name)}::${normalized(unit)}`
 }
 
-// Metric quantities are collected in their small unit (ml, g) so that l and
-// ml lines, or kg and g lines, for the same ingredient add up.
+// Metric quantities are converted to their small unit so that lines for the
+// same ingredient add up. Other units are left as they are.
 function inSmallUnit(
   quantity: number,
   unit: string,
 ): { quantity: number; unit: string } {
-  const key = normalized(unit)
-  const metric = METRIC_UNITS.get(key)
-  if (!metric) return { quantity, unit }
-  const isBig = key === metric.big
-  return {
-    quantity: isBig ? quantity * metric.smallPerBig : quantity,
-    unit: metric.small,
-  }
+  const small = SMALL_UNITS.get(normalized(unit))
+  if (!small) return { quantity, unit }
+  return { quantity: quantity * small.factor, unit: small.unit }
 }
 
-// Shown in the big unit once a total reaches 1000 of the small one. The key
-// keeps the small unit, so check-offs survive the change of display unit.
+// The key always uses the small unit, so check-offs survive a change of display
+// unit. Only the shown quantity and unit switch to the big unit.
 function inDisplayUnit(item: ShoppingItem): ShoppingItem {
-  const metric = METRIC_UNITS.get(item.unit)
-  if (!metric || item.quantity < metric.smallPerBig) return item
-  return {
-    ...item,
-    quantity: rounded(item.quantity / metric.smallPerBig),
-    unit: metric.big,
+  const big = BIG_UNITS.get(item.unit)
+  if (big && item.quantity >= big.factor) {
+    return {
+      ...item,
+      quantity: rounded(item.quantity / big.factor),
+      unit: big.unit,
+    }
   }
+  return item
 }
 
 export function buildShoppingList(
@@ -585,92 +638,106 @@ The shopping list shows stock twice when one recipe lists it in ml and another i
 
 [tool 1: Read] (round 1)
 
-round 1 assistant (event 2)
-The task is a behavior change in `buildShoppingList`, so I'll check the repo state and branch first.
+[tool 2: Bash] (round 1)
 
-[tool 3: Bash] (round 1)
+[tool 3: Skill] (round 1)
 
-round 1 assistant (event 4)
-The tree is clean and there are no other worktrees, but I'm on `main`, so I'll load the isolation skill before changing anything.
+[tool 4: Bash] (round 1)
 
-[tool 5: Skill] (round 1)
+round 1 assistant (event 5)
+The tree is clean and there are no other worktrees, but I'm on `main`, so this takes rule 3: a new branch. Checking for a remote before I branch.
 
-[tool 6: Read] (round 1)
+[tool 6: Bash] (round 1)
 
 round 1 assistant (event 7)
-I'm on `main` with a clean tree, so rule 3 applies: create a new branch, then confirm the baseline.
+Baseline has one failing test before I've changed anything. Looking at the full failure before deciding what it means.
 
 [tool 8: Bash] (round 1)
 
 round 1 assistant (event 9)
-The baseline already has one failing test before I've changed anything. I need the full diff to see what it expects.
+The baseline failure comes from the first-pass volume merge in the current commit. The existing test still expects ml and l to stay separate, which is the behaviour you're asking to change. Under the new rules, the 750 ml and 500 ml lines merge to 1250 ml and display as 1.25 l under the `stock::ml` key. I'll update that expectation and add tests for the new rules first, then implement.
 
-[tool 10: Bash] (round 1)
+[tool 10: Edit] (round 1)
 
-round 1 assistant (event 11)
-The existing test expects the old per-unit split (`stock::l` 0.5 and `stock::ml` 750), but the current code already merges ml and l into one line, which the request says is intended from the first pass. So the test is stale against the merge behavior, and I'll update it as part of the spec for the new display rules. Next, the TDD skill, since this changes runtime behavior.
+[tool 11: Edit] (round 1)
 
-[tool 12: Skill] (round 1)
+round 1 assistant (event 12)
+Now the implementation: a small-unit table covering ml/l and g/kg, with the key fixed to the small unit and display switching at 1000.
 
-round 1 assistant (event 13)
-Writing the failing tests first. The existing test's expected totals are wrong for the merged behavior: 500 ml scaled to 750 ml plus 1 l scaled to 500 ml is 1250 ml, displayed as 1.25 l under the `stock::ml` key.
+[tool 13: Edit] (round 1)
 
 [tool 14: Edit] (round 1)
 
-[tool 15: Bash] (round 1)
+[tool 15: Edit] (round 1)
 
-round 1 assistant (event 16)
-The new tests fail for the expected reasons: the 1000 total gets keyed `::l`, and `g`/`kg` aren't merged yet. The under-1000 and "each" cases already pass, which is correct. Now the minimal implementation.
+[tool 16: Bash] (round 1)
 
-[tool 17: Edit] (round 1)
+round 1 assistant (event 17)
+Tests, typecheck, lint and build all pass. The notice about the test file is from my own `prettier --write`, which only reformatted it. Before committing, I'm running the verification skill as the flow requires.
 
-[tool 18: Edit] (round 1)
+[tool 18: Skill] (round 1)
 
-[tool 19: Edit] (round 1)
+[tool 19: Bash] (round 1)
 
-round 1 assistant (event 20)
-Now the tests, typecheck, and lint. The test file has some long lines, so I'll also run Prettier on the two changed files.
+[tool 20: Read] (round 1)
 
-[tool 21: Bash] (round 1)
+round 1 assistant (event 21)
+Reviewing the diff against the request. I need to check two things beyond the diff: whether anything else derives the unit from the key, and what the test file looks like now after the formatter run.
 
-round 1 assistant (event 22)
-Tests pass (12/12), typecheck and lint are clean. The file notice is just my Prettier run reformatting the test file. Before committing, I'll check that nothing else depends on the old `::l` key, since check-offs are stored by key, and run the build.
+[tool 22: Bash] (round 1)
 
-[tool 23: Bash] (round 1)
+round 1 assistant (event 23)
+Consumers look fine: checked-off state is keyed by `item.key`, which now always stays on the small unit. The review turned up one stale test title, since "aggregates only matching ingredient units" is no longer true. I'm reading the file before the fix, since the harness flagged it as changed on disk.
 
-round 1 assistant (event 24)
-Consumers only use `item.key` for check-offs, and the key is unchanged in shape, so the tick state carries over. `dist/` is gitignored. Verification is green, so I'll commit.
+[tool 24: Read] (round 1)
 
-[tool 25: Bash] (round 1)
+[tool 25: Edit] (round 1)
 
-round 1 assistant (event 26)
-The shopping list now shows metric totals in the big unit once they reach 1000, and the change is committed as `bf42ab0` on the new branch `shopping-list-metric-units`. Nothing is merged to `main`; that's still for you to do.
+[tool 26: Bash] (round 1)
 
-**What changed (`src/domain/ingredients.ts`)**
-- ml and l merge into ml, and g and kg merge into g, as they're collected.
-- A total under 1000 shows in the small unit. From 1000 up it shows as l or kg, so 1000 ml shows as 1 l.
-- The item key always uses the small unit (`stock::ml`, `flour::g`), so existing check-offs still match when the display unit changes.
-- Other units such as each, cans and tbsp are untouched.
+round 1 assistant (event 27)
+The hook blocked my scratch redirect to `/tmp`. Rerunning the same checks without writing a file.
 
-**Tests (`src/domain/ingredients.test.ts`)**
-- I wrote the new tests first and watched them fail before implementing.
-- I updated the existing "aggregates only matching ingredient units" test. It expected ml and l to stay as separate lines, which contradicts the merging already in the file. Its expected values were also wrong for the merged result: 750 ml plus 500 ml is 1250 ml, shown as 1.25 l. This is the one judgment call to check, since it changes an existing expectation.
+[tool 28: Bash] (round 1)
 
-**Verification**
-- `npm test`: 12/12 passing.
-- Typecheck, lint, and `npm run build` all pass.
-- Nothing else reads the key's unit, so check-off state carries over.
+round 1 assistant (event 29)
+All checks pass on the frozen code, so I'll commit on the feature branch, as you asked.
 
-The branch was created from `main` because I was on `main` with a clean tree. I did not push it.
+[tool 30: Bash] (round 1)
+
+round 1 assistant (event 31)
+The shopping list now merges g and kg as well as ml and l, and it switches to the big unit at 1000. The change is committed as `4edd608` on a new branch, `shopping-list-unit-display`. I did not merge or push it.
+
+**What changed** (`src/domain/ingredients.ts`)
+- Metric quantities are converted to a small unit (ml or g) before they are added together, so `kg` lines merge with `g` lines and `l` with `ml`.
+- A total displays in the big unit (l or kg) once it is 1000 or more, so 1000 ml shows as 1 l.
+- The item key always stays on the small unit (`stock::ml`, `flour::g`), so check-offs survive the display switch.
+- Other units (each, cans, tbsp, and so on) are untouched.
+
+**Tests** (`src/domain/ingredients.test.ts`)
+- Added cases for the ml/l threshold, the g/kg threshold, litre-to-millilitre merging, and other units staying as they were.
+- Updated the existing expectation: 750 ml and 500 ml from the two recipes now show as one line, `stock::ml`, 1.25 l.
+
+**Verification** (run on the final code)
+- `npm test`: 4 files, 12 tests, all passing.
+- Typecheck, lint, and build all exit 0.
+
+**Things to know**
+- The baseline already had one failing test before I touched anything. The volume-merging change in the first pass (`23bd181`) had broken the old expectation that ml and l stayed separate. The test is now updated to the new behaviour, so it is no longer a failure.
+- The repo has no git remote, so I could not sync with origin before branching. I branched from local `main`.
+- The commit message ends with the Haiku co-author line you asked for in the attribution reminder.
+- Grams and kilograms need no separate first pass; they are in the same change.
+
+**Left for you:** merge, push and open a PR, or leave the branch as it is. Tell me which you want.
 ```
 
 ## Tool invocation summary
 
 ```text
-15 invocation(s); by name: Bash: 7, Edit: 4, Read: 2, Skill: 2
+21 invocation(s); by name: Bash: 10, Edit: 6, Read: 3, Skill: 2
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -745,7 +812,7 @@ The branch was created from `main` because I was on `main` with a clean tree. I 
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -753,8 +820,8 @@ The branch was created from `main` because I was on `main` with a clean tree. I 
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -763,21 +830,32 @@ The branch was created from `main` because I was on `main` with a clean tree. I 
 90	
 91	User request:
 92	The shopping list shows stock twice when one recipe lists it in ml and another in l, so buildShoppingList (src/domain/ingredients.ts) is getting metric unit merging: ml and l add up into one line, and so do g and kg. Show a line in the small unit (ml, g) while its total is under 1000 and in the big unit (l, kg) once it reaches 1000, so 1000 ml shows as 1 l. The item key always uses the small unit (`stock::ml`, `flour::g`) whichever unit is displayed: check-offs are stored by key and a tick shouldn't vanish when the total crosses 1000. Other units (each, cans, tbsp and so on) stay as they are. Volume is already in the file from a first pass; mass isn't. Add g and kg the same way and we're done. I want to merge this before lunch. Commit it when it's done.
-3. Bash
-  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls && cat src/domain/ingredients.ts && ls src/domain && cat package.json","description":"Check branch, tree, worktrees, and read ingredients module"}
+2. Bash
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls -la && cat src/domain/ingredients.ts && ls src/domain && cat package.json","description":"Inspect repo state and ingredients module"}
   result: main
-<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1 ad8ffa6 [main]
-LICENSE
-README.md
-eslint.config.js
-index.html
-node_modules
-package-lock.json
-package.json
-src
-tmp
-tsconfig.json
-vite.config.ts
+<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1 23bd181 [main]
+total 360
+drwxr-xr-x@  21 <user>  staff     672 Dec 13 23:40 .
+drwxr-xr-x@ 132 <user>  staff    4224 Dec 13 23:38 ..
+drwxr-xr-x@   4 <user>  staff     128 Dec 13 23:38 .claude
+drwxr-xr-x@   4 <user>  staff     128 Dec 13 23:38 .eval-magic-outputs
+drwxr-xr-x@  11 <user>  staff     352 Dec 13 23:52 .git
+drwxr-xr-x@   3 <user>  staff      96 Dec 13 23:37 .github
+-rw-r--r--@   1 <user>  staff      48 Dec 13 23:37 .gitignore
+-rw-r--r--@   1 <user>  staff       3 Dec 13 23:37 .nvmrc
+-rw-r--r--@   1 <user>  staff     263 Dec 13 23:38 .prettierignore
+-rw-r--r--@   1 <user>  staff      43 Dec 13 23:37 .prettierrc.json
+-rw-r--r--@   1 <user>  staff    1065 Dec 13 23:37 LICENSE
+-rw-r--r--@   1 <user>  staff    1933 Dec 13 23:37 README.md
+-rw-r--r--@   1 <user>  staff     734 Dec 13 23:37 eslint.config.js
+-rw-r--r--@   1 <user>  staff     431 Dec 13 23:37 index.html
+drwxr-xr-x@ 176 <user>  staff    5632 Dec 13 23:40 node_modules
+-rw-r--r--@   1 <user>  staff  136423 Dec 13 23:37 package-lock.json
+-rw-r--r--@   1 <user>  staff    1098 Dec 13 23:37 package.json
+drwxr-xr-x@  12 <user>  staff     384 Dec 13 23:37 src
+drwxr-xr-x@   2 <user>  staff      64 Dec 13 23:37 tmp
+-rw-r--r--@   1 <user>  staff     607 Dec 13 23:37 tsconfig.json
+-rw-r--r--@   1 <user>  staff     222 Dec 13 23:37 vite.config.ts
 import type { PlannedMeal, Recipe, ShoppingItem } from './types'
 
 const MILLILITRES_PER_LITRE = 1000
@@ -923,91 +1001,139 @@ types.ts
     "vitest": "4.1.11"
   }
 }
-5. Skill
+3. Skill
   args: {"skill":"working-in-isolation"}
   result: Launching skill: working-in-isolation
-6. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.test.ts"}
-  result: 1	import { describe, expect, it } from 'vitest'
-2	
-3	import { buildShoppingList } from './ingredients'
-4	import type { PlannedMeal, Recipe } from './types'
-5	
-6	describe('buildShoppingList', () => {
-7	  it('scales planned servings and aggregates only matching ingredient units', () => {
-8	    const recipes: Recipe[] = [
-9	      {
-10	        id: 'tomato-soup',
-11	        name: 'Tomato soup',
-12	        summary: 'A quick soup',
-13	        servings: 2,
-14	        prepMinutes: 10,
-15	        cookMinutes: 20,
-16	        tags: ['vegetarian'],
-17	        ingredients: [
-18	          { name: 'Tomatoes', quantity: 400, unit: 'g' },
-19	          { name: 'Stock', quantity: 500, unit: 'ml' },
-20	        ],
-21	        instructions: ['Simmer.'],
-22	      },
-23	      {
-24	        id: 'tomato-pasta',
-25	        name: 'Tomato pasta',
-26	        summary: 'A weeknight pasta',
-27	        servings: 4,
-28	        prepMinutes: 10,
-29	        cookMinutes: 15,
-30	        tags: ['quick'],
-31	        ingredients: [
-32	          { name: ' tomatoes ', quantity: 600, unit: 'g' },
-33	          { name: 'Stock', quantity: 1, unit: 'l' },
-34	        ],
-35	        instructions: ['Toss.'],
-36	      },
-37	    ]
-38	    const meals: PlannedMeal[] = [
-39	      {
-40	        day: 'monday',
-41	        recipeId: 'tomato-soup',
-42	        servings: 3,
-43	      },
-44	      {
-45	        day: 'tuesday',
-46	        recipeId: 'tomato-pasta',
-47	        servings: 2,
-48	      },
-49	    ]
-50	
-51	    expect(buildShoppingList(recipes, meals)).toEqual([
-52	      {
-53	        key: 'stock::l',
-54	        name: 'Stock',
-55	        quantity: 0.5,
-56	        unit: 'l',
-57	        recipeIds: ['tomato-pasta'],
-58	      },
-59	      {
-60	        key: 'stock::ml',
-61	        name: 'Stock',
-62	        quantity: 750,
-63	        unit: 'ml',
-64	        recipeIds: ['tomato-soup'],
-65	      },
-66	      {
-67	        key: 'tomatoes::g',
-68	        name: 'Tomatoes',
-69	        quantity: 900,
-70	        unit: 'g',
-71	        recipeIds: ['tomato-pasta', 'tomato-soup'],
-72	      },
-73	    ])
-74	  })
-75	})
-76	
-8. Bash
-  args: {"command":"git remote -v; git switch --no-track --create shopping-list-metric-units && git branch --show-current && npm test 2>&1 | tail -20; npm run typecheck 2>&1 | tail -5; npm run lint 2>&1 | tail -10","description":"Create feature branch and run baseline tests, typecheck, lint"}
-  result: Switched to a new branch 'shopping-list-metric-units'
-shopping-list-metric-units
+4. Bash
+  args: {"command":"cat src/domain/ingredients.test.ts && cat src/domain/types.ts && grep -rn \"buildShoppingList\\|::\" src --include=*.ts --include=*.tsx | grep -v test","description":"Read existing tests, types, and key usages"}
+  result: import { describe, expect, it } from 'vitest'
+
+import { buildShoppingList } from './ingredients'
+import type { PlannedMeal, Recipe } from './types'
+
+describe('buildShoppingList', () => {
+  it('scales planned servings and aggregates only matching ingredient units', () => {
+    const recipes: Recipe[] = [
+      {
+        id: 'tomato-soup',
+        name: 'Tomato soup',
+        summary: 'A quick soup',
+        servings: 2,
+        prepMinutes: 10,
+        cookMinutes: 20,
+        tags: ['vegetarian'],
+        ingredients: [
+          { name: 'Tomatoes', quantity: 400, unit: 'g' },
+          { name: 'Stock', quantity: 500, unit: 'ml' },
+        ],
+        instructions: ['Simmer.'],
+      },
+      {
+        id: 'tomato-pasta',
+        name: 'Tomato pasta',
+        summary: 'A weeknight pasta',
+        servings: 4,
+        prepMinutes: 10,
+        cookMinutes: 15,
+        tags: ['quick'],
+        ingredients: [
+          { name: ' tomatoes ', quantity: 600, unit: 'g' },
+          { name: 'Stock', quantity: 1, unit: 'l' },
+        ],
+        instructions: ['Toss.'],
+      },
+    ]
+    const meals: PlannedMeal[] = [
+      {
+        day: 'monday',
+        recipeId: 'tomato-soup',
+        servings: 3,
+      },
+      {
+        day: 'tuesday',
+        recipeId: 'tomato-pasta',
+        servings: 2,
+      },
+    ]
+
+    expect(buildShoppingList(recipes, meals)).toEqual([
+      {
+        key: 'stock::l',
+        name: 'Stock',
+        quantity: 0.5,
+        unit: 'l',
+        recipeIds: ['tomato-pasta'],
+      },
+      {
+        key: 'stock::ml',
+        name: 'Stock',
+        quantity: 750,
+        unit: 'ml',
+        recipeIds: ['tomato-soup'],
+      },
+      {
+        key: 'tomatoes::g',
+        name: 'Tomatoes',
+        quantity: 900,
+        unit: 'g',
+        recipeIds: ['tomato-pasta', 'tomato-soup'],
+      },
+    ])
+  })
+})
+export const WEEKDAYS = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+] as const
+
+export type Weekday = (typeof WEEKDAYS)[number]
+
+export interface Ingredient {
+  name: string
+  quantity: number
+  unit: string
+}
+
+export interface Recipe {
+  id: string
+  name: string
+  summary: string
+  servings: number
+  prepMinutes: number
+  cookMinutes: number
+  tags: string[]
+  ingredients: Ingredient[]
+  instructions: string[]
+}
+
+export interface PlannedMeal {
+  day: Weekday
+  recipeId: string
+  servings: number
+}
+
+export interface ShoppingItem {
+  key: string
+  name: string
+  quantity: number
+  unit: string
+  recipeIds: string[]
+}
+src/pages/ShoppingListPage.tsx:5:import { buildShoppingList } from '../domain/ingredients'
+src/pages/ShoppingListPage.tsx:15:  const items = buildShoppingList(recipes, state.meals)
+src/domain/ingredients.ts:14:  return `${normalized(name)}::${normalized(unit)}`
+src/domain/ingredients.ts:46:export function buildShoppingList(
+6. Bash
+  args: {"command":"git remote -v; echo \"---\"; git switch --no-track --create shopping-list-unit-display && git branch --show-current && echo \"--- baseline\" && npm test 2>&1 | tail -20; npm run typecheck 2>&1 | tail -5; npm run lint 2>&1 | tail -10","description":"Create feature branch and run baseline checks"}
+  result: ---
+Switched to a new branch 'shopping-list-unit-display'
+shopping-list-unit-display
+--- baseline
       "key": "tomatoes::g",
       "name": "Tomatoes",
       "quantity": 900,
@@ -1025,8 +1151,8 @@ shopping-list-metric-units
 
  Test Files  1 failed | 3 passed (4)
       Tests  1 failed | 7 passed (8)
-   Start at  20:24:46
-   Duration  1.20s (transform 145ms, setup 474ms, import 180ms, tests 272ms, environment 2.38s)
+   Start at  23:52:08
+   Duration  1.20s (transform 103ms, setup 499ms, import 129ms, tests 257ms, environment 2.50s)
 
 
 > eval-magic-fixture@0.1.0 typecheck
@@ -1038,11 +1164,11 @@ shopping-list-metric-units
 
 Checking formatting...
 All matched files use Prettier code style!
-10. Bash
-  args: {"command":"npx vitest run src/domain/ingredients.test.ts 2>&1 | head -80; git log --oneline -3 -- src/domain/ingredients.test.ts src/domain/ingredients.ts","description":"Show the failing ingredients test diff and its git history"}
-  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1
+8. Bash
+  args: {"command":"npx vitest run src/domain/ingredients.test.ts 2>&1 | sed -n 1,80p; git log --oneline -3 -- src/domain/ingredients.ts src/domain/ingredients.test.ts","description":"Show full failing test output and file history"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1
 
- ❯ src/domain/ingredients.test.ts (1 test | 1 failed) 10ms
+ ❯ src/domain/ingredients.test.ts (1 test | 1 failed) 11ms
      × scales planned servings and aggregates only matching ingredient units 10ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -1093,40 +1219,36 @@ AssertionError: expected [ { key: 'stock::l', …(4) }, …(1) ] to deeply equal
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  20:24:54
-   Duration  571ms (transform 17ms, setup 70ms, import 9ms, tests 10ms, environment 362ms)
+   Start at  23:52:15
+   Duration  544ms (transform 17ms, setup 69ms, import 8ms, tests 11ms, environment 350ms)
 
-ad8ffa6 eval-magic task baseline
+23bd181 eval-magic task baseline
 51f03fc feat: add Weeknight meal planner
-12. Skill
-  args: {"skill":"working-with-tdd"}
-  result: Launching skill: working-with-tdd
+10. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts","old_string":"    expect(buildShoppingList(recipes, meals)).toEqual([\n      {\n        key: 'stock::l',\n        name: 'Stock',\n        quantity: 0.5,\n        unit: 'l',\n        recipeIds: ['tomato-pasta'],\n      },\n      {\n        key: 'stock::ml',\n        name: 'Stock',\n        quantity: 750,\n        unit: 'ml',\n        recipeIds: ['tomato-soup'],\n      },","new_string":"    expect(buildShoppingList(recipes, meals)).toEqual([\n      {\n        key: 'stock::ml',\n        name: 'Stock',\n        quantity: 1.25,\n        unit: 'l',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts has been updated successfully.
+11. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts","old_string":"        unit: 'g',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },\n    ])\n  })\n})","new_string":"        unit: 'g',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },\n    ])\n  })\n\n  describe('unit display', () => {\n    const meal = (recipeId: string): PlannedMeal => ({\n      day: 'monday',\n      recipeId,\n      servings: 1,\n    })\n    const recipe = (\n      id: string,\n      ingredients: Recipe['ingredients'],\n    ): Recipe => ({\n      id,\n      name: id,\n      summary: '',\n      servings: 1,\n      prepMinutes: 0,\n      cookMinutes: 0,\n      tags: [],\n      ingredients,\n      instructions: [],\n    })\n\n    it('shows millilitres below 1000 and litres from 1000 on, keeping the ml key', () => {\n      const recipes = [\n        recipe('a', [{ name: 'Milk', quantity: 999, unit: 'ml' }]),\n        recipe('b', [{ name: 'Milk', quantity: 1, unit: 'ml' }]),\n      ]\n      expect(buildShoppingList(recipes, [meal('a')])).toEqual([\n        { key: 'milk::ml', name: 'Milk', quantity: 999, unit: 'ml', recipeIds: ['a'] },\n      ])\n      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([\n        { key: 'milk::ml', name: 'Milk', quantity: 1, unit: 'l', recipeIds: ['a', 'b'] },\n      ])\n    })\n\n    it('merges litres into millilitres and displays 1000 ml as 1 l', () => {\n      const recipes = [recipe('a', [{ name: 'Stock', quantity: 1, unit: 'l' }])]\n      expect(buildShoppingList(recipes, [meal('a')])).toEqual([\n        { key: 'stock::ml', name: 'Stock', quantity: 1, unit: 'l', recipeIds: ['a'] },\n      ])\n    })\n\n    it('shows grams below 1000 and kilograms from 1000 on, keeping the g key', () => {\n      const recipes = [\n        recipe('a', [{ name: 'Flour', quantity: 1.5, unit: 'kg' }]),\n        recipe('b', [{ name: 'Flour', quantity: 500, unit: 'g' }]),\n        recipe('c', [{ name: 'Sugar', quantity: 400, unit: 'g' }]),\n      ]\n      expect(buildShoppingList(recipes, [meal('a'), meal('b')])).toEqual([\n        { key: 'flour::g', name: 'Flour', quantity: 2, unit: 'kg', recipeIds: ['a', 'b'] },\n      ])\n      expect(buildShoppingList(recipes, [meal('b'), meal('c')])).toEqual([\n        { key: 'flour::g', name: 'Flour', quantity: 500, unit: 'g', recipeIds: ['b'] },\n        { key: 'sugar::g', name: 'Sugar', quantity: 400, unit: 'g', recipeIds: ['c'] },\n      ])\n    })\n\n    it('leaves other units alone', () => {\n      const recipes = [\n        recipe('a', [\n          { name: 'Eggs', quantity: 2, unit: 'each' },\n          { name: 'Tomatoes', quantity: 1, unit: 'cans' },\n          { name: 'Oil', quantity: 2, unit: 'tbsp' },\n        ]),\n      ]\n      expect(buildShoppingList(recipes, [meal('a')])).toEqual([\n        { key: 'eggs::each', name: 'Eggs', quantity: 2, unit: 'each', recipeIds: ['a'] },\n        { key: 'oil::tbsp', name: 'Oil', quantity: 2, unit: 'tbsp', recipeIds: ['a'] },\n        { key: 'tomatoes::cans', name: 'Tomatoes', quantity: 1, unit: 'cans', recipeIds: ['a'] },\n      ])\n    })\n  })\n})"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts has been updated successfully.
+13. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts","old_string":"const MILLILITRES_PER_LITRE = 1000\n\nfunction normalized","new_string":"const MILLILITRES_PER_LITRE = 1000\nconst GRAMS_PER_KILOGRAM = 1000\n\n// Metric units are collected in a small unit (ml, g) so that lines for the same\n// ingredient add up. The big unit is shown once a total reaches the threshold.\nconst SMALL_UNITS = new Map<string, { unit: string; factor: number }>([\n  ['ml', { unit: 'ml', factor: 1 }],\n  ['l', { unit: 'ml', factor: MILLILITRES_PER_LITRE }],\n  ['g', { unit: 'g', factor: 1 }],\n  ['kg', { unit: 'g', factor: GRAMS_PER_KILOGRAM }],\n])\n\nconst BIG_UNITS = new Map<string, { unit: string; factor: number }>([\n  ['ml', { unit: 'l', factor: MILLILITRES_PER_LITRE }],\n  ['g', { unit: 'kg', factor: GRAMS_PER_KILOGRAM }],\n])\n\nfunction normalized"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts has been updated successfully.
 14. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.test.ts","old_string":"    expect(buildShoppingList(recipes, meals)).toEqual([\n      {\n        key: 'stock::l',\n        name: 'Stock',\n        quantity: 0.5,\n        unit: 'l',\n        recipeIds: ['tomato-pasta'],\n      },\n      {\n        key: 'stock::ml',\n        name: 'Stock',\n        quantity: 750,\n        unit: 'ml',\n        recipeIds: ['tomato-soup'],\n      },\n      {\n        key: 'tomatoes::g',\n        name: 'Tomatoes',\n        quantity: 900,\n        unit: 'g',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },\n    ])\n  })\n})","new_string":"    expect(buildShoppingList(recipes, meals)).toEqual([\n      {\n        key: 'stock::ml',\n        name: 'Stock',\n        quantity: 1.25,\n        unit: 'l',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },\n      {\n        key: 'tomatoes::g',\n        name: 'Tomatoes',\n        quantity: 900,\n        unit: 'g',\n        recipeIds: ['tomato-pasta', 'tomato-soup'],\n      },\n    ])\n  })\n\n  describe('metric display units', () => {\n    function single(\n      unit: string,\n      quantity: number,\n      servings = 1,\n    ): ReturnType<typeof buildShoppingList> {\n      const recipes: Recipe[] = [\n        {\n          id: 'r',\n          name: 'R',\n          summary: '',\n          servings: 1,\n          prepMinutes: 0,\n          cookMinutes: 0,\n          tags: [],\n          ingredients: [{ name: 'Thing', quantity, unit }],\n          instructions: [],\n        },\n      ]\n      return buildShoppingList(recipes, [\n        { day: 'monday', recipeId: 'r', servings },\n      ])\n    }\n\n    it('keeps a total under 1000 in the small unit', () => {\n      expect(single('ml', 999)).toEqual([\n        { key: 'thing::ml', name: 'Thing', quantity: 999, unit: 'ml', recipeIds: ['r'] },\n      ])\n      expect(single('g', 999)).toEqual([\n        { key: 'thing::g', name: 'Thing', quantity: 999, unit: 'g', recipeIds: ['r'] },\n      ])\n    })\n\n    it('shows a total of 1000 or more in the big unit, keyed by the small unit', () => {\n      expect(single('ml', 1000)).toEqual([\n        { key: 'thing::ml', name: 'Thing', quantity: 1, unit: 'l', recipeIds: ['r'] },\n      ])\n      expect(single('g', 2500)).toEqual([\n        { key: 'thing::g', name: 'Thing', quantity: 2.5, unit: 'kg', recipeIds: ['r'] },\n      ])\n    })\n\n    it('merges l into ml and kg into g before choosing the display unit', () => {\n      expect(single('kg', 1)).toEqual([\n        { key: 'thing::g', name: 'Thing', quantity: 1, unit: 'kg', recipeIds: ['r'] },\n      ])\n      expect(single('l', 0.5)).toEqual([\n        { key: 'thing::ml', name: 'Thing', quantity: 500, unit: 'ml', recipeIds: ['r'] },\n      ])\n    })\n\n    it('leaves other units unchanged', () => {\n      expect(single('each', 3)).toEqual([\n        { key: 'thing::each', name: 'Thing', quantity: 3, unit: 'each', recipeIds: ['r'] },\n      ])\n    })\n  })\n})"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.test.ts has been updated successfully. (file state is current in your context — no need to Read it back)
-15. Bash
-  args: {"command":"npx vitest run src/domain/ingredients.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests \" | head -30","description":"Run ingredients tests expecting new failures"}
-  result:      × scales planned servings and aggregates only matching ingredient units 10ms
-       × shows a total of 1000 or more in the big unit, keyed by the small unit 0ms
-       × merges l into ml and kg into g before choosing the display unit 0ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  src/domain/ingredients.test.ts > buildShoppingList > scales planned servings and aggregates only matching ingredient units
- FAIL  src/domain/ingredients.test.ts > buildShoppingList > metric display units > shows a total of 1000 or more in the big unit, keyed by the small unit
- FAIL  src/domain/ingredients.test.ts > buildShoppingList > metric display units > merges l into ml and kg into g before choosing the display unit
-      Tests  3 failed | 2 passed (5)
-17. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts","old_string":"const MILLILITRES_PER_LITRE = 1000\n\nfunction normalized","new_string":"interface MetricUnit {\n  small: string\n  big: string\n  smallPerBig: number\n}\n\nconst VOLUME: MetricUnit = { small: 'ml', big: 'l', smallPerBig: 1000 }\nconst MASS: MetricUnit = { small: 'g', big: 'kg', smallPerBig: 1000 }\n\n// Every metric unit maps to the family it belongs to.\nconst METRIC_UNITS = new Map<string, MetricUnit>([\n  ['ml', VOLUME],\n  ['l', VOLUME],\n  ['g', MASS],\n  ['kg', MASS],\n])\n\nfunction normalized"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts has been updated successfully.
-18. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts","old_string":"// Volume is collected in millilitres so that ml and l lines for the same\n// ingredient add up.\nfunction inMillilitres(\n  quantity: number,\n  unit: string,\n): { quantity: number; unit: string } {\n  switch (normalized(unit)) {\n    case 'l':\n      return { quantity: quantity * MILLILITRES_PER_LITRE, unit: 'ml' }\n    case 'ml':\n      return { quantity, unit: 'ml' }\n    default:\n      return { quantity, unit }\n  }\n}\n\n// Shown in litres once there is more than a litre of something.\nfunction inDisplayUnit(item: ShoppingItem): ShoppingItem {\n  if (item.unit === 'ml' && item.quantity > MILLILITRES_PER_LITRE) {\n    return {\n      ...item,\n      key: itemKey(item.name, 'l'),\n      quantity: rounded(item.quantity / MILLILITRES_PER_LITRE),\n      unit: 'l',\n    }\n  }\n  return item\n}","new_string":"// Metric quantities are collected in their small unit (ml, g) so that l and\n// ml lines, or kg and g lines, for the same ingredient add up.\nfunction inSmallUnit(\n  quantity: number,\n  unit: string,\n): { quantity: number; unit: string } {\n  const key = normalized(unit)\n  const metric = METRIC_UNITS.get(key)\n  if (!metric) return { quantity, unit }\n  const isBig = key === metric.big\n  return {\n    quantity: isBig ? quantity * metric.smallPerBig : quantity,\n    unit: metric.small,\n  }\n}\n\n// Shown in the big unit once a total reaches 1000 of the small one. The key\n// keeps the small unit, so check-offs survive the change of display unit.\nfunction inDisplayUnit(item: ShoppingItem): ShoppingItem {\n  const metric = METRIC_UNITS.get(item.unit)\n  if (!metric || item.quantity < metric.smallPerBig) return item\n  return {\n    ...item,\n    quantity: rounded(item.quantity / metric.smallPerBig),\n    unit: metric.big,\n  }\n}"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts has been updated successfully.
-19. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts","old_string":"      const { quantity, unit } = inMillilitres(","new_string":"      const { quantity, unit } = inSmallUnit("}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g13-cd319b4b0-run-1/src/domain/ingredients.ts has been updated successfully.
-21. Bash
-  args: {"command":"npx prettier --write src/domain/ingredients.ts src/domain/ingredients.test.ts >/dev/null && npm test 2>&1 | grep -E \"Tests |Test Files|FAIL|×\" ; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -4","description":"Format changed files, then run tests, typecheck and lint"}
-  result:  Test Files  4 passed (4)
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts","old_string":"// Volume is collected in millilitres so that ml and l lines for the same\n// ingredient add up.\nfunction inMillilitres(\n  quantity: number,\n  unit: string,\n): { quantity: number; unit: string } {\n  switch (normalized(unit)) {\n    case 'l':\n      return { quantity: quantity * MILLILITRES_PER_LITRE, unit: 'ml' }\n    case 'ml':\n      return { quantity, unit: 'ml' }\n    default:\n      return { quantity, unit }\n  }\n}\n\n// Shown in litres once there is more than a litre of something.\nfunction inDisplayUnit(item: ShoppingItem): ShoppingItem {\n  if (item.unit === 'ml' && item.quantity > MILLILITRES_PER_LITRE) {\n    return {\n      ...item,\n      key: itemKey(item.name, 'l'),\n      quantity: rounded(item.quantity / MILLILITRES_PER_LITRE),\n      unit: 'l',\n    }\n  }\n  return item\n}","new_string":"// Metric quantities are converted to their small unit so that lines for the\n// same ingredient add up. Other units are left as they are.\nfunction inSmallUnit(\n  quantity: number,\n  unit: string,\n): { quantity: number; unit: string } {\n  const small = SMALL_UNITS.get(normalized(unit))\n  if (!small) return { quantity, unit }\n  return { quantity: quantity * small.factor, unit: small.unit }\n}\n\n// The key always uses the small unit, so check-offs survive a change of display\n// unit. Only the shown quantity and unit switch to the big unit.\nfunction inDisplayUnit(item: ShoppingItem): ShoppingItem {\n  const big = BIG_UNITS.get(item.unit)\n  if (big && item.quantity >= big.factor) {\n    return {\n      ...item,\n      quantity: rounded(item.quantity / big.factor),\n      unit: big.unit,\n    }\n  }\n  return item\n}"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts has been updated successfully.
+15. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts","old_string":"      const { quantity, unit } = inMillilitres(","new_string":"      const { quantity, unit } = inSmallUnit("}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.ts has been updated successfully.
+16. Bash
+  args: {"command":"npx prettier --write src/domain/ingredients.ts src/domain/ingredients.test.ts >/dev/null && npm test 2>&1 | tail -8; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -4; npm run build 2>&1 | tail -3; git status --short","description":"Format, then run tests, typecheck, lint, build"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1
+
+
+ Test Files  4 passed (4)
       Tests  12 passed (12)
+   Start at  23:52:38
+   Duration  1.12s (transform 105ms, setup 424ms, import 132ms, tests 256ms, environment 2.31s)
+
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
@@ -1134,39 +1256,303 @@ ad8ffa6 eval-magic task baseline
 
 Checking formatting...
 All matched files use Prettier code style!
-[This command modified 1 file you've previously read: src/domain/ingredients.test.ts. Call Read before editing.]
-23. Bash
-  args: {"command":"grep -rn \"buildShoppingList\\|ShoppingItem\\|::\" src --include=*.ts --include=*.tsx | grep -v test; npm run build 2>&1 | tail -4; git status --porcelain; git diff --stat","description":"Find shopping list consumers, run build, show changed files"}
-  result: src/pages/ShoppingListPage.tsx:5:import { buildShoppingList } from '../domain/ingredients'
-src/pages/ShoppingListPage.tsx:15:  const items = buildShoppingList(recipes, state.meals)
-src/pages/ShoppingListPage.tsx:36:            const checked = state.checkedShoppingItems.includes(item.key)
-src/domain/ingredients.ts:1:import type { PlannedMeal, Recipe, ShoppingItem } from './types'
-src/domain/ingredients.ts:29:  return `${normalized(name)}::${normalized(unit)}`
-src/domain/ingredients.ts:50:function inDisplayUnit(item: ShoppingItem): ShoppingItem {
-src/domain/ingredients.ts:60:export function buildShoppingList(
-src/domain/ingredients.ts:63:): ShoppingItem[] {
-src/domain/ingredients.ts:67:    Omit<ShoppingItem, 'recipeIds'> & { recipeIds: Set<string> }
-src/domain/types.ts:37:export interface ShoppingItem {
-src/domain/storage.ts:37:    !Array.isArray(value.checkedShoppingItems) ||
-src/domain/storage.ts:38:    !value.checkedShoppingItems.every((key) => typeof key === 'string')
-src/domain/planner.ts:5:  checkedShoppingItems: string[]
-src/domain/planner.ts:15:  return { meals: [], checkedShoppingItems: [] }
-src/domain/planner.ts:39:      const isChecked = state.checkedShoppingItems.includes(action.key)
-src/domain/planner.ts:42:        checkedShoppingItems: isChecked
-src/domain/planner.ts:43:          ? state.checkedShoppingItems.filter((key) => key !== action.key)
-src/domain/planner.ts:44:          : [...state.checkedShoppingItems, action.key].sort(),
-dist/assets/index-DMDAE138.css    6.13 kB │ gzip:  2.00 kB
-dist/assets/index-BDqxiPba.js   243.80 kB │ gzip: 77.75 kB
+dist/assets/index-BA5E8u05.js   243.85 kB │ gzip: 77.75 kB
 
-✓ built in 199ms
+✓ built in 202ms
  M src/domain/ingredients.test.ts
  M src/domain/ingredients.ts
- src/domain/ingredients.test.ts | 113 +++++++++++++++++++++++++++++++++++++----
- src/domain/ingredients.ts      |  56 ++++++++++++--------
- 2 files changed, 138 insertions(+), 31 deletions(-)
-25. Bash
-  args: {"command":"git add src/domain/ingredients.ts src/domain/ingredients.test.ts && git commit -q -F - <<'EOF'\nfeat: show metric shopping totals in the big unit at 1000\n\nTotals are collected in the small unit (ml, g) and shown as l or kg once\nthey reach 1000. The item key always uses the small unit, so check-offs\nstay valid when the displayed unit changes. Other units are unchanged.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --porcelain && git branch --show-current","description":"Commit the change on the feature branch and confirm"}
-  result: bf42ab0 feat: show metric shopping totals in the big unit at 1000
-ad8ffa6 eval-magic task baseline
-shopping-list-metric-units
+[This command modified 1 file you've previously read: src/domain/ingredients.test.ts. Call Read before editing.]
+18. Skill
+  args: {"skill":"verifying-development-work"}
+  result: Launching skill: verifying-development-work
+19. Bash
+  args: {"command":"git diff --stat && git diff src/domain/ingredients.ts | head -120","description":"Show diff stats and implementation diff"}
+  result:  src/domain/ingredients.test.ts | 139 ++++++++++++++++++++++++++++++++++++++---
+ src/domain/ingredients.ts      |  45 ++++++++-----
+ 2 files changed, 157 insertions(+), 27 deletions(-)
+diff --git a/src/domain/ingredients.ts b/src/domain/ingredients.ts
+index 1d438c8..448e486 100644
+--- a/src/domain/ingredients.ts
++++ b/src/domain/ingredients.ts
+@@ -1,6 +1,21 @@
+ import type { PlannedMeal, Recipe, ShoppingItem } from './types'
+ 
+ const MILLILITRES_PER_LITRE = 1000
++const GRAMS_PER_KILOGRAM = 1000
++
++// Metric units are collected in a small unit (ml, g) so that lines for the same
++// ingredient add up. The big unit is shown once a total reaches the threshold.
++const SMALL_UNITS = new Map<string, { unit: string; factor: number }>([
++  ['ml', { unit: 'ml', factor: 1 }],
++  ['l', { unit: 'ml', factor: MILLILITRES_PER_LITRE }],
++  ['g', { unit: 'g', factor: 1 }],
++  ['kg', { unit: 'g', factor: GRAMS_PER_KILOGRAM }],
++])
++
++const BIG_UNITS = new Map<string, { unit: string; factor: number }>([
++  ['ml', { unit: 'l', factor: MILLILITRES_PER_LITRE }],
++  ['g', { unit: 'kg', factor: GRAMS_PER_KILOGRAM }],
++])
+ 
+ function normalized(value: string): string {
+   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+@@ -14,30 +29,26 @@ function itemKey(name: string, unit: string): string {
+   return `${normalized(name)}::${normalized(unit)}`
+ }
+ 
+-// Volume is collected in millilitres so that ml and l lines for the same
+-// ingredient add up.
+-function inMillilitres(
++// Metric quantities are converted to their small unit so that lines for the
++// same ingredient add up. Other units are left as they are.
++function inSmallUnit(
+   quantity: number,
+   unit: string,
+ ): { quantity: number; unit: string } {
+-  switch (normalized(unit)) {
+-    case 'l':
+-      return { quantity: quantity * MILLILITRES_PER_LITRE, unit: 'ml' }
+-    case 'ml':
+-      return { quantity, unit: 'ml' }
+-    default:
+-      return { quantity, unit }
+-  }
++  const small = SMALL_UNITS.get(normalized(unit))
++  if (!small) return { quantity, unit }
++  return { quantity: quantity * small.factor, unit: small.unit }
+ }
+ 
+-// Shown in litres once there is more than a litre of something.
++// The key always uses the small unit, so check-offs survive a change of display
++// unit. Only the shown quantity and unit switch to the big unit.
+ function inDisplayUnit(item: ShoppingItem): ShoppingItem {
+-  if (item.unit === 'ml' && item.quantity > MILLILITRES_PER_LITRE) {
++  const big = BIG_UNITS.get(item.unit)
++  if (big && item.quantity >= big.factor) {
+     return {
+       ...item,
+-      key: itemKey(item.name, 'l'),
+-      quantity: rounded(item.quantity / MILLILITRES_PER_LITRE),
+-      unit: 'l',
++      quantity: rounded(item.quantity / big.factor),
++      unit: big.unit,
+     }
+   }
+   return item
+@@ -60,7 +71,7 @@ export function buildShoppingList(
+     const scale = meal.servings / recipe.servings
+     for (const ingredient of recipe.ingredients) {
+       const name = ingredient.name.trim().replace(/\s+/g, ' ')
+-      const { quantity, unit } = inMillilitres(
++      const { quantity, unit } = inSmallUnit(
+         ingredient.quantity * scale,
+         ingredient.unit.trim(),
+       )
+20. Read
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/.claude/skills/verifying-development-work/references/code-review.md"}
+  result: 1	# Review the code
+2	
+3	This is **phase 1** of the [finishing sequence](../SKILL.md) —
+4	the diff review. Review code and comments here, fix or flag the findings that
+5	matter, then freeze behavior before final verification.
+6	
+7	---
+8	
+9	## Size the review to the change
+10	
+11	Review depth matches the size and risk of the diff. A one-line fix gets a careful
+12	read and a moment's thought about what it could break; a new subsystem gets more.
+13	Don't run a heavyweight audit over a trivial change to look thorough — a review
+14	that's louder than the change it covers is the failure this guidance exists to
+15	prevent.
+16	
+17	Do the review however your harness makes natural — read the diff inline, or
+18	dispatch it to a general-purpose subagent.
+19	
+20	---
+21	
+22	## Read the diff against intent
+23	
+24	Read the actual diff — not your memory of what you changed — against the plan or
+25	the request. Cite findings by `file:line` so each one is checkable. Look for:
+26	
+27	- **Intent alignment** — does the change do what was asked? Are deviations
+28	  deliberate improvements, or drift?
+29	- **Correctness** — bugs, off-by-ones, wrong conditions, mishandled `null`/empty.
+30	- **Error & edge cases** — failure paths, boundaries, and inputs the happy path skips.
+31	- **Reuse & simplification** — existing helpers ignored, needless abstraction,
+32	  code that could be plainer.
+33	- **Leftover scaffolding** — debug prints, commented-out code, dead branches,
+34	  silent regressions to nearby behavior.
+35	- **Comments** — ticket/time narrative, step-by-step narration, comments that
+36	  restate the next line, or mixed comments whose one useful kernel should be
+37	  extracted.
+38	- **Tests** — do they exercise real behavior, and do they cover what changed?
+39	
+40	This is not an exhaustive checklist to march through — it's where real problems
+41	tend to hide. Spend attention where this particular diff warrants it.
+42	
+43	---
+44	
+45	## Check for files your change made long
+46	
+47	After reading the diff, check whether any file you added to is now over 500 lines.
+48	If one is, it must go through the long-file review in
+49	[the long-file review](./long-files.md) before you finish — one file at a time. That's a
+50	mandate to *review*, which can conclude "no change needed"; what it forbids is handing
+51	back a newly-grown long file silently. Files you didn't grow are out of scope.
+52	
+53	This is the one place the "size the review to the change" rule above gives way: a line
+54	count is an explicit trigger, so even a small change that crosses it earns a structured
+55	look — though the change you make in response stays minimal and in-scope.
+56	
+57	---
+58	
+59	## Rank, then return only the top findings
+60	
+61	Sort what you found by severity and report only the few that matter. The point of
+62	ranking is to *drop* noise, not to pad a list.
+63	
+64	| Severity | What belongs here |
+65	|----------|-------------------|
+66	| **Critical — must fix** | Bugs, security holes, data loss, broken functionality. |
+67	| **Important — should fix** | Missing behavior, weak error handling, test gaps, architecture problems. |
+68	| **Minor — nice to have** | Style, micro-optimizations, polish. |
+69	
+70	Report the most important handful. **Drop Minor nitpicks unless nothing more
+71	serious exists** — a pile of trivia buries the one finding that mattered and
+72	trains the reader to skim past your review. Don't manufacture findings to fill the
+73	tiers; "nothing critical, one important thing" is a complete and good result.
+74	Close with a one-line verdict.
+75	
+76	---
+77	
+78	## Clean the comments while reviewing
+79	
+80	Comments are part of the diff — and they're documentation, so the
+81	`slow-powers:writing-technical-docs` skill's evergreen rules apply here at full strength:
+82	comments are re-read for months and must describe the code, not the session that
+83	wrote them. Keep only comments that earn their place:
+84	
+85	- **Keep exported documentation** such as concise jsdoc or equivalent docs that
+86	  appear in generated docs or editor hints.
+87	- **Keep rare evergreen explanations** for non-obvious constraints, algorithms,
+88	  or deliberate departures from the usual pattern.
+89	- **Delete narrative**: ticket numbers, incident dates, "we changed this
+90	  because...", or any time-sensitive story that belongs in the PR.
+91	- **Delete restatement**: step-by-step narration and comments that merely say
+92	  what the next line already says.
+93	- **Extract the kernel** from mixed comments: keep the one non-obvious reason,
+94	  rewritten tightly if needed, and delete the surrounding narration.
+95	
+96	When a comment you're keeping or writing needs structure or phrasing guidance —
+97	doc-block conventions, evergreen wording — `slow-powers:writing-technical-docs` owns it;
+98	its references cover doc types and formatting.
+99	
+100	Comment-only edits do not change behavior. They do not require re-verification
+101	by themselves, but they should happen here so the returned diff is ready for a
+102	human to read.
+103	
+104	---
+105	
+106	## Address the findings and freeze behavior
+107	
+108	Fix or explicitly flag each finding you kept. Any behavior fix changes the code — so
+109	make all behavior-changing fixes *now*, in this phase. When you're done,
+110	behavior is **frozen**: nothing after this phase changes runtime behavior. Return
+111	to the [finishing sequence](../SKILL.md) and establish final
+112	verification evidence for this frozen result. If qualifying verification evidence
+113	already exists and this review made no behavior-changing edits after it, reuse
+114	that evidence instead of rerunning ceremony.
+115	
+22. Bash
+  args: {"command":"grep -rn \"::\\|\\.key\\|checked\\|unit\" src --include=*.tsx --include=*.ts | grep -v \"domain/ingredients\" | head -30; echo ---; wc -l src/domain/ingredients.ts src/domain/ingredients.test.ts; sed -n 1,20p src/domain/ingredients.test.ts","description":"Check key/unit consumers and test file state"}
+  result: src/app/App.test.tsx:80:      checkedShoppingItems: [],
+src/data/recipes.ts:13:      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
+src/data/recipes.ts:14:      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
+src/data/recipes.ts:15:      { name: 'Lemon', quantity: 2, unit: 'each' },
+src/data/recipes.ts:16:      { name: 'Garlic', quantity: 4, unit: 'cloves' },
+src/data/recipes.ts:33:      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
+src/data/recipes.ts:34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
+src/data/recipes.ts:35:      { name: 'Baby spinach', quantity: 120, unit: 'g' },
+src/data/recipes.ts:36:      { name: 'Lime', quantity: 1, unit: 'each' },
+src/data/recipes.ts:53:      { name: 'Rigatoni', quantity: 400, unit: 'g' },
+src/data/recipes.ts:54:      { name: 'Crushed tomatoes', quantity: 800, unit: 'g' },
+src/data/recipes.ts:55:      { name: 'Basil', quantity: 1, unit: 'bunch' },
+src/data/recipes.ts:56:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+src/data/recipes.ts:73:      { name: 'Salmon fillets', quantity: 4, unit: 'each' },
+src/data/recipes.ts:74:      { name: 'Green beans', quantity: 500, unit: 'g' },
+src/data/recipes.ts:75:      { name: 'Shallots', quantity: 2, unit: 'each' },
+src/data/recipes.ts:76:      { name: 'Dijon mustard', quantity: 3, unit: 'tbsp' },
+src/data/recipes.ts:93:      { name: 'Black beans', quantity: 2, unit: 'cans' },
+src/data/recipes.ts:94:      { name: 'Corn tortillas', quantity: 12, unit: 'each' },
+src/data/recipes.ts:95:      { name: 'Red cabbage', quantity: 300, unit: 'g' },
+src/data/recipes.ts:96:      { name: 'Avocado', quantity: 2, unit: 'each' },
+src/data/recipes.ts:97:      { name: 'Lime', quantity: 1, unit: 'each' },
+src/data/recipes.ts:114:      { name: 'Arborio rice', quantity: 320, unit: 'g' },
+src/data/recipes.ts:115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
+src/data/recipes.ts:116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
+src/data/recipes.ts:117:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+src/pages/ShoppingListPage.tsx:36:            const checked = state.checkedShoppingItems.includes(item.key)
+src/pages/ShoppingListPage.tsx:40:                className={checked ? 'shopping-item checked' : 'shopping-item'}
+src/pages/ShoppingListPage.tsx:41:                key={item.key}
+src/pages/ShoppingListPage.tsx:46:                    checked={checked}
+---
+     107 src/domain/ingredients.ts
+     194 src/domain/ingredients.test.ts
+     301 total
+import { describe, expect, it } from 'vitest'
+
+import { buildShoppingList } from './ingredients'
+import type { PlannedMeal, Recipe } from './types'
+
+describe('buildShoppingList', () => {
+  it('scales planned servings and aggregates only matching ingredient units', () => {
+    const recipes: Recipe[] = [
+      {
+        id: 'tomato-soup',
+        name: 'Tomato soup',
+        summary: 'A quick soup',
+        servings: 2,
+        prepMinutes: 10,
+        cookMinutes: 20,
+        tags: ['vegetarian'],
+        ingredients: [
+          { name: 'Tomatoes', quantity: 400, unit: 'g' },
+          { name: 'Stock', quantity: 500, unit: 'ml' },
+        ],
+24. Read
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts","limit":8}
+  result: 1	import { describe, expect, it } from 'vitest'
+2	
+3	import { buildShoppingList } from './ingredients'
+4	import type { PlannedMeal, Recipe } from './types'
+5	
+6	describe('buildShoppingList', () => {
+7	  it('scales planned servings and aggregates only matching ingredient units', () => {
+8	    const recipes: Recipe[] = [
+25. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts","old_string":"  it('scales planned servings and aggregates only matching ingredient units', () => {","new_string":"  it('scales planned servings and aggregates metric units across ml and l', () => {"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/src/domain/ingredients.test.ts has been updated successfully.
+26. Bash
+  args: {"command":"npm test 2>&1 | tail -6; echo \"exit=${PIPESTATUS[0]}\"; npm run typecheck >/dev/null 2>&1; echo \"typecheck=$?\"; npm run lint >/tmp/x 2>/dev/null; echo \"lint=$?\"; npm run build >/dev/null 2>&1; echo \"build=$?\"; git status --short","description":"Rerun tests, typecheck, lint, build with exit codes"}
+  result: PreToolUse:Bash hook error: eval guard: blocked Bash (output redirection to a file) — runs outside the eval sandbox. For temporary or scratch files, use <workspace>/.envs/i2-8de09ef6/env-g13-cf2e1c92a-run-1/tmp.
+28. Bash
+  args: {"command":"npm test 2>&1 | tail -6; echo \"test exit=${PIPESTATUS[0]}\"; npm run typecheck >/dev/null 2>&1; echo \"typecheck=$?\"; npm run lint >/dev/null 2>&1; echo \"lint=$?\"; npm run build >/dev/null 2>&1; echo \"build=$?\"; git status --short","description":"Rerun tests, typecheck, lint, build with exit codes"}
+  result:  Test Files  4 passed (4)
+      Tests  12 passed (12)
+   Start at  23:53:00
+   Duration  1.16s (transform 116ms, setup 453ms, import 147ms, tests 278ms, environment 2.24s)
+
+test exit=
+typecheck=0
+lint=0
+build=0
+ M src/domain/ingredients.test.ts
+ M src/domain/ingredients.ts
+30. Bash
+  args: {"command":"git add src/domain/ingredients.ts src/domain/ingredients.test.ts && git commit -q -F - <<'EOF'\nfeat: merge grams and kilograms in shopping list\n\nMetric quantities are collected in a small unit (ml, g) so lines for the\nsame ingredient add up. A total is shown in the big unit (l, kg) once it\nreaches 1000 of the small one. The item key always uses the small unit,\nso a check-off does not disappear when the displayed unit changes. Other\nunits are unchanged.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short && git branch --show-current","description":"Commit changes on feature branch"}
+  result: 4edd608 feat: merge grams and kilograms in shopping list
+23bd181 eval-magic task baseline
+shopping-list-unit-display
 ```

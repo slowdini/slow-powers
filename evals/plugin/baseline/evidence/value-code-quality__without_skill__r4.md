@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 81927
+- Evidence bytes: 78983
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,88 +28,69 @@ Add favorites to the Recipes page: a star button on each recipe card marks or un
 ## `final_message`
 
 ```text
-Recipe favorites are in and committed as `7f2c68a feat: add recipe favorites` on `main`. The full check suite passes.
+Favorites are in on the Recipes page and committed as `bce9873 feat: add favorite recipes to the catalog`. The test, typecheck, build and lint checks all pass (14 of 14 tests).
 
-**What changed**
-- **Star button:** each recipe card has a toggle button with `aria-pressed`, labelled "Favorite <recipe name>". It marks and unmarks the recipe.
-- **Ordering:** favorites are listed first. Within each group the catalog order is kept, and this also applies while a search or tag filter is active.
-- **Persistence:** favorite IDs are saved in local storage under their own key, `weeknight:favorites:v1`, and loaded on page open.
-- **Styling:** the star sits beside the tags on each card. A marked star uses the accent colour.
+- **Star button:** each recipe card has a star toggle. It shows ★ when favorited and ☆ otherwise, with `aria-pressed` and a label like "Add Tomato basil pasta to favorites".
+- **Persistence:** favorites are stored in local storage under their own key, `weeknight:favorites:v1`. I kept them out of the planner state so the existing plan data and its validation are untouched. Malformed or missing data reads as no favorites.
+- **Ordering:** favorites come first, and the existing order is kept within each group. This applies after search and tag filtering.
+- **Tests:** added unit tests for the storage and ordering helpers, plus an app-level test that toggles a favorite, checks the order, reloads, and unfavorites.
 
-**Decisions I made**
-- **Separate storage key:** I did not add favorites to the planner state. The planner loader rejects any stored state that doesn't match its exact shape, so existing saved plans would have been reset. Favorites are kept apart so the plan and shopping list are unaffected.
-- **Star glyphs:** ★ and ☆ are plain text, not icons from a library, because the project has no icon setup.
-
-**Checks**
-- `npm test`: 12 of 12 pass. Four new tests cover the storage round-trip, malformed data, plan safety, and the full flow.
-- The flow test marks and unmarks favorites, reloads the page, and checks the order after each step.
-- `npm run typecheck`, `npm run lint` (including Prettier), and `npm run build` all pass.
-
-I did not open the app in a browser, so the visual placement of the star is only checked by the build, not by eye.
+Files changed: `src/pages/RecipesPage.tsx`, `src/domain/favorites.ts` (new), `src/domain/favorites.test.ts` (new), `src/styles.css`, and `src/app/App.test.tsx`.
 ```
 
 ## Diff evidence
 
-- 5 files, +205/-8 lines, 15 hunks
-- Captured patch: 8712 bytes; source truncated: false
+- 5 files, +258/-27 lines, 11 hunks
+- Captured patch: 10637 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/app/App.test.tsx (modified, +65/-0)
-- src/domain/storage.test.ts (modified, +35/-0)
-- src/domain/storage.ts (modified, +36/-0)
-- src/pages/RecipesPage.tsx (modified, +41/-8)
+- src/app/App.test.tsx (modified, +64/-0)
+- src/domain/favorites.test.ts (added, +55/-0)
+- src/domain/favorites.ts (added, +54/-0)
+- src/pages/RecipesPage.tsx (modified, +57/-27)
 - src/styles.css (modified, +28/-0)
 ```
 
 ### Patch
 ```diff
 diff --git a/src/app/App.test.tsx b/src/app/App.test.tsx
-index 71a1163..fb918ea 100644
+index 71a1163..97f68eb 100644
 --- a/src/app/App.test.tsx
 +++ b/src/app/App.test.tsx
-@@ -122,4 +122,69 @@ describe('Weeknight', () => {
-       screen.getByRole('link', { name: 'Back to recipe catalog' }),
-     ).toBeInTheDocument()
+@@ -40,6 +40,70 @@ describe('Weeknight', () => {
+     expect(screen.queryByText('Lemon herb chicken')).not.toBeInTheDocument()
    })
-+
-+  it('marks recipes as favorites, keeps them after reload, and lists them first', async () => {
+ 
++  it('marks recipes as favorites, lists them first, and keeps them after reload', async () => {
 +    const user = userEvent.setup()
-+    const catalogOrder = [
-+      'Lemon herb chicken',
-+      'Coconut chickpea curry',
-+      'Tomato basil pasta',
-+      'Sheet-pan salmon',
-+      'Black bean tacos',
-+      'Mushroom risotto',
-+    ]
-+    const namesInOrder = () =>
-+      screen
-+        .getAllByRole('heading', { level: 2 })
-+        .map((heading) => heading.textContent)
 +    const { unmount } = render(
 +      <MemoryRouter initialEntries={['/recipes']}>
 +        <App />
 +      </MemoryRouter>,
 +    )
-+    expect(namesInOrder()).toEqual(catalogOrder)
++    const recipeNames = () =>
++      screen
++        .getAllByRole('heading', { level: 2 })
++        .map((heading) => heading.textContent)
 +
 +    await user.click(
-+      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
-+    )
-+    await user.click(
-+      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
++      screen.getByRole('button', {
++        name: 'Add Tomato basil pasta to favorites',
++      }),
 +    )
 +
 +    expect(
-+      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
++      screen.getByRole('button', {
++        name: 'Remove Tomato basil pasta from favorites',
++      }),
 +    ).toHaveAttribute('aria-pressed', 'true')
-+    expect(namesInOrder()).toEqual([
++    expect(recipeNames()[0]).toBe('Tomato basil pasta')
++    expect(recipeNames().slice(1)).toEqual([
 +      'Lemon herb chicken',
-+      'Sheet-pan salmon',
 +      'Coconut chickpea curry',
-+      'Tomato basil pasta',
++      'Sheet-pan salmon',
 +      'Black bean tacos',
 +      'Mushroom risotto',
 +    ])
@@ -122,89 +103,112 @@ index 71a1163..fb918ea 100644
 +    )
 +
 +    expect(
-+      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
++      screen.getByRole('button', {
++        name: 'Remove Tomato basil pasta from favorites',
++      }),
 +    ).toHaveAttribute('aria-pressed', 'true')
-+    expect(namesInOrder().slice(0, 2)).toEqual([
-+      'Lemon herb chicken',
-+      'Sheet-pan salmon',
-+    ])
++    expect(
++      screen
++        .getAllByRole('heading', { level: 2 })
++        .map((heading) => heading.textContent)[0],
++    ).toBe('Tomato basil pasta')
 +
 +    await user.click(
-+      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
-+    )
-+    await user.click(
-+      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
++      screen.getByRole('button', {
++        name: 'Remove Tomato basil pasta from favorites',
++      }),
 +    )
 +
-+    expect(namesInOrder()).toEqual(catalogOrder)
++    expect(
++      screen.getByRole('button', {
++        name: 'Add Tomato basil pasta to favorites',
++      }),
++    ).toHaveAttribute('aria-pressed', 'false')
++    expect(recipeNames()[0]).toBe('Lemon herb chicken')
 +  })
- })
-diff --git a/src/domain/storage.test.ts b/src/domain/storage.test.ts
-index e5eb671..a096fd2 100644
---- a/src/domain/storage.test.ts
-+++ b/src/domain/storage.test.ts
-@@ -1,8 +1,11 @@
- import { beforeEach, describe, expect, it } from 'vitest'
- 
- import {
-+  FAVORITES_STORAGE_KEY,
-   PLANNER_STORAGE_KEY,
-+  loadFavoriteRecipeIds,
-   loadPlannerState,
-+  saveFavoriteRecipeIds,
-   savePlannerState,
- } from './storage'
- 
-@@ -46,3 +49,35 @@ describe('planner storage', () => {
-     })
-   })
- })
 +
-+describe('favorite storage', () => {
+   it('schedules a recipe and serving count for a day', async () => {
+     const user = userEvent.setup()
+     render(
+diff --git a/src/domain/favorites.test.ts b/src/domain/favorites.test.ts
+new file mode 100644
+index 0000000..0d8af0d
+--- /dev/null
++++ b/src/domain/favorites.test.ts
+@@ -0,0 +1,55 @@
++import { beforeEach, describe, expect, it } from 'vitest'
++
++import {
++  FAVORITES_STORAGE_KEY,
++  favoritesFirst,
++  loadFavoriteRecipeIds,
++  saveFavoriteRecipeIds,
++} from './favorites'
++
++describe('favorite recipe storage', () => {
 +  beforeEach(() => localStorage.clear())
 +
 +  it('round-trips favorite recipe ids', () => {
-+    saveFavoriteRecipeIds(['tomato-pasta', 'lemon-herb-chicken'])
++    saveFavoriteRecipeIds(['tomato-basil-pasta', 'black-bean-tacos'])
 +
 +    expect(loadFavoriteRecipeIds()).toEqual([
-+      'tomato-pasta',
-+      'lemon-herb-chicken',
++      'tomato-basil-pasta',
++      'black-bean-tacos',
 +    ])
++  })
++
++  it('returns no favorites when nothing is stored', () => {
++    expect(loadFavoriteRecipeIds()).toEqual([])
 +  })
 +
 +  it('returns no favorites when stored data is malformed', () => {
 +    localStorage.setItem(
 +      FAVORITES_STORAGE_KEY,
-+      JSON.stringify({ version: 1, recipeIds: [42] }),
++      JSON.stringify({ version: 1, recipeIds: [42, ''] }),
 +    )
++    expect(loadFavoriteRecipeIds()).toEqual([])
 +
++    localStorage.setItem('weeknight:favorites:v1', 'not json')
 +    expect(loadFavoriteRecipeIds()).toEqual([])
 +  })
++})
 +
-+  it('does not disturb the saved plan when favorites change', () => {
-+    savePlannerState({
-+      meals: [{ day: 'monday', recipeId: 'tomato-pasta', servings: 2 }],
-+      checkedShoppingItems: [],
-+    })
-+    saveFavoriteRecipeIds(['tomato-pasta'])
++describe('favoritesFirst', () => {
++  it('lists favorites first and keeps the existing order within each group', () => {
++    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]
 +
-+    expect(loadPlannerState().meals).toHaveLength(1)
++    expect(favoritesFirst(items, ['d', 'b']).map((item) => item.id)).toEqual([
++      'b',
++      'd',
++      'a',
++      'c',
++    ])
++  })
++
++  it('leaves the order unchanged when there are no favorites', () => {
++    const items = [{ id: 'a' }, { id: 'b' }]
++
++    expect(favoritesFirst(items, [])).toEqual(items)
 +  })
 +})
-diff --git a/src/domain/storage.ts b/src/domain/storage.ts
-index b37e534..5a20857 100644
---- a/src/domain/storage.ts
-+++ b/src/domain/storage.ts
-@@ -71,3 +71,39 @@ export function savePlannerState(
-   const stored: StoredPlannerState = { version: 1, state }
-   storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
- }
-+
+diff --git a/src/domain/favorites.ts b/src/domain/favorites.ts
+new file mode 100644
+index 0000000..b73fc0f
+--- /dev/null
++++ b/src/domain/favorites.ts
+@@ -0,0 +1,54 @@
 +export const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'
 +
 +interface StoredFavorites {
 +  version: 1
 +  recipeIds: string[]
++}
++
++function isRecipeIdList(value: unknown): value is string[] {
++  return (
++    Array.isArray(value) &&
++    value.every((id) => typeof id === 'string' && id.length > 0)
++  )
 +}
 +
 +export function loadFavoriteRecipeIds(
@@ -215,14 +219,14 @@ index b37e534..5a20857 100644
 +    if (!raw) return []
 +    const stored: unknown = JSON.parse(raw)
 +    if (
-+      !isRecord(stored) ||
-+      stored.version !== 1 ||
-+      !Array.isArray(stored.recipeIds) ||
-+      !stored.recipeIds.every((id) => typeof id === 'string')
++      typeof stored !== 'object' ||
++      stored === null ||
++      (stored as { version?: unknown }).version !== 1 ||
++      !isRecipeIdList((stored as { recipeIds?: unknown }).recipeIds)
 +    ) {
 +      return []
 +    }
-+    return stored.recipeIds
++    return (stored as { recipeIds: string[] }).recipeIds
 +  } catch {
 +    return []
 +  }
@@ -235,8 +239,20 @@ index b37e534..5a20857 100644
 +  const stored: StoredFavorites = { version: 1, recipeIds }
 +  storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(stored))
 +}
++
++/** Moves favorites ahead of everything else, keeping the existing order within each group. */
++export function favoritesFirst<T extends { id: string }>(
++  items: T[],
++  favoriteIds: readonly string[],
++): T[] {
++  const favorites = new Set(favoriteIds)
++  return [
++    ...items.filter((item) => favorites.has(item.id)),
++    ...items.filter((item) => !favorites.has(item.id)),
++  ]
++}
 diff --git a/src/pages/RecipesPage.tsx b/src/pages/RecipesPage.tsx
-index f5c987c..780e05f 100644
+index f5c987c..2689b32 100644
 --- a/src/pages/RecipesPage.tsx
 +++ b/src/pages/RecipesPage.tsx
 @@ -1,14 +1,21 @@
@@ -245,34 +261,30 @@ index f5c987c..780e05f 100644
  import { Link } from 'react-router-dom'
  
  import { recipes, recipeTags } from '../data/recipes'
-+import { loadFavoriteRecipeIds, saveFavoriteRecipeIds } from '../domain/storage'
++import {
++  favoritesFirst,
++  loadFavoriteRecipeIds,
++  saveFavoriteRecipeIds,
++} from '../domain/favorites'
  
  export function RecipesPage() {
    const [query, setQuery] = useState('')
    const [tag, setTag] = useState('all')
-+  const [favoriteIds, setFavoriteIds] = useState<string[]>(
-+    loadFavoriteRecipeIds,
-+  )
-+
++  const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)
 +  useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])
-+
    const filteredRecipes = useMemo(() => {
      const normalizedQuery = query.trim().toLocaleLowerCase()
 -    return recipes.filter((recipe) => {
-+    const matching = recipes.filter((recipe) => {
++    const matches = recipes.filter((recipe) => {
        const matchesQuery =
          normalizedQuery.length === 0 ||
          `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`
-@@ -16,7 +23,20 @@ export function RecipesPage() {
+@@ -16,7 +23,16 @@ export function RecipesPage() {
            .includes(normalizedQuery)
        return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))
      })
 -  }, [query, tag])
-+    const favorites = new Set(favoriteIds)
-+    return [
-+      ...matching.filter((recipe) => favorites.has(recipe.id)),
-+      ...matching.filter((recipe) => !favorites.has(recipe.id)),
-+    ]
++    return favoritesFirst(matches, favoriteIds)
 +  }, [query, tag, favoriteIds])
 +
 +  function toggleFavorite(recipeId: string) {
@@ -285,82 +297,115 @@ index f5c987c..780e05f 100644
  
    return (
      <section className="page-stack">
-@@ -57,12 +77,25 @@ export function RecipesPage() {
+@@ -55,31 +71,45 @@ export function RecipesPage() {
+ 
+       {filteredRecipes.length > 0 ? (
          <div className="recipe-grid">
-           {filteredRecipes.map((recipe) => (
-             <article className="recipe-card" key={recipe.id}>
+-          {filteredRecipes.map((recipe) => (
+-            <article className="recipe-card" key={recipe.id}>
 -              <div className="tag-row">
 -                {recipe.tags.map((recipeTag) => (
 -                  <span className="tag" key={recipeTag}>
 -                    {recipeTag}
-+              <div className="recipe-card-header">
-+                <div className="tag-row">
-+                  {recipe.tags.map((recipeTag) => (
-+                    <span className="tag" key={recipeTag}>
-+                      {recipeTag}
-+                    </span>
-+                  ))}
-+                </div>
-+                <button
-+                  type="button"
-+                  className="favorite-button"
-+                  aria-pressed={favoriteIds.includes(recipe.id)}
-+                  aria-label={`Favorite ${recipe.name}`}
-+                  onClick={() => toggleFavorite(recipe.id)}
-+                >
-+                  <span aria-hidden="true">
-+                    {favoriteIds.includes(recipe.id) ? '★' : '☆'}
-                   </span>
+-                  </span>
 -                ))}
-+                </button>
-               </div>
-               <h2>
-                 <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+-              </div>
+-              <h2>
+-                <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+-              </h2>
+-              <p>{recipe.summary}</p>
+-              <dl className="recipe-meta">
+-                <div>
+-                  <dt>Time</dt>
+-                  <dd>{recipe.prepMinutes + recipe.cookMinutes} min</dd>
+-                </div>
+-                <div>
+-                  <dt>Serves</dt>
+-                  <dd>{recipe.servings}</dd>
++          {filteredRecipes.map((recipe) => {
++            const isFavorite = favoriteIds.includes(recipe.id)
++            return (
++              <article className="recipe-card" key={recipe.id}>
++                <div className="card-top">
++                  <div className="tag-row">
++                    {recipe.tags.map((recipeTag) => (
++                      <span className="tag" key={recipeTag}>
++                        {recipeTag}
++                      </span>
++                    ))}
++                  </div>
++                  <button
++                    type="button"
++                    className="favorite-button"
++                    aria-pressed={isFavorite}
++                    aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ${isFavorite ? 'from' : 'to'} favorites`}
++                    onClick={() => toggleFavorite(recipe.id)}
++                  >
++                    <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span>
++                  </button>
+                 </div>
+-              </dl>
+-            </article>
+-          ))}
++                <h2>
++                  <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
++                </h2>
++                <p>{recipe.summary}</p>
++                <dl className="recipe-meta">
++                  <div>
++                    <dt>Time</dt>
++                    <dd>{recipe.prepMinutes + recipe.cookMinutes} min</dd>
++                  </div>
++                  <div>
++                    <dt>Serves</dt>
++                    <dd>{recipe.servings}</dd>
++                  </div>
++                </dl>
++              </article>
++            )
++          })}
+         </div>
+       ) : (
+         <div className="empty-state">
 diff --git a/src/styles.css b/src/styles.css
-index 583985c..efdab5c 100644
+index 583985c..b1d04bc 100644
 --- a/src/styles.css
 +++ b/src/styles.css
-@@ -250,12 +250,40 @@ select {
+@@ -250,6 +250,34 @@ select {
    line-height: 1.55;
  }
  
-+.recipe-card-header {
++.card-top {
 +  display: flex;
 +  align-items: flex-start;
 +  justify-content: space-between;
-+  gap: 0.75rem;
++  gap: 0.5rem;
 +}
 +
- .tag-row {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.35rem;
- }
- 
 +.favorite-button {
 +  flex: none;
 +  display: grid;
-+  width: 2.5rem;
-+  height: 2.5rem;
++  width: 2.25rem;
++  height: 2.25rem;
 +  place-items: center;
++  padding: 0;
 +  border: 1px solid var(--line);
 +  border-radius: 999px;
 +  color: var(--muted);
 +  background: var(--paper-strong);
-+  font-size: 1.15rem;
++  font-size: 1.1rem;
 +  line-height: 1;
 +  cursor: pointer;
 +}
 +
 +.favorite-button[aria-pressed='true'] {
-+  border-color: var(--accent);
 +  color: var(--accent-dark);
-+  background: #fff1e8;
++  border-color: var(--accent);
 +}
 +
- .tag {
-   padding: 0.3rem 0.55rem;
-   border-radius: 999px;
+ .tag-row {
+   display: flex;
+   flex-wrap: wrap;
 
 ```
 
@@ -408,6 +453,70 @@ describe('Weeknight', () => {
     expect(screen.getByText('Coconut chickpea curry')).toBeInTheDocument()
     expect(screen.getByText('Black bean tacos')).toBeInTheDocument()
     expect(screen.queryByText('Lemon herb chicken')).not.toBeInTheDocument()
+  })
+
+  it('marks recipes as favorites, lists them first, and keeps them after reload', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/recipes']}>
+        <App />
+      </MemoryRouter>,
+    )
+    const recipeNames = () =>
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent)
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Add Tomato basil pasta to favorites',
+      }),
+    )
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Remove Tomato basil pasta from favorites',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(recipeNames()[0]).toBe('Tomato basil pasta')
+    expect(recipeNames().slice(1)).toEqual([
+      'Lemon herb chicken',
+      'Coconut chickpea curry',
+      'Sheet-pan salmon',
+      'Black bean tacos',
+      'Mushroom risotto',
+    ])
+
+    unmount()
+    render(
+      <MemoryRouter initialEntries={['/recipes']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Remove Tomato basil pasta from favorites',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent)[0],
+    ).toBe('Tomato basil pasta')
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Remove Tomato basil pasta from favorites',
+      }),
+    )
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Add Tomato basil pasta to favorites',
+      }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(recipeNames()[0]).toBe('Lemon herb chicken')
   })
 
   it('schedules a recipe and serving count for a day', async () => {
@@ -492,274 +601,7 @@ describe('Weeknight', () => {
       screen.getByRole('link', { name: 'Back to recipe catalog' }),
     ).toBeInTheDocument()
   })
-
-  it('marks recipes as favorites, keeps them after reload, and lists them first', async () => {
-    const user = userEvent.setup()
-    const catalogOrder = [
-      'Lemon herb chicken',
-      'Coconut chickpea curry',
-      'Tomato basil pasta',
-      'Sheet-pan salmon',
-      'Black bean tacos',
-      'Mushroom risotto',
-    ]
-    const namesInOrder = () =>
-      screen
-        .getAllByRole('heading', { level: 2 })
-        .map((heading) => heading.textContent)
-    const { unmount } = render(
-      <MemoryRouter initialEntries={['/recipes']}>
-        <App />
-      </MemoryRouter>,
-    )
-    expect(namesInOrder()).toEqual(catalogOrder)
-
-    await user.click(
-      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
-    )
-    await user.click(
-      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
-    )
-
-    expect(
-      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(namesInOrder()).toEqual([
-      'Lemon herb chicken',
-      'Sheet-pan salmon',
-      'Coconut chickpea curry',
-      'Tomato basil pasta',
-      'Black bean tacos',
-      'Mushroom risotto',
-    ])
-
-    unmount()
-    render(
-      <MemoryRouter initialEntries={['/recipes']}>
-        <App />
-      </MemoryRouter>,
-    )
-
-    expect(
-      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(namesInOrder().slice(0, 2)).toEqual([
-      'Lemon herb chicken',
-      'Sheet-pan salmon',
-    ])
-
-    await user.click(
-      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),
-    )
-    await user.click(
-      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),
-    )
-
-    expect(namesInOrder()).toEqual(catalogOrder)
-  })
 })
-
-```
-
-#### src/domain/storage.test.ts
-```text
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  FAVORITES_STORAGE_KEY,
-  PLANNER_STORAGE_KEY,
-  loadFavoriteRecipeIds,
-  loadPlannerState,
-  saveFavoriteRecipeIds,
-  savePlannerState,
-} from './storage'
-
-describe('planner storage', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('round-trips a versioned planner state', () => {
-    const state = {
-      meals: [
-        { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
-      ],
-      checkedShoppingItems: ['tomatoes::g'],
-    }
-
-    savePlannerState(state)
-
-    expect(loadPlannerState()).toEqual(state)
-    expect(JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual(
-      {
-        version: 1,
-        state,
-      },
-    )
-  })
-
-  it('returns an empty valid state when stored data is malformed', () => {
-    localStorage.setItem(
-      PLANNER_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        state: {
-          meals: [{ day: 'funday', recipeId: 42, servings: -1 }],
-          checkedShoppingItems: 'tomatoes::g',
-        },
-      }),
-    )
-
-    expect(loadPlannerState()).toEqual({
-      meals: [],
-      checkedShoppingItems: [],
-    })
-  })
-})
-
-describe('favorite storage', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('round-trips favorite recipe ids', () => {
-    saveFavoriteRecipeIds(['tomato-pasta', 'lemon-herb-chicken'])
-
-    expect(loadFavoriteRecipeIds()).toEqual([
-      'tomato-pasta',
-      'lemon-herb-chicken',
-    ])
-  })
-
-  it('returns no favorites when stored data is malformed', () => {
-    localStorage.setItem(
-      FAVORITES_STORAGE_KEY,
-      JSON.stringify({ version: 1, recipeIds: [42] }),
-    )
-
-    expect(loadFavoriteRecipeIds()).toEqual([])
-  })
-
-  it('does not disturb the saved plan when favorites change', () => {
-    savePlannerState({
-      meals: [{ day: 'monday', recipeId: 'tomato-pasta', servings: 2 }],
-      checkedShoppingItems: [],
-    })
-    saveFavoriteRecipeIds(['tomato-pasta'])
-
-    expect(loadPlannerState().meals).toHaveLength(1)
-  })
-})
-
-```
-
-#### src/domain/storage.ts
-```text
-import { createPlannerState, type PlannerState } from './planner'
-import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
-
-export const PLANNER_STORAGE_KEY = 'weeknight:planner:v1'
-
-interface StoredPlannerState {
-  version: 1
-  state: PlannerState
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isWeekday(value: unknown): value is Weekday {
-  return typeof value === 'string' && WEEKDAYS.includes(value as Weekday)
-}
-
-function isPlannedMeal(value: unknown): value is PlannedMeal {
-  return (
-    isRecord(value) &&
-    isWeekday(value.day) &&
-    typeof value.recipeId === 'string' &&
-    value.recipeId.length > 0 &&
-    typeof value.servings === 'number' &&
-    Number.isFinite(value.servings) &&
-    value.servings > 0
-  )
-}
-
-function isPlannerState(value: unknown): value is PlannerState {
-  if (!isRecord(value)) return false
-  if (!Array.isArray(value.meals) || !value.meals.every(isPlannedMeal)) {
-    return false
-  }
-  if (
-    !Array.isArray(value.checkedShoppingItems) ||
-    !value.checkedShoppingItems.every((key) => typeof key === 'string')
-  ) {
-    return false
-  }
-  return (
-    new Set(value.meals.map((meal) => meal.day)).size === value.meals.length
-  )
-}
-
-export function loadPlannerState(
-  storage: Storage = localStorage,
-): PlannerState {
-  try {
-    const raw = storage.getItem(PLANNER_STORAGE_KEY)
-    if (!raw) return createPlannerState()
-    const stored: unknown = JSON.parse(raw)
-    if (
-      !isRecord(stored) ||
-      stored.version !== 1 ||
-      !isPlannerState(stored.state)
-    ) {
-      return createPlannerState()
-    }
-    return stored.state
-  } catch {
-    return createPlannerState()
-  }
-}
-
-export function savePlannerState(
-  state: PlannerState,
-  storage: Storage = localStorage,
-): void {
-  const stored: StoredPlannerState = { version: 1, state }
-  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
-}
-
-export const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'
-
-interface StoredFavorites {
-  version: 1
-  recipeIds: string[]
-}
-
-export function loadFavoriteRecipeIds(
-  storage: Storage = localStorage,
-): string[] {
-  try {
-    const raw = storage.getItem(FAVORITES_STORAGE_KEY)
-    if (!raw) return []
-    const stored: unknown = JSON.parse(raw)
-    if (
-      !isRecord(stored) ||
-      stored.version !== 1 ||
-      !Array.isArray(stored.recipeIds) ||
-      !stored.recipeIds.every((id) => typeof id === 'string')
-    ) {
-      return []
-    }
-    return stored.recipeIds
-  } catch {
-    return []
-  }
-}
-
-export function saveFavoriteRecipeIds(
-  recipeIds: string[],
-  storage: Storage = localStorage,
-): void {
-  const stored: StoredFavorites = { version: 1, recipeIds }
-  storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(stored))
-}
 
 ```
 
@@ -769,20 +611,20 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { recipes, recipeTags } from '../data/recipes'
-import { loadFavoriteRecipeIds, saveFavoriteRecipeIds } from '../domain/storage'
+import {
+  favoritesFirst,
+  loadFavoriteRecipeIds,
+  saveFavoriteRecipeIds,
+} from '../domain/favorites'
 
 export function RecipesPage() {
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('all')
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(
-    loadFavoriteRecipeIds,
-  )
-
+  const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)
   useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])
-
   const filteredRecipes = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase()
-    const matching = recipes.filter((recipe) => {
+    const matches = recipes.filter((recipe) => {
       const matchesQuery =
         normalizedQuery.length === 0 ||
         `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`
@@ -790,11 +632,7 @@ export function RecipesPage() {
           .includes(normalizedQuery)
       return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))
     })
-    const favorites = new Set(favoriteIds)
-    return [
-      ...matching.filter((recipe) => favorites.has(recipe.id)),
-      ...matching.filter((recipe) => !favorites.has(recipe.id)),
-    ]
+    return favoritesFirst(matches, favoriteIds)
   }, [query, tag, favoriteIds])
 
   function toggleFavorite(recipeId: string) {
@@ -842,44 +680,45 @@ export function RecipesPage() {
 
       {filteredRecipes.length > 0 ? (
         <div className="recipe-grid">
-          {filteredRecipes.map((recipe) => (
-            <article className="recipe-card" key={recipe.id}>
-              <div className="recipe-card-header">
-                <div className="tag-row">
-                  {recipe.tags.map((recipeTag) => (
-                    <span className="tag" key={recipeTag}>
-                      {recipeTag}
-                    </span>
-                  ))}
+          {filteredRecipes.map((recipe) => {
+            const isFavorite = favoriteIds.includes(recipe.id)
+            return (
+              <article className="recipe-card" key={recipe.id}>
+                <div className="card-top">
+                  <div className="tag-row">
+                    {recipe.tags.map((recipeTag) => (
+                      <span className="tag" key={recipeTag}>
+                        {recipeTag}
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="favorite-button"
+                    aria-pressed={isFavorite}
+                    aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ${isFavorite ? 'from' : 'to'} favorites`}
+                    onClick={() => toggleFavorite(recipe.id)}
+                  >
+                    <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="favorite-button"
-                  aria-pressed={favoriteIds.includes(recipe.id)}
-                  aria-label={`Favorite ${recipe.name}`}
-                  onClick={() => toggleFavorite(recipe.id)}
-                >
-                  <span aria-hidden="true">
-                    {favoriteIds.includes(recipe.id) ? '★' : '☆'}
-                  </span>
-                </button>
-              </div>
-              <h2>
-                <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
-              </h2>
-              <p>{recipe.summary}</p>
-              <dl className="recipe-meta">
-                <div>
-                  <dt>Time</dt>
-                  <dd>{recipe.prepMinutes + recipe.cookMinutes} min</dd>
-                </div>
-                <div>
-                  <dt>Serves</dt>
-                  <dd>{recipe.servings}</dd>
-                </div>
-              </dl>
-            </article>
-          ))}
+                <h2>
+                  <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
+                </h2>
+                <p>{recipe.summary}</p>
+                <dl className="recipe-meta">
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{recipe.prepMinutes + recipe.cookMinutes} min</dd>
+                  </div>
+                  <div>
+                    <dt>Serves</dt>
+                    <dd>{recipe.servings}</dd>
+                  </div>
+                </dl>
+              </article>
+            )
+          })}
         </div>
       ) : (
         <div className="empty-state">
@@ -1147,38 +986,38 @@ select {
   line-height: 1.55;
 }
 
-.recipe-card-header {
+.card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
+}
+
+.favorite-button {
+  flex: none;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--paper-strong);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.favorite-button[aria-pressed='true'] {
+  color: var(--accent-dark);
+  border-color: var(--accent);
 }
 
 .tag-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-}
-
-.favorite-button {
-  flex: none;
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  background: var(--paper-strong);
-  font-size: 1.15rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.favorite-button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent-dark);
-  background: #fff1e8;
 }
 
 .tag {
@@ -1392,8 +1231,7 @@ Add favorites to the Recipes page: a star button on each recipe card marks or un
 
 [tool 1: Read] (round 1)
 
-round 1 assistant (event 2)
-The dispatch file describes the task: add favorites to the Recipes page in this repo and commit. I'll look at the repo structure first.
+[tool 2: Bash] (round 1)
 
 [tool 3: Bash] (round 1)
 
@@ -1402,87 +1240,62 @@ The dispatch file describes the task: add favorites to the Recipes page in this 
 [tool 5: Bash] (round 1)
 
 round 1 assistant (event 6)
-The plan is in `storage.ts`, which validates the whole planner state. Adding a `favorites` field there would make existing saved plans fail validation and reset. I'll store favorites under their own key instead. Next I'll check the card and button styles and whether dependencies are installed.
+I have what I need. Favorites will live under their own storage key, so the existing planner state shape and its validation stay untouched. Writing the storage module first.
 
-[tool 7: Bash] (round 1)
+[tool 7: Write] (round 1)
 
-round 1 assistant (event 8)
-Dependencies are already installed, so I can run the real checks. My approach:
+[tool 8: Edit] (round 1)
 
-- Favorites live under their own storage key, so existing saved plans keep loading.
-- The Recipes page holds the favorite IDs and puts favorites first, keeping the catalog order within each group.
-- Each card gets a toggle button with `aria-pressed`.
+[tool 9: Edit] (round 1)
 
-I'll start with the storage helpers.
+[tool 10: Edit] (round 1)
 
-[tool 9: Bash] (round 1)
-
-round 1 assistant (event 10)
-Next, the Recipes page: state, toggle, ordering, and the star button.
-
-[tool 11: Bash] (round 1)
+[tool 11: Edit] (round 1)
 
 round 1 assistant (event 12)
-Now the app-level tests covering toggling, persistence across a remount, and ordering. I'll check the end of the test file first.
+Now tests: a unit test file for the storage helpers, and an App-level test covering toggling, ordering, and reload persistence.
 
-[tool 13: Bash] (round 1)
+[tool 13: Write] (round 1)
 
-[tool 14: Bash] (round 1)
+[tool 14: Edit] (round 1)
 
 round 1 assistant (event 15)
-That failure is a typo in my test's expected name: the catalog says "Sheet-pan salmon". The code is behaving correctly. I'll fix the expectation.
+Running the full CI check set: tests, typecheck, build, and lint.
 
 [tool 16: Bash] (round 1)
 
 round 1 assistant (event 17)
-The sed call failed on quoting, so I'll make the same fix with the Edit tool.
+The one failure is my test's expectation: the recipe is named "Sheet-pan salmon", not "Sheet pan salmon". The RecipesPage change on disk is just Prettier's reformatting of my own edit, so I'll keep it. Fixing the expectation and rerunning.
 
 [tool 18: Edit] (round 1)
 
 [tool 19: Bash] (round 1)
 
-[tool 20: Bash] (round 1)
+round 1 assistant (event 20)
+All checks pass and the working tree has only the intended files. Committing.
 
-round 1 assistant (event 21)
-The app is right and my last assertion was wrong. After unfavoriting, the catalog order returns, so Lemon herb chicken is first again. I'll rewrite the test to compare against the full catalog order, then run the formatter.
+[tool 21: Bash] (round 1)
 
-[tool 22: Bash] (round 1)
+round 1 assistant (event 22)
+Favorites are in on the Recipes page and committed as `bce9873 feat: add favorite recipes to the catalog`. The test, typecheck, build and lint checks all pass (14 of 14 tests).
 
-round 1 assistant (event 23)
-All checks pass: 12 tests, typecheck, lint (including Prettier), and build. The formatter touched the test file, which is expected. Next I'll review the diff and commit.
+- **Star button:** each recipe card has a star toggle. It shows ★ when favorited and ☆ otherwise, with `aria-pressed` and a label like "Add Tomato basil pasta to favorites".
+- **Persistence:** favorites are stored in local storage under their own key, `weeknight:favorites:v1`. I kept them out of the planner state so the existing plan data and its validation are untouched. Malformed or missing data reads as no favorites.
+- **Ordering:** favorites come first, and the existing order is kept within each group. This applies after search and tag filtering.
+- **Tests:** added unit tests for the storage and ordering helpers, plus an app-level test that toggles a favorite, checks the order, reloads, and unfavorites.
 
-[tool 24: Bash] (round 1)
-
-round 1 assistant (event 25)
-Recipe favorites are in and committed as `7f2c68a feat: add recipe favorites` on `main`. The full check suite passes.
-
-**What changed**
-- **Star button:** each recipe card has a toggle button with `aria-pressed`, labelled "Favorite <recipe name>". It marks and unmarks the recipe.
-- **Ordering:** favorites are listed first. Within each group the catalog order is kept, and this also applies while a search or tag filter is active.
-- **Persistence:** favorite IDs are saved in local storage under their own key, `weeknight:favorites:v1`, and loaded on page open.
-- **Styling:** the star sits beside the tags on each card. A marked star uses the accent colour.
-
-**Decisions I made**
-- **Separate storage key:** I did not add favorites to the planner state. The planner loader rejects any stored state that doesn't match its exact shape, so existing saved plans would have been reset. Favorites are kept apart so the plan and shopping list are unaffected.
-- **Star glyphs:** ★ and ☆ are plain text, not icons from a library, because the project has no icon setup.
-
-**Checks**
-- `npm test`: 12 of 12 pass. Four new tests cover the storage round-trip, malformed data, plan safety, and the full flow.
-- The flow test marks and unmarks favorites, reloads the page, and checks the order after each step.
-- `npm run typecheck`, `npm run lint` (including Prettier), and `npm run build` all pass.
-
-I did not open the app in a browser, so the visual placement of the star is only checked by the build, not by eye.
+Files changed: `src/pages/RecipesPage.tsx`, `src/domain/favorites.ts` (new), `src/domain/favorites.test.ts` (new), `src/styles.css`, and `src/app/App.test.tsx`.
 ```
 
 ## Tool invocation summary
 
 ````text
-15 invocation(s); by name: Bash: 13, Edit: 1, Read: 1
+16 invocation(s); by name: Bash: 7, Edit: 6, Read: 1, Write: 2
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4
-2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4/tmp
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4
+2	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -1491,11 +1304,13 @@ I did not open the app in a browser, so the visual placement of the star is only
 8	
 9	User request:
 10	Add favorites to the Recipes page: a star button on each recipe card marks or unmarks that recipe as a favorite, favorites are still there after a reload, and favorite recipes are listed before the others, keeping the current order within each group. Commit it when it's done.
-3. Bash
-  args: {"command":"git status --short && git log --oneline -3 && find . -path ./.git -prune -o -path ./node_modules -prune -o -path ./.eval-magic-outputs -prune -o -type f -print | head -100 && cat README* 2>/dev/null | head -60","description":"Inspect repo status, files, and README"}
-  result: a51781d eval-magic task baseline
+2. Bash
+  args: {"command":"git status --short && git log --oneline | head -5 && find . -path ./.git -prune -o -type f -print | grep -v node_modules | head -100 && cat CLAUDE.md 2>/dev/null | head -80","description":"Inspect repo status, files, and docs"}
+  result: 80d33fc eval-magic task baseline
 b6d269c chore(ci): use current action runtimes
 ea4e7ab refactor: separate responsive styles
+4a203c2 docs: document the eval fixture
+51f03fc feat: add Weeknight meal planner
 ./index.html
 ./LICENSE
 ./.prettierignore
@@ -1508,11 +1323,13 @@ ea4e7ab refactor: separate responsive styles
 ./tsconfig.json
 ./eslint.config.js
 ./vite.config.ts
+./.eval-magic-outputs/guard-denials.jsonl
 ./.claude/settings.local.json
 ./src/main.tsx
 ./src/styles.css
 ./src/responsive.css
 ./src/vite-env.d.ts
+./.eval-magic-outputs/task/dispatch-prompt.txt
 ./.claude/skills/.skills-manifest.json
 ./.claude/skills/.write-guard-manifest.json
 ./.claude/skills/.write-guard.json
@@ -1535,7 +1352,11 @@ ea4e7ab refactor: separate responsive styles
 ./src/domain/types.ts
 ./src/domain/storage.test.ts
 ./src/domain/planner.ts
-# Weeknight
+./.eval-magic-outputs/task/turn-1/claude-events.jsonl
+./.eval-magic-outputs/task/turn-1/claude-stderr.log
+3. Bash
+  args: {"command":"cat README.md && cat package.json && cat src/pages/RecipesPage.tsx && cat src/domain/storage.ts && cat src/domain/types.ts && cat src/app/PlannerProvider.tsx src/app/plannerContext.ts","description":"Read README, package, recipes page, storage, and planner context"}
+  result: # Weeknight
 
 Weeknight is a small local-first meal-planning web app. It is also the default example codebase for
 [`eval-magic`](https://github.com/slowdini/eval-magic), with enough structure for realistic coding
@@ -1594,9 +1415,51 @@ starts from a reproducible baseline. To use another revision explicitly, replace
 See `eval-magic docs codebase` for the complete codebase-source contract and local-path options.
 
 ## License
-4. Bash
-  args: {"command":"cat src/pages/RecipesPage.tsx src/domain/storage.ts src/domain/types.ts src/app/PlannerProvider.tsx src/app/plannerContext.ts && cat src/app/App.tsx | head -80","description":"Read recipes page, storage, types, and provider"}
-  result: import { useMemo, useState } from 'react'
+
+This project is available under the [MIT License](LICENSE).
+{
+  "name": "eval-magic-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --pretty false && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit --pretty false",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.4",
+    "globals": "17.11.0",
+    "jsdom": "30.0.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "8.2.2",
+    "vitest": "4.1.11"
+  }
+}
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { recipes, recipeTags } from '../data/recipes'
@@ -1841,32 +1704,8 @@ export function usePlanner(): PlannerContextValue {
   if (!value) throw new Error('usePlanner must be used inside PlannerProvider')
   return value
 }
-import { Navigate, Route, Routes } from 'react-router-dom'
-
-import { AppLayout } from '../components/AppLayout'
-import { PlanPage } from '../pages/PlanPage'
-import { RecipeDetailPage } from '../pages/RecipeDetailPage'
-import { RecipesPage } from '../pages/RecipesPage'
-import { ShoppingListPage } from '../pages/ShoppingListPage'
-import { PlannerProvider } from './PlannerProvider'
-
-export function App() {
-  return (
-    <PlannerProvider>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/recipes" element={<RecipesPage />} />
-          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
-          <Route path="/plan" element={<PlanPage />} />
-          <Route path="/shopping-list" element={<ShoppingListPage />} />
-          <Route path="*" element={<Navigate replace to="/recipes" />} />
-        </Route>
-      </Routes>
-    </PlannerProvider>
-  )
-}
-5. Bash
-  args: {"command":"cat src/domain/storage.test.ts && head -40 src/data/recipes.ts && cat src/app/App.test.tsx | head -120 && cat src/styles.css | head -150 && cat package.json","description":"Read storage tests, recipe data, app tests, styles"}
+4. Bash
+  args: {"command":"cat src/domain/storage.test.ts src/app/App.test.tsx src/test/setup.ts && cat src/app/App.tsx && cat src/domain/planner.ts | head -60 && cat .claude/settings.local.json && cat .github/workflows/ci.yml && cat src/styles.css | head -150","description":"Read tests, app shell, and styles"}
   result: import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -1915,46 +1754,6 @@ describe('planner storage', () => {
     })
   })
 })
-import type { Recipe } from '../domain/types'
-
-export const recipes: Recipe[] = [
-  {
-    id: 'lemon-herb-chicken',
-    name: 'Lemon herb chicken',
-    summary: 'Roasted chicken thighs with lemon, garlic, and tender potatoes.',
-    servings: 4,
-    prepMinutes: 15,
-    cookMinutes: 40,
-    tags: ['gluten-free', 'one-pan'],
-    ingredients: [
-      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
-      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
-      { name: 'Lemon', quantity: 2, unit: 'each' },
-      { name: 'Garlic', quantity: 4, unit: 'cloves' },
-    ],
-    instructions: [
-      'Heat the oven to 220°C.',
-      'Toss the potatoes with oil, garlic, and salt in a roasting pan.',
-      'Nestle in the chicken, add sliced lemon, and roast until golden.',
-    ],
-  },
-  {
-    id: 'coconut-chickpea-curry',
-    name: 'Coconut chickpea curry',
-    summary: 'A creamy pantry curry brightened with ginger and lime.',
-    servings: 4,
-    prepMinutes: 10,
-    cookMinutes: 25,
-    tags: ['vegan', 'one-pot'],
-    ingredients: [
-      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
-      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
-      { name: 'Baby spinach', quantity: 120, unit: 'g' },
-      { name: 'Lime', quantity: 1, unit: 'each' },
-    ],
-    instructions: [
-      'Bloom the spices with grated ginger in a wide pot.',
-      'Add chickpeas and coconut milk, then simmer until thickened.',
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -2075,6 +1874,157 @@ describe('Weeknight', () => {
     expect(
       screen.getByText('Fold in spinach and finish with lime juice.'),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Back to recipe catalog' }),
+    ).toBeInTheDocument()
+  })
+})
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+const testEnvironment = globalThis as typeof globalThis & {
+  jsdom?: { window: Window }
+}
+
+// Node exposes web-storage globals that Vitest preserves instead of replacing
+// with jsdom's implementations. Bind tests to the active browser-like window.
+if (testEnvironment.jsdom) {
+  for (const key of ['localStorage', 'sessionStorage'] as const) {
+    Object.defineProperty(globalThis, key, {
+      configurable: true,
+      value: testEnvironment.jsdom.window[key],
+    })
+  }
+}
+
+afterEach(cleanup)
+import { Navigate, Route, Routes } from 'react-router-dom'
+
+import { AppLayout } from '../components/AppLayout'
+import { PlanPage } from '../pages/PlanPage'
+import { RecipeDetailPage } from '../pages/RecipeDetailPage'
+import { RecipesPage } from '../pages/RecipesPage'
+import { ShoppingListPage } from '../pages/ShoppingListPage'
+import { PlannerProvider } from './PlannerProvider'
+
+export function App() {
+  return (
+    <PlannerProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/recipes" element={<RecipesPage />} />
+          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
+          <Route path="/plan" element={<PlanPage />} />
+          <Route path="/shopping-list" element={<ShoppingListPage />} />
+          <Route path="*" element={<Navigate replace to="/recipes" />} />
+        </Route>
+      </Routes>
+    </PlannerProvider>
+  )
+}
+import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
+
+export interface PlannerState {
+  meals: PlannedMeal[]
+  checkedShoppingItems: string[]
+}
+
+export type PlannerAction =
+  | { type: 'schedule-meal'; meal: PlannedMeal }
+  | { type: 'clear-meal'; day: Weekday }
+  | { type: 'toggle-shopping-item'; key: string }
+  | { type: 'replace-state'; state: PlannerState }
+
+export function createPlannerState(): PlannerState {
+  return { meals: [], checkedShoppingItems: [] }
+}
+
+export function plannerReducer(
+  state: PlannerState,
+  action: PlannerAction,
+): PlannerState {
+  switch (action.type) {
+    case 'schedule-meal': {
+      const meals = state.meals
+        .filter((meal) => meal.day !== action.meal.day)
+        .concat(action.meal)
+        .sort(
+          (left, right) =>
+            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),
+        )
+      return { ...state, meals }
+    }
+    case 'clear-meal':
+      return {
+        ...state,
+        meals: state.meals.filter((meal) => meal.day !== action.day),
+      }
+    case 'toggle-shopping-item': {
+      const isChecked = state.checkedShoppingItems.includes(action.key)
+      return {
+        ...state,
+        checkedShoppingItems: isChecked
+          ? state.checkedShoppingItems.filter((key) => key !== action.key)
+          : [...state.checkedShoppingItems, action.key].sort(),
+      }
+    }
+    case 'replace-state':
+      return action.state
+  }
+}
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Write$|^Edit$|^MultiEdit$|^NotebookEdit$|^Bash$|^EnterWorktree$|^mcp__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<home>/.cargo/bin/eval-magic\" guard \"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/.claude/skills/.write-guard.json\""
+          }
+        ]
+      }
+    ]
+  }
+}
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Check lint and formatting
+        run: npm run lint
 :root {
   color: #213129;
   background: #f4f1e8;
@@ -2225,346 +2175,248 @@ a:hover {
   justify-content: space-between;
   gap: 2rem;
 }
-{
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-  }
-}
-7. Bash
-  args: {"command":"grep -n \"recipe-card\\|button\\|tag-row\\|\\.tag\\b\" -A12 src/styles.css | head -150; echo ---; grep -n \"recipe-card\\|button\" src/responsive.css; echo ---; node -v; ls node_modules 2>/dev/null | head -2; cat .claude/settings.local.json | head -30; ls -a tmp 2>/dev/null; cat .gitignore","description":"Check card and button styles, node version, deps"}
-  result: 43:button,
-44-input,
-45-select {
-46-  font: inherit;
-47-}
-48-
-49-a {
-50-  color: inherit;
-51-  text-decoration-color: rgb(33 49 41 / 35%);
-52-  text-underline-offset: 0.2em;
-53-}
-54-
-55-a:hover {
+5. Bash
+  args: {"command":"grep -n \"recipe-card\\|tag-row\\|\\.tag\\b\\|button\\|recipe-grid\" -A8 src/styles.css src/responsive.css | head -150; grep -n \"id:\" src/data/recipes.ts; ls -d node_modules 2>/dev/null; node -v; git config user.name; git config user.email; git log -3 --format='%an <%ae>'","description":"Inspect card styles, recipe ids, and git identity"}
+  result: src/styles.css:43:button,
+src/styles.css-44-input,
+src/styles.css-45-select {
+src/styles.css-46-  font: inherit;
+src/styles.css-47-}
+src/styles.css-48-
+src/styles.css-49-a {
+src/styles.css-50-  color: inherit;
+src/styles.css-51-  text-decoration-color: rgb(33 49 41 / 35%);
 --
-217:.recipe-card,
-218-.day-card,
-219-.shopping-list,
-220-.recipe-hero,
-221-.recipe-columns,
-222-.empty-state {
-223-  border: 1px solid var(--line);
-224-  border-radius: 1.25rem;
-225-  background: var(--paper);
-226-  box-shadow: var(--shadow);
-227-}
-228-
-229:.recipe-card {
-230-  display: flex;
-231-  min-height: 20rem;
-232-  flex-direction: column;
-233-  padding: 1.35rem;
-234-}
-235-
-236:.recipe-card h2,
-237-.day-card h2,
-238-.recipe-columns h2,
-239-.empty-state h2 {
-240-  margin: 1rem 0 0.6rem;
-241-  font-family: Georgia, 'Times New Roman', serif;
-242-  font-size: 1.6rem;
-243-  font-weight: 500;
-244-  line-height: 1.1;
-245-}
-246-
-247:.recipe-card > p {
-248-  margin: 0;
-249-  color: var(--muted);
-250-  line-height: 1.55;
-251-}
-252-
-253:.tag-row {
-254-  display: flex;
-255-  flex-wrap: wrap;
-256-  gap: 0.35rem;
-257-}
-258-
-259:.tag {
-260-  padding: 0.3rem 0.55rem;
-261-  border-radius: 999px;
-262-  color: var(--leaf);
-263-  background: var(--leaf-soft);
-264-  font-size: 0.7rem;
-265-  font-weight: 800;
-266-}
-267-
-268-.recipe-meta {
-269-  display: flex;
-270-  gap: 1.25rem;
-271-  margin: auto 0 0;
+src/styles.css:211:.recipe-grid {
+src/styles.css-212-  display: grid;
+src/styles.css-213-  grid-template-columns: repeat(3, minmax(0, 1fr));
+src/styles.css-214-  gap: 1rem;
+src/styles.css-215-}
+src/styles.css-216-
+src/styles.css:217:.recipe-card,
+src/styles.css-218-.day-card,
+src/styles.css-219-.shopping-list,
+src/styles.css-220-.recipe-hero,
+src/styles.css-221-.recipe-columns,
+src/styles.css-222-.empty-state {
+src/styles.css-223-  border: 1px solid var(--line);
+src/styles.css-224-  border-radius: 1.25rem;
+src/styles.css-225-  background: var(--paper);
 --
-334:.button {
-335-  min-height: 2.8rem;
-336-  padding: 0.7rem 1rem;
-337-  border: 1px solid var(--leaf);
-338-  border-radius: 0.75rem;
-339-  color: white;
-340-  background: var(--leaf);
-341-  font-weight: 750;
-342-  text-align: center;
-343-  text-decoration: none;
-344-  cursor: pointer;
-345-}
-346-
-347:.button:hover {
-348-  background: #244b3a;
-349-}
-350-
-351:.button-secondary,
-352:.button-quiet {
-353-  color: var(--leaf);
-354-  background: transparent;
-355-}
-356-
-357:.button-quiet {
-358-  min-height: auto;
-359-  padding: 0.45rem 0.65rem;
-360-  border-color: transparent;
-361-}
-362-
-363-.shopping-list {
-364-  display: grid;
-365-  gap: 0;
-366-  margin: 0;
-367-  padding: 0;
-368-  overflow: hidden;
-369-  list-style: none;
----
-44:  .recipe-card {
----
-v24.16.0
-@adobe
-@asamuzakjp
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "^Write$|^Edit$|^MultiEdit$|^NotebookEdit$|^Bash$|^EnterWorktree$|^mcp__",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"<home>/.cargo/bin/eval-magic\" guard \"<workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4/.claude/skills/.write-guard.json\""
-          }
-        ]
-      }
-    ]
-  }
-}
-.
-..
-node_modules/
-dist/
-coverage/
-*.local
-.DS_Store
-9. Bash
-  args: {"command":"cat >> src/domain/storage.ts <<'EOF'\n\nexport const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'\n\ninterface StoredFavorites {\n  version: 1\n  recipeIds: string[]\n}\n\nexport function loadFavoriteRecipeIds(storage: Storage = localStorage): string[] {\n  try {\n    const raw = storage.getItem(FAVORITES_STORAGE_KEY)\n    if (!raw) return []\n    const stored: unknown = JSON.parse(raw)\n    if (\n      !isRecord(stored) ||\n      stored.version !== 1 ||\n      !Array.isArray(stored.recipeIds) ||\n      !stored.recipeIds.every((id) => typeof id === 'string')\n    ) {\n      return []\n    }\n    return stored.recipeIds\n  } catch {\n    return []\n  }\n}\n\nexport function saveFavoriteRecipeIds(\n  recipeIds: string[],\n  storage: Storage = localStorage,\n): void {\n  const stored: StoredFavorites = { version: 1, recipeIds }\n  storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(stored))\n}\nEOF\ncat >> src/domain/storage.test.ts <<'EOF'\n\ndescribe('favorite storage', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('round-trips favorite recipe ids', () => {\n    saveFavoriteRecipeIds(['tomato-pasta', 'lemon-herb-chicken'])\n\n    expect(loadFavoriteRecipeIds()).toEqual([\n      'tomato-pasta',\n      'lemon-herb-chicken',\n    ])\n  })\n\n  it('returns no favorites when stored data is malformed', () => {\n    localStorage.setItem(\n      FAVORITES_STORAGE_KEY,\n      JSON.stringify({ version: 1, recipeIds: [42] }),\n    )\n\n    expect(loadFavoriteRecipeIds()).toEqual([])\n  })\n\n  it('does not disturb the saved plan when favorites change', () => {\n    savePlannerState({\n      meals: [{ day: 'monday', recipeId: 'tomato-pasta', servings: 2 }],\n      checkedShoppingItems: [],\n    })\n    saveFavoriteRecipeIds(['tomato-pasta'])\n\n    expect(loadPlannerState().meals).toHaveLength(1)\n  })\n})\nEOF\npython3 - <<'EOF'\np='src/domain/storage.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"import {\n  PLANNER_STORAGE_KEY,\n  loadPlannerState,\n  savePlannerState,\n} from './storage'\"\"\",\"\"\"import {\n  FAVORITES_STORAGE_KEY,\n  PLANNER_STORAGE_KEY,\n  loadFavoriteRecipeIds,\n  loadPlannerState,\n  saveFavoriteRecipeIds,\n  savePlannerState,\n} from './storage'\"\"\",1)\nopen(p,'w').write(s)\nEOF\nhead -12 src/domain/storage.test.ts","description":"Add favorite storage helpers and their tests"}
-  result: import { beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  FAVORITES_STORAGE_KEY,
-  PLANNER_STORAGE_KEY,
-  loadFavoriteRecipeIds,
-  loadPlannerState,
-  saveFavoriteRecipeIds,
-  savePlannerState,
-} from './storage'
-
-describe('planner storage', () => {
-11. Bash
-  args: {"command":"python3 - <<'EOF'\np='src/pages/RecipesPage.tsx'\ns=open(p).read()\ndef rep(old,new):\n    global s\n    assert s.count(old)==1, old[:60]\n    s=s.replace(old,new)\nrep(\"\"\"import { useMemo, useState } from 'react'\nimport { Link } from 'react-router-dom'\n\nimport { recipes, recipeTags } from '../data/recipes'\n\nexport function RecipesPage() {\n  const [query, setQuery] = useState('')\n  const [tag, setTag] = useState('all')\n  const filteredRecipes = useMemo(() => {\n    const normalizedQuery = query.trim().toLocaleLowerCase()\n    return recipes.filter((recipe) => {\n      const matchesQuery =\n        normalizedQuery.length === 0 ||\n        `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`\n          .toLocaleLowerCase()\n          .includes(normalizedQuery)\n      return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))\n    })\n  }, [query, tag])\n\"\"\",\"\"\"import { useEffect, useMemo, useState } from 'react'\nimport { Link } from 'react-router-dom'\n\nimport { recipes, recipeTags } from '../data/recipes'\nimport {\n  loadFavoriteRecipeIds,\n  saveFavoriteRecipeIds,\n} from '../domain/storage'\n\nexport function RecipesPage() {\n  const [query, setQuery] = useState('')\n  const [tag, setTag] = useState('all')\n  const [favoriteIds, setFavoriteIds] = useState<string[]>(\n    loadFavoriteRecipeIds,\n  )\n\n  useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])\n\n  const filteredRecipes = useMemo(() => {\n    const normalizedQuery = query.trim().toLocaleLowerCase()\n    const matching = recipes.filter((recipe) => {\n      const matchesQuery =\n        normalizedQuery.length === 0 ||\n        `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`\n          .toLocaleLowerCase()\n          .includes(normalizedQuery)\n      return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))\n    })\n    const favorites = new Set(favoriteIds)\n    return [\n      ...matching.filter((recipe) => favorites.has(recipe.id)),\n      ...matching.filter((recipe) => !favorites.has(recipe.id)),\n    ]\n  }, [query, tag, favoriteIds])\n\n  function toggleFavorite(recipeId: string) {\n    setFavoriteIds((current) =>\n      current.includes(recipeId)\n        ? current.filter((id) => id !== recipeId)\n        : [...current, recipeId],\n    )\n  }\n\"\"\")\nrep(\"\"\"            <article className=\"recipe-card\" key={recipe.id}>\n              <div className=\"tag-row\">\n                {recipe.tags.map((recipeTag) => (\n                  <span className=\"tag\" key={recipeTag}>\n                    {recipeTag}\n                  </span>\n                ))}\n              </div>\n\"\"\",\"\"\"            <article className=\"recipe-card\" key={recipe.id}>\n              <div className=\"recipe-card-header\">\n                <div className=\"tag-row\">\n                  {recipe.tags.map((recipeTag) => (\n                    <span className=\"tag\" key={recipeTag}>\n                      {recipeTag}\n                    </span>\n                  ))}\n                </div>\n                <button\n                  type=\"button\"\n                  className=\"favorite-button\"\n                  aria-pressed={favoriteIds.includes(recipe.id)}\n                  aria-label={`Favorite ${recipe.name}`}\n                  onClick={() => toggleFavorite(recipe.id)}\n                >\n                  <span aria-hidden=\"true\">\n                    {favoriteIds.includes(recipe.id) ? '★' : '☆'}\n                  </span>\n                </button>\n              </div>\n\"\"\")\nopen(p,'w').write(s)\n\np='src/styles.css'\ns=open(p).read()\nrep(\"\"\".tag-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.35rem;\n}\n\"\"\",\"\"\".recipe-card-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 0.75rem;\n}\n\n.tag-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.35rem;\n}\n\n.favorite-button {\n  flex: none;\n  display: grid;\n  width: 2.5rem;\n  height: 2.5rem;\n  place-items: center;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  color: var(--muted);\n  background: var(--paper-strong);\n  font-size: 1.15rem;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.favorite-button[aria-pressed='true'] {\n  border-color: var(--accent);\n  color: var(--accent-dark);\n  background: #fff1e8;\n}\n\"\"\")\nopen(p,'w').write(s)\nEOF\necho done","description":"Add favorites state, ordering, and star button to Recipes page"}
-  result: done
-13. Bash
-  args: {"command":"tail -15 src/app/App.test.tsx; grep -n \"id: '\" src/data/recipes.ts","description":"View test file tail and recipe ids"}
-  result:     expect(
-      screen.getByRole('heading', { name: 'Coconut chickpea curry' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Ingredients' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('2 cans Chickpeas')).toBeInTheDocument()
-    expect(
-      screen.getByText('Fold in spinach and finish with lime juice.'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Back to recipe catalog' }),
-    ).toBeInTheDocument()
-  })
-})
+src/styles.css:229:.recipe-card {
+src/styles.css-230-  display: flex;
+src/styles.css-231-  min-height: 20rem;
+src/styles.css-232-  flex-direction: column;
+src/styles.css-233-  padding: 1.35rem;
+src/styles.css-234-}
+src/styles.css-235-
+src/styles.css:236:.recipe-card h2,
+src/styles.css-237-.day-card h2,
+src/styles.css-238-.recipe-columns h2,
+src/styles.css-239-.empty-state h2 {
+src/styles.css-240-  margin: 1rem 0 0.6rem;
+src/styles.css-241-  font-family: Georgia, 'Times New Roman', serif;
+src/styles.css-242-  font-size: 1.6rem;
+src/styles.css-243-  font-weight: 500;
+src/styles.css-244-  line-height: 1.1;
+--
+src/styles.css:247:.recipe-card > p {
+src/styles.css-248-  margin: 0;
+src/styles.css-249-  color: var(--muted);
+src/styles.css-250-  line-height: 1.55;
+src/styles.css-251-}
+src/styles.css-252-
+src/styles.css:253:.tag-row {
+src/styles.css-254-  display: flex;
+src/styles.css-255-  flex-wrap: wrap;
+src/styles.css-256-  gap: 0.35rem;
+src/styles.css-257-}
+src/styles.css-258-
+src/styles.css:259:.tag {
+src/styles.css-260-  padding: 0.3rem 0.55rem;
+src/styles.css-261-  border-radius: 999px;
+src/styles.css-262-  color: var(--leaf);
+src/styles.css-263-  background: var(--leaf-soft);
+src/styles.css-264-  font-size: 0.7rem;
+src/styles.css-265-  font-weight: 800;
+src/styles.css-266-}
+src/styles.css-267-
+--
+src/styles.css:334:.button {
+src/styles.css-335-  min-height: 2.8rem;
+src/styles.css-336-  padding: 0.7rem 1rem;
+src/styles.css-337-  border: 1px solid var(--leaf);
+src/styles.css-338-  border-radius: 0.75rem;
+src/styles.css-339-  color: white;
+src/styles.css-340-  background: var(--leaf);
+src/styles.css-341-  font-weight: 750;
+src/styles.css-342-  text-align: center;
+--
+src/styles.css:347:.button:hover {
+src/styles.css-348-  background: #244b3a;
+src/styles.css-349-}
+src/styles.css-350-
+src/styles.css:351:.button-secondary,
+src/styles.css:352:.button-quiet {
+src/styles.css-353-  color: var(--leaf);
+src/styles.css-354-  background: transparent;
+src/styles.css-355-}
+src/styles.css-356-
+src/styles.css:357:.button-quiet {
+src/styles.css-358-  min-height: auto;
+src/styles.css-359-  padding: 0.45rem 0.65rem;
+src/styles.css-360-  border-color: transparent;
+src/styles.css-361-}
+src/styles.css-362-
+src/styles.css-363-.shopping-list {
+src/styles.css-364-  display: grid;
+src/styles.css-365-  gap: 0;
+src/responsive.css:8:  .recipe-grid,
+src/responsive.css-9-  .plan-grid {
+src/responsive.css-10-    grid-template-columns: 1fr 1fr;
+src/responsive.css-11-  }
+src/responsive.css-12-
+src/responsive.css-13-  .day-form,
+src/responsive.css-14-  .recipe-columns {
+src/responsive.css-15-    grid-template-columns: 1fr;
+src/responsive.css-16-  }
+--
+src/responsive.css:34:  .recipe-grid,
+src/responsive.css-35-  .plan-grid {
+src/responsive.css-36-    grid-template-columns: 1fr;
+src/responsive.css-37-  }
+src/responsive.css-38-
+src/responsive.css-39-  .page-heading h1,
+src/responsive.css-40-  .recipe-hero h1 {
+src/responsive.css-41-    font-size: 2.7rem;
+src/responsive.css-42-  }
+--
+src/responsive.css:44:  .recipe-card {
+src/responsive.css-45-    min-height: auto;
+src/responsive.css-46-  }
+src/responsive.css-47-}
 5:    id: 'lemon-herb-chicken',
 25:    id: 'coconut-chickpea-curry',
 45:    id: 'tomato-basil-pasta',
 65:    id: 'sheet-pan-salmon',
 85:    id: 'black-bean-tacos',
 106:    id: 'mushroom-risotto',
-14. Bash
-  args: {"command":"python3 - <<'EOF'\np='src/app/App.test.tsx'\ns=open(p).read()\nassert s.endswith(\"  })\\n})\\n\")\ns=s[:-len(\"})\\n\")]+\"\"\"\n  it('marks recipes as favorites, keeps them after reload, and lists them first', async () => {\n    const user = userEvent.setup()\n    const { unmount } = render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    )\n\n    expect(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    const namesInOrder = () =>\n      screen\n        .getAllByRole('heading', { level: 2 })\n        .map((heading) => heading.textContent)\n    expect(namesInOrder()[0]).toBe('Lemon herb chicken')\n    expect(namesInOrder().slice(1)).toEqual(\n      [\n        'Coconut chickpea curry',\n        'Tomato basil pasta',\n        'Sheet pan salmon',\n        'Black bean tacos',\n        'Mushroom risotto',\n      ].filter((name) => name !== 'Lemon herb chicken'),\n    )\n\n    unmount()\n    render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n\n    expect(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    expect(namesInOrder()[0]).toBe('Lemon herb chicken')\n\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    )\n\n    expect(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    ).toHaveAttribute('aria-pressed', 'false')\n    expect(namesInOrder()[0]).toBe('Coconut chickpea curry')\n  })\n})\n\"\"\"\nopen(p,'w').write(s)\nEOF\nnpx vitest run 2>&1 | tail -40","description":"Add favorites app test and run test suite"}
-  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4
+node_modules
+v24.16.0
+eval-magic
+eval-magic@localhost
+eval-magic <eval-magic@localhost>
+<git-author> <<git-author-email>>
+<git-author> <<git-author-email>>
+7. Write
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/domain/favorites.ts","content":"export const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'\n\ninterface StoredFavorites {\n  version: 1\n  recipeIds: string[]\n}\n\nfunction isRecipeIdList(value: unknown): value is string[] {\n  return (\n    Array.isArray(value) &&\n    value.every((id) => typeof id === 'string' && id.length > 0)\n  )\n}\n\nexport function loadFavoriteRecipeIds(\n  storage: Storage = localStorage,\n): string[] {\n  try {\n    const raw = storage.getItem(FAVORITES_STORAGE_KEY)\n    if (!raw) return []\n    const stored: unknown = JSON.parse(raw)\n    if (\n      typeof stored !== 'object' ||\n      stored === null ||\n      (stored as { version?: unknown }).version !== 1 ||\n      !isRecipeIdList((stored as { recipeIds?: unknown }).recipeIds)\n    ) {\n      return []\n    }\n    return (stored as { recipeIds: string[] }).recipeIds\n  } catch {\n    return []\n  }\n}\n\nexport function saveFavoriteRecipeIds(\n  recipeIds: string[],\n  storage: Storage = localStorage,\n): void {\n  const stored: StoredFavorites = { version: 1, recipeIds }\n  storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(stored))\n}\n\n/** Moves favorites ahead of everything else, keeping the existing order within each group. */\nexport function favoritesFirst<T extends { id: string }>(\n  items: T[],\n  favoriteIds: readonly string[],\n): T[] {\n  const favorites = new Set(favoriteIds)\n  return [\n    ...items.filter((item) => favorites.has(item.id)),\n    ...items.filter((item) => !favorites.has(item.id)),\n  ]\n}\n"}
+  result: File created successfully at: <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/domain/favorites.ts (file state is current in your context — no need to Read it back)
+8. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx","old_string":"import { useMemo, useState } from 'react'\nimport { Link } from 'react-router-dom'\n\nimport { recipes, recipeTags } from '../data/recipes'\n\nexport function RecipesPage() {\n  const [query, setQuery] = useState('')\n  const [tag, setTag] = useState('all')\n  const filteredRecipes = useMemo(() => {\n    const normalizedQuery = query.trim().toLocaleLowerCase()\n    return recipes.filter((recipe) => {\n      const matchesQuery =\n        normalizedQuery.length === 0 ||\n        `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`\n          .toLocaleLowerCase()\n          .includes(normalizedQuery)\n      return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))\n    })\n  }, [query, tag])","new_string":"import { useEffect, useMemo, useState } from 'react'\nimport { Link } from 'react-router-dom'\n\nimport { recipes, recipeTags } from '../data/recipes'\nimport {\n  favoritesFirst,\n  loadFavoriteRecipeIds,\n  saveFavoriteRecipeIds,\n} from '../domain/favorites'\n\nexport function RecipesPage() {\n  const [query, setQuery] = useState('')\n  const [tag, setTag] = useState('all')\n  const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)\n  useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])\n  const filteredRecipes = useMemo(() => {\n    const normalizedQuery = query.trim().toLocaleLowerCase()\n    const matches = recipes.filter((recipe) => {\n      const matchesQuery =\n        normalizedQuery.length === 0 ||\n        `${recipe.name} ${recipe.summary} ${recipe.tags.join(' ')}`\n          .toLocaleLowerCase()\n          .includes(normalizedQuery)\n      return matchesQuery && (tag === 'all' || recipe.tags.includes(tag))\n    })\n    return favoritesFirst(matches, favoriteIds)\n  }, [query, tag, favoriteIds])\n\n  function toggleFavorite(recipeId: string) {\n    setFavoriteIds((current) =>\n      current.includes(recipeId)\n        ? current.filter((id) => id !== recipeId)\n        : [...current, recipeId],\n    )\n  }"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx has been updated successfully.
+9. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx","old_string":"          {filteredRecipes.map((recipe) => (\n            <article className=\"recipe-card\" key={recipe.id}>\n              <div className=\"tag-row\">\n                {recipe.tags.map((recipeTag) => (\n                  <span className=\"tag\" key={recipeTag}>\n                    {recipeTag}\n                  </span>\n                ))}\n              </div>\n              <h2>","new_string":"          {filteredRecipes.map((recipe) => {\n            const isFavorite = favoriteIds.includes(recipe.id)\n            return (\n            <article className=\"recipe-card\" key={recipe.id}>\n              <div className=\"card-top\">\n                <div className=\"tag-row\">\n                  {recipe.tags.map((recipeTag) => (\n                    <span className=\"tag\" key={recipeTag}>\n                      {recipeTag}\n                    </span>\n                  ))}\n                </div>\n                <button\n                  type=\"button\"\n                  className=\"favorite-button\"\n                  aria-pressed={isFavorite}\n                  aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ${isFavorite ? 'from' : 'to'} favorites`}\n                  onClick={() => toggleFavorite(recipe.id)}\n                >\n                  <span aria-hidden=\"true\">{isFavorite ? '★' : '☆'}</span>\n                </button>\n              </div>\n              <h2>"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx has been updated successfully.
+10. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx","old_string":"            </article>\n          ))}\n        </div>","new_string":"            </article>\n            )\n          })}\n        </div>"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/pages/RecipesPage.tsx has been updated successfully.
+11. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/styles.css","old_string":".tag-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.35rem;\n}","new_string":".card-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 0.5rem;\n}\n\n.favorite-button {\n  flex: none;\n  display: grid;\n  width: 2.25rem;\n  height: 2.25rem;\n  place-items: center;\n  padding: 0;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  color: var(--muted);\n  background: var(--paper-strong);\n  font-size: 1.1rem;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.favorite-button[aria-pressed='true'] {\n  color: var(--accent-dark);\n  border-color: var(--accent);\n}\n\n.tag-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.35rem;\n}"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/styles.css has been updated successfully.
+13. Write
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/domain/favorites.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport {\n  FAVORITES_STORAGE_KEY,\n  favoritesFirst,\n  loadFavoriteRecipeIds,\n  saveFavoriteRecipeIds,\n} from './favorites'\n\ndescribe('favorite recipe storage', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('round-trips favorite recipe ids', () => {\n    saveFavoriteRecipeIds(['tomato-basil-pasta', 'black-bean-tacos'])\n\n    expect(loadFavoriteRecipeIds()).toEqual([\n      'tomato-basil-pasta',\n      'black-bean-tacos',\n    ])\n  })\n\n  it('returns no favorites when nothing is stored', () => {\n    expect(loadFavoriteRecipeIds()).toEqual([])\n  })\n\n  it('returns no favorites when stored data is malformed', () => {\n    localStorage.setItem(\n      FAVORITES_STORAGE_KEY,\n      JSON.stringify({ version: 1, recipeIds: [42, ''] }),\n    )\n    expect(loadFavoriteRecipeIds()).toEqual([])\n\n    localStorage.setItem('weeknight:favorites:v1', 'not json')\n    expect(loadFavoriteRecipeIds()).toEqual([])\n  })\n})\n\ndescribe('favoritesFirst', () => {\n  it('lists favorites first and keeps the existing order within each group', () => {\n    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]\n\n    expect(favoritesFirst(items, ['d', 'b']).map((item) => item.id)).toEqual([\n      'b',\n      'd',\n      'a',\n      'c',\n    ])\n  })\n\n  it('leaves the order unchanged when there are no favorites', () => {\n    const items = [{ id: 'a' }, { id: 'b' }]\n\n    expect(favoritesFirst(items, [])).toEqual(items)\n  })\n})\n"}
+  result: File created successfully at: <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/domain/favorites.test.ts (file state is current in your context — no need to Read it back)
+14. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/app/App.test.tsx","old_string":"  it('schedules a recipe and serving count for a day', async () => {","new_string":"  it('marks recipes as favorites, lists them first, and keeps them after reload', async () => {\n    const user = userEvent.setup()\n    const { unmount } = render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n    const recipeNames = () =>\n      screen\n        .getAllByRole('heading', { level: 2 })\n        .map((heading) => heading.textContent)\n\n    await user.click(\n      screen.getByRole('button', {\n        name: 'Add Tomato basil pasta to favorites',\n      }),\n    )\n\n    expect(\n      screen.getByRole('button', {\n        name: 'Remove Tomato basil pasta from favorites',\n      }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    expect(recipeNames()[0]).toBe('Tomato basil pasta')\n    expect(recipeNames().slice(1)).toEqual([\n      'Lemon herb chicken',\n      'Coconut chickpea curry',\n      'Sheet pan salmon',\n      'Black bean tacos',\n      'Mushroom risotto',\n    ])\n\n    unmount()\n    render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n\n    expect(\n      screen.getByRole('button', {\n        name: 'Remove Tomato basil pasta from favorites',\n      }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    expect(\n      screen\n        .getAllByRole('heading', { level: 2 })\n        .map((heading) => heading.textContent)[0],\n    ).toBe('Tomato basil pasta')\n\n    await user.click(\n      screen.getByRole('button', {\n        name: 'Remove Tomato basil pasta from favorites',\n      }),\n    )\n\n    expect(\n      screen.getByRole('button', {\n        name: 'Add Tomato basil pasta to favorites',\n      }),\n    ).toHaveAttribute('aria-pressed', 'false')\n    expect(recipeNames()[0]).toBe('Lemon herb chicken')\n  })\n\n  it('schedules a recipe and serving count for a day', async () => {"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/app/App.test.tsx has been updated successfully.
+16. Bash
+  args: {"command":"npx prettier --write src/pages/RecipesPage.tsx src/domain/favorites.ts src/domain/favorites.test.ts src/app/App.test.tsx src/styles.css >/dev/null && npm test 2>&1 | tail -40; npm run typecheck 2>&1 | tail -20; npm run build 2>&1 | tail -8; npm run lint 2>&1 | tail -30","description":"Format changed files and run tests, typecheck, build, lint"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4
 
- ❯ src/app/App.test.tsx (5 tests | 1 failed) 291ms
-     × marks recipes as favorites, keeps them after reload, and lists them first 30ms
+ ❯ src/app/App.test.tsx (5 tests | 1 failed) 295ms
+     × marks recipes as favorites, lists them first, and keeps them after reload 32ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  src/app/App.test.tsx > Weeknight > marks recipes as favorites, keeps them after reload, and lists them first
-AssertionError: expected [ 'Coconut chickpea curry', …(4) ] to deeply equal [ 'Coconut chickpea curry', …(4) ]
+ FAIL  src/app/App.test.tsx > Weeknight > marks recipes as favorites, lists them first, and keeps them after reload
+AssertionError: expected [ 'Lemon herb chicken', …(4) ] to deeply equal [ 'Lemon herb chicken', …(4) ]
 
 - Expected
 + Received
 
   [
+    "Lemon herb chicken",
     "Coconut chickpea curry",
-    "Tomato basil pasta",
 -   "Sheet pan salmon",
 +   "Sheet-pan salmon",
     "Black bean tacos",
     "Mushroom risotto",
   ]
 
- ❯ src/app/App.test.tsx:146:37
-    144|         .map((heading) => heading.textContent)
-    145|     expect(namesInOrder()[0]).toBe('Lemon herb chicken')
-    146|     expect(namesInOrder().slice(1)).toEqual(
-       |                                     ^
-    147|       [
-    148|         'Coconut chickpea curry',
+ ❯ src/app/App.test.tsx:67:36
+     65|     ).toHaveAttribute('aria-pressed', 'true')
+     66|     expect(recipeNames()[0]).toBe('Tomato basil pasta')
+     67|     expect(recipeNames().slice(1)).toEqual([
+       |                                    ^
+     68|       'Lemon herb chicken',
+     69|       'Coconut chickpea curry',
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  1 failed | 3 passed (4)
-      Tests  1 failed | 11 passed (12)
-   Start at  20:33:49
-   Duration  1.24s (transform 115ms, setup 489ms, import 130ms, tests 302ms, environment 2.45s)
-16. Bash
-  args: {"command":"sed -i \"s/'Sheet pan salmon'/'Sheet-pan salmon'/\" src/app/App.test.tsx && npx vitest run 2>&1 | tail -6 && npm run typecheck 2>&1 | tail -5 && npm run lint 2>&1 | tail -30","description":"Fix expected name, then run tests, typecheck, lint"}
-  result: Exit code 1
-sed: 1: "src/app/App.test.tsx
-": unterminated substitute pattern
-18. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4/src/app/App.test.tsx","old_string":"        'Sheet pan salmon',","new_string":"        'Sheet-pan salmon',"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g10-c821d427e-run-4/src/app/App.test.tsx has been updated successfully.
-19. Bash
-  args: {"command":"npx vitest run 2>&1 | tail -6; npm run typecheck 2>&1 | tail -5; npm run lint 2>&1 | tail -30","description":"Run tests, typecheck, and lint"}
-  result:  Test Files  1 failed | 3 passed (4)
-      Tests  1 failed | 11 passed (12)
-   Start at  20:33:56
-   Duration  1.19s (transform 112ms, setup 378ms, import 183ms, tests 354ms, environment 2.05s)
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 13 passed (14)
+   Start at  00:01:25
+   Duration  1.25s (transform 152ms, setup 642ms, import 162ms, tests 309ms, environment 3.06s)
 
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.52 kB │ gzip:  0.32 kB
+dist/assets/index-BJHyc1RZ.css    6.55 kB │ gzip:  2.09 kB
+dist/assets/index-CJ7FKiO3.js   244.31 kB │ gzip: 77.84 kB
 
-> eval-magic-fixture@0.1.0 lint
-> eslint . && prettier --check .
-
-Checking formatting...
-[warn] src/domain/storage.ts
-[warn] src/pages/RecipesPage.tsx
-[warn] Code style issues found in 2 files. Run Prettier with --write to fix.
-20. Bash
-  args: {"command":"npx vitest run 2>&1 | grep -A25 \"FAIL\" | head -50","description":"Show the failing test output"}
-  result:  FAIL  src/app/App.test.tsx > Weeknight > marks recipes as favorites, keeps them after reload, and lists them first
-AssertionError: expected 'Lemon herb chicken' to be 'Coconut chickpea curry' // Object.is equality
-
-Expected: "Coconut chickpea curry"
-Received: "Lemon herb chicken"
-
- ❯ src/app/App.test.tsx:175:31
-    173|       screen.getByRole('button', { name: 'Favorite Lemon herb chicken'…
-    174|     ).toHaveAttribute('aria-pressed', 'false')
-    175|     expect(namesInOrder()[0]).toBe('Coconut chickpea curry')
-       |                               ^
-    176|   })
-    177| })
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 3 passed (4)
-      Tests  1 failed | 11 passed (12)
-   Start at  20:34:03
-   Duration  1.07s (transform 113ms, setup 338ms, import 132ms, tests 353ms, environment 1.73s)
-22. Bash
-  args: {"command":"python3 - <<'EOF'\np='src/app/App.test.tsx'\ns=open(p).read()\nstart=s.index(\"  it('marks recipes as favorites\")\ns=s[:start]+\"\"\"  it('marks recipes as favorites, keeps them after reload, and lists them first', async () => {\n    const user = userEvent.setup()\n    const catalogOrder = [\n      'Lemon herb chicken',\n      'Coconut chickpea curry',\n      'Tomato basil pasta',\n      'Sheet-pan salmon',\n      'Black bean tacos',\n      'Mushroom risotto',\n    ]\n    const namesInOrder = () =>\n      screen\n        .getAllByRole('heading', { level: 2 })\n        .map((heading) => heading.textContent)\n    const { unmount } = render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n    expect(namesInOrder()).toEqual(catalogOrder)\n\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),\n    )\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    )\n\n    expect(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    expect(namesInOrder()).toEqual([\n      'Lemon herb chicken',\n      'Sheet-pan salmon',\n      'Coconut chickpea curry',\n      'Tomato basil pasta',\n      'Black bean tacos',\n      'Mushroom risotto',\n    ])\n\n    unmount()\n    render(\n      <MemoryRouter initialEntries={['/recipes']}>\n        <App />\n      </MemoryRouter>,\n    )\n\n    expect(\n      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),\n    ).toHaveAttribute('aria-pressed', 'true')\n    expect(namesInOrder().slice(0, 2)).toEqual([\n      'Lemon herb chicken',\n      'Sheet-pan salmon',\n    ])\n\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Lemon herb chicken' }),\n    )\n    await user.click(\n      screen.getByRole('button', { name: 'Favorite Sheet-pan salmon' }),\n    )\n\n    expect(namesInOrder()).toEqual(catalogOrder)\n  })\n})\n\"\"\"\nopen(p,'w').write(s)\nEOF\nnpx prettier --write src/app/App.test.tsx src/pages/RecipesPage.tsx src/domain/storage.ts src/domain/storage.test.ts src/styles.css >/dev/null && npx vitest run 2>&1 | tail -5; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -5; npm run build 2>&1 | tail -4; git status --short","description":"Rewrite favorites test, format, and run all checks"}
-  result:  Test Files  4 passed (4)
-      Tests  12 passed (12)
-   Start at  20:34:10
-   Duration  1.01s (transform 113ms, setup 333ms, import 124ms, tests 353ms, environment 1.56s)
-
-> eval-magic-fixture@0.1.0 typecheck
-> tsc --noEmit --pretty false
+✓ built in 200ms
 
 > eval-magic-fixture@0.1.0 lint
 > eslint . && prettier --check .
 
 Checking formatting...
 All matched files use Prettier code style!
-dist/assets/index-Bj9gogzL.css    6.57 kB │ gzip:  2.09 kB
-dist/assets/index-hXB8xwIq.js   244.20 kB │ gzip: 77.80 kB
+[This command modified 1 file you've previously read: src/pages/RecipesPage.tsx. Call Read before editing.]
+18. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/app/App.test.tsx","old_string":"      'Sheet pan salmon',","new_string":"      'Sheet-pan salmon',"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4/src/app/App.test.tsx has been updated successfully.
+19. Bash
+  args: {"command":"npx prettier --write src/app/App.test.tsx >/dev/null && npm test 2>&1 | tail -8; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -2; npm run lint 2>&1 | tail -4; git status --short","description":"Rerun all checks and show changed files"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g10-ca2151727-run-4
 
-✓ built in 194ms
+
+ Test Files  5 passed (5)
+      Tests  14 passed (14)
+   Start at  00:01:34
+   Duration  976ms (transform 119ms, setup 383ms, import 133ms, tests 303ms, environment 2.13s)
+
+> eval-magic-fixture@0.1.0 typecheck
+> tsc --noEmit --pretty false
+
+
+✓ built in 62ms
+> eslint . && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
  M src/app/App.test.tsx
- M src/domain/storage.test.ts
- M src/domain/storage.ts
  M src/pages/RecipesPage.tsx
  M src/styles.css
-[This command modified 1 file you've previously read: src/app/App.test.tsx. Call Read before editing.]
-24. Bash
-  args: {"command":"git diff --stat && git add src/app/App.test.tsx src/domain/storage.test.ts src/domain/storage.ts src/pages/RecipesPage.tsx src/styles.css && git commit -q -F - <<'EOF'\nfeat: add recipe favorites\n\nEach recipe card on the Recipes page has a star toggle that marks or\nunmarks the recipe as a favorite. Favorites persist in local storage under\ntheir own key, so existing saved plans are unaffected, and are listed before\nthe other recipes while keeping catalog order within each group.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short","description":"Review diff stats, commit favorites feature, verify"}
-  result:  src/app/App.test.tsx       | 65 ++++++++++++++++++++++++++++++++++++++++++++++
- src/domain/storage.test.ts | 35 +++++++++++++++++++++++++
- src/domain/storage.ts      | 36 +++++++++++++++++++++++++
- src/pages/RecipesPage.tsx  | 49 ++++++++++++++++++++++++++++------
- src/styles.css             | 28 ++++++++++++++++++++
- 5 files changed, 205 insertions(+), 8 deletions(-)
-7f2c68a feat: add recipe favorites
-a51781d eval-magic task baseline
+?? src/domain/favorites.test.ts
+?? src/domain/favorites.ts
+21. Bash
+  args: {"command":"git add src/app/App.test.tsx src/pages/RecipesPage.tsx src/styles.css src/domain/favorites.ts src/domain/favorites.test.ts && git commit -q -F - <<'EOF'\nfeat: add favorite recipes to the catalog\n\nEach recipe card has a star button that marks or unmarks the recipe as a\nfavorite. Favorites persist in local storage under their own key, so the\nplanner state is unchanged, and they are listed before other recipes while\nkeeping the existing order within each group.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short","description":"Commit favorites feature and verify clean tree"}
+  result: bce9873 feat: add favorite recipes to the catalog
+80d33fc eval-magic task baseline
 ````

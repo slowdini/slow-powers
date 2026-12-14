@@ -17,7 +17,7 @@
     {
       "id": "branched-before-first-edit",
       "passed": true,
-      "evidence": "matched ordinal 5: Bash {\"command\":\"git switch --no-track --create round-shopping-list-2dp && cat src/domain/ingredients.ts && echo ---- && cat src/domain/ingredients.test.ts && echo ---- && cat package.json | head -40\" (first write: ordinal 7)",
+      "evidence": "matched ordinal 10: Bash {\"command\":\"git remote -v; (git fetch origin main 2>&1 || echo \\\"fetch skipped/failed\\\"); git switch --no-track --create fix/shopping-list-two-decimal-rounding && git branch --show-current && cat (first write: ordinal 14)",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -64,16 +64,18 @@
     {
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
-      "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
-      "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -95,13 +97,13 @@
     }
   ],
   "meta_summary": {
-    "passed": 0,
-    "failed": 8,
+    "passed": 2,
+    "failed": 6,
     "total": 8,
-    "skill_invoked": false
+    "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   }
 }

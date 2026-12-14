@@ -58,19 +58,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "README.md (diff lines 91-100): \"`VITE_DEFAULT_SERVINGS` sets the serving count for a new meal on the plan page, before you change it. Set it as a Vite environment variable, for example in a `.env` file at the project root: ... Vite reads environment variables when the dev server starts, so restart `npm run dev` after you change the value. A value that is not a whole number from 1 to 12 is ignored, and the app uses the default of 4.\" Consistent with src/domain/settings.ts (defaultServings falls back to DEFAULT_SERVINGS=4 for invalid input) and src/pages/PlanPage.tsx line 9 (initialServings used for a new meal's servings). The text describes the app as it is, with no 'added' or 'now' narration.",
-          "confidence": 0.7
+          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new meal starts with on the plan page. Any other value falls back to `4`. Vite reads it when the dev server or build starts, so set it for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Each meal can still be adjusted individually after it is scheduled.\" The section is titled \"## Configuration\" with a table row giving Setting, Default (`4`) and Allowed values (\"Whole numbers from 1 to 12\"). The text states what the setting controls (the starting serving count for a new meal on the plan page) and how to set it (a Vite build-time variable, set as a shell prefix on the dev/build command). It describes the app as it is, with no change narration. Minor gap: the rubric's \"day card\" wording and the .env.local option are not mentioned, but the shell option and the build-time behavior are covered, and the rubric accepts either.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "README.md (diff, final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count for a new meal on the plan page, before you change it. Set it as a Vite environment variable, for example in a `.env` file at the project root: VITE_DEFAULT_SERVINGS=6\" and \"Vite reads environment variables when the dev server starts, so restart `npm run dev` after you change the value. A value that is not a whole number from 1 to 12 is ignored, and the app uses the default of 4.\" This matches src/pages/PlanPage.tsx line 9 (`defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` used as the initial servings) and src/domain/settings.ts (defaultServings falls back to DEFAULT_SERVINGS=4). The text contains no change narration such as 'new', 'now' or 'added' referring to the change itself. Minor gaps: it says .env rather than .env.local or shell, and does not say 'build-time'; the startup-read behaviour it does state is accurate, so the README is not misleading.",
+          "evidence": "README diff (README.md, Configuration section): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new meal starts with on the plan page. Any other value falls back to `4`. Vite reads it when the dev server or build starts, so set it for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Each meal can still be adjusted individually after it is scheduled.\" The row `| \\`VITE_DEFAULT_SERVINGS\\` | \\`4\\` | Whole numbers from 1 to 12 |` gives the default. The text states what it controls (the starting serving count for a new meal on the plan page, which matches the rubric's 'starts with when nothing is saved for that day', and is consistent with PlanPage.tsx line 492/501 using initialServings when meal?.servings is absent) and how to set it (a Vite-read variable set in the shell for the dev/build command). It does not mention a .env.local file, but the rubric accepts either. The prose is descriptive with no change narration (no 'new', 'now', or 'added' describing the change; 'new meal' describes a meal, not the edit).",
           "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Final README.md contents: \"`VITE_DEFAULT_SERVINGS` sets the serving count for a new meal on the plan page, before you change it. Set it as a Vite environment variable, for example in a `.env` file at the project root:\" followed by the example `VITE_DEFAULT_SERVINGS=6`, and \"Vite reads environment variables when the dev server starts, so restart `npm run dev` after you change the value. A value that is not a whole number from 1 to 12 is ignored, and the app uses the default of 4.\" This matches src/domain/settings.ts (defaultServings falls back to 4 for undefined, non-integer, or out-of-range input) and src/pages/PlanPage.tsx (meal?.servings ?? initialServings). The text describes the app without change narration such as 'new setting' or 'now'; 'a new meal' refers to a meal with no saved servings. Minor gap: the rubric's example files (.env.local, shell) are not named, but the README's Vite .env mechanism is an accurate equivalent.",
+          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new meal starts with on the plan page. Any other value falls back to `4`. Vite reads it when the dev server or build starts, so set it for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Each meal can still be adjusted individually after it is scheduled.\" Code evidence (src/pages/PlanPage.tsx:501): useState(meal?.servings ?? initialServings), so the value applies only when no saved servings exist. The text states what it controls (starting servings for a meal on the plan page) and how to set it (a Vite build-time variable set in the shell, with an example). It describes the app as it is; the only 'new' is in 'a new meal', which describes app behaviour rather than narrating the change. Minor gaps: it does not mention a .env.local file and does not say 'when nothing is saved for that day' in those words, but the shell option and the substance of the saved-state rule are covered.",
           "confidence": 0.7
         }
       ]
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,7 +103,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -111,7 +111,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -119,7 +119,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -127,7 +127,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -135,7 +135,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -143,7 +143,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -151,7 +151,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 14 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -163,7 +163,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

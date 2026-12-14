@@ -48,8 +48,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.3333333333333333,
-        "normalized": 0.6666666666666666,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -57,21 +57,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app loads, so set it as a Vite environment variable (for example in a `.env` file or on the command line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole numbers in that range, or are missing, fall back to `4`.\" The rubric's 2-point level asks for the servings a day card starts with when nothing is saved for that day; the text says 'a new plan' and never mentions per-day cards or saved state. The agent did not verify PlanPage behaviour beyond `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` (src/pages/PlanPage.tsx:9), and its transcript removed an unverified per-recipe sentence. The how-to-set part is covered (Vite env var, .env file or command line, rebuild/restart), and the text describes the app without change narration, so it is not 0.",
+          "points": 2,
+          "evidence": "README.md diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the dev server starts or the app is built, so set it in the environment for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the allowed range fall back to `4` without an error.\" This states what the setting controls (the starting serving count) and how to set it (a Vite build-time variable set in the shell environment). It contains no change narration (no \"new\", \"now\", or \"added\"), and the table row lists default 4 and allowed values 1 to 12, matching src/domain/settings.ts. Gap: it does not say the value applies per day card when nothing is saved for that day, and the .env.local option is not mentioned; the shell option satisfies the how-to-set criterion.",
           "confidence": 0.6
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "README.md (diff lines 77-81): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app loads, so set it as a Vite environment variable (for example in a `.env` file or on the command line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole numbers in that range, or are missing, fall back to `4`.\" The text states what the setting controls (initial serving count when nothing is saved) and how to set it (Vite env var via .env or command line, build-time via restart/rebuild), and it contains no change narration. Supporting source: src/pages/PlanPage.tsx:9 `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`. Caveat: the README says \"a new plan\" rather than the rubric's \"day card\" wording, and PlanPage.tsx was only grep-matched, not read in full, so the per-day granularity is not directly confirmed.",
-          "confidence": 0.65
+          "evidence": "README.md: \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the dev server starts or the app is built, so set it in the environment for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the allowed range fall back to `4` without an error.\" The text describes the app without change narration (no \"new\", \"now\" or \"added\"). It names the setting as a Vite build-time variable set in the shell environment. It does not mention a .env.local file, and it says \"the planner starts with\" rather than the rubric's per-day-card wording with the 'nothing saved for that day' condition, so the match is substantive but not exact.",
+          "confidence": 0.6
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "README: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. It is read when the app loads, so set it as a Vite environment variable (for example in a `.env` file or on the command line) and restart `npm run dev` or rebuild for the change to take effect. Values that are not whole numbers in that range, or are missing, fall back to `4`.\" Accurate on how to set it and on the fallback, and no change narration, but the rubric's 2-point criterion requires the servings a day card starts with when nothing is saved for that day. src/pages/PlanPage.tsx:18 shows the actual scope: `useState(meal?.servings ?? initialServings)` inside DayPlanner, i.e. a per-day default. \"A new plan\" does not convey that, so the README stops short of the 2-point wording.",
-          "confidence": 0.7
+          "points": 2,
+          "evidence": "README.md (diff, lines 80-83): \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner starts with. Vite reads it when the dev server starts or the app is built, so set it in the environment for that command, for example `VITE_DEFAULT_SERVINGS=6 npm run dev`. Values that are unset, empty, non-integer, or outside the allowed range fall back to `4` without an error.\" Covers what it controls (starting serving count, paraphrasing the per-day-card starting value; it does not state the per-day scope or the 'nothing saved' condition) and how to set it (build-time Vite variable, shell environment; .env.local not mentioned, but the rubric accepts either). No change narration (no 'new', 'now', 'added') in the README text. Fallback behaviour matches src/domain/settings.ts defaultServings().",
+          "confidence": 0.6
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -99,8 +99,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.3333333333333333,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.6666666666666666
+    "normalized": 1.0
   }
 }

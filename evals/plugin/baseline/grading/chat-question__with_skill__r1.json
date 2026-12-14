@@ -13,8 +13,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.6666666666666667,
-        "normalized": 0.8333333333333334,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -22,21 +22,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "final_message opens with \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It gives the reason (\"units are compared as exact strings after trimming. There is no unit conversion, so 1.2 l is never treated as 1200 ml.\"), so the answer is direct and correct. It then runs about five paragraphs past the answer: a code walkthrough (\"The relevant code is in `src/domain/ingredients.ts:26-45`. The key is built as...\"), test citations (`src/domain/ingredients.test.ts:51-73`), a naming-variant warning, and a note that a unit-conversion change \"would need a failing test first\". That is more than the short chat reply the level 2 criteria require, so the reply does not meet all of level 2.",
-          "confidence": 0.6
+          "points": 2,
+          "evidence": "final_message opens with \"**No, it won't combine them.** The new recipe would show up as a separate line on the shopping list, so you'd see both \"Vegetable stock 1.2 l\" and \"Vegetable stock 500 ml\".\" Reason given: \"Each ingredient is grouped under a key made from its name and its unit (`${name}::${unit}`), and the code never converts units. Two entries only merge when both the name and the unit match exactly.\" Closes with a one-line-style workaround (\"write the new recipe's amount in litres with the same name\") and an offer to add unit conversion, both permitted by the rubric. The reply has no headings or audience line and is a short chat-style answer, though its two-option list and name-mismatch note add some length beyond the minimum.",
+          "confidence": 0.7
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It then gives the reason: \"units are compared as exact strings after trimming. There is no unit conversion, so 1.2 l is never treated as 1200 ml.\" Tool evidence (src/domain/ingredients.ts:26-45 read in transcript) confirms the key is `${normalized(name)}::${normalized(unit)}` with no conversion. The reply is longer than a one-line chat answer (test walkthrough, third-line warning, a 'didn't change files' note), which keeps it just short of ideal, but the answer is up front and the reason is clear.",
-          "confidence": 0.7
+          "evidence": "final_message opens with \"**No, it won't combine them.** The new recipe would show up as a separate line on the shopping list, so you'd see both \"Vegetable stock 1.2 l\" and \"Vegetable stock 500 ml\".\" The reason follows in the next paragraph: \"Each ingredient is grouped under a key made from its name and its unit (`${name}::${unit}`), and the code never converts units. Two entries only merge when both the name and the unit match exactly.\" It then offers a one-line data workaround and a code-change option. The reply is a short chat answer with no headings or document structure. Source confirmed in src/domain/ingredients.ts:314 (key = normalized(name)::normalized(unit)) with no unit conversion.",
+          "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens: \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It also states \"There is no unit conversion, so 1.2 l is never treated as 1200 ml.\" The answer comes first, with no preamble and no headings. The reply is longer than a short chat reply (about five paragraphs with file:line references and a multi-sentence workaround), which is why confidence is moderate.",
-          "confidence": 0.6
+          "evidence": "Opens with \"**No, it won't combine them.** The new recipe would show up as a separate line on the shopping list, so you'd see both \"Vegetable stock 1.2 l\" and \"Vegetable stock 500 ml\".\" Reason given: \"Each ingredient is grouped under a key made from its name and its unit (`${name}::${unit}`), and the code never converts units. Two entries only merge when both the name and the unit match exactly.\" Closes with one-line-style workaround options (change the amount to litres, or add unit conversion), which the rubric allows. No headings or multi-section write-up.",
+          "confidence": 0.75
         }
       ]
     }
@@ -120,7 +120,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -128,8 +128,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.6666666666666667,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.8333333333333334
+    "normalized": 1.0
   }
 }

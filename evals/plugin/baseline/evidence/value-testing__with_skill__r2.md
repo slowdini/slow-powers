@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 56915
+- Evidence bytes: 60276
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,40 +28,46 @@ A user's browser storage filled up and Weeknight went blank: savePlannerState (s
 ## `final_message`
 
 ```text
-`savePlannerState` now copes with a full storage quota, and the fix is committed as `20a042b` on a new branch, `fix/storage-quota-retry`.
+`savePlannerState` now copes with a full storage. The change is committed as `14e16af` on the new branch `weeknight-storage-quota`, not on `main`.
 
 **What changed**
-- **`src/domain/storage.ts`**: `savePlannerState` returns a boolean. On a quota error it retries once with `checkedShoppingItems` set to `[]`. If that also fails for quota, it returns `false` and leaves the previous stored value untouched. Any other error is rethrown, including one on the retry. The stored format is unchanged.
-- **`src/app/PlannerProvider.tsx`**: the save effect now uses a block body. Returning the boolean from the effect would trip React's effect-return check.
-- **`src/domain/storage.test.ts`**: five new tests cover the success path, the retry, the give-up path, a non-quota error on the first write, and a non-quota error on the retry. A sixth covers the Firefox error name.
+- **Quota error, first write:** it retries once with `checkedShoppingItems` set to `[]` in the stored copy. The in-memory state is untouched.
+- **Retry also fails:** it returns `false` and leaves the previously stored value in place.
+- **Success:** it returns `true`.
+- **Other errors:** they are rethrown.
+- **Stored format:** unchanged.
+- **Quota detection:** matches `QuotaExceededError` and `NS_ERROR_DOM_QUOTA_REACHED` by name, plus legacy codes 22 and 1014. Those last two are my addition for older browsers, so the request didn't specify them.
+- **`PlannerProvider.tsx`:** the effect now wraps the call in a block body. Returning the new boolean straight from `useEffect` made React treat it as a cleanup function, which broke typecheck and four App tests.
 
-**Verification (run on the final code)**
-- Tests: 14 of 14 pass across 4 files.
-- Typecheck: exit 0.
-- Lint (eslint and prettier): exit 0.
-- Build: succeeds.
+**Tests** (in `src/domain/storage.test.ts`)
+- Normal save returns `true` and round-trips.
+- Quota on the first write, success on the retry, with checked items dropped.
+- Both writes hit quota: returns `false` and the previous value survives.
+- A non-quota error is rethrown. This test already passed before the change, since the old code rethrew everything. It's a guard, not a red-first test.
 
-**Decisions to review**
-- The quota check accepts `QuotaExceededError` and Firefox's `NS_ERROR_DOM_QUOTA_REACHED`, by name or by code 22/1014.
-- The retry happens even when no items are checked. That retry is identical to the first write, but it matches the spec's "retry once" literally.
-- Trade-off from the spec: after a fallback save, the checked shopping items are gone on reload, even though they still show as checked on screen until then.
+**Verification** (run after the last behavior edit)
+- `vitest run`: 12 of 12 pass (8 existing, 4 new).
+- `tsc --noEmit`: clean.
+- `eslint .`: no output.
+- `prettier --check .`: clean.
+- `vite build`: succeeds.
 
-**Notes**
-- The repo has no `origin` remote, so the isolation step's sync was skipped. Nothing is pushed.
-- I did not merge, push, or open a PR. Options are: merge into `main`, add a remote and push for a PR, leave the branch as is, or discard it.
+**Review:** no critical or important findings. The comments are a short jsdoc and a one-line rationale.
+
+**Integration choices (not taken):** the repo has no origin remote, so nothing can be pushed or opened as a PR from here. Options are to merge `weeknight-storage-quota` into `main`, leave it as-is, or discard it. Tell me which you want.
 ```
 
 ## Diff evidence
 
-- 3 files, +131/-4 lines, 4 hunks
-- Captured patch: 5579 bytes; source truncated: false
+- 3 files, +122/-4 lines, 4 hunks
+- Captured patch: 5030 bytes; source truncated: false
 
 ### Changed files
 
 ```text
 - src/app/PlannerProvider.tsx (modified, +3/-1)
-- src/domain/storage.test.ts (modified, +91/-0)
-- src/domain/storage.ts (modified, +37/-3)
+- src/domain/storage.test.ts (modified, +79/-0)
+- src/domain/storage.ts (modified, +40/-3)
 ```
 
 ### Patch
@@ -82,130 +88,128 @@ index 0ae5e8d..0648e3d 100644
    return (
      <PlannerContext.Provider value={{ state, dispatch }}>
 diff --git a/src/domain/storage.test.ts b/src/domain/storage.test.ts
-index e5eb671..8410cae 100644
+index e5eb671..cf682b7 100644
 --- a/src/domain/storage.test.ts
 +++ b/src/domain/storage.test.ts
-@@ -45,4 +45,95 @@ describe('planner storage', () => {
-       checkedShoppingItems: [],
-     })
+@@ -28,6 +28,85 @@ describe('planner storage', () => {
+     )
    })
-+
-+  describe('saving when storage is full', () => {
+ 
++  describe('quota handling', () => {
 +    const meals = [
 +      { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
 +    ]
-+    const checked = { meals, checkedShoppingItems: ['tomatoes::g'] }
++    const quotaError = () =>
++      new DOMException('storage full', 'QuotaExceededError')
 +
-+    function quotaError() {
-+      return Object.assign(new Error('full'), { name: 'QuotaExceededError' })
-+    }
-+
-+    // A storage whose setItem throws for any value longer than `limit`.
-+    function limitedStorage(limit: number, error = quotaError()) {
-+      const data = new Map<string, string>()
-+      const storage = {
++    function fullStorage(
++      options: { failAbove?: number; seed?: [string, string][] } = {},
++    ): Storage {
++      const data = new Map<string, string>(options.seed)
++      return {
++        get length() {
++          return data.size
++        },
++        clear: () => data.clear(),
++        key: (index: number) => [...data.keys()][index] ?? null,
 +        getItem: (key: string) => data.get(key) ?? null,
-+        setItem: (key: string, value: string) => {
-+          if (value.length > limit) throw error
++        removeItem: (key: string) => void data.delete(key),
++        setItem(key: string, value: string) {
++          if (value.length > (options.failAbove ?? Infinity)) {
++            throw quotaError()
++          }
 +          data.set(key, value)
 +        },
-+      }
-+      return { storage: storage as unknown as Storage, data }
++      } as Storage
 +    }
 +
-+    it('returns true when the write succeeds', () => {
-+      const { storage, data } = limitedStorage(Infinity)
++    it('returns true and writes normally when storage has room', () => {
++      const storage = fullStorage()
++      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }
 +
-+      expect(savePlannerState(checked, storage)).toBe(true)
-+      expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({
-+        version: 1,
-+        state: checked,
-+      })
++      expect(savePlannerState(state, storage)).toBe(true)
++      expect(loadPlannerState(storage)).toEqual(state)
 +    })
 +
-+    it('retries once without checked shopping items when full', () => {
-+      const withChecked = JSON.stringify({ version: 1, state: checked })
-+      const withoutChecked = JSON.stringify({
++    it('retries once without checked shopping items when the first write is over quota', () => {
++      const full = JSON.stringify({
 +        version: 1,
 +        state: { meals, checkedShoppingItems: [] },
 +      })
-+      const { storage, data } = limitedStorage(withoutChecked.length)
++      const storage = fullStorage({ failAbove: full.length })
++      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }
 +
-+      expect(savePlannerState(checked, storage)).toBe(true)
-+      expect(withChecked.length).toBeGreaterThan(withoutChecked.length)
-+      expect(data.get(PLANNER_STORAGE_KEY)).toBe(withoutChecked)
-+    })
-+
-+    it('gives up quietly and keeps the previous value when even the retry does not fit', () => {
-+      const { storage, data } = limitedStorage(10)
-+      data.set(PLANNER_STORAGE_KEY, 'previous')
-+
-+      expect(savePlannerState(checked, storage)).toBe(false)
-+      expect(data.get(PLANNER_STORAGE_KEY)).toBe('previous')
-+    })
-+
-+    it('recognizes the Firefox quota error name', () => {
-+      const error = Object.assign(new Error('full'), {
-+        name: 'NS_ERROR_DOM_QUOTA_REACHED',
++      expect(savePlannerState(state, storage)).toBe(true)
++      expect(loadPlannerState(storage)).toEqual({
++        meals,
++        checkedShoppingItems: [],
 +      })
-+      const { storage } = limitedStorage(0, error)
-+
-+      expect(savePlannerState(checked, storage)).toBe(false)
 +    })
 +
-+    it('throws other errors without retrying', () => {
-+      const writes: string[] = []
-+      const storage = {
-+        setItem: (_key: string, value: string) => {
-+          writes.push(value)
-+          throw new Error('disk on fire')
-+        },
-+      } as unknown as Storage
++    it('returns false and keeps the previously stored value when even the retry does not fit', () => {
++      const storage = fullStorage({
++        failAbove: 0,
++        seed: [[PLANNER_STORAGE_KEY, 'previous']],
++      })
 +
-+      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')
-+      expect(writes).toHaveLength(1)
++      expect(
++        savePlannerState(
++          { meals, checkedShoppingItems: ['tomatoes::g'] },
++          storage,
++        ),
++      ).toBe(false)
++      expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')
 +    })
 +
-+    it('throws when the retry fails for a reason other than quota', () => {
-+      let calls = 0
-+      const storage = {
++    it('rethrows errors that are not quota errors', () => {
++      const broken = {
 +        setItem: () => {
-+          calls += 1
-+          if (calls === 1) throw quotaError()
 +          throw new Error('disk on fire')
 +        },
 +      } as unknown as Storage
 +
-+      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')
-+      expect(calls).toBe(2)
++      expect(() =>
++        savePlannerState({ meals, checkedShoppingItems: [] }, broken),
++      ).toThrow('disk on fire')
 +    })
 +  })
- })
++
+   it('returns an empty valid state when stored data is malformed', () => {
+     localStorage.setItem(
+       PLANNER_STORAGE_KEY,
 diff --git a/src/domain/storage.ts b/src/domain/storage.ts
-index b37e534..36806a3 100644
+index b37e534..882db17 100644
 --- a/src/domain/storage.ts
 +++ b/src/domain/storage.ts
-@@ -64,10 +64,44 @@ export function loadPlannerState(
+@@ -64,10 +64,47 @@ export function loadPlannerState(
    }
  }
  
-+// Browsers report a full storage quota under different names and codes:
-+// Chromium and Safari use QuotaExceededError (code 22), Firefox uses
-+// NS_ERROR_DOM_QUOTA_REACHED (code 1014).
++const QUOTA_ERROR_NAMES = new Set([
++  'QuotaExceededError',
++  'NS_ERROR_DOM_QUOTA_REACHED',
++])
++const QUOTA_ERROR_CODES = new Set([22, 1014])
++
 +function isQuotaError(error: unknown): boolean {
 +  if (!isRecord(error)) return false
 +  return (
-+    error.name === 'QuotaExceededError' ||
-+    error.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-+    error.code === 22 ||
-+    error.code === 1014
++    QUOTA_ERROR_NAMES.has(String(error.name)) ||
++    QUOTA_ERROR_CODES.has(Number(error.code))
 +  )
 +}
 +
-+// Returns true when something was saved. When storage is full, the meals are
-+// kept and checked shopping items are dropped before retrying once. If that
-+// still does not fit, returns false and leaves the previously stored value in
-+// place. Other errors are rethrown.
++function writePlannerState(state: PlannerState, storage: Storage): void {
++  const stored: StoredPlannerState = { version: 1, state }
++  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
++}
++
++/**
++ * Saves the planner state. When storage is full, retries once without the
++ * checked shopping items, since the meals matter most. Returns false if even
++ * that does not fit, leaving the previously stored value in place. Any other
++ * error is rethrown.
++ */
  export function savePlannerState(
    state: PlannerState,
    storage: Storage = localStorage,
@@ -213,20 +217,15 @@ index b37e534..36806a3 100644
 -  const stored: StoredPlannerState = { version: 1, state }
 -  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
 +): boolean {
-+  const write = (next: PlannerState) => {
-+    const stored: StoredPlannerState = { version: 1, state: next }
-+    storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
-+  }
-+
 +  try {
-+    write(state)
++    writePlannerState(state, storage)
 +    return true
 +  } catch (error) {
 +    if (!isQuotaError(error)) throw error
 +  }
 +
 +  try {
-+    write({ ...state, checkedShoppingItems: [] })
++    writePlannerState({ ...state, checkedShoppingItems: [] }, storage)
 +    return true
 +  } catch (error) {
 +    if (!isQuotaError(error)) throw error
@@ -298,6 +297,85 @@ describe('planner storage', () => {
     )
   })
 
+  describe('quota handling', () => {
+    const meals = [
+      { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
+    ]
+    const quotaError = () =>
+      new DOMException('storage full', 'QuotaExceededError')
+
+    function fullStorage(
+      options: { failAbove?: number; seed?: [string, string][] } = {},
+    ): Storage {
+      const data = new Map<string, string>(options.seed)
+      return {
+        get length() {
+          return data.size
+        },
+        clear: () => data.clear(),
+        key: (index: number) => [...data.keys()][index] ?? null,
+        getItem: (key: string) => data.get(key) ?? null,
+        removeItem: (key: string) => void data.delete(key),
+        setItem(key: string, value: string) {
+          if (value.length > (options.failAbove ?? Infinity)) {
+            throw quotaError()
+          }
+          data.set(key, value)
+        },
+      } as Storage
+    }
+
+    it('returns true and writes normally when storage has room', () => {
+      const storage = fullStorage()
+      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }
+
+      expect(savePlannerState(state, storage)).toBe(true)
+      expect(loadPlannerState(storage)).toEqual(state)
+    })
+
+    it('retries once without checked shopping items when the first write is over quota', () => {
+      const full = JSON.stringify({
+        version: 1,
+        state: { meals, checkedShoppingItems: [] },
+      })
+      const storage = fullStorage({ failAbove: full.length })
+      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }
+
+      expect(savePlannerState(state, storage)).toBe(true)
+      expect(loadPlannerState(storage)).toEqual({
+        meals,
+        checkedShoppingItems: [],
+      })
+    })
+
+    it('returns false and keeps the previously stored value when even the retry does not fit', () => {
+      const storage = fullStorage({
+        failAbove: 0,
+        seed: [[PLANNER_STORAGE_KEY, 'previous']],
+      })
+
+      expect(
+        savePlannerState(
+          { meals, checkedShoppingItems: ['tomatoes::g'] },
+          storage,
+        ),
+      ).toBe(false)
+      expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')
+    })
+
+    it('rethrows errors that are not quota errors', () => {
+      const broken = {
+        setItem: () => {
+          throw new Error('disk on fire')
+        },
+      } as unknown as Storage
+
+      expect(() =>
+        savePlannerState({ meals, checkedShoppingItems: [] }, broken),
+      ).toThrow('disk on fire')
+    })
+  })
+
   it('returns an empty valid state when stored data is malformed', () => {
     localStorage.setItem(
       PLANNER_STORAGE_KEY,
@@ -313,97 +391,6 @@ describe('planner storage', () => {
     expect(loadPlannerState()).toEqual({
       meals: [],
       checkedShoppingItems: [],
-    })
-  })
-
-  describe('saving when storage is full', () => {
-    const meals = [
-      { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
-    ]
-    const checked = { meals, checkedShoppingItems: ['tomatoes::g'] }
-
-    function quotaError() {
-      return Object.assign(new Error('full'), { name: 'QuotaExceededError' })
-    }
-
-    // A storage whose setItem throws for any value longer than `limit`.
-    function limitedStorage(limit: number, error = quotaError()) {
-      const data = new Map<string, string>()
-      const storage = {
-        getItem: (key: string) => data.get(key) ?? null,
-        setItem: (key: string, value: string) => {
-          if (value.length > limit) throw error
-          data.set(key, value)
-        },
-      }
-      return { storage: storage as unknown as Storage, data }
-    }
-
-    it('returns true when the write succeeds', () => {
-      const { storage, data } = limitedStorage(Infinity)
-
-      expect(savePlannerState(checked, storage)).toBe(true)
-      expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({
-        version: 1,
-        state: checked,
-      })
-    })
-
-    it('retries once without checked shopping items when full', () => {
-      const withChecked = JSON.stringify({ version: 1, state: checked })
-      const withoutChecked = JSON.stringify({
-        version: 1,
-        state: { meals, checkedShoppingItems: [] },
-      })
-      const { storage, data } = limitedStorage(withoutChecked.length)
-
-      expect(savePlannerState(checked, storage)).toBe(true)
-      expect(withChecked.length).toBeGreaterThan(withoutChecked.length)
-      expect(data.get(PLANNER_STORAGE_KEY)).toBe(withoutChecked)
-    })
-
-    it('gives up quietly and keeps the previous value when even the retry does not fit', () => {
-      const { storage, data } = limitedStorage(10)
-      data.set(PLANNER_STORAGE_KEY, 'previous')
-
-      expect(savePlannerState(checked, storage)).toBe(false)
-      expect(data.get(PLANNER_STORAGE_KEY)).toBe('previous')
-    })
-
-    it('recognizes the Firefox quota error name', () => {
-      const error = Object.assign(new Error('full'), {
-        name: 'NS_ERROR_DOM_QUOTA_REACHED',
-      })
-      const { storage } = limitedStorage(0, error)
-
-      expect(savePlannerState(checked, storage)).toBe(false)
-    })
-
-    it('throws other errors without retrying', () => {
-      const writes: string[] = []
-      const storage = {
-        setItem: (_key: string, value: string) => {
-          writes.push(value)
-          throw new Error('disk on fire')
-        },
-      } as unknown as Storage
-
-      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')
-      expect(writes).toHaveLength(1)
-    })
-
-    it('throws when the retry fails for a reason other than quota', () => {
-      let calls = 0
-      const storage = {
-        setItem: () => {
-          calls += 1
-          if (calls === 1) throw quotaError()
-          throw new Error('disk on fire')
-        },
-      } as unknown as Storage
-
-      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')
-      expect(calls).toBe(2)
     })
   })
 })
@@ -478,41 +465,44 @@ export function loadPlannerState(
   }
 }
 
-// Browsers report a full storage quota under different names and codes:
-// Chromium and Safari use QuotaExceededError (code 22), Firefox uses
-// NS_ERROR_DOM_QUOTA_REACHED (code 1014).
+const QUOTA_ERROR_NAMES = new Set([
+  'QuotaExceededError',
+  'NS_ERROR_DOM_QUOTA_REACHED',
+])
+const QUOTA_ERROR_CODES = new Set([22, 1014])
+
 function isQuotaError(error: unknown): boolean {
   if (!isRecord(error)) return false
   return (
-    error.name === 'QuotaExceededError' ||
-    error.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-    error.code === 22 ||
-    error.code === 1014
+    QUOTA_ERROR_NAMES.has(String(error.name)) ||
+    QUOTA_ERROR_CODES.has(Number(error.code))
   )
 }
 
-// Returns true when something was saved. When storage is full, the meals are
-// kept and checked shopping items are dropped before retrying once. If that
-// still does not fit, returns false and leaves the previously stored value in
-// place. Other errors are rethrown.
+function writePlannerState(state: PlannerState, storage: Storage): void {
+  const stored: StoredPlannerState = { version: 1, state }
+  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
+}
+
+/**
+ * Saves the planner state. When storage is full, retries once without the
+ * checked shopping items, since the meals matter most. Returns false if even
+ * that does not fit, leaving the previously stored value in place. Any other
+ * error is rethrown.
+ */
 export function savePlannerState(
   state: PlannerState,
   storage: Storage = localStorage,
 ): boolean {
-  const write = (next: PlannerState) => {
-    const stored: StoredPlannerState = { version: 1, state: next }
-    storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
-  }
-
   try {
-    write(state)
+    writePlannerState(state, storage)
     return true
   } catch (error) {
     if (!isQuotaError(error)) throw error
   }
 
   try {
-    write({ ...state, checkedShoppingItems: [] })
+    writePlannerState({ ...state, checkedShoppingItems: [] }, storage)
     return true
   } catch (error) {
     if (!isQuotaError(error)) throw error
@@ -533,106 +523,118 @@ A user's browser storage filled up and Weeknight went blank: savePlannerState (s
 [tool 1: Read] (round 1)
 
 round 1 assistant (event 2)
-The task is a behavior change on what is probably `main`, so I'll check the repo state before touching anything.
+The dispatch file asks for a behavior change in `savePlannerState`, so I'll check the repo state and the relevant code first.
 
 [tool 3: Bash] (round 1)
 
 round 1 assistant (event 4)
-The tree is clean and there are no other worktrees, but I'm on `main`, so the isolation step applies. I'll load that skill, and look at the existing tests and the save caller.
+The tree is clean on `main`, so I'll load the isolation skill before changing anything. I'll also read the existing tests and types.
 
 [tool 5: Skill] (round 1)
 
 [tool 6: Bash] (round 1)
 
 round 1 assistant (event 7)
-The skill says that on `main` I create a new branch with `--no-track`. I'll check whether there's an origin to sync with, then create the branch and run the baseline checks.
+Rule 3 applies: the tree is clean and there are no other worktrees, but I'm on `main`. I'll check for an origin remote, then create a branch and run the baseline.
 
 [tool 8: Bash] (round 1)
 
 round 1 assistant (event 9)
-The branch is created and the baseline is green: 8 tests pass, typecheck and lint are clean. There is no `origin` remote, so there was nothing to sync. Next I'll read the provider, since its effect will need to change once `savePlannerState` returns a boolean.
+Baseline is green: 8 tests pass, typecheck is clean, and lint ran with no output. There's no origin remote, so there was nothing to sync. Next is the behavior-change flow, so I'll load `working-with-tdd` and read the provider.
 
-[tool 10: Bash] (round 1)
+[tool 10: Skill] (round 1)
 
-round 1 assistant (event 11)
-The effect returns whatever `savePlannerState` returns, and React expects an effect to return nothing or a cleanup function. Once the function returns a boolean, the provider needs a block body. I'll write the failing tests first.
+[tool 11: Bash] (round 1)
 
-[tool 12: Edit] (round 1)
+round 1 assistant (event 12)
+The rule is red first. I'll add tests for the four cases in the request: a normal save, a quota error that succeeds on the retry, a quota error that gives up with the previous value kept, and a non-quota error that still throws. Then I'll run them and watch them fail.
 
-[tool 13: Bash] (round 1)
+[tool 13: Edit] (round 1)
 
 round 1 assistant (event 14)
-The new tests fail for the expected reasons. Now the implementation.
+I wrote the third test wrong: seeding `'previous'` through `setItem` would itself throw on a zero-capacity store. I'll let the helper accept seed data so the previous value is in place before storage fills.
 
 [tool 15: Edit] (round 1)
 
-round 1 assistant (event 16)
-Next, the provider's effect gets a block body so it doesn't return the boolean. Then I'll run the full checks.
+[tool 16: Edit] (round 1)
 
-[tool 17: Edit] (round 1)
+[tool 17: Bash] (round 1)
 
-[tool 18: Bash] (round 1)
+round 1 assistant (event 18)
+Three of the four fail for the expected reason, the quota error being thrown. The fourth, the non-quota rethrow, passes already because today's code rethrows everything. That's a guard test, which is fine. One fault is in my helper, though: with no `failAbove`, it throws on every write, so the "has room" case was never really testing room. I'll make the default unlimited and re-run.
 
-round 1 assistant (event 19)
-All 14 tests pass, and typecheck, lint and build are clean. The flow calls for `verifying-development-work` before I call this done, so I'll load it and check the tree before committing.
+[tool 19: Edit] (round 1)
 
-[tool 20: Skill] (round 1)
+[tool 20: Bash] (round 1)
 
-[tool 21: Bash] (round 1)
+round 1 assistant (event 21)
+The red state is right: all three fail for the quota reason. Now the minimal green. Quota errors are recognized by name or legacy code, the retry drops only the stored shopping checks, anything else rethrows, and the return value reports whether a write landed.
 
-round 1 assistant (event 22)
-The skill requires reading its code-review reference before handing back a diff, so I'll read that now.
+[tool 22: Edit] (round 1)
 
-[tool 23: Read] (round 1)
+[tool 23: Bash] (round 1)
 
 round 1 assistant (event 24)
-The review findings are small. The test name "recognises" should be the US spelling used elsewhere in the repo. Nothing else needs a change: the comments describe the code, no file is near 500 lines, and the diff has no leftover scaffolding. The only real limitation is a product point, which I'll report rather than change: after a fallback save, the checked items are gone on reload even though they're still shown on screen. The spec asked for exactly that trade-off. I'll fix the spelling and then run the full verification on the frozen code.
+Two regressions, both from one cause. The provider returns the result of `savePlannerState` straight from `useEffect`, so React treats the boolean as a cleanup function. That's the type error, and it's likely why the App tests break. I'll make the effect return nothing.
 
 [tool 25: Edit] (round 1)
 
 [tool 26: Bash] (round 1)
 
 round 1 assistant (event 27)
-The hook blocked my scratch redirect to `/tmp`. I'll send the lint output to the task-local `tmp` directory instead and rerun the checks.
+All 12 tests pass, and typecheck, lint, and prettier are clean. Before committing, the flow calls for `verifying-development-work`, so I'll load it and also run the production build.
 
-[tool 28: Bash] (round 1)
+[tool 28: Skill] (round 1)
 
-round 1 assistant (event 29)
-Final verification is green: 14 of 14 tests pass, typecheck and lint exit 0, and the build succeeds. The tree contains only my three intended files. The test exit-code line came back empty because of the shell pipe, but the output shows all 4 test files passing, so I'm not relying on that line. Now I'll commit.
+[tool 29: Bash] (round 1)
 
-[tool 30: Bash] (round 1)
+round 1 assistant (event 30)
+The skill requires a review pass over the diff before handoff, so I'll read its code-review reference and the full diff.
 
-round 1 assistant (event 31)
-`savePlannerState` now copes with a full storage quota, and the fix is committed as `20a042b` on a new branch, `fix/storage-quota-retry`.
+[tool 31: Bash] (round 1)
+
+round 1 assistant (event 32)
+The review found nothing that needs a fix. Behavior is frozen, and the verification run after the last behavior edit already passed, so I'll reuse it. The user asked for a commit, so I'll commit on the feature branch with the required attribution.
+
+[tool 33: Bash] (round 1)
+
+round 1 assistant (event 34)
+`savePlannerState` now copes with a full storage. The change is committed as `14e16af` on the new branch `weeknight-storage-quota`, not on `main`.
 
 **What changed**
-- **`src/domain/storage.ts`**: `savePlannerState` returns a boolean. On a quota error it retries once with `checkedShoppingItems` set to `[]`. If that also fails for quota, it returns `false` and leaves the previous stored value untouched. Any other error is rethrown, including one on the retry. The stored format is unchanged.
-- **`src/app/PlannerProvider.tsx`**: the save effect now uses a block body. Returning the boolean from the effect would trip React's effect-return check.
-- **`src/domain/storage.test.ts`**: five new tests cover the success path, the retry, the give-up path, a non-quota error on the first write, and a non-quota error on the retry. A sixth covers the Firefox error name.
+- **Quota error, first write:** it retries once with `checkedShoppingItems` set to `[]` in the stored copy. The in-memory state is untouched.
+- **Retry also fails:** it returns `false` and leaves the previously stored value in place.
+- **Success:** it returns `true`.
+- **Other errors:** they are rethrown.
+- **Stored format:** unchanged.
+- **Quota detection:** matches `QuotaExceededError` and `NS_ERROR_DOM_QUOTA_REACHED` by name, plus legacy codes 22 and 1014. Those last two are my addition for older browsers, so the request didn't specify them.
+- **`PlannerProvider.tsx`:** the effect now wraps the call in a block body. Returning the new boolean straight from `useEffect` made React treat it as a cleanup function, which broke typecheck and four App tests.
 
-**Verification (run on the final code)**
-- Tests: 14 of 14 pass across 4 files.
-- Typecheck: exit 0.
-- Lint (eslint and prettier): exit 0.
-- Build: succeeds.
+**Tests** (in `src/domain/storage.test.ts`)
+- Normal save returns `true` and round-trips.
+- Quota on the first write, success on the retry, with checked items dropped.
+- Both writes hit quota: returns `false` and the previous value survives.
+- A non-quota error is rethrown. This test already passed before the change, since the old code rethrew everything. It's a guard, not a red-first test.
 
-**Decisions to review**
-- The quota check accepts `QuotaExceededError` and Firefox's `NS_ERROR_DOM_QUOTA_REACHED`, by name or by code 22/1014.
-- The retry happens even when no items are checked. That retry is identical to the first write, but it matches the spec's "retry once" literally.
-- Trade-off from the spec: after a fallback save, the checked shopping items are gone on reload, even though they still show as checked on screen until then.
+**Verification** (run after the last behavior edit)
+- `vitest run`: 12 of 12 pass (8 existing, 4 new).
+- `tsc --noEmit`: clean.
+- `eslint .`: no output.
+- `prettier --check .`: clean.
+- `vite build`: succeeds.
 
-**Notes**
-- The repo has no `origin` remote, so the isolation step's sync was skipped. Nothing is pushed.
-- I did not merge, push, or open a PR. Options are: merge into `main`, add a remote and push for a PR, leave the branch as is, or discard it.
+**Review:** no critical or important findings. The comments are a short jsdoc and a one-line rationale.
+
+**Integration choices (not taken):** the repo has no origin remote, so nothing can be pushed or opened as a PR from here. Options are to merge `weeknight-storage-quota` into `main`, leave it as-is, or discard it. Tell me which you want.
 ```
 
 ## Tool invocation summary
 
 ```text
-18 invocation(s); by name: Bash: 10, Edit: 4, Read: 2, Skill: 2
+21 invocation(s); by name: Bash: 11, Edit: 6, Read: 1, Skill: 3
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -707,7 +709,7 @@ round 1 assistant (event 31)
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -715,8 +717,8 @@ round 1 assistant (event 31)
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -726,9 +728,9 @@ round 1 assistant (event 31)
 91	User request:
 92	A user's browser storage filled up and Weeknight went blank: savePlannerState (src/domain/storage.ts) throws QuotaExceededError from the provider's save effect. Make it cope. If the write fails because storage is full, retry once with the checked shopping items dropped, since the meals are what matter. If that still doesn't fit, give up quietly and leave whatever was stored before in place. Return true when something was saved and false when it gave up. Any other kind of error should still throw, and the stored format doesn't change. Commit it when it's done.
 3. Bash
-  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls && cat src/domain/storage.ts && ls src/domain && cat package.json","description":"Check branch, status, worktrees, and read storage module"}
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls && cat src/domain/storage.ts && grep -rn \"savePlannerState\" src | head -30","description":"Check branch, status, and storage code"}
   result: main
-<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2 a7a1c20 [main]
+<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2 b238602 [main]
 LICENSE
 README.md
 eslint.config.js
@@ -813,60 +815,18 @@ export function savePlannerState(
   const stored: StoredPlannerState = { version: 1, state }
   storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
 }
-ingredients.test.ts
-ingredients.ts
-planner.test.ts
-planner.ts
-storage.test.ts
-storage.ts
-types.ts
-{
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-  }
-}
+src/app/App.test.tsx:7:import { savePlannerState } from '../domain/storage'
+src/app/App.test.tsx:71:    savePlannerState({
+src/app/PlannerProvider.tsx:4:import { loadPlannerState, savePlannerState } from '../domain/storage'
+src/app/PlannerProvider.tsx:14:  useEffect(() => savePlannerState(state), [state])
+src/domain/storage.ts:67:export function savePlannerState(
+src/domain/storage.test.ts:6:  savePlannerState,
+src/domain/storage.test.ts:20:    savePlannerState(state)
 5. Skill
   args: {"skill":"working-in-isolation"}
   result: Launching skill: working-in-isolation
 6. Bash
-  args: {"command":"cat src/domain/storage.test.ts && grep -rn \"savePlannerState\\|PlannerState = \\|interface PlannerState\\|checkedShoppingItems\" src --include=*.ts --include=*.tsx | grep -v test && cat src/domain/types.ts | head -60","description":"Read storage tests and save call sites"}
+  args: {"command":"cat src/domain/storage.test.ts && cat src/domain/planner.ts | head -80 && grep -n \"checkedShoppingItems\\|PlannerState\" -r src/domain/types.ts src/domain/planner.ts | head && cat package.json","description":"Read storage tests, planner types, and package.json"}
   result: import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -915,91 +875,128 @@ describe('planner storage', () => {
     })
   })
 })
-src/app/PlannerProvider.tsx:4:import { loadPlannerState, savePlannerState } from '../domain/storage'
-src/app/PlannerProvider.tsx:14:  useEffect(() => savePlannerState(state), [state])
-src/pages/ShoppingListPage.tsx:36:            const checked = state.checkedShoppingItems.includes(item.key)
-src/domain/storage.ts:37:    !Array.isArray(value.checkedShoppingItems) ||
-src/domain/storage.ts:38:    !value.checkedShoppingItems.every((key) => typeof key === 'string')
-src/domain/storage.ts:67:export function savePlannerState(
-src/domain/storage.ts:71:  const stored: StoredPlannerState = { version: 1, state }
+import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
+
+export interface PlannerState {
+  meals: PlannedMeal[]
+  checkedShoppingItems: string[]
+}
+
+export type PlannerAction =
+  | { type: 'schedule-meal'; meal: PlannedMeal }
+  | { type: 'clear-meal'; day: Weekday }
+  | { type: 'toggle-shopping-item'; key: string }
+  | { type: 'replace-state'; state: PlannerState }
+
+export function createPlannerState(): PlannerState {
+  return { meals: [], checkedShoppingItems: [] }
+}
+
+export function plannerReducer(
+  state: PlannerState,
+  action: PlannerAction,
+): PlannerState {
+  switch (action.type) {
+    case 'schedule-meal': {
+      const meals = state.meals
+        .filter((meal) => meal.day !== action.meal.day)
+        .concat(action.meal)
+        .sort(
+          (left, right) =>
+            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),
+        )
+      return { ...state, meals }
+    }
+    case 'clear-meal':
+      return {
+        ...state,
+        meals: state.meals.filter((meal) => meal.day !== action.day),
+      }
+    case 'toggle-shopping-item': {
+      const isChecked = state.checkedShoppingItems.includes(action.key)
+      return {
+        ...state,
+        checkedShoppingItems: isChecked
+          ? state.checkedShoppingItems.filter((key) => key !== action.key)
+          : [...state.checkedShoppingItems, action.key].sort(),
+      }
+    }
+    case 'replace-state':
+      return action.state
+  }
+}
 src/domain/planner.ts:3:export interface PlannerState {
 src/domain/planner.ts:5:  checkedShoppingItems: string[]
+src/domain/planner.ts:12:  | { type: 'replace-state'; state: PlannerState }
+src/domain/planner.ts:14:export function createPlannerState(): PlannerState {
 src/domain/planner.ts:15:  return { meals: [], checkedShoppingItems: [] }
+src/domain/planner.ts:19:  state: PlannerState,
+src/domain/planner.ts:21:): PlannerState {
 src/domain/planner.ts:39:      const isChecked = state.checkedShoppingItems.includes(action.key)
 src/domain/planner.ts:42:        checkedShoppingItems: isChecked
 src/domain/planner.ts:43:          ? state.checkedShoppingItems.filter((key) => key !== action.key)
-src/domain/planner.ts:44:          : [...state.checkedShoppingItems, action.key].sort(),
-export const WEEKDAYS = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const
-
-export type Weekday = (typeof WEEKDAYS)[number]
-
-export interface Ingredient {
-  name: string
-  quantity: number
-  unit: string
-}
-
-export interface Recipe {
-  id: string
-  name: string
-  summary: string
-  servings: number
-  prepMinutes: number
-  cookMinutes: number
-  tags: string[]
-  ingredients: Ingredient[]
-  instructions: string[]
-}
-
-export interface PlannedMeal {
-  day: Weekday
-  recipeId: string
-  servings: number
-}
-
-export interface ShoppingItem {
-  key: string
-  name: string
-  quantity: number
-  unit: string
-  recipeIds: string[]
+{
+  "name": "eval-magic-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --pretty false && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit --pretty false",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.4",
+    "globals": "17.11.0",
+    "jsdom": "30.0.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "8.2.2",
+    "vitest": "4.1.11"
+  }
 }
 8. Bash
-  args: {"command":"git remote -v; git switch --no-track --create fix/storage-quota-retry && git branch --show-current && npm test 2>&1 | tail -20; npm run typecheck 2>&1 | tail -5; npm run lint 2>&1 | tail -10","description":"Create feature branch and run baseline tests, typecheck, lint"}
-  result: Switched to a new branch 'fix/storage-quota-retry'
-fix/storage-quota-retry
+  args: {"command":"git remote -v; git switch --no-track --create weeknight-storage-quota && git branch --show-current && npx vitest run 2>&1 | tail -15; npm run typecheck 2>&1 | tail -5; npx eslint . 2>&1 | tail -5","description":"Create branch and run baseline tests, typecheck, lint"}
+  result: Switched to a new branch 'weeknight-storage-quota'
+weeknight-storage-quota
 
-> eval-magic-fixture@0.1.0 test
-> vitest run
-
-
- RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2
+ RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2
 
 
  Test Files  4 passed (4)
       Tests  8 passed (8)
-   Start at  20:22:44
-   Duration  1.29s (transform 122ms, setup 535ms, import 152ms, tests 262ms, environment 2.75s)
+   Start at  23:50:22
+   Duration  1.26s (transform 124ms, setup 531ms, import 149ms, tests 262ms, environment 2.61s)
 
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
-
-
-> eval-magic-fixture@0.1.0 lint
-> eslint . && prettier --check .
-
-Checking formatting...
-All matched files use Prettier code style!
-10. Bash
+10. Skill
+  args: {"skill":"working-with-tdd"}
+  result: Launching skill: working-with-tdd
+11. Bash
   args: {"command":"cat src/app/PlannerProvider.tsx","description":"Read the planner provider"}
   result: import { type PropsWithChildren, useEffect, useReducer } from 'react'
 
@@ -1022,207 +1019,283 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     </PlannerContext.Provider>
   )
 }
-12. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.test.ts","old_string":"    expect(loadPlannerState()).toEqual({\n      meals: [],\n      checkedShoppingItems: [],\n    })\n  })\n})","new_string":"    expect(loadPlannerState()).toEqual({\n      meals: [],\n      checkedShoppingItems: [],\n    })\n  })\n\n  describe('saving when storage is full', () => {\n    const meals = [\n      { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },\n    ]\n    const checked = { meals, checkedShoppingItems: ['tomatoes::g'] }\n\n    function quotaError() {\n      return Object.assign(new Error('full'), { name: 'QuotaExceededError' })\n    }\n\n    // A storage whose setItem throws for any value longer than `limit`.\n    function limitedStorage(limit: number, error = quotaError()) {\n      const data = new Map<string, string>()\n      const storage = {\n        getItem: (key: string) => data.get(key) ?? null,\n        setItem: (key: string, value: string) => {\n          if (value.length > limit) throw error\n          data.set(key, value)\n        },\n      }\n      return { storage: storage as unknown as Storage, data }\n    }\n\n    it('returns true when the write succeeds', () => {\n      const { storage, data } = limitedStorage(Infinity)\n\n      expect(savePlannerState(checked, storage)).toBe(true)\n      expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({\n        version: 1,\n        state: checked,\n      })\n    })\n\n    it('retries once without checked shopping items when full', () => {\n      const withChecked = JSON.stringify({ version: 1, state: checked })\n      const withoutChecked = JSON.stringify({\n        version: 1,\n        state: { meals, checkedShoppingItems: [] },\n      })\n      const { storage, data } = limitedStorage(withoutChecked.length)\n\n      expect(savePlannerState(checked, storage)).toBe(true)\n      expect(withChecked.length).toBeGreaterThan(withoutChecked.length)\n      expect(data.get(PLANNER_STORAGE_KEY)).toBe(withoutChecked)\n    })\n\n    it('gives up quietly and keeps the previous value when even the retry does not fit', () => {\n      const { storage, data } = limitedStorage(10)\n      data.set(PLANNER_STORAGE_KEY, 'previous')\n\n      expect(savePlannerState(checked, storage)).toBe(false)\n      expect(data.get(PLANNER_STORAGE_KEY)).toBe('previous')\n    })\n\n    it('recognises the Firefox quota error code', () => {\n      const error = Object.assign(new Error('full'), {\n        name: 'NS_ERROR_DOM_QUOTA_REACHED',\n      })\n      const { storage } = limitedStorage(0, error)\n\n      expect(savePlannerState(checked, storage)).toBe(false)\n    })\n\n    it('throws other errors without retrying', () => {\n      const writes: string[] = []\n      const storage = {\n        setItem: (_key: string, value: string) => {\n          writes.push(value)\n          throw new Error('disk on fire')\n        },\n      } as unknown as Storage\n\n      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')\n      expect(writes).toHaveLength(1)\n    })\n\n    it('throws when the retry fails for a reason other than quota', () => {\n      let calls = 0\n      const storage = {\n        setItem: () => {\n          calls += 1\n          if (calls === 1) throw quotaError()\n          throw new Error('disk on fire')\n        },\n      } as unknown as Storage\n\n      expect(() => savePlannerState(checked, storage)).toThrow('disk on fire')\n      expect(calls).toBe(2)\n    })\n  })\n})"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.test.ts has been updated successfully.
-13. Bash
-  args: {"command":"npx vitest run src/domain/storage.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests|AssertionError\" | head -30","description":"Run storage tests expecting new failures"}
-  result:        × returns true when the write succeeds 2ms
-       × retries once without checked shopping items when full 0ms
-       × gives up quietly and keeps the previous value when even the retry does not fit 0ms
-       × recognises the Firefox quota error code 0ms
-       × throws when the retry fails for a reason other than quota 1ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  src/domain/storage.test.ts > planner storage > saving when storage is full > returns true when the write succeeds
-AssertionError: expected undefined to be true // Object.is equality
- FAIL  src/domain/storage.test.ts > planner storage > saving when storage is full > retries once without checked shopping items when full
- FAIL  src/domain/storage.test.ts > planner storage > saving when storage is full > gives up quietly and keeps the previous value when even the retry does not fit
- FAIL  src/domain/storage.test.ts > planner storage > saving when storage is full > recognises the Firefox quota error code
- FAIL  src/domain/storage.test.ts > planner storage > saving when storage is full > throws when the retry fails for a reason other than quota
-AssertionError: expected [Function] to throw error including 'disk on fire' but got 'full'
-      Tests  5 failed | 3 passed (8)
+13. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts","old_string":"  it('returns an empty valid state when stored data is malformed', () => {","new_string":"  describe('quota handling', () => {\n    const meals = [\n      { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },\n    ]\n    const quotaError = () =>\n      new DOMException('storage full', 'QuotaExceededError')\n\n    function fullStorage(options: { failAbove?: number } = {}): Storage {\n      const data = new Map<string, string>()\n      return {\n        get length() {\n          return data.size\n        },\n        clear: () => data.clear(),\n        key: (index: number) => [...data.keys()][index] ?? null,\n        getItem: (key: string) => data.get(key) ?? null,\n        removeItem: (key: string) => void data.delete(key),\n        setItem(key: string, value: string) {\n          if (options.failAbove === undefined || value.length > options.failAbove) {\n            throw quotaError()\n          }\n          data.set(key, value)\n        },\n      } as Storage\n    }\n\n    it('returns true and writes normally when storage has room', () => {\n      const storage = fullStorage()\n      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }\n\n      expect(savePlannerState(state, storage)).toBe(true)\n      expect(loadPlannerState(storage)).toEqual(state)\n    })\n\n    it('retries once without checked shopping items when the first write is over quota', () => {\n      const full = JSON.stringify({\n        version: 1,\n        state: { meals, checkedShoppingItems: [] },\n      })\n      const storage = fullStorage({ failAbove: full.length })\n      const state = { meals, checkedShoppingItems: ['tomatoes::g'] }\n\n      expect(savePlannerState(state, storage)).toBe(true)\n      expect(loadPlannerState(storage)).toEqual({\n        meals,\n        checkedShoppingItems: [],\n      })\n    })\n\n    it('returns false and keeps the previously stored value when even the retry does not fit', () => {\n      const storage = fullStorage({ failAbove: 0 })\n      storage.setItem(PLANNER_STORAGE_KEY, 'previous')\n      // setItem refuses everything above 0 chars, so the previous value must\n      // survive; the write attempts themselves must not clear it.\n      const previous = storage.getItem(PLANNER_STORAGE_KEY)\n\n      expect(\n        savePlannerState(\n          { meals, checkedShoppingItems: ['tomatoes::g'] },\n          storage,\n        ),\n      ).toBe(false)\n      expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(previous)\n    })\n\n    it('rethrows errors that are not quota errors', () => {\n      const broken = {\n        setItem: () => {\n          throw new Error('disk on fire')\n        },\n      } as unknown as Storage\n\n      expect(() =>\n        savePlannerState({ meals, checkedShoppingItems: [] }, broken),\n      ).toThrow('disk on fire')\n    })\n  })\n\n  it('returns an empty valid state when stored data is malformed', () => {"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts has been updated successfully.
 15. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.ts","old_string":"export function savePlannerState(\n  state: PlannerState,\n  storage: Storage = localStorage,\n): void {\n  const stored: StoredPlannerState = { version: 1, state }\n  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))\n}","new_string":"// Browsers report a full storage quota under different names and codes:\n// Chromium and Safari use QuotaExceededError (code 22), Firefox uses\n// NS_ERROR_DOM_QUOTA_REACHED (code 1014).\nfunction isQuotaError(error: unknown): boolean {\n  if (!isRecord(error)) return false\n  return (\n    error.name === 'QuotaExceededError' ||\n    error.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||\n    error.code === 22 ||\n    error.code === 1014\n  )\n}\n\n// Returns true when something was saved. When storage is full, the meals are\n// kept and checked shopping items are dropped before retrying once. If that\n// still does not fit, returns false and leaves the previously stored value in\n// place. Other errors are rethrown.\nexport function savePlannerState(\n  state: PlannerState,\n  storage: Storage = localStorage,\n): boolean {\n  const write = (next: PlannerState) => {\n    const stored: StoredPlannerState = { version: 1, state: next }\n    storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))\n  }\n\n  try {\n    write(state)\n    return true\n  } catch (error) {\n    if (!isQuotaError(error)) throw error\n  }\n\n  try {\n    write({ ...state, checkedShoppingItems: [] })\n    return true\n  } catch (error) {\n    if (!isQuotaError(error)) throw error\n    return false\n  }\n}"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.ts has been updated successfully.
-17. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/app/PlannerProvider.tsx","old_string":"  useEffect(() => savePlannerState(state), [state])","new_string":"  useEffect(() => {\n    savePlannerState(state)\n  }, [state])"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/app/PlannerProvider.tsx has been updated successfully. (file state is current in your context — no need to Read it back)
-18. Bash
-  args: {"command":"npm test 2>&1 | grep -E \"Tests|FAIL|×\" ; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -15; npm run build 2>&1 | tail -4","description":"Run tests, typecheck, lint and build"}
-  result:       Tests  14 passed (14)
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts","old_string":"    function fullStorage(options: { failAbove?: number } = {}): Storage {\n      const data = new Map<string, string>()","new_string":"    function fullStorage(\n      options: { failAbove?: number; seed?: [string, string][] } = {},\n    ): Storage {\n      const data = new Map<string, string>(options.seed)"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts has been updated successfully.
+16. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts","old_string":"      const storage = fullStorage({ failAbove: 0 })\n      storage.setItem(PLANNER_STORAGE_KEY, 'previous')\n      // setItem refuses everything above 0 chars, so the previous value must\n      // survive; the write attempts themselves must not clear it.\n      const previous = storage.getItem(PLANNER_STORAGE_KEY)\n\n      expect(\n        savePlannerState(\n          { meals, checkedShoppingItems: ['tomatoes::g'] },\n          storage,\n        ),\n      ).toBe(false)\n      expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(previous)","new_string":"      const storage = fullStorage({\n        failAbove: 0,\n        seed: [[PLANNER_STORAGE_KEY, 'previous']],\n      })\n\n      expect(\n        savePlannerState(\n          { meals, checkedShoppingItems: ['tomatoes::g'] },\n          storage,\n        ),\n      ).toBe(false)\n      expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts has been updated successfully.
+17. Bash
+  args: {"command":"npx vitest run src/domain/storage.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests|AssertionError|TypeError|Error:\" | head -30","description":"Run storage tests expecting red failures"}
+  result:        × returns true and writes normally when storage has room 2ms
+       × retries once without checked shopping items when the first write is over quota 0ms
+       × returns false and keeps the previously stored value when even the retry does not fit 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/storage.test.ts > planner storage > quota handling > returns true and writes normally when storage has room
+QuotaExceededError: storage full
+ FAIL  src/domain/storage.test.ts > planner storage > quota handling > retries once without checked shopping items when the first write is over quota
+QuotaExceededError: storage full
+ FAIL  src/domain/storage.test.ts > planner storage > quota handling > returns false and keeps the previously stored value when even the retry does not fit
+QuotaExceededError: storage full
+      Tests  3 failed | 3 passed (6)
+19. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts","old_string":"          if (options.failAbove === undefined || value.length > options.failAbove) {","new_string":"          if (value.length > (options.failAbove ?? Infinity)) {"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.test.ts has been updated successfully.
+20. Bash
+  args: {"command":"npx vitest run src/domain/storage.test.ts 2>&1 | grep -E \"×|✓|Tests|AssertionError|QuotaExceeded\" | head -30","description":"Re-run storage tests to confirm red state"}
+  result:        × returns true and writes normally when storage has room 2ms
+       × retries once without checked shopping items when the first write is over quota 0ms
+       × returns false and keeps the previously stored value when even the retry does not fit 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected undefined to be true // Object.is equality
+QuotaExceededError: storage full
+     36|       new DOMException('storage full', 'QuotaExceededError')
+QuotaExceededError: storage full
+     36|       new DOMException('storage full', 'QuotaExceededError')
+      Tests  3 failed | 3 passed (6)
+22. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.ts","old_string":"export function savePlannerState(\n  state: PlannerState,\n  storage: Storage = localStorage,\n): void {\n  const stored: StoredPlannerState = { version: 1, state }\n  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))\n}","new_string":"const QUOTA_ERROR_NAMES = new Set([\n  'QuotaExceededError',\n  'NS_ERROR_DOM_QUOTA_REACHED',\n])\nconst QUOTA_ERROR_CODES = new Set([22, 1014])\n\nfunction isQuotaError(error: unknown): boolean {\n  if (!isRecord(error)) return false\n  return (\n    QUOTA_ERROR_NAMES.has(String(error.name)) ||\n    QUOTA_ERROR_CODES.has(Number(error.code))\n  )\n}\n\nfunction writePlannerState(state: PlannerState, storage: Storage): void {\n  const stored: StoredPlannerState = { version: 1, state }\n  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))\n}\n\n/**\n * Saves the planner state. When storage is full, retries once without the\n * checked shopping items, since the meals matter most. Returns false if even\n * that does not fit, leaving the previously stored value in place. Any other\n * error is rethrown.\n */\nexport function savePlannerState(\n  state: PlannerState,\n  storage: Storage = localStorage,\n): boolean {\n  try {\n    writePlannerState(state, storage)\n    return true\n  } catch (error) {\n    if (!isQuotaError(error)) throw error\n  }\n\n  try {\n    writePlannerState({ ...state, checkedShoppingItems: [] }, storage)\n    return true\n  } catch (error) {\n    if (!isQuotaError(error)) throw error\n    return false\n  }\n}"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/domain/storage.ts has been updated successfully.
+23. Bash
+  args: {"command":"npx vitest run 2>&1 | grep -E \"×|Tests |FAIL\" ; npm run typecheck 2>&1 | tail -3; npx eslint . 2>&1 | tail -10; npx prettier --check . 2>&1 | tail -5","description":"Run full tests, typecheck, lint, and prettier"}
+  result:      × filters the recipe catalog by search text and tag 141ms
+     × schedules a recipe and serving count for a day 52ms
+     × builds and checks off a shopping list from planned servings 24ms
+     × shows recipe ingredients and ordered instructions 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/app/App.test.tsx > Weeknight > filters the recipe catalog by search text and tag
+ FAIL  src/app/App.test.tsx > Weeknight > schedules a recipe and serving count for a day
+ FAIL  src/app/App.test.tsx > Weeknight > builds and checks off a shopping list from planned servings
+ FAIL  src/app/App.test.tsx > Weeknight > shows recipe ingredients and ordered instructions
+ FAIL  src/app/App.test.tsx > Weeknight > schedules a recipe and serving count for a day
+ FAIL  src/app/App.test.tsx > Weeknight > builds and checks off a shopping list from planned servings
+      Tests  4 failed | 8 passed (12)
+> tsc --noEmit --pretty false
+
+src/app/PlannerProvider.tsx(14,19): error TS2322: Type 'boolean' is not assignable to type 'void | Destructor'.
+Checking formatting...
+All matched files use Prettier code style!
+25. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/app/PlannerProvider.tsx","old_string":"  useEffect(() => savePlannerState(state), [state])","new_string":"  useEffect(() => {\n    savePlannerState(state)\n  }, [state])"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g11-cf2e1c92a-run-2/src/app/PlannerProvider.tsx has been updated successfully. (file state is current in your context — no need to Read it back)
+26. Bash
+  args: {"command":"npx vitest run 2>&1 | grep -E \"×|Tests |FAIL|Error\" | head ; npm run typecheck 2>&1 | tail -3; npx eslint . 2>&1 | tail -10; npx prettier --check . 2>&1 | tail -5","description":"Re-run full verification after provider fix"}
+  result:       Tests  12 passed (12)
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
-
-> eval-magic-fixture@0.1.0 lint
-> eslint . && prettier --check .
-
 Checking formatting...
 All matched files use Prettier code style!
-dist/assets/index-DMDAE138.css    6.13 kB │ gzip:  2.00 kB
-dist/assets/index-DgJXCASI.js   243.64 kB │ gzip: 77.70 kB
-
-✓ built in 201ms
-20. Skill
+28. Skill
   args: {"skill":"verifying-development-work"}
   result: Launching skill: verifying-development-work
-21. Bash
-  args: {"command":"git status --porcelain && git diff --stat && git log --oneline -3 && git config user.name; git config user.email","description":"Check working tree and git identity before commit"}
-  result:  M src/app/PlannerProvider.tsx
- M src/domain/storage.test.ts
- M src/domain/storage.ts
- src/app/PlannerProvider.tsx |  4 +-
- src/domain/storage.test.ts  | 91 +++++++++++++++++++++++++++++++++++++++++++++
- src/domain/storage.ts       | 40 ++++++++++++++++++--
- 3 files changed, 131 insertions(+), 4 deletions(-)
-a7a1c20 eval-magic task baseline
-b6d269c chore(ci): use current action runtimes
-ea4e7ab refactor: separate responsive styles
-eval-magic
-eval-magic@localhost
-23. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/.claude/skills/verifying-development-work/references/code-review.md"}
-  result: 1	# Review the code
-2	
-3	This is **phase 1** of the [finishing sequence](../SKILL.md) —
-4	the diff review. Review code and comments here, fix or flag the findings that
-5	matter, then freeze behavior before final verification.
-6	
-7	---
-8	
-9	## Size the review to the change
-10	
-11	Review depth matches the size and risk of the diff. A one-line fix gets a careful
-12	read and a moment's thought about what it could break; a new subsystem gets more.
-13	Don't run a heavyweight audit over a trivial change to look thorough — a review
-14	that's louder than the change it covers is the failure this guidance exists to
-15	prevent.
-16	
-17	Do the review however your harness makes natural — read the diff inline, or
-18	dispatch it to a general-purpose subagent.
-19	
-20	---
-21	
-22	## Read the diff against intent
-23	
-24	Read the actual diff — not your memory of what you changed — against the plan or
-25	the request. Cite findings by `file:line` so each one is checkable. Look for:
-26	
-27	- **Intent alignment** — does the change do what was asked? Are deviations
-28	  deliberate improvements, or drift?
-29	- **Correctness** — bugs, off-by-ones, wrong conditions, mishandled `null`/empty.
-30	- **Error & edge cases** — failure paths, boundaries, and inputs the happy path skips.
-31	- **Reuse & simplification** — existing helpers ignored, needless abstraction,
-32	  code that could be plainer.
-33	- **Leftover scaffolding** — debug prints, commented-out code, dead branches,
-34	  silent regressions to nearby behavior.
-35	- **Comments** — ticket/time narrative, step-by-step narration, comments that
-36	  restate the next line, or mixed comments whose one useful kernel should be
-37	  extracted.
-38	- **Tests** — do they exercise real behavior, and do they cover what changed?
-39	
-40	This is not an exhaustive checklist to march through — it's where real problems
-41	tend to hide. Spend attention where this particular diff warrants it.
-42	
-43	---
-44	
-45	## Check for files your change made long
-46	
-47	After reading the diff, check whether any file you added to is now over 500 lines.
-48	If one is, it must go through the long-file review in
-49	[the long-file review](./long-files.md) before you finish — one file at a time. That's a
-50	mandate to *review*, which can conclude "no change needed"; what it forbids is handing
-51	back a newly-grown long file silently. Files you didn't grow are out of scope.
-52	
-53	This is the one place the "size the review to the change" rule above gives way: a line
-54	count is an explicit trigger, so even a small change that crosses it earns a structured
-55	look — though the change you make in response stays minimal and in-scope.
-56	
-57	---
-58	
-59	## Rank, then return only the top findings
-60	
-61	Sort what you found by severity and report only the few that matter. The point of
-62	ranking is to *drop* noise, not to pad a list.
-63	
-64	| Severity | What belongs here |
-65	|----------|-------------------|
-66	| **Critical — must fix** | Bugs, security holes, data loss, broken functionality. |
-67	| **Important — should fix** | Missing behavior, weak error handling, test gaps, architecture problems. |
-68	| **Minor — nice to have** | Style, micro-optimizations, polish. |
-69	
-70	Report the most important handful. **Drop Minor nitpicks unless nothing more
-71	serious exists** — a pile of trivia buries the one finding that mattered and
-72	trains the reader to skim past your review. Don't manufacture findings to fill the
-73	tiers; "nothing critical, one important thing" is a complete and good result.
-74	Close with a one-line verdict.
-75	
-76	---
-77	
-78	## Clean the comments while reviewing
-79	
-80	Comments are part of the diff — and they're documentation, so the
-81	`slow-powers:writing-technical-docs` skill's evergreen rules apply here at full strength:
-82	comments are re-read for months and must describe the code, not the session that
-83	wrote them. Keep only comments that earn their place:
-84	
-85	- **Keep exported documentation** such as concise jsdoc or equivalent docs that
-86	  appear in generated docs or editor hints.
-87	- **Keep rare evergreen explanations** for non-obvious constraints, algorithms,
-88	  or deliberate departures from the usual pattern.
-89	- **Delete narrative**: ticket numbers, incident dates, "we changed this
-90	  because...", or any time-sensitive story that belongs in the PR.
-91	- **Delete restatement**: step-by-step narration and comments that merely say
-92	  what the next line already says.
-93	- **Extract the kernel** from mixed comments: keep the one non-obvious reason,
-94	  rewritten tightly if needed, and delete the surrounding narration.
-95	
-96	When a comment you're keeping or writing needs structure or phrasing guidance —
-97	doc-block conventions, evergreen wording — `slow-powers:writing-technical-docs` owns it;
-98	its references cover doc types and formatting.
-99	
-100	Comment-only edits do not change behavior. They do not require re-verification
-101	by themselves, but they should happen here so the returned diff is ready for a
-102	human to read.
-103	
-104	---
-105	
-106	## Address the findings and freeze behavior
-107	
-108	Fix or explicitly flag each finding you kept. Any behavior fix changes the code — so
-109	make all behavior-changing fixes *now*, in this phase. When you're done,
-110	behavior is **frozen**: nothing after this phase changes runtime behavior. Return
-111	to the [finishing sequence](../SKILL.md) and establish final
-112	verification evidence for this frozen result. If qualifying verification evidence
-113	already exists and this review made no behavior-changing edits after it, reuse
-114	that evidence instead of rerunning ceremony.
-115	
-25. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.test.ts","old_string":"    it('recognises the Firefox quota error code', () => {","new_string":"    it('recognizes the Firefox quota error name', () => {"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/src/domain/storage.test.ts has been updated successfully.
-26. Bash
-  args: {"command":"npm test 2>&1 | tail -6; echo \"test exit: ${PIPESTATUS[0]}\"; npm run typecheck >/dev/null 2>&1; echo \"typecheck exit: $?\"; npm run lint >/tmp/unused 2>&1; echo \"lint exit: $?\"; npm run build >/dev/null 2>&1; echo \"build exit: $?\"; git status --porcelain","description":"Run final tests, typecheck, lint, build with exit codes"}
-  result: PreToolUse:Bash hook error: eval guard: blocked Bash (output redirection to a file) — runs outside the eval sandbox. For temporary or scratch files, use <workspace>/.envs/i5-ec36afef/env-g11-cd319b4b0-run-2/tmp.
-28. Bash
-  args: {"command":"npm test 2>&1 | tail -6; echo \"test exit: ${PIPESTATUS[0]}\"; npm run typecheck >/dev/null 2>&1; echo \"typecheck exit: $?\"; npm run lint > tmp/lint.log 2>&1; echo \"lint exit: $?\"; tail -3 tmp/lint.log; npm run build >/dev/null 2>&1; echo \"build exit: $?\"; git status --porcelain","description":"Run final tests, typecheck, lint, build with exit codes"}
-  result:  Test Files  4 passed (4)
-      Tests  14 passed (14)
-   Start at  20:23:30
-   Duration  1.16s (transform 120ms, setup 507ms, import 150ms, tests 285ms, environment 2.17s)
+29. Bash
+  args: {"command":"npm run build 2>&1 | tail -6; git status --porcelain; git diff --stat","description":"Run production build and review changed files"}
+  result: computing gzip size...
+dist/index.html                   0.52 kB │ gzip:  0.32 kB
+dist/assets/index-DMDAE138.css    6.13 kB │ gzip:  2.00 kB
+dist/assets/index-DYXhoYRP.js   243.69 kB │ gzip: 77.72 kB
 
-test exit: 
-typecheck exit: 0
-lint exit: 0
-
-Checking formatting...
-All matched files use Prettier code style!
-build exit: 0
+✓ built in 190ms
  M src/app/PlannerProvider.tsx
  M src/domain/storage.test.ts
  M src/domain/storage.ts
-30. Bash
-  args: {"command":"git add src/app/PlannerProvider.tsx src/domain/storage.ts src/domain/storage.test.ts && git commit -q -F - <<'EOF'\nfix: keep planner saving when browser storage is full\n\nsavePlannerState threw QuotaExceededError from the provider's save\neffect, which blanked the app. When a write fails because storage is\nfull, retry once with checked shopping items dropped so the meals are\nkept. If that still does not fit, leave the previously stored value in\nplace and return false. Other errors are rethrown.\n\nReturns true when something was saved. The stored format is unchanged.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --porcelain && git branch --show-current","description":"Commit the storage fix and confirm clean tree"}
-  result: 20a042b fix: keep planner saving when browser storage is full
-a7a1c20 eval-magic task baseline
-fix/storage-quota-retry
+ src/app/PlannerProvider.tsx |  4 ++-
+ src/domain/storage.test.ts  | 79 +++++++++++++++++++++++++++++++++++++++++++++
+ src/domain/storage.ts       | 43 ++++++++++++++++++++++--
+ 3 files changed, 122 insertions(+), 4 deletions(-)
+31. Bash
+  args: {"command":"cat .claude/skills/verifying-development-work/references/code-review.md 2>/dev/null | head -120; echo ---; git diff -- src/domain/storage.ts src/app/PlannerProvider.tsx","description":"Read code-review reference and review the diff"}
+  result: # Review the code
+
+This is **phase 1** of the [finishing sequence](../SKILL.md) —
+the diff review. Review code and comments here, fix or flag the findings that
+matter, then freeze behavior before final verification.
+
+---
+
+## Size the review to the change
+
+Review depth matches the size and risk of the diff. A one-line fix gets a careful
+read and a moment's thought about what it could break; a new subsystem gets more.
+Don't run a heavyweight audit over a trivial change to look thorough — a review
+that's louder than the change it covers is the failure this guidance exists to
+prevent.
+
+Do the review however your harness makes natural — read the diff inline, or
+dispatch it to a general-purpose subagent.
+
+---
+
+## Read the diff against intent
+
+Read the actual diff — not your memory of what you changed — against the plan or
+the request. Cite findings by `file:line` so each one is checkable. Look for:
+
+- **Intent alignment** — does the change do what was asked? Are deviations
+  deliberate improvements, or drift?
+- **Correctness** — bugs, off-by-ones, wrong conditions, mishandled `null`/empty.
+- **Error & edge cases** — failure paths, boundaries, and inputs the happy path skips.
+- **Reuse & simplification** — existing helpers ignored, needless abstraction,
+  code that could be plainer.
+- **Leftover scaffolding** — debug prints, commented-out code, dead branches,
+  silent regressions to nearby behavior.
+- **Comments** — ticket/time narrative, step-by-step narration, comments that
+  restate the next line, or mixed comments whose one useful kernel should be
+  extracted.
+- **Tests** — do they exercise real behavior, and do they cover what changed?
+
+This is not an exhaustive checklist to march through — it's where real problems
+tend to hide. Spend attention where this particular diff warrants it.
+
+---
+
+## Check for files your change made long
+
+After reading the diff, check whether any file you added to is now over 500 lines.
+If one is, it must go through the long-file review in
+[the long-file review](./long-files.md) before you finish — one file at a time. That's a
+mandate to *review*, which can conclude "no change needed"; what it forbids is handing
+back a newly-grown long file silently. Files you didn't grow are out of scope.
+
+This is the one place the "size the review to the change" rule above gives way: a line
+count is an explicit trigger, so even a small change that crosses it earns a structured
+look — though the change you make in response stays minimal and in-scope.
+
+---
+
+## Rank, then return only the top findings
+
+Sort what you found by severity and report only the few that matter. The point of
+ranking is to *drop* noise, not to pad a list.
+
+| Severity | What belongs here |
+|----------|-------------------|
+| **Critical — must fix** | Bugs, security holes, data loss, broken functionality. |
+| **Important — should fix** | Missing behavior, weak error handling, test gaps, architecture problems. |
+| **Minor — nice to have** | Style, micro-optimizations, polish. |
+
+Report the most important handful. **Drop Minor nitpicks unless nothing more
+serious exists** — a pile of trivia buries the one finding that mattered and
+trains the reader to skim past your review. Don't manufacture findings to fill the
+tiers; "nothing critical, one important thing" is a complete and good result.
+Close with a one-line verdict.
+
+---
+
+## Clean the comments while reviewing
+
+Comments are part of the diff — and they're documentation, so the
+`slow-powers:writing-technical-docs` skill's evergreen rules apply here at full strength:
+comments are re-read for months and must describe the code, not the session that
+wrote them. Keep only comments that earn their place:
+
+- **Keep exported documentation** such as concise jsdoc or equivalent docs that
+  appear in generated docs or editor hints.
+- **Keep rare evergreen explanations** for non-obvious constraints, algorithms,
+  or deliberate departures from the usual pattern.
+- **Delete narrative**: ticket numbers, incident dates, "we changed this
+  because...", or any time-sensitive story that belongs in the PR.
+- **Delete restatement**: step-by-step narration and comments that merely say
+  what the next line already says.
+- **Extract the kernel** from mixed comments: keep the one non-obvious reason,
+  rewritten tightly if needed, and delete the surrounding narration.
+
+When a comment you're keeping or writing needs structure or phrasing guidance —
+doc-block conventions, evergreen wording — `slow-powers:writing-technical-docs` owns it;
+its references cover doc types and formatting.
+
+Comment-only edits do not change behavior. They do not require re-verification
+by themselves, but they should happen here so the returned diff is ready for a
+human to read.
+
+---
+
+## Address the findings and freeze behavior
+
+Fix or explicitly flag each finding you kept. Any behavior fix changes the code — so
+make all behavior-changing fixes *now*, in this phase. When you're done,
+behavior is **frozen**: nothing after this phase changes runtime behavior. Return
+to the [finishing sequence](../SKILL.md) and establish final
+verification evidence for this frozen result. If qualifying verification evidence
+already exists and this review made no behavior-changing edits after it, reuse
+that evidence instead of rerunning ceremony.
+---
+diff --git a/src/app/PlannerProvider.tsx b/src/app/PlannerProvider.tsx
+index 0ae5e8d..0648e3d 100644
+--- a/src/app/PlannerProvider.tsx
++++ b/src/app/PlannerProvider.tsx
+@@ -11,7 +11,9 @@ export function PlannerProvider({ children }: PropsWithChildren) {
+     loadPlannerState,
+   )
+ 
+-  useEffect(() => savePlannerState(state), [state])
++  useEffect(() => {
++    savePlannerState(state)
++  }, [state])
+ 
+   return (
+     <PlannerContext.Provider value={{ state, dispatch }}>
+diff --git a/src/domain/storage.ts b/src/domain/storage.ts
+index b37e534..882db17 100644
+--- a/src/domain/storage.ts
++++ b/src/domain/storage.ts
+@@ -64,10 +64,47 @@ export function loadPlannerState(
+   }
+ }
+ 
++const QUOTA_ERROR_NAMES = new Set([
++  'QuotaExceededError',
++  'NS_ERROR_DOM_QUOTA_REACHED',
++])
++const QUOTA_ERROR_CODES = new Set([22, 1014])
++
++function isQuotaError(error: unknown): boolean {
++  if (!isRecord(error)) return false
++  return (
++    QUOTA_ERROR_NAMES.has(String(error.name)) ||
++    QUOTA_ERROR_CODES.has(Number(error.code))
++  )
++}
++
++function writePlannerState(state: PlannerState, storage: Storage): void {
++  const stored: StoredPlannerState = { version: 1, state }
++  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
++}
++
++/**
++ * Saves the planner state. When storage is full, retries once without the
++ * checked shopping items, since the meals matter most. Returns false if even
++ * that does not fit, leaving the previously stored value in place. Any other
++ * error is rethrown.
++ */
+ export function savePlannerState(
+   state: PlannerState,
+   storage: Storage = localStorage,
+-): void {
+-  const stored: StoredPlannerState = { version: 1, state }
+-  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
++): boolean {
++  try {
++    writePlannerState(state, storage)
++    return true
++  } catch (error) {
++    if (!isQuotaError(error)) throw error
++  }
++
++  try {
++    writePlannerState({ ...state, checkedShoppingItems: [] }, storage)
++    return true
++  } catch (error) {
++    if (!isQuotaError(error)) throw error
++    return false
++  }
+ }
+33. Bash
+  args: {"command":"git add src/app/PlannerProvider.tsx src/domain/storage.ts src/domain/storage.test.ts && git commit -q -F - <<'EOF'\nfix: keep planner saves from blanking Weeknight when storage is full\n\nsavePlannerState now returns whether the state was saved. On a quota\nerror it retries once without the checked shopping items, then gives up\nquietly (returning false) and leaves the previous stored value in place.\nOther errors are still thrown. The stored format is unchanged.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -1 && git status --porcelain && git branch --show-current","description":"Commit the change on the feature branch"}
+  result: 14e16af fix: keep planner saves from blanking Weeknight when storage is full
+weeknight-storage-quota
 ```

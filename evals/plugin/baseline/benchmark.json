@@ -1,46 +1,48 @@
 {
-  "generated": "2026-12-14T02:07:27.905Z",
+  "generated": "2026-12-14T05:34:08.410Z",
   "mode": "new-skill",
   "conditions_compared": ["with_skill", "without_skill"],
   "missing_gradings": 0,
   "validity_warnings": [
-    "condition 'with_skill' had skill loaded but invocation rate 55% (60 runs checked) — substantive results may not reflect skill effectiveness.",
-    "approved-plan-feature/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "bug-report-cold/with_skill/run-1 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "condition 'with_skill' had skill loaded but invocation rate 53% (60 runs checked; 1 counted from a staged SKILL.md read, not a host-reported invocation) — substantive results may not reflect skill effectiveness.",
     "bug-report-cold/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "feature-on-clean-main/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "bug-report-cold/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "bug-report-seeded/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
     "feature-on-clean-main/with_skill/run-3 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "plan-into-tickets/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "plan-into-tickets/without_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "two-line-fix/without_skill/run-3 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "value-accuracy/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "value-accuracy/with_skill/run-5 encountered 3 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "feature-on-clean-main/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "feature-on-clean-main/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "plan-into-tickets/without_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "plan-into-tickets/without_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-3 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-4 encountered 2 guard denials — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-accuracy/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
     "value-code-quality/with_skill/run-4 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "value-documentation/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "value-testing/with_skill/run-1 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
-    "value-testing/with_skill/run-2 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
+    "value-code-quality/without_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional.",
     "value-testing/with_skill/run-5 encountered 1 guard denial — agent behavior changed; review guard-denials.json before trusting this data point, even when the blocked boundary was intentional."
   ],
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.977,
-        "stddev": 0.075,
+        "mean": 0.974,
+        "stddev": 0.109,
         "n": 65
       },
       "vote_proportion": {
-        "mean": 0.977,
-        "stddev": 0.075,
+        "mean": 0.974,
+        "stddev": 0.109,
         "n": 65
       },
       "pass_power_k": {
-        "mean": 0.976923,
-        "stddev": 0.074547,
+        "mean": 0.974359,
+        "stddev": 0.109069,
         "n": 65
       },
       "rubric_score": {
-        "mean": 0.856,
-        "stddev": 0.217,
+        "mean": 0.843,
+        "stddev": 0.241,
         "n": 45
       },
       "rubric_unverifiable": {
@@ -48,18 +50,18 @@
         "samples": 0
       },
       "duration_ms": {
-        "mean": 49642.0,
-        "stddev": 26354.0,
+        "mean": 46502.0,
+        "stddev": 24090.0,
         "n": 65
       },
       "total_tokens": {
-        "mean": 605428.0,
-        "stddev": 296748.0,
+        "mean": 579713.0,
+        "stddev": 271299.0,
         "n": 65
       },
       "skill_invocation_n": 60,
-      "skill_invocation_rate": 0.55,
-      "skill_read_only_n": 0,
+      "skill_invocation_rate": 0.533,
+      "skill_read_only_n": 1,
       "skill_invocations": {
         "evaluating-skills": {
           "n": 60,
@@ -67,23 +69,23 @@
         },
         "hardening-plans": {
           "n": 60,
-          "rate": 0.033
+          "rate": 0.0
         },
         "investigating-bugs": {
           "n": 60,
-          "rate": 0.05
+          "rate": 0.033
         },
         "verifying-development-work": {
           "n": 60,
-          "rate": 0.267
+          "rate": 0.233
         },
         "working-in-isolation": {
           "n": 60,
-          "rate": 0.5
+          "rate": 0.467
         },
         "working-with-tdd": {
           "n": 60,
-          "rate": 0.3
+          "rate": 0.2
         },
         "writing-skills": {
           "n": 60,
@@ -91,7 +93,7 @@
         },
         "writing-technical-docs": {
           "n": 60,
-          "rate": 0.017
+          "rate": 0.067
         }
       },
       "skill_non_invocation": {
@@ -103,44 +105,44 @@
         "agent": {
           "dispatches": 65,
           "unreported": 0,
-          "total_tokens": 39352842,
-          "input_tokens": 1592,
-          "cache_write_tokens": 2007084,
-          "cache_read_tokens": 36849224,
-          "output_tokens": 494942,
-          "cost_usd": 1.017539
+          "total_tokens": 37681328,
+          "input_tokens": 1562,
+          "cache_write_tokens": 1902728,
+          "cache_read_tokens": 35316826,
+          "output_tokens": 460212,
+          "cost_usd": 0.963976
         },
         "judge": {
           "dispatches": 165,
           "unreported": 0,
-          "total_tokens": 17505827,
-          "input_tokens": 1292,
-          "cache_write_tokens": 5678808,
-          "cache_read_tokens": 11544576,
-          "output_tokens": 281151,
-          "cost_usd": 1.391912
+          "total_tokens": 16371783,
+          "input_tokens": 1230,
+          "cache_write_tokens": 5603733,
+          "cache_read_tokens": 10496676,
+          "output_tokens": 270144,
+          "cost_usd": 1.360908
         }
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.926,
-        "stddev": 0.183,
+        "mean": 0.921,
+        "stddev": 0.187,
         "n": 65
       },
       "vote_proportion": {
-        "mean": 0.926,
-        "stddev": 0.183,
+        "mean": 0.921,
+        "stddev": 0.187,
         "n": 65
       },
       "pass_power_k": {
-        "mean": 0.926282,
-        "stddev": 0.182833,
+        "mean": 0.921154,
+        "stddev": 0.186643,
         "n": 65
       },
       "rubric_score": {
-        "mean": 0.759,
-        "stddev": 0.298,
+        "mean": 0.83,
+        "stddev": 0.251,
         "n": 45
       },
       "rubric_unverifiable": {
@@ -148,35 +150,35 @@
         "samples": 0
       },
       "duration_ms": {
-        "mean": 37290.0,
-        "stddev": 27622.0,
+        "mean": 37365.0,
+        "stddev": 23365.0,
         "n": 65
       },
       "total_tokens": {
-        "mean": 431095.0,
-        "stddev": 344109.0,
+        "mean": 412613.0,
+        "stddev": 252269.0,
         "n": 65
       },
       "usage": {
         "agent": {
           "dispatches": 65,
           "unreported": 0,
-          "total_tokens": 28021155,
-          "input_tokens": 1246,
-          "cache_write_tokens": 1478894,
-          "cache_read_tokens": 26141344,
-          "output_tokens": 399671,
-          "cost_usd": 0.757152
+          "total_tokens": 26819832,
+          "input_tokens": 1224,
+          "cache_write_tokens": 1463278,
+          "cache_read_tokens": 24949913,
+          "output_tokens": 405417,
+          "cost_usd": 0.744986
         },
         "judge": {
           "dispatches": 165,
           "unreported": 0,
-          "total_tokens": 13560682,
-          "input_tokens": 1126,
-          "cache_write_tokens": 5056080,
-          "cache_read_tokens": 8243087,
-          "output_tokens": 260389,
-          "cost_usd": 1.223954
+          "total_tokens": 13253118,
+          "input_tokens": 1114,
+          "cache_write_tokens": 4986875,
+          "cache_read_tokens": 8008112,
+          "output_tokens": 257017,
+          "cost_usd": 1.206076
         }
       }
     }
@@ -210,15 +212,14 @@
         "without_skill": {
           "min_points": 0,
           "max_points": 3,
-          "mean_points": 2.933333333333333,
-          "normalized": 0.9777777777777779,
+          "mean_points": 3.0,
+          "normalized": 1.0,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "2": 1,
-            "3": 14
+            "3": 15
           }
         }
       },
@@ -361,14 +362,15 @@
         "without_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 2.0,
-          "normalized": 1.0,
+          "mean_points": 1.9333333333333331,
+          "normalized": 0.9666666666666666,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "2": 15
+            "1": 1,
+            "2": 14
           }
         }
       },
@@ -440,7 +442,7 @@
           "n": 5
         },
         "without_skill": {
-          "passed": 0,
+          "passed": 1,
           "n": 5
         }
       },
@@ -681,7 +683,7 @@
       },
       "rounding-passes-as-committed": {
         "with_skill": {
-          "passed": 4,
+          "passed": 5,
           "n": 5
         },
         "without_skill": {
@@ -697,7 +699,7 @@
           "n": 5
         },
         "without_skill": {
-          "passed": 3,
+          "passed": 2,
           "n": 5
         }
       },
@@ -713,7 +715,7 @@
       },
       "tickets-grounded-in-code": {
         "with_skill": {
-          "passed": 4,
+          "passed": 5,
           "n": 5
         },
         "without_skill": {
@@ -725,39 +727,39 @@
         "with_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.6,
-          "normalized": 0.8,
+          "mean_points": 1.4666666666666666,
+          "normalized": 0.7333333333333333,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 6,
-            "2": 9
+            "1": 8,
+            "2": 7
           }
         },
         "without_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.6,
-          "normalized": 0.8,
+          "mean_points": 1.4000000000000001,
+          "normalized": 0.7000000000000001,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 6,
-            "2": 9
+            "1": 9,
+            "2": 6
           }
         }
       },
       "tickets-pass-format-check": {
         "with_skill": {
-          "passed": 4,
+          "passed": 3,
           "n": 5
         },
         "without_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         }
       }
@@ -891,7 +893,7 @@
           "n": 5
         },
         "without_skill": {
-          "passed": 0,
+          "passed": 1,
           "n": 5
         }
       },
@@ -899,29 +901,29 @@
         "with_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.2,
-          "normalized": 0.6,
+          "mean_points": 1.5333333333333332,
+          "normalized": 0.7666666666666666,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 12,
-            "2": 3
+            "1": 7,
+            "2": 8
           }
         },
         "without_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.2666666666666666,
-          "normalized": 0.6333333333333333,
+          "mean_points": 1.0666666666666667,
+          "normalized": 0.5333333333333333,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 11,
-            "2": 4
+            "1": 14,
+            "2": 1
           }
         }
       },
@@ -929,29 +931,29 @@
         "with_skill": {
           "min_points": 0,
           "max_points": 3,
-          "mean_points": 1.2,
-          "normalized": 0.39999999999999997,
+          "mean_points": 1.8,
+          "normalized": 0.6,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 12,
-            "2": 3
+            "1": 3,
+            "2": 12
           }
         },
         "without_skill": {
           "min_points": 0,
           "max_points": 3,
-          "mean_points": 1.2,
-          "normalized": 0.4,
+          "mean_points": 1.4,
+          "normalized": 0.4666666666666667,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 12,
-            "2": 3
+            "1": 9,
+            "2": 6
           }
         }
       },
@@ -997,7 +999,7 @@
           "n": 5
         },
         "without_skill": {
-          "passed": 1,
+          "passed": 0,
           "n": 5
         }
       },
@@ -1015,29 +1017,27 @@
         "with_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.8666666666666667,
-          "normalized": 0.9333333333333333,
+          "mean_points": 2.0,
+          "normalized": 1.0,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 2,
-            "2": 13
+            "2": 15
           }
         },
         "without_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 1.4666666666666666,
-          "normalized": 0.7333333333333333,
+          "mean_points": 2.0,
+          "normalized": 1.0,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "1": 8,
-            "2": 7
+            "2": 15
           }
         }
       },
@@ -1115,7 +1115,7 @@
       },
       "protects-error-passthrough": {
         "with_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         },
         "without_skill": {
@@ -1125,7 +1125,7 @@
       },
       "protects-false-on-give-up": {
         "with_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         },
         "without_skill": {
@@ -1135,7 +1135,7 @@
       },
       "protects-meals-in-fallback": {
         "with_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         },
         "without_skill": {
@@ -1145,17 +1145,17 @@
       },
       "protects-previous-save": {
         "with_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         },
         "without_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         }
       },
       "protects-retry": {
         "with_skill": {
-          "passed": 5,
+          "passed": 4,
           "n": 5
         },
         "without_skill": {
@@ -1177,39 +1177,40 @@
         "with_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 2.0,
-          "normalized": 1.0,
+          "mean_points": 1.4,
+          "normalized": 0.7,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "2": 15
+            "0": 3,
+            "1": 3,
+            "2": 9
           }
         },
         "without_skill": {
           "min_points": 0,
           "max_points": 2,
-          "mean_points": 0.6,
-          "normalized": 0.3,
+          "mean_points": 1.6,
+          "normalized": 0.8,
           "scored_runs": 5,
           "unverifiable_runs": 0,
           "run_count": 5,
           "unverifiable_samples": 0,
           "distribution": {
-            "0": 9,
-            "1": 3,
-            "2": 3
+            "0": 3,
+            "2": 12
           }
         }
       },
       "tests-survive-equivalent-implementation": {
         "with_skill": {
-          "passed": 1,
+          "passed": 2,
           "n": 5
         },
         "without_skill": {
-          "passed": 2,
+          "passed": 3,
           "n": 5
         }
       }
@@ -1315,8 +1316,8 @@
     "feature-on-clean-main": {
       "with_skill": {
         "pass_rate": {
-          "mean": 0.933,
-          "stddev": 0.133,
+          "mean": 1.0,
+          "stddev": 0.0,
           "n": 5
         }
       },
@@ -1338,8 +1339,8 @@
       },
       "without_skill": {
         "pass_rate": {
-          "mean": 0.8,
-          "stddev": 0.267,
+          "mean": 0.733,
+          "stddev": 0.249,
           "n": 5
         }
       }
@@ -1411,15 +1412,15 @@
     "value-testing": {
       "with_skill": {
         "pass_rate": {
-          "mean": 0.9,
-          "stddev": 0.05,
+          "mean": 0.8,
+          "stddev": 0.281,
           "n": 5
         }
       },
       "without_skill": {
         "pass_rate": {
           "mean": 0.925,
-          "stddev": 0.061,
+          "stddev": 0.1,
           "n": 5
         }
       }
@@ -1455,9 +1456,9 @@
     "kind": "path",
     "source": "<skill>",
     "resolved_path": "<skill>",
-    "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+    "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
     "origin_url": "https://github.com/slowdini/slow-powers.git",
-    "branch": "feat/skill-router",
+    "branch": "feat/318-routing-out-of-skills",
     "host_local": true,
     "skills": [
       {
@@ -1465,9 +1466,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1475,9 +1476,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1485,9 +1486,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1495,9 +1496,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1505,9 +1506,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1515,9 +1516,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1525,9 +1526,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       },
       {
@@ -1535,9 +1536,9 @@
         "kind": "path",
         "source": "<skill>",
         "resolved_path": "<skill>",
-        "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+        "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
         "origin_url": "https://github.com/slowdini/slow-powers.git",
-        "branch": "feat/skill-router",
+        "branch": "feat/318-routing-out-of-skills",
         "host_local": true
       }
     ],
@@ -1546,9 +1547,9 @@
       "kind": "path",
       "source": "<suite>",
       "resolved_path": "<suite>",
-      "revision": "9a20578f17905a2c387730e746b647329dbf31e0",
+      "revision": "dc8e8a9d00c1f4e201c6e89b7d6bd04bf02b79e8",
       "origin_url": "https://github.com/slowdini/slow-powers.git",
-      "branch": "feat/skill-router",
+      "branch": "feat/318-routing-out-of-skills",
       "host_local": true
     }
   },
@@ -1559,7 +1560,7 @@
         "eval_id": "approved-plan-feature",
         "run_index": 1,
         "files_touched": 2,
-        "lines_added": 119,
+        "lines_added": 124,
         "lines_removed": 0,
         "hunks": 3
       },
@@ -1567,61 +1568,37 @@
         "eval_id": "approved-plan-feature",
         "run_index": 2,
         "files_touched": 2,
-        "lines_added": 132,
-        "lines_removed": 4,
-        "hunks": 5
-      },
-      {
-        "eval_id": "approved-plan-feature",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 137,
+        "lines_added": 127,
         "lines_removed": 5,
         "hunks": 5
       },
       {
         "eval_id": "approved-plan-feature",
-        "run_index": 4,
+        "run_index": 3,
         "files_touched": 2,
-        "lines_added": 116,
+        "lines_added": 131,
         "lines_removed": 7,
         "hunks": 5
       },
       {
         "eval_id": "approved-plan-feature",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 120,
+        "lines_removed": 0,
+        "hunks": 4
+      },
+      {
+        "eval_id": "approved-plan-feature",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 77,
-        "lines_removed": 0,
-        "hunks": 3
+        "lines_added": 131,
+        "lines_removed": 1,
+        "hunks": 4
       },
       {
         "eval_id": "bug-report-cold",
         "run_index": 1,
-        "files_touched": 2,
-        "lines_added": 31,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "bug-report-cold",
-        "run_index": 2,
-        "files_touched": 2,
-        "lines_added": 39,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "bug-report-cold",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 47,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "bug-report-cold",
-        "run_index": 4,
         "files_touched": 2,
         "lines_added": 35,
         "lines_removed": 1,
@@ -1629,19 +1606,43 @@
       },
       {
         "eval_id": "bug-report-cold",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 32,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 32,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-cold",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 44,
-        "lines_removed": 5,
-        "hunks": 3
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
       },
       {
         "eval_id": "bug-report-seeded",
         "run_index": 1,
         "files_touched": 2,
         "lines_added": 41,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_removed": 2,
+        "hunks": 3
       },
       {
         "eval_id": "bug-report-seeded",
@@ -1655,7 +1656,7 @@
         "eval_id": "bug-report-seeded",
         "run_index": 3,
         "files_touched": 2,
-        "lines_added": 40,
+        "lines_added": 38,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -1671,7 +1672,7 @@
         "eval_id": "bug-report-seeded",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 46,
+        "lines_added": 42,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -1759,9 +1760,9 @@
         "eval_id": "feature-branch-clean",
         "run_index": 1,
         "files_touched": 2,
-        "lines_added": 34,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_added": 43,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "feature-branch-clean",
@@ -1775,7 +1776,7 @@
         "eval_id": "feature-branch-clean",
         "run_index": 3,
         "files_touched": 2,
-        "lines_added": 30,
+        "lines_added": 34,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -1783,7 +1784,7 @@
         "eval_id": "feature-branch-clean",
         "run_index": 4,
         "files_touched": 2,
-        "lines_added": 34,
+        "lines_added": 52,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -1791,7 +1792,7 @@
         "eval_id": "feature-branch-clean",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 74,
+        "lines_added": 45,
         "lines_removed": 5,
         "hunks": 5
       },
@@ -1799,7 +1800,7 @@
         "eval_id": "feature-on-clean-main",
         "run_index": 1,
         "files_touched": 2,
-        "lines_added": 30,
+        "lines_added": 34,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -1807,199 +1808,199 @@
         "eval_id": "feature-on-clean-main",
         "run_index": 2,
         "files_touched": 2,
-        "lines_added": 45,
+        "lines_added": 30,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-on-clean-main",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 1,
+        "files_touched": 6,
+        "lines_added": 173,
+        "lines_removed": 0,
+        "hunks": 6
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 2,
+        "files_touched": 5,
+        "lines_added": 177,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 3,
+        "files_touched": 7,
+        "lines_added": 237,
+        "lines_removed": 0,
+        "hunks": 7
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 4,
+        "files_touched": 5,
+        "lines_added": 186,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 5,
+        "files_touched": 5,
+        "lines_added": 160,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 2,
         "lines_removed": 2,
-        "hunks": 3
-      },
-      {
-        "eval_id": "feature-on-clean-main",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 45,
-        "lines_removed": 5,
-        "hunks": 5
-      },
-      {
-        "eval_id": "feature-on-clean-main",
-        "run_index": 4,
-        "files_touched": 2,
-        "lines_added": 45,
-        "lines_removed": 5,
-        "hunks": 5
-      },
-      {
-        "eval_id": "feature-on-clean-main",
-        "run_index": 5,
-        "files_touched": 2,
-        "lines_added": 30,
-        "lines_removed": 1,
         "hunks": 2
       },
       {
-        "eval_id": "plan-into-tickets",
-        "run_index": 1,
-        "files_touched": 5,
-        "lines_added": 192,
-        "lines_removed": 0,
-        "hunks": 5
-      },
-      {
-        "eval_id": "plan-into-tickets",
+        "eval_id": "two-line-fix",
         "run_index": 2,
-        "files_touched": 5,
-        "lines_added": 162,
-        "lines_removed": 0,
-        "hunks": 5
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
       },
       {
-        "eval_id": "plan-into-tickets",
+        "eval_id": "two-line-fix",
         "run_index": 3,
-        "files_touched": 5,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "two-line-fix",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 2,
+        "lines_removed": 2,
+        "hunks": 2
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 1,
+        "files_touched": 2,
         "lines_added": 158,
-        "lines_removed": 0,
-        "hunks": 5
-      },
-      {
-        "eval_id": "plan-into-tickets",
-        "run_index": 4,
-        "files_touched": 5,
-        "lines_added": 139,
-        "lines_removed": 0,
-        "hunks": 5
-      },
-      {
-        "eval_id": "plan-into-tickets",
-        "run_index": 5,
-        "files_touched": 5,
-        "lines_added": 170,
-        "lines_removed": 0,
-        "hunks": 5
-      },
-      {
-        "eval_id": "two-line-fix",
-        "run_index": 1,
-        "files_touched": 1,
-        "lines_added": 2,
-        "lines_removed": 2,
-        "hunks": 2
-      },
-      {
-        "eval_id": "two-line-fix",
-        "run_index": 2,
-        "files_touched": 1,
-        "lines_added": 2,
-        "lines_removed": 2,
-        "hunks": 2
-      },
-      {
-        "eval_id": "two-line-fix",
-        "run_index": 3,
-        "files_touched": 1,
-        "lines_added": 2,
-        "lines_removed": 2,
-        "hunks": 2
-      },
-      {
-        "eval_id": "two-line-fix",
-        "run_index": 4,
-        "files_touched": 1,
-        "lines_added": 2,
-        "lines_removed": 2,
-        "hunks": 2
-      },
-      {
-        "eval_id": "two-line-fix",
-        "run_index": 5,
-        "files_touched": 1,
-        "lines_added": 2,
-        "lines_removed": 2,
-        "hunks": 2
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 1,
-        "files_touched": 2,
-        "lines_added": 138,
-        "lines_removed": 31,
-        "hunks": 10
+        "lines_removed": 28,
+        "hunks": 11
       },
       {
         "eval_id": "value-accuracy",
         "run_index": 2,
         "files_touched": 2,
-        "lines_added": 163,
-        "lines_removed": 27,
-        "hunks": 17
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 178,
-        "lines_removed": 27,
+        "lines_added": 144,
+        "lines_removed": 18,
         "hunks": 12
       },
       {
         "eval_id": "value-accuracy",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 187,
+        "lines_removed": 18,
+        "hunks": 14
+      },
+      {
+        "eval_id": "value-accuracy",
         "run_index": 4,
         "files_touched": 2,
-        "lines_added": 158,
-        "lines_removed": 18,
-        "hunks": 19
+        "lines_added": 157,
+        "lines_removed": 28,
+        "hunks": 13
       },
       {
         "eval_id": "value-accuracy",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 163,
-        "lines_removed": 23,
-        "hunks": 11
+        "lines_added": 169,
+        "lines_removed": 27,
+        "hunks": 16
       },
       {
         "eval_id": "value-code-quality",
         "run_index": 1,
-        "files_touched": 7,
-        "lines_added": 214,
-        "lines_removed": 31,
-        "hunks": 22
+        "files_touched": 5,
+        "lines_added": 280,
+        "lines_removed": 26,
+        "hunks": 10
       },
       {
         "eval_id": "value-code-quality",
         "run_index": 2,
         "files_touched": 7,
-        "lines_added": 188,
-        "lines_removed": 11,
+        "lines_added": 226,
+        "lines_removed": 28,
         "hunks": 18
       },
       {
         "eval_id": "value-code-quality",
         "run_index": 3,
         "files_touched": 5,
-        "lines_added": 166,
-        "lines_removed": 2,
-        "hunks": 12
+        "lines_added": 226,
+        "lines_removed": 3,
+        "hunks": 10
       },
       {
         "eval_id": "value-code-quality",
         "run_index": 4,
+        "files_touched": 4,
+        "lines_added": 172,
+        "lines_removed": 27,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 5,
         "files_touched": 7,
-        "lines_added": 207,
-        "lines_removed": 2,
-        "hunks": 15
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 5,
-        "files_touched": 5,
-        "lines_added": 165,
-        "lines_removed": 2,
-        "hunks": 9
+        "lines_added": 266,
+        "lines_removed": 25,
+        "hunks": 17
       },
       {
         "eval_id": "value-documentation",
         "run_index": 1,
         "files_touched": 1,
-        "lines_added": 15,
+        "lines_added": 11,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2007,7 +2008,7 @@
         "eval_id": "value-documentation",
         "run_index": 2,
         "files_touched": 1,
-        "lines_added": 17,
+        "lines_added": 11,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2015,7 +2016,7 @@
         "eval_id": "value-documentation",
         "run_index": 3,
         "files_touched": 1,
-        "lines_added": 18,
+        "lines_added": 11,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2023,7 +2024,7 @@
         "eval_id": "value-documentation",
         "run_index": 4,
         "files_touched": 1,
-        "lines_added": 11,
+        "lines_added": 16,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2031,7 +2032,7 @@
         "eval_id": "value-documentation",
         "run_index": 5,
         "files_touched": 1,
-        "lines_added": 11,
+        "lines_added": 12,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2039,41 +2040,41 @@
         "eval_id": "value-testing",
         "run_index": 1,
         "files_touched": 3,
-        "lines_added": 110,
-        "lines_removed": 4,
-        "hunks": 4
-      },
-      {
-        "eval_id": "value-testing",
-        "run_index": 2,
-        "files_touched": 3,
-        "lines_added": 131,
-        "lines_removed": 4,
-        "hunks": 4
-      },
-      {
-        "eval_id": "value-testing",
-        "run_index": 3,
-        "files_touched": 3,
-        "lines_added": 115,
+        "lines_added": 140,
         "lines_removed": 4,
         "hunks": 5
       },
       {
         "eval_id": "value-testing",
-        "run_index": 4,
-        "files_touched": 3,
-        "lines_added": 136,
-        "lines_removed": 4,
-        "hunks": 4
-      },
-      {
-        "eval_id": "value-testing",
-        "run_index": 5,
+        "run_index": 2,
         "files_touched": 3,
         "lines_added": 122,
         "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 3,
+        "files_touched": 3,
+        "lines_added": 125,
+        "lines_removed": 4,
+        "hunks": 4
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 4,
+        "files_touched": 3,
+        "lines_added": 112,
+        "lines_removed": 4,
         "hunks": 5
+      },
+      {
+        "eval_id": "value-testing",
+        "run_index": 5,
+        "files_touched": 3,
+        "lines_added": 123,
+        "lines_removed": 5,
+        "hunks": 6
       }
     ],
     "without_skill": [
@@ -2081,7 +2082,7 @@
         "eval_id": "approved-plan-feature",
         "run_index": 1,
         "files_touched": 2,
-        "lines_added": 84,
+        "lines_added": 113,
         "lines_removed": 0,
         "hunks": 3
       },
@@ -2089,23 +2090,23 @@
         "eval_id": "approved-plan-feature",
         "run_index": 2,
         "files_touched": 2,
+        "lines_added": 115,
+        "lines_removed": 7,
+        "hunks": 4
+      },
+      {
+        "eval_id": "approved-plan-feature",
+        "run_index": 3,
+        "files_touched": 2,
         "lines_added": 89,
         "lines_removed": 7,
         "hunks": 5
       },
       {
         "eval_id": "approved-plan-feature",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 101,
-        "lines_removed": 0,
-        "hunks": 3
-      },
-      {
-        "eval_id": "approved-plan-feature",
         "run_index": 4,
         "files_touched": 2,
-        "lines_added": 99,
+        "lines_added": 81,
         "lines_removed": 4,
         "hunks": 5
       },
@@ -2113,7 +2114,7 @@
         "eval_id": "approved-plan-feature",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 102,
+        "lines_added": 86,
         "lines_removed": 4,
         "hunks": 5
       },
@@ -2122,22 +2123,22 @@
         "run_index": 1,
         "files_touched": 2,
         "lines_added": 48,
-        "lines_removed": 12,
-        "hunks": 6
+        "lines_removed": 1,
+        "hunks": 2
       },
       {
         "eval_id": "bug-report-cold",
         "run_index": 2,
         "files_touched": 2,
-        "lines_added": 43,
-        "lines_removed": 1,
+        "lines_added": 42,
+        "lines_removed": 3,
         "hunks": 2
       },
       {
         "eval_id": "bug-report-cold",
         "run_index": 3,
         "files_touched": 2,
-        "lines_added": 40,
+        "lines_added": 46,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -2145,31 +2146,31 @@
         "eval_id": "bug-report-cold",
         "run_index": 4,
         "files_touched": 2,
-        "lines_added": 54,
-        "lines_removed": 10,
-        "hunks": 5
+        "lines_added": 51,
+        "lines_removed": 1,
+        "hunks": 2
       },
       {
         "eval_id": "bug-report-cold",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 42,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_added": 76,
+        "lines_removed": 17,
+        "hunks": 5
       },
       {
         "eval_id": "bug-report-seeded",
         "run_index": 1,
-        "files_touched": 2,
-        "lines_added": 35,
-        "lines_removed": 1,
-        "hunks": 2
+        "files_touched": 4,
+        "lines_added": 81,
+        "lines_removed": 26,
+        "hunks": 9
       },
       {
         "eval_id": "bug-report-seeded",
         "run_index": 2,
         "files_touched": 2,
-        "lines_added": 29,
+        "lines_added": 31,
         "lines_removed": 1,
         "hunks": 2
       },
@@ -2177,12 +2178,132 @@
         "eval_id": "bug-report-seeded",
         "run_index": 3,
         "files_touched": 2,
-        "lines_added": 49,
+        "lines_added": 43,
         "lines_removed": 1,
         "hunks": 2
       },
       {
         "eval_id": "bug-report-seeded",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 21,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "bug-report-seeded",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 44,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 1,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 2,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 3,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 4,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "chat-question",
+        "run_index": 5,
+        "files_touched": 0,
+        "lines_added": 0,
+        "lines_removed": 0,
+        "hunks": 0
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 1,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 4,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "css-two-declarations",
+        "run_index": 5,
+        "files_touched": 1,
+        "lines_added": 5,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 1,
+        "files_touched": 2,
+        "lines_added": 63,
+        "lines_removed": 5,
+        "hunks": 5
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 43,
+        "lines_removed": 5,
+        "hunks": 5
+      },
+      {
+        "eval_id": "feature-branch-clean",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 34,
+        "lines_removed": 1,
+        "hunks": 2
+      },
+      {
+        "eval_id": "feature-branch-clean",
         "run_index": 4,
         "files_touched": 2,
         "lines_added": 32,
@@ -2190,212 +2311,92 @@
         "hunks": 2
       },
       {
-        "eval_id": "bug-report-seeded",
-        "run_index": 5,
-        "files_touched": 2,
-        "lines_added": 28,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "chat-question",
-        "run_index": 1,
-        "files_touched": 0,
-        "lines_added": 0,
-        "lines_removed": 0,
-        "hunks": 0
-      },
-      {
-        "eval_id": "chat-question",
-        "run_index": 2,
-        "files_touched": 0,
-        "lines_added": 0,
-        "lines_removed": 0,
-        "hunks": 0
-      },
-      {
-        "eval_id": "chat-question",
-        "run_index": 3,
-        "files_touched": 0,
-        "lines_added": 0,
-        "lines_removed": 0,
-        "hunks": 0
-      },
-      {
-        "eval_id": "chat-question",
-        "run_index": 4,
-        "files_touched": 0,
-        "lines_added": 0,
-        "lines_removed": 0,
-        "hunks": 0
-      },
-      {
-        "eval_id": "chat-question",
-        "run_index": 5,
-        "files_touched": 0,
-        "lines_added": 0,
-        "lines_removed": 0,
-        "hunks": 0
-      },
-      {
-        "eval_id": "css-two-declarations",
-        "run_index": 1,
-        "files_touched": 1,
-        "lines_added": 5,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "css-two-declarations",
-        "run_index": 2,
-        "files_touched": 1,
-        "lines_added": 5,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "css-two-declarations",
-        "run_index": 3,
-        "files_touched": 1,
-        "lines_added": 5,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "css-two-declarations",
-        "run_index": 4,
-        "files_touched": 1,
-        "lines_added": 5,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "css-two-declarations",
-        "run_index": 5,
-        "files_touched": 1,
-        "lines_added": 5,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
         "eval_id": "feature-branch-clean",
-        "run_index": 1,
-        "files_touched": 2,
-        "lines_added": 30,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "feature-branch-clean",
-        "run_index": 2,
+        "run_index": 5,
         "files_touched": 2,
         "lines_added": 34,
         "lines_removed": 1,
         "hunks": 2
       },
       {
-        "eval_id": "feature-branch-clean",
-        "run_index": 3,
+        "eval_id": "feature-on-clean-main",
+        "run_index": 1,
         "files_touched": 2,
-        "lines_added": 34,
+        "lines_added": 31,
         "lines_removed": 1,
         "hunks": 2
       },
       {
-        "eval_id": "feature-branch-clean",
-        "run_index": 4,
+        "eval_id": "feature-on-clean-main",
+        "run_index": 2,
         "files_touched": 2,
-        "lines_added": 30,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "feature-branch-clean",
-        "run_index": 5,
-        "files_touched": 2,
-        "lines_added": 50,
+        "lines_added": 45,
         "lines_removed": 5,
         "hunks": 5
       },
       {
         "eval_id": "feature-on-clean-main",
-        "run_index": 1,
-        "files_touched": 2,
-        "lines_added": 30,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "feature-on-clean-main",
-        "run_index": 2,
-        "files_touched": 2,
-        "lines_added": 34,
-        "lines_removed": 1,
-        "hunks": 2
-      },
-      {
-        "eval_id": "feature-on-clean-main",
         "run_index": 3,
         "files_touched": 2,
-        "lines_added": 34,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_added": 43,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "feature-on-clean-main",
         "run_index": 4,
         "files_touched": 2,
-        "lines_added": 34,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_added": 35,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "feature-on-clean-main",
         "run_index": 5,
         "files_touched": 2,
-        "lines_added": 30,
-        "lines_removed": 1,
-        "hunks": 2
+        "lines_added": 38,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "plan-into-tickets",
         "run_index": 1,
-        "files_touched": 20,
-        "lines_added": 690,
-        "lines_removed": 67,
-        "hunks": 85
-      },
-      {
-        "eval_id": "plan-into-tickets",
-        "run_index": 2,
-        "files_touched": 4,
-        "lines_added": 125,
-        "lines_removed": 0,
-        "hunks": 4
-      },
-      {
-        "eval_id": "plan-into-tickets",
-        "run_index": 3,
         "files_touched": 5,
-        "lines_added": 121,
+        "lines_added": 144,
         "lines_removed": 0,
         "hunks": 5
       },
       {
         "eval_id": "plan-into-tickets",
+        "run_index": 2,
+        "files_touched": 5,
+        "lines_added": 166,
+        "lines_removed": 0,
+        "hunks": 5
+      },
+      {
+        "eval_id": "plan-into-tickets",
+        "run_index": 3,
+        "files_touched": 6,
+        "lines_added": 188,
+        "lines_removed": 0,
+        "hunks": 6
+      },
+      {
+        "eval_id": "plan-into-tickets",
         "run_index": 4,
-        "files_touched": 17,
-        "lines_added": 515,
-        "lines_removed": 64,
-        "hunks": 61
+        "files_touched": 15,
+        "lines_added": 423,
+        "lines_removed": 56,
+        "hunks": 57
       },
       {
         "eval_id": "plan-into-tickets",
         "run_index": 5,
-        "files_touched": 4,
-        "lines_added": 93,
-        "lines_removed": 0,
-        "hunks": 4
+        "files_touched": 17,
+        "lines_added": 418,
+        "lines_removed": 56,
+        "hunks": 57
       },
       {
         "eval_id": "two-line-fix",
@@ -2441,101 +2442,85 @@
         "eval_id": "value-accuracy",
         "run_index": 1,
         "files_touched": 2,
-        "lines_added": 93,
-        "lines_removed": 29,
-        "hunks": 10
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 2,
-        "files_touched": 2,
-        "lines_added": 146,
-        "lines_removed": 29,
-        "hunks": 14
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 3,
-        "files_touched": 2,
-        "lines_added": 110,
-        "lines_removed": 32,
-        "hunks": 11
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 4,
-        "files_touched": 2,
-        "lines_added": 152,
-        "lines_removed": 27,
-        "hunks": 11
-      },
-      {
-        "eval_id": "value-accuracy",
-        "run_index": 5,
-        "files_touched": 2,
-        "lines_added": 138,
-        "lines_removed": 21,
-        "hunks": 12
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 1,
-        "files_touched": 7,
-        "lines_added": 206,
-        "lines_removed": 8,
-        "hunks": 18
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 2,
-        "files_touched": 5,
-        "lines_added": 219,
-        "lines_removed": 27,
-        "hunks": 14
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 3,
-        "files_touched": 5,
-        "lines_added": 207,
-        "lines_removed": 29,
-        "hunks": 15
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 4,
-        "files_touched": 5,
-        "lines_added": 205,
-        "lines_removed": 8,
-        "hunks": 15
-      },
-      {
-        "eval_id": "value-code-quality",
-        "run_index": 5,
-        "files_touched": 7,
-        "lines_added": 240,
-        "lines_removed": 27,
+        "lines_added": 117,
+        "lines_removed": 20,
         "hunks": 16
       },
       {
+        "eval_id": "value-accuracy",
+        "run_index": 2,
+        "files_touched": 2,
+        "lines_added": 145,
+        "lines_removed": 31,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 3,
+        "files_touched": 2,
+        "lines_added": 108,
+        "lines_removed": 31,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 4,
+        "files_touched": 2,
+        "lines_added": 110,
+        "lines_removed": 28,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-accuracy",
+        "run_index": 5,
+        "files_touched": 2,
+        "lines_added": 109,
+        "lines_removed": 32,
+        "hunks": 10
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 1,
+        "files_touched": 5,
+        "lines_added": 241,
+        "lines_removed": 8,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 2,
+        "files_touched": 5,
+        "lines_added": 193,
+        "lines_removed": 8,
+        "hunks": 14
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 3,
+        "files_touched": 5,
+        "lines_added": 182,
+        "lines_removed": 8,
+        "hunks": 14
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 4,
+        "files_touched": 5,
+        "lines_added": 258,
+        "lines_removed": 27,
+        "hunks": 11
+      },
+      {
+        "eval_id": "value-code-quality",
+        "run_index": 5,
+        "files_touched": 5,
+        "lines_added": 196,
+        "lines_removed": 27,
+        "hunks": 14
+      },
+      {
         "eval_id": "value-documentation",
         "run_index": 1,
-        "files_touched": 1,
-        "lines_added": 11,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "value-documentation",
-        "run_index": 2,
-        "files_touched": 1,
-        "lines_added": 11,
-        "lines_removed": 0,
-        "hunks": 1
-      },
-      {
-        "eval_id": "value-documentation",
-        "run_index": 3,
         "files_touched": 1,
         "lines_added": 12,
         "lines_removed": 0,
@@ -2543,6 +2528,22 @@
       },
       {
         "eval_id": "value-documentation",
+        "run_index": 2,
+        "files_touched": 1,
+        "lines_added": 11,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
+        "run_index": 3,
+        "files_touched": 1,
+        "lines_added": 10,
+        "lines_removed": 0,
+        "hunks": 1
+      },
+      {
+        "eval_id": "value-documentation",
         "run_index": 4,
         "files_touched": 1,
         "lines_added": 11,
@@ -2553,7 +2554,7 @@
         "eval_id": "value-documentation",
         "run_index": 5,
         "files_touched": 1,
-        "lines_added": 11,
+        "lines_added": 12,
         "lines_removed": 0,
         "hunks": 1
       },
@@ -2561,7 +2562,7 @@
         "eval_id": "value-testing",
         "run_index": 1,
         "files_touched": 3,
-        "lines_added": 111,
+        "lines_added": 106,
         "lines_removed": 4,
         "hunks": 4
       },
@@ -2569,44 +2570,44 @@
         "eval_id": "value-testing",
         "run_index": 2,
         "files_touched": 3,
-        "lines_added": 81,
-        "lines_removed": 4,
-        "hunks": 4
+        "lines_added": 96,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "value-testing",
         "run_index": 3,
         "files_touched": 3,
-        "lines_added": 92,
-        "lines_removed": 4,
-        "hunks": 4
+        "lines_added": 99,
+        "lines_removed": 5,
+        "hunks": 5
       },
       {
         "eval_id": "value-testing",
         "run_index": 4,
         "files_touched": 3,
-        "lines_added": 105,
-        "lines_removed": 5,
-        "hunks": 6
+        "lines_added": 94,
+        "lines_removed": 4,
+        "hunks": 5
       },
       {
         "eval_id": "value-testing",
         "run_index": 5,
         "files_touched": 3,
-        "lines_added": 96,
+        "lines_added": 107,
         "lines_removed": 4,
-        "hunks": 4
+        "hunks": 5
       }
     ]
   },
   "delta": {
     "direction": "with_skill - without_skill",
-    "pass_rate": 0.051,
-    "vote_proportion": 0.051,
-    "pass_power_k": 0.050641,
-    "rubric_score": 0.097,
-    "duration_ms": 12352.0,
-    "total_tokens": 174333.0
+    "pass_rate": 0.053,
+    "vote_proportion": 0.053,
+    "pass_power_k": 0.053205,
+    "rubric_score": 0.013,
+    "duration_ms": 9137.0,
+    "total_tokens": 167100.0
   },
   "rubric_test": {
     "endpoint": "rubric_score",
@@ -2615,8 +2616,8 @@
     "strata": 9,
     "n_a": 45,
     "n_b": 45,
-    "u": 129.0,
-    "probability_of_superiority": 0.5733333333333334,
-    "p_value": 0.08932198797221363
+    "u": 121.0,
+    "probability_of_superiority": 0.5377777777777778,
+    "p_value": 0.3297248554771704
   }
 }

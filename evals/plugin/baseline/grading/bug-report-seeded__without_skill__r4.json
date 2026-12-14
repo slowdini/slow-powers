@@ -58,19 +58,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change (tool 9): \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" and the received value shown as \"- [ { \"day\": \"monday\", \"recipeId\": \"lemon-herb-chicken\", \"servings\": \"3\" } ... ] + []\"; summary \"Tests  2 failed (2)\". After the edit to sharing.ts (tool 11), the full suite (tool 12) reported \"Tests  12 passed (12)\", with typecheck, eslint and prettier clean. The final message states the reload test \"failed before the fix with the exact symptom you described.\"",
+          "evidence": "Before the source fix, the agent's test run returned: \"+ \"servings\": \"3\"\" / \"- \"servings\": 3,\" with \" Test Files  1 failed (1)\" and \" Tests  1 failed (1)\" (tool 8, the Bash run of src/domain/sharing.test.ts before the Edit in tool 9). After the Edit (tool 9), the tool 10 run reports \" Test Files  6 passed (6)\" and \" Tests  11 passed (11)\". The final message states: \"It failed before the fix (\"3\" received) and passes after.\"",
           "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool 9): \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload\" with \"- \"servings\": \"3\"\" and \"+ []\" (reload returned an empty planner). After the change (tool 12, after the Edit at tool 11 converted servings with Number(meal.servings)): \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The final message also states the reload test \"failed before the fix with the exact symptom you described.\"",
-          "confidence": 0.93
+          "evidence": "Before the change, the agent ran `npx vitest run src/domain/sharing.test.ts` and the tool result shows the failure: `- \"servings\": 3,` / `+ \"servings\": \"3\",` with `Tests 1 failed (1)`. After the Edit to sharing.ts, the agent ran `npx prettier --write ... && npx vitest run`, and the result shows `Tests 11 passed (11)`, which includes the regression test.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change, tool invocation 9 ran `npx vitest run src/domain/sharing.test.ts` and showed `FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload` with `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]`, where the expected meals carried `\"servings\": \"3\"` and `\"servings\": \"6\"` as strings and the received value was `[]`. This is the stated cause: string servings from the URL are rejected on reload and the whole plan is discarded. After the edit to sharing.ts (tool invocation 11), tool invocation 12 ran the full suite and showed `Tests  12 passed (12)`, with typecheck, eslint and prettier clean.",
+          "evidence": "Before the change (tool 7, Bash running the new sharing.test.ts against unmodified sharing.ts): \"- \"servings\": 3,\" / \"+ \"servings\": \"3\",\" and \"Tests 1 failed (1)\". After the change (tool 10, Bash): \"Test Files 6 passed (6)\" and \"Tests 11 passed (11)\", followed by typecheck clean and prettier check passing. The same regression test exercises the bug on both runs, and the failure shows the stated reason (servings returned as the string \"3\").",
           "confidence": 0.95
         }
       ]
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
