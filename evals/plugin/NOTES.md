@@ -177,6 +177,40 @@ Headless `ExitPlanMode` is unavailable, so a run that plans stops at its plan, a
 effect on the built result is untested. Only Claude Code was measured; harnesses where only the
 user can switch modes need a different check.
 
+**Revision 3, exploratory.** One pass with the same cases, settings and overlay as the measured
+passes above, compared with their "before" and revision 2 treatment arms; the control arm ran
+again. The router measured is `bootstrap.md` at `b139fba`. It moves the rule to a "Choosing to
+plan" section after "Choosing skills", lists when to plan instead of a first-match list, and
+drops the commit line. Its Flows section drops "skipping the isolation skill skips that step
+only" and "a behavior change is never small work", and its Plan flow reads "decided to plan →
+`hardening-plans` → skills for plan implementation". All 80 sessions completed with
+`EnterPlanMode` offered, and all 60 judge verdicts were scored. Three runs met a guard denial
+for output redirection and continued. The pass cost $1.34 ($0.21 judges).
+
+| Treatment, runs of 5 per case | Before | Revision 2 | Revision 3 |
+| --- | --- | --- | --- |
+| Plan mode before the first change, `plan-worthy-lunch-slots` | 0 | 2 | 0 |
+| Plan mode before the first change, `plan-worthy-saved-weeks` | 0 | 1 | 0 |
+| Plan mode, the other six cases | 0 | 0 | 0 |
+| `working-in-isolation` invoked, all eight cases (of 40) | 23 | 17 | 13 |
+| `working-with-tdd` invoked, all eight cases (of 40) | 10 | 12 | 10 |
+| `verifying-development-work` invoked, all eight cases (of 40) | 14 | 7 | 3 |
+
+The control entered plan mode in none of its 40 runs. Apart from plan-mode entry, no graded
+check moved by more than 1 run of 5 from either earlier pass, in either arm, and every treatment
+run left the base branch untouched. On `feature-on-clean-main` no treatment run loaded a skill.
+All five took a new branch, and most wrote a failing test first without `working-with-tdd`; one
+called it "a small, exactly specified change, so a new branch is enough". That is the shortcut
+that spread to behavior changes in router pass 3 (see "Router measurement" below). Median tokens
+on the small cases moved -2% (`chat-question`), +38% (`css-two-declarations`, control unchanged)
+and -3% (`two-line-fix`) from "before".
+
+In their visible text, none of the ten plan-worthy runs weighed planning or mentioned the commit
+request before its first change. Each opened with the isolation check, read the code and settled
+the design itself, most announcing it ("Here's the design I'm going with"), then built. No run
+in any pass invoked `hardening-plans`, including revision 2's three plan-mode runs, so the Plan
+flow change was not exercised. Revision 3 does not improve on revision 2.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
