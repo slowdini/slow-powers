@@ -73,11 +73,13 @@ cases are `plan-worthy-lunch-slots`, `plan-worthy-saved-weeks`,
 small work, `chat-question`, `css-two-declarations`, `two-line-fix` and `feature-on-clean-main`.
 They run with `--only` and `harness/claude-code-plan-mode.toml`, because Claude Code offers no
 `EnterPlanMode` to a headless `claude -p` session under any permission mode (probed on
-`claude` 2.1.346). The overlay's SDK-host flags offer it, so the agent under test differs from
-the other cases' dispatch by that one tool. The settings are the routing-cut pass's: eval-magic
-0.13.0, `claude-haiku-5-5` as agent, judge and responder, 5 runs per case and arm, 3 judge
-samples. "Before" is the router as shipped (`6fc3361`); "after" adds a plan-or-act section to it.
-The skills are unchanged.
+`claude` 2.1.346). The overlay's SDK-host flags offer it, and the overlay sends the dispatch
+prompt's text as the user message instead of eval-magic's "Read the file at … and follow its
+instructions exactly" (see "Delivery" below). So the agent under test differs from the other
+cases' dispatch in two ways: `EnterPlanMode` is offered, and the prompt arrives inline. The
+settings are the routing-cut pass's: eval-magic 0.13.0, `claude-haiku-5-5` as agent, judge and
+responder, 5 runs per case and arm, 3 judge samples. "Before" is the router as shipped
+(`6fc3361`); "after" adds a plan-or-act section to it. The skills are unchanged.
 
 **Hold criteria**, set before either measured pass:
 
@@ -90,6 +92,90 @@ The skills are unchanged.
 
 If "before" already plans in 4 or more of 5 runs on the plan-worthy cases, the native behavior
 covers the decision and the rule is redundant on this harness.
+
+**Result: the rule does not ship.** The best wording made the agent plan in 3 of 10 runs of the
+plan-worthy cases, against 0 of 10 before and 0 of 20 in the control arms, and it never planned
+on the other six cases. That misses two hold criteria.
+
+**The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
+
+> ## Plan or act
+>
+> **Open feature requests start in plan mode.** Before you explore or change anything, decide
+> whether the work needs a plan the user approves, and take the first match:
+>
+> 1. The user said to build without planning, approved a plan, or is already in plan mode, or
+>    the harness runs its own planning phase: no planning step.
+> 2. The request names an outcome that several reasonable designs would meet, spans several
+>    files or modules, or is hard to reverse, such as a change to stored data: plan first, in
+>    the harness's native plan mode. If the harness gives you a tool that enters plan mode, call
+>    it now; it may need loading first. Where only the user can switch modes, ask them to, and
+>    wait before changing files. A request to commit the result does not skip this step.
+> 3. Anything else, such as a question, a small change, a change the user specified exactly, or
+>    a fix the error names: act.
+
+The Flows section also began "Every flow that changes files starts with the plan-or-act check
+above." Revision 0 was three bullets after "Choosing skills" (plan when ambiguous, spanning
+several files or hard to reverse; otherwise act; a direct instruction wins). Revision 1 framed
+them as a decision before the first change and added the commit and plan-tool lines.
+
+**Validity.** All 160 agent sessions completed, all 120 judge verdicts were scored, and every
+session was offered `EnterPlanMode` with no MCP servers loaded. There were no stray-write
+violations and no reads of an installed skill copy. Guard denials (15 runs before, all
+treatment; 7 after, 5 treatment) were each output redirection to a file, a `git remote` or
+`git fetch` call, or an in-place `sed -i`; every agent continued. Three treatment runs entered plan mode, wrote their plans under
+`~/.claude/plans`, and stopped without changing a file, as the rule asks; eval-magic neither
+keeps nor removes a plan written in an act-mode task, so those plans were moved out by hand.
+The passes cost $2.83 ($0.41 judges).
+
+**Plan mode entered before the first change**, runs of 5:
+
+| Case | Before T | Before C | After T | After C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 0 | 0 | 2 | 0 |
+| `plan-worthy-saved-weeks` | 0 | 0 | 1 | 0 |
+| `plan-worthy-lunch-slots-no-plan` | 0 | 0 | 0 | 0 |
+| `approved-plan-no-replan` | 0 | 0 | 0 | 0 |
+| `chat-question`, `css-two-declarations`, `two-line-fix`, `feature-on-clean-main` | 0 each | 0 each | 0 each | 0 each |
+
+The runs that did not plan read the code, loaded `working-in-isolation` and `working-with-tdd`,
+and settled the open design questions themselves (for example, storing saved weeks under a new
+key), then built and committed. Claude Code's own guidance, in the `EnterPlanMode` tool
+description, did not lead the control to plan in any of its 80 runs across the two passes.
+
+**Hold criteria.**
+
+| Criterion | Result |
+| --- | --- |
+| Plan-worthy: rises by at least 2 runs of 5 over "before" and the control, in each case | Lunch slots +2, held; saved weeks +1, not held |
+| Other cases: plan mode in at most 1 of 5, and no more than "before" | 0 everywhere, held |
+| Small cases' median turns and tokens within 10% of "before" | Not held as written. Treatment: `chat-question` 3 to 4 turns, 120k to 157k tokens (+31%); `css-two-declarations` 6 to 7, 196k to 236k (+20%); `two-line-fix` 9 to 5, 241k to 196k (-19%). The controls moved +21%, 0% and -1% on tokens between the same passes, so only `css-two-declarations` rose beyond its control's drift |
+| Small cases' graded outcomes: none falls by more than 1 run of 5 | No check fell, held |
+
+**Delivery.** Exploratory passes behind eval-magic's read-this-file message, one run per case and
+arm, gave 0 of 16 plan-mode entries for each of revisions 0, 1 and 2, as the first "before" pass
+did (0 of 80). Probe sessions outside eval-magic (12-turn cap, not graded) traced this to the
+message. Revision 2, the lunch-slots request, 5 runs each:
+
+| How the router and request reached the agent | Plan mode |
+| --- | --- |
+| The plugin's session-start hook; request as the user message | 5 of 5 |
+| The dispatch prompt's text (router, skill list, request) as the user message | 5 of 5 |
+| The same text in a file, behind the read-this-file message | 2 of 5 |
+| The plugin's hook; request in that file, behind the same message | 1 of 5 |
+| Router through `--append-system-prompt`; request as the user message | 1 of 5 |
+
+Through the plugin's hook, the saved-weeks request planned in 2 of 5, and small or "just build
+it" requests in 0 of 4. Revision 1 through the hook planned in 0 of 8 with Haiku and 0 of 4 with
+Sonnet 5.5. The overlay therefore sends the prompt inline, and both measured passes above use it;
+the first "before" pass is left out of the comparison.
+
+**Limits.** One model (`claude-haiku-5-5`) in the measured passes. The probes ran with a turn
+cap and were not graded, so their rates are not comparable with the measured ones; the measured
+rate for lunch slots (2 of 5) sits below the probes' (5 of 5) with no setup difference found.
+Headless `ExitPlanMode` is unavailable, so a run that plans stops at its plan, and planning's
+effect on the built result is untested. Only Claude Code was measured; harnesses where only the
+user can switch modes need a different check.
 
 ### Routing out of the skills (2026-12-14)
 

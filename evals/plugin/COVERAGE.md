@@ -55,8 +55,9 @@ linked worktree, or a branch, so an agent is never marked down for where it isol
   `bootstrap.md` as prompt text and stages no hooks.
 - Harnesses other than Claude Code, and models other than the one in `NOTES.md`.
 - The plan-or-act decision under `harness/claude-code-isolated.toml`: its headless dispatch
-  offers no `EnterPlanMode`, so the `no-plan-mode` checks pass trivially there. The decision is
-  measured only with `harness/claude-code-plan-mode.toml`.
+  offers no `EnterPlanMode`, so the `no-plan-mode` checks pass trivially there, and its
+  read-this-file message suppresses the decision. The decision is measured only with
+  `harness/claude-code-plan-mode.toml`, which sends the prompt inline.
 - What happens after the agent enters plan mode on its own: the plan-worthy cases end with the
   plan, since no one approves it. Approved plans are covered by `approved-plan-feature`.
 - A named main-session agent: the runner cannot dispatch one, so the suite measures the injected
