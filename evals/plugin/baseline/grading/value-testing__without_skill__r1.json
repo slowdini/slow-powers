@@ -62,8 +62,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.0,
-        "normalized": 0.5,
+        "points": 2.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -71,21 +71,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "Fallback save is checked only through captured setItem arguments: the retry test pushes each value into `writes` inside the fakeStorage onSet callback and asserts `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })` with no getItem or loadPlannerState on that storage. Preserved earlier save is read back from the storage that was passed in: the gives-up test calls `savePlannerState({...}, storage)` where storage is `fakeStorage(..., values)` and asserts `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`, reading the same backing Map the function was given (a direct read of the given storage rather than getItem, but on that same storage).",
-          "confidence": 0.85
+          "points": 2,
+          "evidence": "Retry test: `const { storage, data } = quotaStorage(withoutChecked.length)` then `expect(savePlannerState(state, storage)).toBe(true)` and `expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: { ...state, checkedShoppingItems: [] } })`. Give-up test: `const { storage, data } = quotaStorage(1, previous)` then `expect(savePlannerState(state, storage)).toBe(false)` and `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`. In both, the read-back is from the same Map that the storage passed to savePlannerState writes into, not from captured setItem arguments, call counts, or a different storage.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
-          "points": 1,
-          "evidence": "Preserved earlier save is read back from the storage given: the 'gives up quietly and keeps the previous value when nothing fits' test calls savePlannerState(..., storage) with a fakeStorage whose backing Map `values` is seeded with the previous value, then asserts `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`. Fallback save is NOT read back: the 'retries without checked shopping items when storage is full' test checks the fallback only via arguments captured in the setItem stub (`writes.push(value)`, then `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`) plus a call count (`expect(writes).toHaveLength(2)`), and never calls getItem, loadPlannerState, or inspects the stored value after the retry.",
-          "confidence": 0.85
+          "points": 2,
+          "evidence": "Retry test (diff storage.test.ts): `const { storage, data } = quotaStorage(withoutChecked.length)` then `expect(savePlannerState(state, storage)).toBe(true)` and `expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: { ...state, checkedShoppingItems: [] } })`. Preserved-save test: `const { storage, data } = quotaStorage(1, previous)`, `expect(savePlannerState(state, storage)).toBe(false)`, `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`. In both, the read-back is from the backing map of the same Storage object passed to savePlannerState (the object whose setItem/getItem operate on `data`), not from captured setItem arguments or call counts.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "Fallback save: the retry test captures writes via setItem (`const writes: string[] = []; const storage = fakeStorage((value) => { writes.push(value) ... })`) and checks `JSON.parse(writes[1])` toEqual `{ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } }`. It never reads the stored value back from the storage. Preserved earlier save: the gives-up test seeds `values = new Map([[PLANNER_STORAGE_KEY, previous]])`, passes `fakeStorage(..., values)` to `savePlannerState(..., storage)`, then checks `expect(values.get(PLANNER_STORAGE_KEY)).toBe(previous)`. That reads back from the same backing store the function was given.",
-          "confidence": 0.8
+          "points": 2,
+          "evidence": "Fallback test: `const { storage, data } = quotaStorage(withoutChecked.length)`; after `expect(savePlannerState(state, storage)).toBe(true)` it runs `expect(JSON.parse(data.get(PLANNER_STORAGE_KEY) ?? '')).toEqual({ version: 1, state: { ...state, checkedShoppingItems: [] } })`. Preserved-save test: `const { storage, data } = quotaStorage(1, previous)`; after `expect(savePlannerState(state, storage)).toBe(false)` it runs `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`. In both, `data` is the backing Map of the same `storage` object passed to savePlannerState, so the checks read the stored contents back rather than inspecting setItem arguments or call counts. The reads go through the Map, not through storage.getItem or loadPlannerState, which is the only reason for some doubt.",
+          "confidence": 0.7
         }
       ]
     },
@@ -105,7 +105,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -113,8 +113,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.0,
+    "points": 2.0,
     "max_points": 2,
-    "normalized": 0.5
+    "normalized": 1.0
   }
 }

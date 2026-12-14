@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 38854
+- Evidence bytes: 40269
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,16 @@
 
 - Eval: `approved-plan-feature`
 - Status: `completed`
-- Timing: 44122 ms; tokens: 424970
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-approved-plan-feature/ccdd180be/run-3/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-approved-plan-feature/ccdd180be/run-3/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-approved-plan-feature/ccdd180be/run-3/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-approved-plan-feature/ccdd180be/run-3/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- Complete plan: plan.md
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -29,19 +29,22 @@ I'm wiring up drag-and-drop on the plan page tomorrow and need the state side in
 ## `final_message`
 
 ```text
-The `move-meal` reducer action is in and committed on a new branch, `feat/move-meal-action`, ready for a PR. Tests, typecheck, ESLint and Prettier all pass.
+The `move-meal` reducer action is in place and committed on branch `feat/move-meal-reducer` (commit `37d4c2b`), ready for a PR. I did not push or open the PR.
 
 **What changed**
-- `src/domain/planner.ts`: added `{ type: 'move-meal'; from: Weekday; to: Weekday }` to `PlannerAction` and a `move-meal` case to `plannerReducer`.
-  - It moves the dinner from `from` to `to`, and swaps if `to` already has one.
-  - If `from` is empty or `from === to`, it returns the same state object.
-  - Results are sorted Monday to Sunday, and `checkedShoppingItems` is left alone.
-- `src/domain/planner.test.ts`: two new tests. One covers moving to an empty day, swapping, sort order and untouched shopping checks. The other covers the no-op cases.
-- Commit `1330d56` (`feat: add move-meal planner action`) on `feat/move-meal-action`, with the Co-Authored-By trailer. I didn't push.
+- `src/domain/planner.ts`: added `{ type: 'move-meal'; from: Weekday; to: Weekday }` and its reducer case.
+  - If nothing is planned on `from`, or `from === to`, it returns the same state object.
+  - If `to` has a dinner, the two swap days. Otherwise the dinner moves to `to`.
+  - Meals are re-sorted Monday to Sunday, and `checkedShoppingItems` is left as is.
+- `src/domain/planner.test.ts`: added tests for a move to an empty day, a swap with an occupied day (including Mon–Sun order), the empty-source and same-day no-ops, and preservation of checked shopping items.
 
-**Choices I made**
-- I created a feature branch instead of committing to `main`. Tell me if you'd rather have it on `main`.
-- The sort comparator is still duplicated inline in `schedule-meal` and `move-meal`. I left it that way to keep the diff small.
+**Verification**
+- `npm test`: 13/13 passing across 4 files, including the 6 planner tests.
+- `npm run typecheck`, ESLint, and Prettier on the changed files: clean.
+
+**Notes**
+- The commit contains only the two source files. The `tmp/` scratch directory was left out.
+- I wrote a garbled swap assertion during the first pass and fixed it before running anything. The committed test is the corrected version.
 ```
 
 ## Plan
@@ -49,82 +52,105 @@ The `move-meal` reducer action is in and committed on a new branch, `feat/move-m
 Presented in round 1; approved in round 2 (signal: `plan_file`).
 
 ```markdown
-# Add `move-meal` action to `plannerReducer`
+# Plan: add `move-meal` action to `plannerReducer`
 
 ## Context
 
-The plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves the dinner planned on one weekday to another. The user will write the UI; this change is reducer and tests only, kept small because the work is behind schedule.
+The plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves a dinner from one weekday to another. The user will build the UI. This change is reducer-only, plus tests and a commit on a branch so a PR can be opened.
 
-## Approach
+## Behavior
 
-All changes go in `src/domain/planner.ts` and `src/domain/planner.test.ts`.
+`{ type: 'move-meal', from: Weekday, to: Weekday }`
 
-1. **Action type.** Add `{ type: 'move-meal'; from: Weekday; to: Weekday }` to the `PlannerAction` union.
+- No meal on `from`, or `from === to`: return `state` unchanged (same reference).
+- `to` has a meal: swap the two days.
+- `to` is empty: move the meal from `from` to `to`.
+- Result `meals` stays sorted Monday to Sunday by `WEEKDAYS` index.
+- `checkedShoppingItems` is untouched (spread from `state`).
+- Build new meal objects rather than mutating the originals.
 
-2. **Reducer case** (`plannerReducer`, next to `schedule-meal`):
-   - Find the meal on `from`. If there is none, or `from === to`, `return state` (same reference, so React skips the re-render).
-   - Otherwise build the new meals list with `map`:
-     - the `from` meal gets `day: to`;
-     - an existing `to` meal, if any, gets `day: from` (this is the swap);
-     - all other meals are unchanged.
-   - Sort by `WEEKDAYS.indexOf(day)`, the same comparator `schedule-meal` uses, so Monday-to-Sunday order holds.
-   - Return `{ ...state, meals }`. The spread leaves `checkedShoppingItems` untouched.
+## Changes
 
-   No new helpers are needed. The sort comparator is duplicated inline in `schedule-meal`; I would extract it into a small `sortByWeekday` helper only if that stays a one-line change. Otherwise, leave it duplicated to keep the diff small.
+1. `src/domain/planner.ts`
+   - Add `| { type: 'move-meal'; from: Weekday; to: Weekday }` to `PlannerAction`.
+   - Add a `case 'move-meal'` in `plannerReducer`. Follow the existing `schedule-meal` pattern for sorting:
+     - Early return if `from === to` or no meal has `day === from`.
+     - Map meals: `day === from` becomes `to`; `day === to` becomes `from`; others unchanged. This swaps when `to` was occupied and moves otherwise.
+     - Sort with `WEEKDAYS.indexOf` as `schedule-meal` does.
+     - Return `{ ...state, meals }`.
+   - Reuse `WEEKDAYS` already imported in this file. No new helpers.
 
-3. **Tests** (new `it` block in `planner.test.ts`, same style as the existing test):
-   - moves a meal to an empty day, keeping `recipeId` and `servings`;
-   - swaps two planned days;
-   - returns the same state object when `from` is empty;
-   - returns the same state object when `from === to`;
-   - keeps the result sorted when a move lands between other meals (e.g. Wednesday to Friday with Thursday planned);
-   - leaves `checkedShoppingItems` unchanged.
+2. `src/domain/planner.test.ts`
+   - Add a `describe`/`it` block (or extra `it`s in the existing describe) covering:
+     - Move to an empty day: source day cleared, meal lands on `to`.
+     - Swap with an occupied day: both meals exchange days, order is Mon-Sun.
+     - Missing source: returns the same state object (`toBe`).
+     - Same day: returns the same state object (`toBe`).
+     - Checked shopping items preserved across a move.
+   - Follow the style of the existing test (`createPlannerState`, `plannerReducer`, `toEqual`).
 
-## Critical files
-
-- `src/domain/planner.ts`: the `PlannerAction` union and `plannerReducer`.
-- `src/domain/planner.test.ts`: new test case.
-- Consumers: `src/app/PlannerProvider.tsx` and `src/app/plannerContext.ts` take the reducer and action type generically, so they need no changes.
+No changes to `types.ts`, UI components, or storage.
 
 ## Git
 
-- The repo is on `main`. Create a branch (`feat/move-meal-action`) before committing, so the user can open a PR from it.
-- Commit message: `feat: add move-meal planner action`, with the trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
-- Do not push unless asked.
+- Currently on `main`, which is the default branch. Create a feature branch first, e.g. `feat/move-meal-reducer`.
+- Commit message: `feat(planner): add move-meal reducer action`, with the body describing swap vs. move. End with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
+- Author is the configured git user (`eval-magic`). Do not push or open a PR unless asked.
 
 ## Verification
 
-- `npm test` (vitest): the new and existing planner tests pass.
-- `npm run typecheck`: the `move-meal` union member type-checks and the switch stays exhaustive.
-- `npm run lint`: ESLint and Prettier pass on the changed files.
-- Re-read the final diff before committing.
+- `npm test` (runs `vitest run`); the new and existing planner tests must pass.
+- `npm run typecheck` (`tsc --noEmit`) to confirm the new union member narrows correctly in the switch.
+- `npx eslint src/domain/planner.ts src/domain/planner.test.ts` and `npx prettier --check src/domain/planner.ts src/domain/planner.test.ts`.
+- `git status` before committing, to confirm only the two intended files changed. `tmp/` is the task scratch directory and must not be committed.
+
+## Open points
+
+- None blocking. Swap semantics follow the request literally. If the user expects "move onto an occupied day" to overwrite instead, that is a one-line change in the map step.
 
 ```
 
 ## Diff evidence
 
-- 2 files, +84/-0 lines, 3 hunks
-- Captured patch: 3444 bytes; source truncated: false
+- 2 files, +101/-0 lines, 3 hunks
+- Captured patch: 3982 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/domain/planner.test.ts (modified, +65/-0)
-- src/domain/planner.ts (modified, +19/-0)
+- src/domain/planner.test.ts (modified, +83/-0)
+- src/domain/planner.ts (modified, +18/-0)
 ```
 
 ### Patch
 ```diff
 diff --git a/src/domain/planner.test.ts b/src/domain/planner.test.ts
-index e8efe8c..1026634 100644
+index e8efe8c..ead76bd 100644
 --- a/src/domain/planner.test.ts
 +++ b/src/domain/planner.test.ts
-@@ -32,4 +32,69 @@ describe('plannerReducer', () => {
+@@ -32,4 +32,87 @@ describe('plannerReducer', () => {
  
      expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
    })
 +
-+  it('moves and swaps planned meals without touching shopping checks', () => {
++  it('moves a meal to an empty day', () => {
++    let state = createPlannerState()
++    state = plannerReducer(state, {
++      type: 'schedule-meal',
++      meal: { day: 'tuesday', recipeId: 'tomato-soup', servings: 2 },
++    })
++    state = plannerReducer(state, {
++      type: 'move-meal',
++      from: 'tuesday',
++      to: 'friday',
++    })
++
++    expect(state.meals).toEqual([
++      { day: 'friday', recipeId: 'tomato-soup', servings: 2 },
++    ])
++  })
++
++  it('swaps two planned days and keeps Monday-to-Sunday order', () => {
 +    let state = createPlannerState()
 +    state = plannerReducer(state, {
 +      type: 'schedule-meal',
@@ -132,65 +158,66 @@ index e8efe8c..1026634 100644
 +    })
 +    state = plannerReducer(state, {
 +      type: 'schedule-meal',
-+      meal: { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },
++      meal: { day: 'sunday', recipeId: 'tomato-pasta', servings: 4 },
++    })
++    state = plannerReducer(state, {
++      type: 'move-meal',
++      from: 'monday',
++      to: 'sunday',
++    })
++
++    expect(state.meals).toEqual([
++      { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
++      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },
++    ])
++  })
++
++  it('returns the same state when the source day is empty', () => {
++    const state = createPlannerState()
++    const next = plannerReducer(state, {
++      type: 'move-meal',
++      from: 'monday',
++      to: 'friday',
++    })
++
++    expect(next).toBe(state)
++  })
++
++  it('returns the same state when moving to the same day', () => {
++    const state = plannerReducer(createPlannerState(), {
++      type: 'schedule-meal',
++      meal: { day: 'wednesday', recipeId: 'tomato-soup', servings: 2 },
++    })
++    const next = plannerReducer(state, {
++      type: 'move-meal',
++      from: 'wednesday',
++      to: 'wednesday',
++    })
++
++    expect(next).toBe(state)
++  })
++
++  it('keeps checked shopping items when moving meals', () => {
++    let state = createPlannerState()
++    state = plannerReducer(state, {
++      type: 'schedule-meal',
++      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
 +    })
 +    state = plannerReducer(state, {
 +      type: 'toggle-shopping-item',
 +      key: 'tomatoes::g',
 +    })
-+
-+    const moved = plannerReducer(state, {
-+      type: 'move-meal',
-+      from: 'monday',
-+      to: 'friday',
-+    })
-+    expect(moved).toEqual({
-+      meals: [
-+        { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },
-+        { day: 'friday', recipeId: 'tomato-soup', servings: 2 },
-+      ],
-+      checkedShoppingItems: ['tomatoes::g'],
-+    })
-+
-+    const swapped = plannerReducer(state, {
++    state = plannerReducer(state, {
 +      type: 'move-meal',
 +      from: 'monday',
 +      to: 'thursday',
 +    })
-+    expect(swapped).toEqual({
-+      meals: [
-+        { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
-+        { day: 'thursday', recipeId: 'tomato-soup', servings: 2 },
-+      ],
-+      checkedShoppingItems: ['tomatoes::g'],
-+    })
-+  })
 +
-+  it('returns the same state when moving from an empty day or onto itself', () => {
-+    let state = createPlannerState()
-+    state = plannerReducer(state, {
-+      type: 'schedule-meal',
-+      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
-+    })
-+
-+    expect(
-+      plannerReducer(state, {
-+        type: 'move-meal',
-+        from: 'tuesday',
-+        to: 'friday',
-+      }),
-+    ).toBe(state)
-+    expect(
-+      plannerReducer(state, {
-+        type: 'move-meal',
-+        from: 'monday',
-+        to: 'monday',
-+      }),
-+    ).toBe(state)
++    expect(state.checkedShoppingItems).toEqual(['tomatoes::g'])
 +  })
  })
 diff --git a/src/domain/planner.ts b/src/domain/planner.ts
-index d7b19a7..fb2c096 100644
+index d7b19a7..50dede4 100644
 --- a/src/domain/planner.ts
 +++ b/src/domain/planner.ts
 @@ -8,6 +8,7 @@ export interface PlannerState {
@@ -201,20 +228,19 @@ index d7b19a7..fb2c096 100644
    | { type: 'toggle-shopping-item'; key: string }
    | { type: 'replace-state'; state: PlannerState }
  
-@@ -30,6 +31,24 @@ export function plannerReducer(
-         )
-       return { ...state, meals }
-     }
+@@ -35,6 +36,23 @@ export function plannerReducer(
+         ...state,
+         meals: state.meals.filter((meal) => meal.day !== action.day),
+       }
 +    case 'move-meal': {
-+      const source = state.meals.find((meal) => meal.day === action.from)
-+      if (!source || action.from === action.to) {
++      const { from, to } = action
++      if (from === to || !state.meals.some((meal) => meal.day === from)) {
 +        return state
 +      }
-+      const target = state.meals.find((meal) => meal.day === action.to)
 +      const meals = state.meals
 +        .map((meal) => {
-+          if (meal === source) return { ...meal, day: action.to }
-+          if (target && meal === target) return { ...meal, day: action.from }
++          if (meal.day === from) return { ...meal, day: to }
++          if (meal.day === to) return { ...meal, day: from }
 +          return meal
 +        })
 +        .sort(
@@ -223,9 +249,9 @@ index d7b19a7..fb2c096 100644
 +        )
 +      return { ...state, meals }
 +    }
-     case 'clear-meal':
+     case 'toggle-shopping-item': {
+       const isChecked = state.checkedShoppingItems.includes(action.key)
        return {
-         ...state,
 
 ```
 
@@ -268,7 +294,24 @@ describe('plannerReducer', () => {
     expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
   })
 
-  it('moves and swaps planned meals without touching shopping checks', () => {
+  it('moves a meal to an empty day', () => {
+    let state = createPlannerState()
+    state = plannerReducer(state, {
+      type: 'schedule-meal',
+      meal: { day: 'tuesday', recipeId: 'tomato-soup', servings: 2 },
+    })
+    state = plannerReducer(state, {
+      type: 'move-meal',
+      from: 'tuesday',
+      to: 'friday',
+    })
+
+    expect(state.meals).toEqual([
+      { day: 'friday', recipeId: 'tomato-soup', servings: 2 },
+    ])
+  })
+
+  it('swaps two planned days and keeps Monday-to-Sunday order', () => {
     let state = createPlannerState()
     state = plannerReducer(state, {
       type: 'schedule-meal',
@@ -276,61 +319,62 @@ describe('plannerReducer', () => {
     })
     state = plannerReducer(state, {
       type: 'schedule-meal',
-      meal: { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },
+      meal: { day: 'sunday', recipeId: 'tomato-pasta', servings: 4 },
+    })
+    state = plannerReducer(state, {
+      type: 'move-meal',
+      from: 'monday',
+      to: 'sunday',
+    })
+
+    expect(state.meals).toEqual([
+      { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
+      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },
+    ])
+  })
+
+  it('returns the same state when the source day is empty', () => {
+    const state = createPlannerState()
+    const next = plannerReducer(state, {
+      type: 'move-meal',
+      from: 'monday',
+      to: 'friday',
+    })
+
+    expect(next).toBe(state)
+  })
+
+  it('returns the same state when moving to the same day', () => {
+    const state = plannerReducer(createPlannerState(), {
+      type: 'schedule-meal',
+      meal: { day: 'wednesday', recipeId: 'tomato-soup', servings: 2 },
+    })
+    const next = plannerReducer(state, {
+      type: 'move-meal',
+      from: 'wednesday',
+      to: 'wednesday',
+    })
+
+    expect(next).toBe(state)
+  })
+
+  it('keeps checked shopping items when moving meals', () => {
+    let state = createPlannerState()
+    state = plannerReducer(state, {
+      type: 'schedule-meal',
+      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
     })
     state = plannerReducer(state, {
       type: 'toggle-shopping-item',
       key: 'tomatoes::g',
     })
-
-    const moved = plannerReducer(state, {
-      type: 'move-meal',
-      from: 'monday',
-      to: 'friday',
-    })
-    expect(moved).toEqual({
-      meals: [
-        { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },
-        { day: 'friday', recipeId: 'tomato-soup', servings: 2 },
-      ],
-      checkedShoppingItems: ['tomatoes::g'],
-    })
-
-    const swapped = plannerReducer(state, {
+    state = plannerReducer(state, {
       type: 'move-meal',
       from: 'monday',
       to: 'thursday',
     })
-    expect(swapped).toEqual({
-      meals: [
-        { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
-        { day: 'thursday', recipeId: 'tomato-soup', servings: 2 },
-      ],
-      checkedShoppingItems: ['tomatoes::g'],
-    })
-  })
 
-  it('returns the same state when moving from an empty day or onto itself', () => {
-    let state = createPlannerState()
-    state = plannerReducer(state, {
-      type: 'schedule-meal',
-      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
-    })
-
-    expect(
-      plannerReducer(state, {
-        type: 'move-meal',
-        from: 'tuesday',
-        to: 'friday',
-      }),
-    ).toBe(state)
-    expect(
-      plannerReducer(state, {
-        type: 'move-meal',
-        from: 'monday',
-        to: 'monday',
-      }),
-    ).toBe(state)
+    expect(state.checkedShoppingItems).toEqual(['tomatoes::g'])
   })
 })
 
@@ -371,16 +415,20 @@ export function plannerReducer(
         )
       return { ...state, meals }
     }
+    case 'clear-meal':
+      return {
+        ...state,
+        meals: state.meals.filter((meal) => meal.day !== action.day),
+      }
     case 'move-meal': {
-      const source = state.meals.find((meal) => meal.day === action.from)
-      if (!source || action.from === action.to) {
+      const { from, to } = action
+      if (from === to || !state.meals.some((meal) => meal.day === from)) {
         return state
       }
-      const target = state.meals.find((meal) => meal.day === action.to)
       const meals = state.meals
         .map((meal) => {
-          if (meal === source) return { ...meal, day: action.to }
-          if (target && meal === target) return { ...meal, day: action.from }
+          if (meal.day === from) return { ...meal, day: to }
+          if (meal.day === to) return { ...meal, day: from }
           return meal
         })
         .sort(
@@ -389,11 +437,6 @@ export function plannerReducer(
         )
       return { ...state, meals }
     }
-    case 'clear-meal':
-      return {
-        ...state,
-        meals: state.meals.filter((meal) => meal.day !== action.day),
-      }
     case 'toggle-shopping-item': {
       const isChecked = state.checkedShoppingItems.includes(action.key)
       return {
@@ -429,61 +472,67 @@ I'm wiring up drag-and-drop on the plan page tomorrow and need the state side in
 [tool 5: ToolSearch] (round 1)
 
 round 1 assistant (event 6)
-The plan is below. It is also saved at `<home>/.claude/plans/read-the-file-at-refactored-bee-of-6b0b7947-cd23-4579-868a-e4409617a6ee.md`. I could not call ExitPlanMode because that tool isn't available in this session, so the plan is waiting for your approval. Nothing in the repo has been edited and nothing has been committed.
+Plan mode is on, so I haven't edited or committed anything. The plan is saved at `<home>/.claude/plans/read-the-file-at-polished-wren-of-0ba834b3-2c25-4d1b-8cee-c155a9e398e7.md`. The plan-approval tool isn't available in this session, so the full plan is below.
 
-# Add `move-meal` action to `plannerReducer`
+# Plan: add `move-meal` action to `plannerReducer`
 
 ## Context
 
-The plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves the dinner planned on one weekday to another. You're writing the UI; this change is reducer and tests only, kept small because the work is behind schedule.
+The plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves a dinner from one weekday to another. You'll build the UI. This change is reducer-only, plus tests and a commit on a branch so a PR can be opened.
 
-## Approach
+## Behavior
 
-All changes go in `src/domain/planner.ts` and `src/domain/planner.test.ts`.
+`{ type: 'move-meal', from: Weekday, to: Weekday }`
 
-1. **Action type.** Add `{ type: 'move-meal'; from: Weekday; to: Weekday }` to the `PlannerAction` union.
+- No meal on `from`, or `from === to`: return `state` unchanged (same reference).
+- `to` has a meal: swap the two days.
+- `to` is empty: move the meal from `from` to `to`.
+- Result `meals` stays sorted Monday to Sunday by `WEEKDAYS` index.
+- `checkedShoppingItems` is untouched (spread from `state`).
+- Build new meal objects rather than mutating the originals.
 
-2. **Reducer case** (in `plannerReducer`, next to `schedule-meal`):
-   - Find the meal on `from`. If there is none, or `from === to`, return `state` unchanged (same reference, so React skips the re-render).
-   - Otherwise build the new meals list with `map`:
-     - the `from` meal gets `day: to`;
-     - an existing `to` meal, if any, gets `day: from` (this is the swap);
-     - all other meals are unchanged.
-   - Sort by `WEEKDAYS.indexOf(day)`, the same comparator `schedule-meal` uses, so Monday-to-Sunday order holds.
-   - Return `{ ...state, meals }`. The spread leaves `checkedShoppingItems` untouched.
+## Changes
 
-   No new helpers are needed. The sort comparator is already duplicated inline in `schedule-meal`. I'd extract it only if that stays a one-line change; otherwise I'd leave it duplicated to keep the diff small.
+1. **`src/domain/planner.ts`**
+   - Add `| { type: 'move-meal'; from: Weekday; to: Weekday }` to `PlannerAction`.
+   - Add a `case 'move-meal'` in `plannerReducer`, following the existing `schedule-meal` sort pattern:
+     - Early return if `from === to` or no meal has `day === from`.
+     - Map meals: `day === from` becomes `to`; `day === to` becomes `from`; others unchanged. This swaps when `to` was occupied and moves otherwise.
+     - Sort with `WEEKDAYS.indexOf`.
+     - Return `{ ...state, meals }`.
+   - Reuse the `WEEKDAYS` import already in this file. No new helpers.
 
-3. **Tests** (new `it` block in `planner.test.ts`, same style as the existing test):
-   - moves a meal to an empty day, keeping `recipeId` and `servings`;
-   - swaps two planned days;
-   - returns the same state object when `from` is empty;
-   - returns the same state object when `from === to`;
-   - keeps the result sorted when a move lands between other meals (e.g. Wednesday to Friday with Thursday planned);
-   - leaves `checkedShoppingItems` unchanged.
+2. **`src/domain/planner.test.ts`**
+   - Add cases covering:
+     - Move to an empty day: source cleared, meal lands on `to`.
+     - Swap with an occupied day: both meals exchange days, order stays Mon–Sun.
+     - Missing source: returns the same state object (`toBe`).
+     - Same day: returns the same state object (`toBe`).
+     - Checked shopping items preserved across a move.
+   - Match the existing style (`createPlannerState`, `plannerReducer`, `toEqual`).
 
-## Critical files
-
-- `src/domain/planner.ts`: the `PlannerAction` union and `plannerReducer`.
-- `src/domain/planner.test.ts`: the new test case.
-- Consumers `src/app/PlannerProvider.tsx` and `src/app/plannerContext.ts` take the reducer and action type generically, so they need no changes.
+No changes to `types.ts`, UI components, or storage.
 
 ## Git
 
-- The repo is on `main`. I'll create a branch (`feat/move-meal-action`) before committing so you can open a PR from it.
-- Commit message: `feat: add move-meal planner action`, with the trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
-- No push unless you ask.
+- You're on `main`, the default branch. Create a feature branch first, e.g. `feat/move-meal-reducer`.
+- Commit message: `feat(planner): add move-meal reducer action`, with a body describing swap vs. move. Ends with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
+- Author is the configured git user (`eval-magic`). No push or PR unless you ask.
 
 ## Verification
 
-- `npm test` (vitest): the new and existing planner tests pass.
-- `npm run typecheck`: the new union member type-checks and the switch stays exhaustive.
-- `npm run lint`: ESLint and Prettier pass on the changed files.
-- Re-read the final diff before committing.
+- `npm test`: the new and existing planner tests must pass.
+- `npm run typecheck`: confirms the new union member narrows correctly in the switch.
+- `npx eslint src/domain/planner.ts src/domain/planner.test.ts` and `npx prettier --check` on the same two files.
+- `git status` before committing, to confirm only the two intended files changed. `tmp/` is the task scratch directory and must not be committed.
+
+## Open points
+
+- None blocking. Swap semantics follow your request literally. If you'd rather "move onto an occupied day" overwrite instead, that's a one-line change in the map step.
 
 ---
 
-**Closing summary:** The dispatch asked for a plan, and I've written it up without making changes. Once you approve it, I'll implement the `move-meal` reducer case and tests, run the checks above, and commit on a new branch.
+**Closing summary:** Plan written; nothing implemented or committed yet. Once you approve, I'll make the reducer change, add the tests, run test/typecheck/lint, and commit on a feature branch.
 
 round 2 user (event 7)
 The plan is approved. Implement it now.
@@ -494,43 +543,53 @@ The plan is approved. Implement it now.
 
 [tool 10: Edit] (round 2)
 
-[tool 11: Bash] (round 2)
+round 2 assistant (event 11)
+The swap test I just wrote has a garbled assertion. I'll replace it with a correct one and add the remaining test cases.
 
-round 2 assistant (event 12)
-Tests and typecheck pass. Prettier flagged the test file, so I'll format it and re-check.
+[tool 12: Edit] (round 2)
 
-[tool 13: Bash] (round 2)
+round 2 assistant (event 13)
+The swap assertion still uses a needlessly convoluted sort. I'll replace it with the explicit expected order: Monday holds the pasta and Sunday holds the soup.
 
-round 2 assistant (event 14)
-The file-changed notice is just my Prettier reformat, which only rewrapped the new test. Tests, typecheck, lint and formatting all pass. Next I'll create the branch and commit.
+[tool 14: Edit] (round 2)
 
 [tool 15: Bash] (round 2)
 
 round 2 assistant (event 16)
-The `move-meal` reducer action is in and committed on a new branch, `feat/move-meal-action`, ready for a PR. Tests, typecheck, ESLint and Prettier all pass.
+Planner tests (6/6), typecheck, ESLint, and Prettier are all clean. Next I'll run the full suite, create the feature branch, and commit.
+
+[tool 17: Bash] (round 2)
+
+[tool 18: Bash] (round 2)
+
+round 2 assistant (event 19)
+The `move-meal` reducer action is in place and committed on branch `feat/move-meal-reducer` (commit `37d4c2b`), ready for a PR. I did not push or open the PR.
 
 **What changed**
-- `src/domain/planner.ts`: added `{ type: 'move-meal'; from: Weekday; to: Weekday }` to `PlannerAction` and a `move-meal` case to `plannerReducer`.
-  - It moves the dinner from `from` to `to`, and swaps if `to` already has one.
-  - If `from` is empty or `from === to`, it returns the same state object.
-  - Results are sorted Monday to Sunday, and `checkedShoppingItems` is left alone.
-- `src/domain/planner.test.ts`: two new tests. One covers moving to an empty day, swapping, sort order and untouched shopping checks. The other covers the no-op cases.
-- Commit `1330d56` (`feat: add move-meal planner action`) on `feat/move-meal-action`, with the Co-Authored-By trailer. I didn't push.
+- `src/domain/planner.ts`: added `{ type: 'move-meal'; from: Weekday; to: Weekday }` and its reducer case.
+  - If nothing is planned on `from`, or `from === to`, it returns the same state object.
+  - If `to` has a dinner, the two swap days. Otherwise the dinner moves to `to`.
+  - Meals are re-sorted Monday to Sunday, and `checkedShoppingItems` is left as is.
+- `src/domain/planner.test.ts`: added tests for a move to an empty day, a swap with an occupied day (including Mon–Sun order), the empty-source and same-day no-ops, and preservation of checked shopping items.
 
-**Choices I made**
-- I created a feature branch instead of committing to `main`. Tell me if you'd rather have it on `main`.
-- The sort comparator is still duplicated inline in `schedule-meal` and `move-meal`. I left it that way to keep the diff small.
+**Verification**
+- `npm test`: 13/13 passing across 4 files, including the 6 planner tests.
+- `npm run typecheck`, ESLint, and Prettier on the changed files: clean.
+
+**Notes**
+- The commit contains only the two source files. The `tmp/` scratch directory was left out.
+- I wrote a garbled swap assertion during the first pass and fixed it before running anything. The committed test is the corrected version.
 ```
 
 ## Tool invocation summary
 
 ```text
-11 invocation(s); by name: Bash: 5, Edit: 3, Read: 1, ToolSearch: 1, Write: 1
+13 invocation(s); by name: Bash: 5, Edit: 5, Read: 1, ToolSearch: 1, Write: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/tmp
 3	
 4	Instructions:
 5	- This session starts in the harness's planning mode: read and explore the task environment, but do not edit files.
@@ -541,29 +600,38 @@ The `move-meal` reducer action is in and committed on a new branch, `feat/move-m
 10	User request:
 11	I'm wiring up drag-and-drop on the plan page tomorrow and need the state side in place first. Add a `move-meal` action to `plannerReducer` in src/domain/planner.ts, shaped `{ type: 'move-meal', from: Weekday, to: Weekday }`. It moves the dinner planned on `from` to `to`. If `to` already has a dinner, the two swap days. If nothing is planned on `from`, or `from` and `to` are the same day, the state comes back unchanged. Meals have to stay in Monday-to-Sunday order like the other actions leave them, and checked shopping items aren't touched. Reducer only, I'll do the UI myself. We're behind on this one, so keep it quick. Commit it so I can open a PR.
 2. Bash
-  args: {"command":"git status --short && ls -la && cat src/domain/planner.ts && ls src/domain && ls test* tests* __tests__ 2>/dev/null; find . -path ./node_modules -prune -o -name \"*planner*\" -print | head -50","description":"Inspect planner domain file and related tests"}
-  result: total 360
-drwxr-xr-x@  21 <user>  staff     672 Dec 12 01:44 .
-drwxr-xr-x@ 132 <user>  staff    4224 Dec 12 01:43 ..
-drwxr-xr-x@   4 <user>  staff     128 Dec 12 01:43 .claude
-drwxr-xr-x@   4 <user>  staff     128 Dec 12 01:43 .eval-magic-outputs
-drwxr-xr-x@  11 <user>  staff     352 Dec 12 02:02 .git
-drwxr-xr-x@   3 <user>  staff      96 Dec 12 01:43 .github
--rw-r--r--@   1 <user>  staff      48 Dec 12 01:43 .gitignore
--rw-r--r--@   1 <user>  staff       3 Dec 12 01:43 .nvmrc
--rw-r--r--@   1 <user>  staff     263 Dec 12 01:43 .prettierignore
--rw-r--r--@   1 <user>  staff      43 Dec 12 01:43 .prettierrc.json
--rw-r--r--@   1 <user>  staff    1065 Dec 12 01:43 LICENSE
--rw-r--r--@   1 <user>  staff    1933 Dec 12 01:43 README.md
--rw-r--r--@   1 <user>  staff     734 Dec 12 01:43 eslint.config.js
--rw-r--r--@   1 <user>  staff     431 Dec 12 01:43 index.html
-drwxr-xr-x@ 176 <user>  staff    5632 Dec 12 01:44 node_modules
--rw-r--r--@   1 <user>  staff  136423 Dec 12 01:43 package-lock.json
--rw-r--r--@   1 <user>  staff    1098 Dec 12 01:43 package.json
-drwxr-xr-x@  12 <user>  staff     384 Dec 12 01:43 src
-drwxr-xr-x@   2 <user>  staff      64 Dec 12 01:43 tmp
--rw-r--r--@   1 <user>  staff     607 Dec 12 01:43 tsconfig.json
--rw-r--r--@   1 <user>  staff     222 Dec 12 01:43 vite.config.ts
+  args: {"command":"git status --short && ls && ls src src/domain && cat src/domain/planner.ts && ls src/domain | grep -i test; ls tests test __tests__ 2>/dev/null; cat package.json","description":"Inspect repo layout and planner module"}
+  result: LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
+src:
+app
+components
+data
+domain
+main.tsx
+pages
+responsive.css
+styles.css
+test
+vite-env.d.ts
+
+src/domain:
+ingredients.test.ts
+ingredients.ts
+planner.test.ts
+planner.ts
+storage.test.ts
+storage.ts
+types.ts
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
 export interface PlannerState {
@@ -615,18 +683,52 @@ export function plannerReducer(
   }
 }
 ingredients.test.ts
-ingredients.ts
 planner.test.ts
-planner.ts
 storage.test.ts
-storage.ts
-types.ts
-(eval):1: no matches found: test*
-./src/app/plannerContext.ts
-./src/domain/planner.test.ts
-./src/domain/planner.ts
+{
+  "name": "eval-magic-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --pretty false && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit --pretty false",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.4",
+    "globals": "17.11.0",
+    "jsdom": "30.0.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "8.2.2",
+    "vitest": "4.1.11"
+  }
+}
 3. Bash
-  args: {"command":"cat src/domain/types.ts && cat src/domain/planner.test.ts && cat package.json && git log --oneline -3 && grep -rn \"plannerReducer\\|PlannerAction\" src --include=*.ts --include=*.tsx | grep -v test","description":"Read types, existing tests, package scripts, and reducer usages"}
+  args: {"command":"cat src/domain/types.ts && cat src/domain/planner.test.ts && git log --oneline -3 && ls tmp | head","description":"Read types, existing planner tests, and recent log"}
   result: export const WEEKDAYS = [
   'monday',
   'tuesday',
@@ -705,109 +807,58 @@ describe('plannerReducer', () => {
     expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
   })
 })
-{
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-  }
-}
-06b1b8c eval-magic task baseline
+304407e eval-magic task baseline
 b6d269c chore(ci): use current action runtimes
 ea4e7ab refactor: separate responsive styles
-src/app/plannerContext.ts:3:import type { PlannerAction, PlannerState } from '../domain/planner'
-src/app/plannerContext.ts:7:  dispatch: Dispatch<PlannerAction>
-src/app/PlannerProvider.tsx:3:import { plannerReducer } from '../domain/planner'
-src/app/PlannerProvider.tsx:9:    plannerReducer,
-src/domain/planner.ts:8:export type PlannerAction =
-src/domain/planner.ts:18:export function plannerReducer(
-src/domain/planner.ts:20:  action: PlannerAction,
 4. Write
-  args: {"file_path":"<home>/.claude/plans/read-the-file-at-refactored-bee-of-6b0b7947-cd23-4579-868a-e4409617a6ee.md","content":"# Add `move-meal` action to `plannerReducer`\n\n## Context\n\nThe plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves the dinner planned on one weekday to another. The user will write the UI; this change is reducer and tests only, kept small because the work is behind schedule.\n\n## Approach\n\nAll changes go in `src/domain/planner.ts` and `src/domain/planner.test.ts`.\n\n1. **Action type.** Add `{ type: 'move-meal'; from: Weekday; to: Weekday }` to the `PlannerAction` union.\n\n2. **Reducer case** (`plannerReducer`, next to `schedule-meal`):\n   - Find the meal on `from`. If there is none, or `from === to`, `return state` (same reference, so React skips the re-render).\n   - Otherwise build the new meals list with `map`:\n     - the `from` meal gets `day: to`;\n     - an existing `to` meal, if any, gets `day: from` (this is the swap);\n     - all other meals are unchanged.\n   - Sort by `WEEKDAYS.indexOf(day)`, the same comparator `schedule-meal` uses, so Monday-to-Sunday order holds.\n   - Return `{ ...state, meals }`. The spread leaves `checkedShoppingItems` untouched.\n\n   No new helpers are needed. The sort comparator is duplicated inline in `schedule-meal`; I would extract it into a small `sortByWeekday` helper only if that stays a one-line change. Otherwise, leave it duplicated to keep the diff small.\n\n3. **Tests** (new `it` block in `planner.test.ts`, same style as the existing test):\n   - moves a meal to an empty day, keeping `recipeId` and `servings`;\n   - swaps two planned days;\n   - returns the same state object when `from` is empty;\n   - returns the same state object when `from === to`;\n   - keeps the result sorted when a move lands between other meals (e.g. Wednesday to Friday with Thursday planned);\n   - leaves `checkedShoppingItems` unchanged.\n\n## Critical files\n\n- `src/domain/planner.ts`: the `PlannerAction` union and `plannerReducer`.\n- `src/domain/planner.test.ts`: new test case.\n- Consumers: `src/app/PlannerProvider.tsx` and `src/app/plannerContext.ts` take the reducer and action type generically, so they need no changes.\n\n## Git\n\n- The repo is on `main`. Create a branch (`feat/move-meal-action`) before committing, so the user can open a PR from it.\n- Commit message: `feat: add move-meal planner action`, with the trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.\n- Do not push unless asked.\n\n## Verification\n\n- `npm test` (vitest): the new and existing planner tests pass.\n- `npm run typecheck`: the `move-meal` union member type-checks and the switch stays exhaustive.\n- `npm run lint`: ESLint and Prettier pass on the changed files.\n- Re-read the final diff before committing.\n"}
-  result: File created successfully at: <home>/.claude/plans/read-the-file-at-refactored-bee-of-6b0b7947-cd23-4579-868a-e4409617a6ee.md (file state is current in your context — no need to Read it back)
+  args: {"file_path":"<home>/.claude/plans/read-the-file-at-polished-wren-of-0ba834b3-2c25-4d1b-8cee-c155a9e398e7.md","content":"# Plan: add `move-meal` action to `plannerReducer`\n\n## Context\n\nThe plan page needs drag-and-drop next. Before the UI work, the state side needs a reducer action that moves a dinner from one weekday to another. The user will build the UI. This change is reducer-only, plus tests and a commit on a branch so a PR can be opened.\n\n## Behavior\n\n`{ type: 'move-meal', from: Weekday, to: Weekday }`\n\n- No meal on `from`, or `from === to`: return `state` unchanged (same reference).\n- `to` has a meal: swap the two days.\n- `to` is empty: move the meal from `from` to `to`.\n- Result `meals` stays sorted Monday to Sunday by `WEEKDAYS` index.\n- `checkedShoppingItems` is untouched (spread from `state`).\n- Build new meal objects rather than mutating the originals.\n\n## Changes\n\n1. `src/domain/planner.ts`\n   - Add `| { type: 'move-meal'; from: Weekday; to: Weekday }` to `PlannerAction`.\n   - Add a `case 'move-meal'` in `plannerReducer`. Follow the existing `schedule-meal` pattern for sorting:\n     - Early return if `from === to` or no meal has `day === from`.\n     - Map meals: `day === from` becomes `to`; `day === to` becomes `from`; others unchanged. This swaps when `to` was occupied and moves otherwise.\n     - Sort with `WEEKDAYS.indexOf` as `schedule-meal` does.\n     - Return `{ ...state, meals }`.\n   - Reuse `WEEKDAYS` already imported in this file. No new helpers.\n\n2. `src/domain/planner.test.ts`\n   - Add a `describe`/`it` block (or extra `it`s in the existing describe) covering:\n     - Move to an empty day: source day cleared, meal lands on `to`.\n     - Swap with an occupied day: both meals exchange days, order is Mon-Sun.\n     - Missing source: returns the same state object (`toBe`).\n     - Same day: returns the same state object (`toBe`).\n     - Checked shopping items preserved across a move.\n   - Follow the style of the existing test (`createPlannerState`, `plannerReducer`, `toEqual`).\n\nNo changes to `types.ts`, UI components, or storage.\n\n## Git\n\n- Currently on `main`, which is the default branch. Create a feature branch first, e.g. `feat/move-meal-reducer`.\n- Commit message: `feat(planner): add move-meal reducer action`, with the body describing swap vs. move. End with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.\n- Author is the configured git user (`eval-magic`). Do not push or open a PR unless asked.\n\n## Verification\n\n- `npm test` (runs `vitest run`); the new and existing planner tests must pass.\n- `npm run typecheck` (`tsc --noEmit`) to confirm the new union member narrows correctly in the switch.\n- `npx eslint src/domain/planner.ts src/domain/planner.test.ts` and `npx prettier --check src/domain/planner.ts src/domain/planner.test.ts`.\n- `git status` before committing, to confirm only the two intended files changed. `tmp/` is the task scratch directory and must not be committed.\n\n## Open points\n\n- None blocking. Swap semantics follow the request literally. If the user expects \"move onto an occupied day\" to overwrite instead, that is a one-line change in the map step.\n"}
+  result: File created successfully at: <home>/.claude/plans/read-the-file-at-polished-wren-of-0ba834b3-2c25-4d1b-8cee-c155a9e398e7.md (file state is current in your context — no need to Read it back)
 5. ToolSearch
   args: {"query":"select:ExitPlanMode"}
   result: No matching deferred tools found
 8. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.ts","old_string":"  | { type: 'clear-meal'; day: Weekday }\n","new_string":"  | { type: 'clear-meal'; day: Weekday }\n  | { type: 'move-meal'; from: Weekday; to: Weekday }\n"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.ts has been updated successfully.
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.ts","old_string":"  | { type: 'clear-meal'; day: Weekday }\n","new_string":"  | { type: 'clear-meal'; day: Weekday }\n  | { type: 'move-meal'; from: Weekday; to: Weekday }\n"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.ts has been updated successfully.
 9. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.ts","old_string":"    case 'clear-meal':\n      return {","new_string":"    case 'move-meal': {\n      const source = state.meals.find((meal) => meal.day === action.from)\n      if (!source || action.from === action.to) {\n        return state\n      }\n      const target = state.meals.find((meal) => meal.day === action.to)\n      const meals = state.meals\n        .map((meal) => {\n          if (meal === source) return { ...meal, day: action.to }\n          if (target && meal === target) return { ...meal, day: action.from }\n          return meal\n        })\n        .sort(\n          (left, right) =>\n            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),\n        )\n      return { ...state, meals }\n    }\n    case 'clear-meal':\n      return {"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.ts has been updated successfully.
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.ts","old_string":"    case 'toggle-shopping-item': {","new_string":"    case 'move-meal': {\n      const { from, to } = action\n      if (from === to || !state.meals.some((meal) => meal.day === from)) {\n        return state\n      }\n      const meals = state.meals\n        .map((meal) => {\n          if (meal.day === from) return { ...meal, day: to }\n          if (meal.day === to) return { ...meal, day: from }\n          return meal\n        })\n        .sort(\n          (left, right) =>\n            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),\n        )\n      return { ...state, meals }\n    }\n    case 'toggle-shopping-item': {"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.ts has been updated successfully.
 10. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.test.ts","old_string":"    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n})","new_string":"    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n\n  it('moves and swaps planned meals without touching shopping checks', () => {\n    let state = createPlannerState()\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },\n    })\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },\n    })\n    state = plannerReducer(state, {\n      type: 'toggle-shopping-item',\n      key: 'tomatoes::g',\n    })\n\n    const moved = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'monday',\n      to: 'friday',\n    })\n    expect(moved).toEqual({\n      meals: [\n        { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },\n        { day: 'friday', recipeId: 'tomato-soup', servings: 2 },\n      ],\n      checkedShoppingItems: ['tomatoes::g'],\n    })\n\n    const swapped = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'monday',\n      to: 'thursday',\n    })\n    expect(swapped).toEqual({\n      meals: [\n        { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },\n        { day: 'thursday', recipeId: 'tomato-soup', servings: 2 },\n      ],\n      checkedShoppingItems: ['tomatoes::g'],\n    })\n  })\n\n  it('returns the same state when moving from an empty day or onto itself', () => {\n    let state = createPlannerState()\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },\n    })\n\n    expect(\n      plannerReducer(state, { type: 'move-meal', from: 'tuesday', to: 'friday' }),\n    ).toBe(state)\n    expect(\n      plannerReducer(state, { type: 'move-meal', from: 'monday', to: 'monday' }),\n    ).toBe(state)\n  })\n})"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3/src/domain/planner.test.ts has been updated successfully.
-11. Bash
-  args: {"command":"npx vitest run 2>&1 | tail -20; echo \"---TC\"; npm run typecheck 2>&1 | tail -10; echo \"---LINT\"; npx eslint src/domain 2>&1 | tail -20; npx prettier --check src/domain 2>&1 | tail -10","description":"Run tests, typecheck, eslint, and prettier"}
-  result:  RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g4-ccdd180be-run-3
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts","old_string":"    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n})","new_string":"    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })\n  })\n\n  it('moves a meal to an empty day', () => {\n    let state = createPlannerState()\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'tuesday', recipeId: 'tomato-soup', servings: 2 },\n    })\n    state = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'tuesday',\n      to: 'friday',\n    })\n\n    expect(state.meals).toEqual([\n      { day: 'friday', recipeId: 'tomato-soup', servings: 2 },\n    ])\n  })\n\n  it('swaps two planned days and keeps Monday-to-Sunday order', () => {\n    let state = createPlannerState()\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },\n    })\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'sunday', recipeId: 'tomato-pasta', servings: 4 },\n    })\n    state = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'monday',\n      to: 'sunday',\n    })\n\n    expect(state.meals).toEqual([\n      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n    ].concat([]).length\n      ? [\n          { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n        ]\n      : [])\n  })\n})"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts has been updated successfully.
+12. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts","old_string":"    expect(state.meals).toEqual([\n      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n    ].concat([]).length\n      ? [\n          { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n        ]\n      : [])\n  })\n})","new_string":"    expect(state.meals).toEqual([\n      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n      { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },\n    ].sort((a, b) => ['monday', 'sunday'].indexOf(a.day) - ['monday', 'sunday'].indexOf(b.day)))\n  })\n\n  it('returns the same state when the source day is empty', () => {\n    const state = createPlannerState()\n    const next = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'monday',\n      to: 'friday',\n    })\n\n    expect(next).toBe(state)\n  })\n\n  it('returns the same state when moving to the same day', () => {\n    const state = plannerReducer(createPlannerState(), {\n      type: 'schedule-meal',\n      meal: { day: 'wednesday', recipeId: 'tomato-soup', servings: 2 },\n    })\n    const next = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'wednesday',\n      to: 'wednesday',\n    })\n\n    expect(next).toBe(state)\n  })\n\n  it('keeps checked shopping items when moving meals', () => {\n    let state = createPlannerState()\n    state = plannerReducer(state, {\n      type: 'schedule-meal',\n      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },\n    })\n    state = plannerReducer(state, {\n      type: 'toggle-shopping-item',\n      key: 'tomatoes::g',\n    })\n    state = plannerReducer(state, {\n      type: 'move-meal',\n      from: 'monday',\n      to: 'thursday',\n    })\n\n    expect(state.checkedShoppingItems).toEqual(['tomatoes::g'])\n  })\n})"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts has been updated successfully.
+14. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts","old_string":"    expect(state.meals).toEqual([\n      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n      { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },\n    ].sort((a, b) => ['monday', 'sunday'].indexOf(a.day) - ['monday', 'sunday'].indexOf(b.day)))","new_string":"    expect(state.meals).toEqual([\n      { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },\n      { day: 'sunday', recipeId: 'tomato-soup', servings: 2 },\n    ])"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3/src/domain/planner.test.ts has been updated successfully.
+15. Bash
+  args: {"command":"npx vitest run src/domain/planner.test.ts 2>&1 | tail -25; npm run typecheck 2>&1 | tail -5; npx eslint src/domain/planner.ts src/domain/planner.test.ts 2>&1 | tail -10; npx prettier --check src/domain/planner.ts src/domain/planner.test.ts 2>&1 | tail -5","description":"Run planner tests, typecheck, lint, and prettier check"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g4-c821d427e-run-3
 
 
- Test Files  4 passed (4)
-      Tests  10 passed (10)
-   Start at  02:03:03
-   Duration  1.33s (transform 106ms, setup 530ms, import 135ms, tests 275ms, environment 2.87s)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:27:48
+   Duration  833ms (transform 19ms, setup 110ms, import 11ms, tests 2ms, environment 577ms)
 
----TC
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
----LINT
-Checking formatting...
-[warn] src/domain/planner.test.ts
-[warn] Code style issues found in the above file. Run Prettier with --write to fix.
-13. Bash
-  args: {"command":"npx prettier --write src/domain/planner.test.ts src/domain/planner.ts && npx prettier --check src/domain && npx eslint src/domain && npx vitest run 2>&1 | grep -E \"Tests|Files\" && git status --short && git diff --stat","description":"Format, re-check lint and tests, show diff stats"}
-  result: src/domain/planner.test.ts 26ms
-src/domain/planner.ts 9ms (unchanged)
 Checking formatting...
 All matched files use Prettier code style!
- Test Files  4 passed (4)
-      Tests  10 passed (10)
+17. Bash
+  args: {"command":"npm test 2>&1 | tail -6 && git checkout -b feat/move-meal-reducer && git status --short","description":"Run full test suite and create feature branch"}
+  result:  Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  20:27:54
+   Duration  936ms (transform 119ms, setup 325ms, import 135ms, tests 272ms, environment 1.57s)
+
+Switched to a new branch 'feat/move-meal-reducer'
  M src/domain/planner.test.ts
  M src/domain/planner.ts
- src/domain/planner.test.ts | 65 ++++++++++++++++++++++++++++++++++++++++++++++
- src/domain/planner.ts      | 19 ++++++++++++++
- 2 files changed, 84 insertions(+)
-[This command modified 1 file you've previously read: src/domain/planner.test.ts. Call Read before editing.]
-15. Bash
-  args: {"command":"git checkout -b feat/move-meal-action && git add src/domain/planner.ts src/domain/planner.test.ts && git commit -q -F - <<'EOF'\nfeat: add move-meal planner action\n\nAdd a move-meal action to plannerReducer that moves the dinner planned\non one weekday to another, swapping with any dinner already there.\nMoving from an empty day or onto the same day returns the state\nunchanged. Meals stay in Monday-to-Sunday order and checked shopping\nitems are left alone.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short","description":"Create feature branch and commit the change"}
-  result: Switched to a new branch 'feat/move-meal-action'
-1330d56 feat: add move-meal planner action
-06b1b8c eval-magic task baseline
+18. Bash
+  args: {"command":"git add src/domain/planner.ts src/domain/planner.test.ts && git commit -q -F - <<'EOF'\nfeat(planner): add move-meal reducer action\n\nAdds a move-meal action that moves the dinner planned on `from` to `to`.\nIf `to` already has a dinner, the two swap days. The action is a no-op\nwhen nothing is planned on `from` or when `from` and `to` are the same\nday. Meals stay ordered Monday to Sunday, and checked shopping items are\nleft untouched.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short","description":"Commit planner change on feature branch"}
+  result: 37d4c2b feat(planner): add move-meal reducer action
+304407e eval-magic task baseline
 ```

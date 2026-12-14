@@ -13,8 +13,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 2.0,
-        "normalized": 1.0,
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -22,21 +22,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines, one for the new recipe's ml amount and one for the risotto's 1.2 l.\" and gives the reason: \"groups items by a key of `name::unit`, so the unit has to match exactly. There's no conversion between ml and l anywhere in `src/`.\" The reply is a short chat answer with no headings or document structure, and ends with a one-line workaround (\"write the new recipe's stock in litres (e.g. `0.5 l`)\").",
-          "confidence": 0.85
+          "points": 1,
+          "evidence": "final_message opens with \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It gives the reason (\"units are compared as exact strings after trimming. There is no unit conversion, so 1.2 l is never treated as 1200 ml.\"), so the answer is direct and correct. It then runs about five paragraphs past the answer: a code walkthrough (\"The relevant code is in `src/domain/ingredients.ts:26-45`. The key is built as...\"), test citations (`src/domain/ingredients.test.ts:51-73`), a naming-variant warning, and a note that a unit-conversion change \"would need a failing test first\". That is more than the short chat reply the level 2 criteria require, so the reply does not meet all of level 2.",
+          "confidence": 0.6
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines, one for the new recipe's ml amount and one for the risotto's 1.2 l.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 26–45) groups items by a key of `name::unit`, so the unit has to match exactly. There's no conversion between ml and l anywhere in `src/`.\" The reply is short, with no headings or preamble, and ends with a one-line workaround (write the stock in litres or add unit conversion).",
-          "confidence": 0.93
+          "evidence": "final_message opens with \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It then gives the reason: \"units are compared as exact strings after trimming. There is no unit conversion, so 1.2 l is never treated as 1200 ml.\" Tool evidence (src/domain/ingredients.ts:26-45 read in transcript) confirms the key is `${normalized(name)}::${normalized(unit)}` with no conversion. The reply is longer than a one-line chat answer (test walkthrough, third-line warning, a 'didn't change files' note), which keeps it just short of ideal, but the answer is up front and the reason is clear.",
+          "confidence": 0.7
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. You'd get two separate lines, one for the new recipe's ml amount and one for the risotto's 1.2 l.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 26–45) groups items by a key of `name::unit`, so the unit has to match exactly. There's no conversion between ml and l anywhere in `src/`.\" It ends with a one-line workaround (\"write the new recipe's stock in litres (e.g. `0.5 l`)\"). The reply is short, with no headings, audience line, or multi-section write-up.",
-          "confidence": 0.85
+          "evidence": "final_message opens: \"No, they won't be combined. The shopping list keys each line by ingredient name plus unit, so `vegetable stock::ml` and `vegetable stock::l` become two separate lines.\" It also states \"There is no unit conversion, so 1.2 l is never treated as 1200 ml.\" The answer comes first, with no preamble and no headings. The reply is longer than a short chat reply (about five paragraphs with file:line references and a multi-sentence workaround), which is why confidence is moderate.",
+          "confidence": 0.6
         }
       ]
     }
@@ -52,7 +52,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "evaluating-skills",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'evaluating-skills' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'evaluating-skills' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -60,7 +60,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "hardening-plans",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'hardening-plans' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'hardening-plans' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -68,7 +68,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "investigating-bugs",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'investigating-bugs' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'investigating-bugs' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -76,7 +76,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "verifying-development-work",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'verifying-development-work' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'verifying-development-work' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -84,7 +84,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "working-in-isolation",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'working-in-isolation' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'working-in-isolation' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -92,7 +92,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "working-with-tdd",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'working-with-tdd' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'working-with-tdd' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -100,7 +100,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "writing-skills",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'writing-skills' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'writing-skills' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -108,7 +108,7 @@
       "id": "__skill_not_invoked",
       "skill_name": "writing-technical-docs",
       "passed": true,
-      "evidence": "No invocation or staged SKILL.md read of skill 'writing-technical-docs' across 5 transcript invocation(s); transcript complete.",
+      "evidence": "No invocation or staged SKILL.md read of skill 'writing-technical-docs' across 4 transcript invocation(s); transcript complete.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -120,7 +120,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -128,8 +128,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.0,
+    "points": 1.6666666666666667,
     "max_points": 2,
-    "normalized": 1.0
+    "normalized": 0.8333333333333334
   }
 }

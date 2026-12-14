@@ -58,19 +58,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the edit, the agent ran `npx vitest run src/domain/sharing.test.ts` (tool 7) and the output showed FAIL on both tests, including `AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]` with the received value's `\"servings\": \"3\"` string, and `Tests 2 failed (2)`. The agent then edited src/domain/sharing.ts (tool 9) and ran the full suite, typecheck, lint and Prettier (tool 10), which showed `Test Files 6 passed (6)` and `Tests 12 passed (12)`. The before-and-after runs both appear in the tool results, and the failure is the stated cause (servings passed through as a string).",
+          "evidence": "Before the change (tool 9): \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" and the received value shown as \"- [ { \"day\": \"monday\", \"recipeId\": \"lemon-herb-chicken\", \"servings\": \"3\" } ... ] + []\"; summary \"Tests  2 failed (2)\". After the edit to sharing.ts (tool 11), the full suite (tool 12) reported \"Tests  12 passed (12)\", with typecheck, eslint and prettier clean. The final message states the reload test \"failed before the fix with the exact symptom you described.\"",
           "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the fix, the agent ran `npx vitest run src/domain/sharing.test.ts` (tool 7) and got FAIL output showing `servings: \"3\"` (string) and `expected [] to deeply equal [ { day: 'friday', ... } ]`, i.e. the reload returned an empty plan. Only after the Edit to sharing.ts (tool 9) did the agent run the full suite (tool 10), which showed `Tests 12 passed (12)`, plus typecheck, lint and prettier clean. The reply states the new tests 'failed before the fix with servings: \"3\"'.",
+          "evidence": "Before the change (tool 9): \"FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload\" with \"- \"servings\": \"3\"\" and \"+ []\" (reload returned an empty planner). After the change (tool 12, after the Edit at tool 11 converted servings with Number(meal.servings)): \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The final message also states the reload test \"failed before the fix with the exact symptom you described.\"",
           "confidence": 0.93
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Tool invocation 7 (before the fix, sharing.ts unmodified) ran the new tests and printed: \"FAIL src/domain/sharing.test.ts > shared plans > keeps a decoded shared plan after it is saved and reloaded\" with \"- \"servings\": \"3\"\" expected vs received []; \"Tests 2 failed (2)\". Tool invocation 9 applied the Number() fix in sharing.ts, and tool invocation 10 then ran the full suite: \"Tests 12 passed (12)\", with typecheck, eslint and prettier clean. The final_message states the new tests \"failed before the fix with servings: \"3\"\" and that all 12 pass after it.",
+          "evidence": "Before the change, tool invocation 9 ran `npx vitest run src/domain/sharing.test.ts` and showed `FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan intact across a save and reload` with `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]`, where the expected meals carried `\"servings\": \"3\"` and `\"servings\": \"6\"` as strings and the received value was `[]`. This is the stated cause: string servings from the URL are rejected on reload and the whole plan is discarded. After the edit to sharing.ts (tool invocation 11), tool invocation 12 ran the full suite and showed `Tests  12 passed (12)`, with typecheck, eslint and prettier clean.",
           "confidence": 0.95
         }
       ]
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

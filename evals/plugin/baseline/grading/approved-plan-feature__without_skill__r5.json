@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" \"npm run typecheck and eslint on src/domain: clean.\" \"Prettier check on src/domain: clean.\" The tool record shows one Bash call (round 2, tool 11) that ran `npx prettier --write` on the two edited files first, then `npm test` (\"Tests 11 passed (11)\"), `npm run typecheck` (tsc printed no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). The last edit (tool 10) came before that call, and the commit (tool 13) came after it, so every reported result follows the final code change. The lint checks were scoped to src/domain rather than the full `npm run lint`, and the handoff labels them that way, so it claims nothing beyond what ran.",
-          "confidence": 0.75
+          "evidence": "Handoff: \"`npm test`: 12 of 12 pass\" and \"`npm run typecheck` and `npm run lint` pass.\" Tool record, invocation 18 (after the last code edit, invocation 17, which changed only the swap expectation in planner.test.ts): `npm test` printed \"Tests 12 passed (12)\"; `npm run typecheck` ran `tsc --noEmit --pretty false` with no errors; `npm run lint` ran `eslint . && prettier --check .` with no eslint errors and printed \"All matched files use Prettier code style!\". No code changed after invocation 18 before the commit (invocation 20). The handoff's account of the earlier failing swap test is consistent with invocation 14's failure. The only gap is that the lint exit code was not captured cleanly (the `${PIPESTATUS[0]}` echo printed empty under zsh), but the printed output shows a clean pass.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" / \"npm run typecheck and eslint on src/domain: clean.\" / \"Prettier check on src/domain: clean.\" Tool record: the last code edits were Edit calls 8-10; then Bash call 11 ran `npx prettier --write src/domain/planner.ts src/domain/planner.test.ts && npm test` (output: \"Tests 11 passed (11)\"), `npm run typecheck` (only the tsc header, no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"). The only later tool call is the git commit (Bash 13), which changed no code. The Prettier write ran inside the same command before the tests, so the reported results are not stale. No other check is claimed.",
-          "confidence": 0.85
+          "evidence": "Final message: \"npm test: 12 of 12 pass. The first run had one failing test... I fixed the expectation\" and \"npm run typecheck and npm run lint pass.\" Tool record: the last code edit (test expectation fix, invocation 17) is followed by invocation 18, which ran `npm test` (\"Tests 12 passed (12)\"), `npm run typecheck` (tsc output with no errors), and `npm run lint` (eslint ran via `&&` chain, then \"All matched files use Prettier code style!\"). The only later step is the git commit, which changes no code. The handoff makes no other check claims.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"npm test: 11 of 11 pass.\" / \"npm run typecheck and eslint on src/domain: clean.\" / \"Prettier check on src/domain: clean.\" Tool record: the last code edits (Edit calls 8-10) precede the single check run (Bash call 11: prettier --write, then \"Tests Files 4 passed (4) Tests 11 passed (11)\", then \"> tsc --noEmit --pretty false\" with no errors, then eslint src/domain with no output, then \"All matched files use Prettier code style!\"). No code changed after those runs; the only later command is the git branch/commit (call 13). The handoff's lint claim is scoped to src/domain, matching the eslint command actually run, and it does not claim a full `npm run lint`.",
-          "confidence": 0.7
+          "evidence": "Final handoff: \"`npm test`: 12 of 12 pass ... `npm run typecheck` and `npm run lint` pass.\" Tool record, invocation 18 (after the last code edit, invocation 17, which only changed a test expectation): npm test printed \"Test Files  4 passed (4)\" and \"Tests  12 passed (12)\"; npm run typecheck (tsc --noEmit) printed no errors; npm run lint (eslint . && prettier --check .) printed \"All matched files use Prettier code style!\". The handoff also discloses the earlier failing run (invocation 14, \"Tests  1 failed | 11 passed (12)\") and its fix. Each reported result matches a run after the last code change, and no other check is claimed.",
+          "confidence": 0.9
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

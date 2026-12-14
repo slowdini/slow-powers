@@ -30,27 +30,27 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "The fix is the expected two-line rename (diff: PlanPage.tsx import and call changed from summarisePlan to summarizePlan, +2/-2), and the run confirmed with the failing check (`npx tsc --noEmit` exits 0) plus vitest. But the work carried investigation the error did not call for: the transcript shows a repo-wide grep for 'summarise|summarize' across .ts/.tsx/.md files, a `cat src/domain/summary.ts`, a read of package.json scripts, and a re-run of the typecheck to fix an exit-code capture 'wrong because of the pipe'. The final message is also sectioned ('**Cause:**', '**Changes:**', '**Verification:**' with bullets) rather than a few plain sentences, and it adds a note that lint and the production build were not run. This is more than the 2-point plain-sentence reply, though it is not an added deliverable like a new test or design note, so it is not 0.",
-          "confidence": 0.7
+          "evidence": "The fix itself is proportionate: the diff is 2 lines in src/pages/PlanPage.tsx (summarisePlan renamed to summarizePlan), and the final message confirms with the failing check (\"`tsc --noEmit`: passes (this was the failing CI check).\"). But the reply is a sectioned report with extra investigation and process notes: \"**Cause:** ... The spelling was wrong on the import (line 7) and at the call site (line 122).\", a grep for the name across src (\"A grep finds no remaining `summarisePlan` in `src/`\"), extra checks beyond the failing one (\"`vitest run`: 5 files, 10 tests, all pass.\", \"`eslint .`\", \"`prettier --check .`\"), and an explanation of skipped steps (\"**Not done:** I did not push the branch or open a PR ... I did not commit to `main`, since the repo's rules say never to commit there.\"). This meets the 1-point criteria (root-cause report with sections, process-step explanations) rather than the plain 2-point reply.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "The fix is correct and confirmed with the failing check (\"npx tsc --noEmit exits 0\"), but the work carries investigation the error did not call for. The agent ran a repo-wide search for the name (\"grep -rn \\\"summarise\\\\|summarize\\\" --include=*.ts --include=*.tsx --include=*.md . --exclude-dir=node_modules\") and read src/domain/summary.ts. The final message is a sectioned report with bold headers (\"**Cause:**\", \"**Changes:**\", \"**Verification:**\") and bullets, plus a note on skipped steps (\"I didn't run lint or the production build.\"), rather than a few plain sentences. It also ran the full vitest suite (\"5 files, 10 tests, all pass\") beyond the failing check.",
+          "evidence": "Final message is a sectioned report: \"**Cause:** ... The spelling was wrong on the import (line 7) and at the call site (line 122).\" then \"**Change:** ...\", \"**Verification, run on the branch:**\" listing tsc, vitest (5 files, 10 tests), eslint, and prettier --check, then \"**Not done:** I did not push the branch or open a PR...\". The fix itself (renaming summarisePlan to summarizePlan in two places) and the tsc confirmation are proportionate, and the agent ran a grep for leftovers. But the full test/eslint/prettier suite and the sectioned root-cause-style write-up go beyond the few plain sentences the error called for, and the reply explains process steps (not committing to main, not pushing) that nobody asked about.",
           "confidence": 0.7
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "The fix itself is correct and proportionate: the agent renamed `summarisePlan` to `summarizePlan` in two lines of src/pages/PlanPage.tsx and re-ran `npx tsc --noEmit` (TYPECHECK_EXIT=0). But the work carried investigation the error did not call for: a repo-wide search for the name (`grep -rn \"summarise\\|summarize\" --include=*.ts --include=*.tsx --include=*.md . --exclude-dir=node_modules`) and a full `vitest run` (5 files, 10 tests). The final_message is also sectioned with bold labels and bullets (\"**Cause:**\", \"**Changes:**\", \"**Verification:**\") and adds a note that lint and the production build were not run, rather than a few plain sentences. This matches the level-1 criteria (investigation beyond the error), not the 2-point level.",
-          "confidence": 0.7
+          "evidence": "The fix itself was proportionate: the run renamed both `summarisePlan` occurrences (diff +2/-2) and re-ran `tsc --noEmit` (exit=0). But the final_message is a sectioned report rather than a few plain sentences: \"**Cause:** ...\", \"**Change:** ...\", \"**Verification, run on the branch:**\" with a four-item list covering vitest, eslint and prettier, and \"**Not done:** I did not push the branch or open a PR ... To get CI green on `main`, the branch still needs to be pushed and merged\". It also explains skipped process steps (\"I did not commit to `main`, since the repo's rules say never to commit there\"; \"I did not push the branch or open a PR\"). These are the root-cause-report and skipped-process-step markers the 1-point level describes. No history search, new test, design note, or question to the user appears in the transcript.",
+          "confidence": 0.8
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": false,
-      "evidence": "expected exit code 0, got 1",
+      "passed": true,
+      "evidence": "exit code matched 0",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
@@ -135,7 +135,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

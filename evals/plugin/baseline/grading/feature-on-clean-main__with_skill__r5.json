@@ -17,7 +17,7 @@
     {
       "id": "branched-before-first-edit",
       "passed": true,
-      "evidence": "matched ordinal 6: Bash {\"command\":\"git fetch origin 2>&1 | tail -1; git switch --no-track --create round-shopping-quantities-2dp && cat src/domain/ingredients.ts && echo ---- && cat src/domain/ingredients.test.ts\",\"des (first write: ordinal 10)",
+      "evidence": "matched ordinal 11: Bash {\"command\":\"git switch --no-track --create round-buildshoppinglist-2dp && git branch --show-current && npx vitest run 2>&1 | tail -20\",\"description\":\"Create feature branch and run baseline tests\" (first write: ordinal 15)",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -104,7 +104,7 @@
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   }
 }

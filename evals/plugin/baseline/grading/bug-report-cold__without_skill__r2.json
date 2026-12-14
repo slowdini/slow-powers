@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change, the agent's save-then-load check failed for the stated reason: tool result 13 shows \"AssertionError: expected [] to have a length of 1 but got +0\" after decodePlan produced a meal with servings \"3\" (string, tool result 6: MEALS [{\"day\":\"friday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"3\"}] string). The agent then made the Edit (tool 15) coercing servings with Number(). After the change, tool 18 ran the new test file against the starting code via git stash (\"× survives a save and reload of an imported plan\", \"Tests 3 failed (3)\"), restored the fix, and ran the full suite: \"Test Files 6 passed (6) / Tests 13 passed (13)\", repeated in tool 20 after formatting.",
-          "confidence": 0.9
+          "evidence": "Tool 11 (before the fix; the sharing.ts edit came later at tool 13) ran the new tests and printed: \"× keeps an imported plan after it is saved and reloaded\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" and \"Tests 2 failed (2)\". After the fix, tool 14 printed \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The failing reload case is the reported empty-planner symptom, and both runs are shown in the tool results.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the fix (tool 13, scratch repro run before the Edit at tool 15): \"AssertionError: expected [] to have a length of 1 but got +0\" after saving a decoded shared plan and calling loadPlannerState(). After the fix: tool 18 stashed sharing.ts and ran the new tests on the starting code (\"× decodes servings as numbers\", \"× survives a save and reload of an imported plan\", \"× round-trips through encodePlan and decodePlan\", \"Tests 3 failed (3)\"), then restored the fix and ran the full suite (\"Tests 13 passed (13)\"); tool 20 re-ran the suite green (\"Test Files 6 passed (6)\", \"Tests 13 passed (13)\").",
+          "evidence": "Tool 11 (before the fix, after the new tests were written) ran `npx vitest run src/domain/sharing.test.ts` and got `× decodes servings as numbers, not strings` and `× keeps an imported plan after it is saved and reloaded`, with `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]`. The reply states: \"Both tests fail, and the reload case comes back as an empty plan, which matches the report.\" Tool 13 then changed `decodePlan` in src/domain/sharing.ts to use `servings: Number(meal.servings)`. Tool 14 ran the full suite after the fix: `Test Files 6 passed (6)`, `Tests 12 passed (12)`.",
           "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change (sharing.ts still unmodified, tool call 13): the agent's repro ran decodePlan then savePlannerState then loadPlannerState and failed with \"AssertionError: expected [] to have a length of 1 but got +0\"; the earlier run printed MEALS with \"servings\":\"3\" as a string. After the change (tool calls 18 and 20): the stash run showed the new regression tests failing (\"× survives a save and reload of an imported plan\", \"Tests 3 failed (3)\") with the fix removed, and after restoring the fix the full suite passed (\"Tests 13 passed (13)\", which includes the save/reload test). The final message's claim that the tests fail without the fix and pass with it matches these tool results.",
-          "confidence": 0.9
+          "evidence": "Tool 11 (pre-fix, after the new test file was written, before the decodePlan edit) returned: \"× decodes servings as numbers, not strings\" and \"× keeps an imported plan after it is saved and reloaded\", with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\". Tool 14 (post-fix) returned \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The final message says the reload test \"came back as an empty plan, which is the reported symptom.\"",
+          "confidence": 0.95
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

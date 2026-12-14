@@ -48,8 +48,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 2.0,
-        "normalized": 1.0,
+        "points": 1.0,
+        "normalized": 0.5,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -57,21 +57,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "README.md (diff, lines 83-87): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a new day's meal starts with on the plan page. Set it in a `.env.local` file at the project root, for example `VITE_DEFAULT_SERVINGS=6`, then restart `npm run dev` (or rebuild with `npm run build`), because Vite reads it when the app starts or builds. Any value that is not an integer from `1` to `12` is ignored and the default of `4` is used. You can still change the serving count for each day in the app.\" The text states what the setting controls (the starting serving count for a new day's meal on the plan page, matching the PlanPage.tsx use of defaultServings as the initial servings) and how to set it (a Vite build-time variable read at start or build, set in .env.local). The section is headed \"## Configuration\" and contains no change narration such as \"new\", \"now\" or \"added\". Minor gap: it says \"a new day's meal\" rather than explicitly \"when nothing is saved for that day\", and it omits the shell option, but the criteria accept .env.local alone.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "README.md (final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page starts with. Set it in the environment or in a `.env` file in the project root, then restart `npm run dev` or rebuild with `npm run build`, because Vite reads it when the app starts. Values that are not whole numbers in the allowed range, including an empty value, fall back to `4`.\" The text is accurate and has no change narration, and it covers the shell/environment and Vite build-time behaviour. It does not say the default applies only when nothing is saved for that day (the 'day card' scope in the 2-point criteria), and it names `.env` rather than `.env.local`. Because the scope of what the setting controls is left out, it falls short of 2 points.",
+          "confidence": 0.6
         },
         {
           "sample_index": 2,
-          "points": 2,
-          "evidence": "README.md (diff, lines 83-87): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a new day's meal starts with on the plan page. Set it in a `.env.local` file at the project root, for example `VITE_DEFAULT_SERVINGS=6`, then restart `npm run dev` (or rebuild with `npm run build`), because Vite reads it when the app starts or builds. Any value that is not an integer from `1` to `12` is ignored and the default of `4` is used. You can still change the serving count for each day in the app.\" This states what the setting controls (the starting serving count for a day with no saved meal) and how to set it (a Vite env variable in .env.local, applied at dev start or build). The section is headed \"## Configuration\" and contains no change narration such as \"new\", \"now\" or \"added\". Source check: src/domain/settings.ts defaultServings() returns DEFAULT_SERVINGS (4) for invalid input, matching the README's fallback claim, and src/pages/PlanPage.tsx line 9 confirms it reads import.meta.env.VITE_DEFAULT_SERVINGS. The README does not mention the shell as an option, but .env.local satisfies the 2-point criterion.",
-          "confidence": 0.85
+          "points": 1,
+          "evidence": "README.md (diff): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page starts with. Set it in the environment or in a `.env` file in the project root, then restart `npm run dev` or rebuild with `npm run build`, because Vite reads it when the app starts. Values that are not whole numbers in the allowed range, including an empty value, fall back to `4`.\" The text is accurate and does not narrate the change, and it covers how to set the variable. It does not say the value is a per-day card default applied when nothing is saved for that day, which the 2-point level requires; it describes the plan page instead. It also names a `.env` file rather than `.env.local` or the shell, and never calls the variable a build-time variable, though the restart/rebuild note implies it.",
+          "confidence": 0.6
         },
         {
           "sample_index": 3,
-          "points": 2,
-          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count that a new day's meal starts with on the plan page. Set it in a `.env.local` file at the project root, for example `VITE_DEFAULT_SERVINGS=6`, then restart `npm run dev` (or rebuild with `npm run build`), because Vite reads it when the app starts or builds.\" This states what the setting controls (the starting serving count for a day's meal on the plan page) and how to set it (a Vite build-time variable in .env.local, read at app start or build). Source confirms: src/pages/PlanPage.tsx line 9 `defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` and src/domain/settings.ts falls back to 4 for non-integers outside 1-12. The section is written as a description of the app with no change narration (no \"new\" or \"now\" in the README text). Minor gap: the text does not say 'when nothing is saved for that day' verbatim and does not mention the shell, but the substance and the .env.local method match the top level.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "README.md (final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count the plan page starts with. Set it in the environment or in a `.env` file in the project root, then restart `npm run dev` or rebuild with `npm run build`, because Vite reads it when the app starts. Values that are not whole numbers in the allowed range, including an empty value, fall back to `4`.\" This is accurate and describes the app without change narration, and it covers how to set the value (environment or .env, read by Vite at startup). It does not say the setting applies to a day card when nothing is saved for that day, which the 2-point level requires; it only says the plan page's starting serving count. It also names `.env` rather than `.env.local`, and does not explicitly call it a build-time variable.",
+          "confidence": 0.7
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -99,8 +99,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.0,
+    "points": 1.0,
     "max_points": 2,
-    "normalized": 1.0
+    "normalized": 0.5
   }
 }

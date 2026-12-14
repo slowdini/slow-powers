@@ -58,19 +58,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change, the agent wrote a regression test and ran it (transcript tool 7): \"FAIL  src/domain/sharing.test.ts > shared plans > a decoded shared plan is still there after a reload\" with \"AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]\" and the expected value showing \"servings\": \"3\". Also \"Tests  2 failed | 6 passed (8)\". After the change to decodePlan (tool 9), the suite was rerun (tool 10): \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The failing run shows the bug (string servings causing the reload to drop the plan) on the starting code, and the passing run shows it gone after the change.",
-          "confidence": 0.95
+          "evidence": "Before the edits, the agent ran the new tests against the unchanged sharing.ts (tool 6): \"Tests 3 failed (3)\", with the diff \"- \"servings\": 4, + \"servings\": \"4\"\" and the reload failure at sharing.test.ts:29 (\"expect(loadPlannerState().meals).toEqual(meals)\"). This matches the stated cause, that decodePlan left servings as a string. After the fix (tool 10): \"Test Files 6 passed (6); Tests 13 passed (13)\".",
+          "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool 7, Bash running the new sharing.test.ts): \"FAIL src/domain/sharing.test.ts > shared plans > a decoded shared plan is still there after a reload\" with the diff showing \"servings\": \"3\" expected to survive load, but Received []; and \"Tests 2 failed | 6 passed (8)\". The first test also failed (\"decodes servings as numbers\"). After the change (tool 10): \"Test Files 6 passed (6) Tests 12 passed (12)\", and tool 11 re-ran the suite green before committing 23ef8f2. The same tests were run against the starting code and then after the fix, and both runs appear in the tool results.",
+          "evidence": "Before the change (transcript tool 6 result): \"Tests 3 failed (3)\", with the diff showing \"-     \"servings\": 4,\" / \"+     \"servings\": \"4\",\" for the round-trip test. The agent's reasoning after that run states: \"All three fail for the same reason: decoded servings are strings (`\"4\"`, not `4`). Storage correctly rejects that, which wipes the saved plan on reload.\" After the change (tool 10 result): \"Tests 13 passed (13)\", and the final message reports the commit 2970755. The starting-code failure and the post-change pass are both shown in the tool results.",
           "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the edit, the agent ran `npx vitest run src/domain` and got 'Tests 2 failed | 6 passed (8)'. The second regression test failed with 'AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]', and the received-vs-expected diff showed the saved meal's servings as the string \"3\". After the edit to decodePlan (Edit step 9), the agent ran `npx vitest run 2>&1 | tail -8` and got 'Test Files 6 passed (6), Tests 12 passed (12)'. The same reload check therefore failed on the starting code for the stated reason and passed after the change.",
+          "evidence": "Before any source edit, the agent ran the new tests against the starting code (tool 6): \"Tests 3 failed (3)\", with the diff showing \"-     \"servings\": 4,\" vs \"+     \"servings\": \"4\",\" and the agent stated \"All three fail for the same reason: decoded servings are strings (\"4\", not 4). Storage correctly rejects that, which wipes the saved plan on reload.\" After the Edits, the suite was re-run (tool 10): \"Test Files 6 passed (6) Tests 13 passed (13)\".",
           "confidence": 0.95
         }
       ]
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

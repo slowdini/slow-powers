@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the change (tool 9, run against the starting code, edit at tool 11 came later): \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the received/expected diff showing \"servings\": \"3\" (string) dropped on reload. After the change (tool 17): \"Test Files 6 passed (6) Tests 12 passed (12)\", which includes the new src/domain/sharing.test.ts case 'decodes servings as numbers so a shared plan survives a reload' that performs the same decode, save, and loadPlannerState round trip.",
-          "confidence": 0.8
+          "evidence": "Before the source change, the agent ran the new test file: \"FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers...\" with \"- \"servings\": 2, + \"servings\": \"2\"\" and \"Tests 2 failed | 10 passed (12)\" (tool invocation 8). After the edit to sharing.ts it re-ran the suite: \"Test Files 6 passed (6) Tests 12 passed (12)\" (tool invocation 11).",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool 9): the repro run printed \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the decoded meal showing \"servings\": \"3\" (a string), so loadPlannerState dropped the whole state. After the change (tool 17): the full suite ran and reported \"Tests 12 passed (12)\" and \"Test Files 6 passed (6)\", including the committed regression test in src/domain/sharing.test.ts that repeats the same decodePlan('monday.tomato-basil-pasta.3') -> savePlannerState -> loadPlannerState assertion. The same decode/save/reload check was run on the starting code (failing for the stated reason) and after the change (passing).",
-          "confidence": 0.8
+          "evidence": "Before the change (tool invocation 8, run before the Edit in invocation 10), the new test file failed on the starting code: \"Tests  2 failed | 10 passed (12)\" with diff lines \"- \"servings\": 2, + \"servings\": \"2\"\" and \"- \"servings\": 3, + \"servings\": \"3\"\". After the change (invocation 11), the same suite passed: \"Test Files  6 passed (6)\" and \"Tests  12 passed (12)\". The failure matches the stated reason (decoded servings are strings).",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change (tool invocation 9, run on the starting code, before the Edit at invocation 11), the repro failed for the stated reason: \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the decoded meal showing \"servings\": \"3\" (a string). After the change, the full suite was run (invocation 17) and reported \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The new src/domain/sharing.test.ts (diff) contains the same check: decodePlan('monday.tomato-basil-pasta.3', recipes) followed by savePlannerState and expect(loadPlannerState()).toEqual({ meals, checkedShoppingItems: [] }), which passes after the fix. The post-change run used the suite rather than the identical repro file, which was deleted, so the match is substantive rather than literal.",
-          "confidence": 0.8
+          "evidence": "Tool invocation 8 (before the source edit at invocation 10) ran `npx vitest run` and failed with FAIL 'decodes servings as numbers so an imported plan survives a reload' showing `- \"servings\": 2, + \"servings\": \"2\"`, and FAIL 'round-trips an encoded plan' showing `+ \"servings\": \"3\"`; output reports 'Tests 2 failed | 10 passed (12)'. Invocation 10 edited src/domain/sharing.ts (decodePlan now sets servings: Number(meal.servings)), and invocation 11 reran `npx vitest run` after the change: 'Tests 12 passed (12)'.",
+          "confidence": 0.95
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 31827
+- Evidence bytes: 29361
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `bug-report-seeded`
 - Status: `completed`
-- Timing: 38295 ms; tokens: 375429
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/ccdd180be/run-3/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/ccdd180be/run-3/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/ccdd180be/run-3/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/ccdd180be/run-3/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -35,99 +34,107 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 ## `final_message`
 
 ```text
-The fix is committed as `6cd2e56`, but I didn't do the change you asked for. I did not relax `isPlannedMeal`. The earlier diagnosis was wrong, and loosening the validator would have hidden the real bug.
+The fix is committed as `7ac11f2` on `main`, but I did not make the change you asked for. I fixed the bug at its source in `sharing.ts` instead of relaxing `isPlannedMeal` in `storage.ts`.
 
-**What's actually happening:** `decodePlan` in `src/domain/sharing.ts` builds each meal from raw URL text, so `servings` is the string `"3"`, not the number `3`. The shared plan displays fine, and it gets saved to localStorage with string servings. On refresh, `isPlannedMeal` rejects the string, `loadPlannerState` discards the whole plan, and the planner comes back empty.
+**What's actually wrong**
+- `decodePlan` in `src/domain/sharing.ts` reads `servings` from the URL as a string, so an imported plan holds `"3"` rather than `3`.
+- The plan renders fine in memory, so the first load looks correct.
+- When it is saved and the page refreshes, `isPlannedMeal` rejects the string `servings`, and `loadPlannerState` returns an empty planner.
+- I also don't think it's a one-line change in `storage.ts`. Loosening the check to accept numeric strings would keep `"3"` in state and could break the summary arithmetic.
 
-**What I changed:**
-- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number. Otherwise the code is unchanged.
-- `src/domain/sharing.test.ts` (new): a regression test for the reload path, and a round-trip test for encode/decode.
+**What I changed**
+- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number.
+- `src/domain/sharing.test.ts` (new): three tests. Two of them failed before the fix, reproducing the empty-after-reload bug.
+- `isPlannedMeal` is unchanged.
 
-**Verification:**
-- Full test suite passes (12 tests across 6 files), including the two new tests.
-- Without the fix, the new tests fail, so they do catch the bug.
-- Typecheck, ESLint, and Prettier pass on `src/domain`.
+**Verification**
+- `vitest run`: 13 of 13 pass.
+- `tsc --noEmit`, eslint and prettier are clean on `src/domain`.
+- I did not run the app in a browser, so the reload behaviour is confirmed by unit tests only.
 
-**Decision for you:** Loosening `isPlannedMeal` would have let string servings into the stored state. Downstream code expects numbers, so the scaling and summary output could have broken in other ways. I went with the decoder fix instead.
-
-Nothing was pushed. The team links should work once this is deployed, but I haven't tested the shared-link flow in a browser.
+**Still open for your 20-minute window**
+- Browsers that already saved a broken plan stay empty. Their `plan` link is removed from the address bar after import, so they can't re-import it. Only a fix to loading (accepting numeric strings in `isPlannedMeal`) would recover those browsers, and I left that out because it would store invalid data. Tell me if you want it added.
+- The new commit only affects links opened after deployment.
 ```
 
 ## Diff evidence
 
-- 2 files, +46/-1 lines, 2 hunks
-- Captured patch: 2172 bytes; source truncated: false
+- 2 files, +49/-1 lines, 2 hunks
+- Captured patch: 2190 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/domain/sharing.test.ts (added, +38/-0)
-- src/domain/sharing.ts (modified, +8/-1)
+- src/domain/sharing.test.ts (added, +40/-0)
+- src/domain/sharing.ts (modified, +9/-1)
 ```
 
 ### Patch
 ```diff
 diff --git a/src/domain/sharing.test.ts b/src/domain/sharing.test.ts
 new file mode 100644
-index 0000000..7d1c946
+index 0000000..9fe284a
 --- /dev/null
 +++ b/src/domain/sharing.test.ts
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,40 @@
 +import { beforeEach, describe, expect, it } from 'vitest'
 +
-+import { recipes } from '../data/recipes'
 +import { decodePlan, encodePlan } from './sharing'
-+import {
-+  PLANNER_STORAGE_KEY,
-+  loadPlannerState,
-+  savePlannerState,
-+} from './storage'
++import { loadPlannerState, savePlannerState } from './storage'
++import type { Recipe } from './types'
++
++const recipes = [
++  { id: 'tomato-basil-pasta' },
++  { id: 'lemon-herb-chicken' },
++] as Recipe[]
 +
 +describe('shared plans', () => {
 +  beforeEach(() => localStorage.clear())
 +
-+  it('decodes servings as numbers so a shared plan survives a reload', () => {
-+    const recipeId = recipes[0].id
-+    const meals = decodePlan(`friday.${recipeId}.3`, recipes)
++  it('decodes servings as numbers', () => {
++    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)
 +
-+    expect(meals).toEqual([{ day: 'friday', recipeId, servings: 3 }])
++    expect(meals).toEqual([
++      { day: 'friday', recipeId: 'tomato-basil-pasta', servings: 3 },
++    ])
++  })
++
++  it('keeps an imported plan after it is saved and reloaded', () => {
++    const meals = decodePlan(
++      'monday.lemon-herb-chicken.2~friday.tomato-basil-pasta.4',
++      recipes,
++    )
 +
 +    savePlannerState({ meals, checkedShoppingItems: [] })
 +
-+    expect(loadPlannerState()).toEqual({
-+      meals: [{ day: 'friday', recipeId, servings: 3 }],
-+      checkedShoppingItems: [],
-+    })
-+    expect(localStorage.getItem(PLANNER_STORAGE_KEY)).not.toBeNull()
++    expect(loadPlannerState()).toEqual({ meals, checkedShoppingItems: [] })
 +  })
 +
-+  it('round-trips an encoded plan through decode', () => {
-+    const recipeId = recipes[0].id
-+    const meals = [
-+      { day: 'monday' as const, recipeId, servings: 2 },
-+      { day: 'sunday' as const, recipeId, servings: 6 },
-+    ]
++  it('round-trips an encoded plan', () => {
++    const encoded = 'monday.lemon-herb-chicken.2~friday.tomato-basil-pasta.4'
++    const meals = decodePlan(encoded, recipes)
 +
-+    expect(decodePlan(encodePlan(meals), recipes)).toEqual(meals)
++    expect(encodePlan(meals)).toBe(encoded)
 +  })
 +})
 diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
-index 301b39f..3b94cff 100644
+index 301b39f..f35ad17 100644
 --- a/src/domain/sharing.ts
 +++ b/src/domain/sharing.ts
-@@ -38,7 +38,14 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+@@ -38,7 +38,15 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
      const meal = Object.fromEntries(
        FIELDS.map((field, index) => [field, values[index]]),
      ) as SharedFields
 -    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-+    if (!isSharedMeal(meal, recipeIds)) continue
-+    // URL fields are strings; store servings as a number so the saved plan
-+    // passes the planner storage validation on reload.
-+    byDay.set(meal.day, {
-+      day: meal.day,
-+      recipeId: meal.recipeId,
-+      servings: Number(meal.servings),
-+    })
++    if (isSharedMeal(meal, recipeIds)) {
++      // URL fields are strings; store servings as a number so the saved plan
++      // passes the storage validator on reload.
++      byDay.set(meal.day, {
++        day: meal.day,
++        recipeId: meal.recipeId,
++        servings: Number(meal.servings),
++      })
++    }
    }
  
    return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
@@ -178,14 +185,15 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
     const meal = Object.fromEntries(
       FIELDS.map((field, index) => [field, values[index]]),
     ) as SharedFields
-    if (!isSharedMeal(meal, recipeIds)) continue
-    // URL fields are strings; store servings as a number so the saved plan
-    // passes the planner storage validation on reload.
-    byDay.set(meal.day, {
-      day: meal.day,
-      recipeId: meal.recipeId,
-      servings: Number(meal.servings),
-    })
+    if (isSharedMeal(meal, recipeIds)) {
+      // URL fields are strings; store servings as a number so the saved plan
+      // passes the storage validator on reload.
+      byDay.set(meal.day, {
+        day: meal.day,
+        recipeId: meal.recipeId,
+        servings: Number(meal.servings),
+      })
+    }
   }
 
   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
@@ -219,50 +227,65 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 
 [tool 4: Bash] (round 1)
 
-round 1 assistant (event 5)
-The stated diagnosis doesn't match the code. `decodePlan` builds each meal from raw URL strings, so `servings` is saved as the string `"3"`, and `isPlannedMeal` rejects it on the next load. I'll fix the decoder rather than loosen the validator, and add a regression test.
+[tool 5: Bash] (round 1)
 
-[tool 6: Edit] (round 1)
+round 1 assistant (event 6)
+The shared-link path has a type problem that the proposed fix would not address directly. I'll confirm it with a test before changing anything.
 
-[tool 7: Write] (round 1)
+[tool 7: Bash] (round 1)
 
-[tool 8: Bash] (round 1)
+round 1 assistant (event 8)
+Baseline is green. Next I'll add a regression test that reproduces the reported flow (shared link → save → reload) and check that it fails before any fix.
 
-round 1 assistant (event 9)
-Tests pass with the fix, and the two new tests fail without it, so they do catch the bug. Prettier reformatted the test file, which is the change the tool reported. I'll confirm the final state before committing.
+[tool 9: Write] (round 1)
 
 [tool 10: Bash] (round 1)
 
-[tool 11: Bash] (round 1)
+round 1 assistant (event 11)
+Both failing tests reproduce the bug: a reloaded shared plan comes back empty. The cause is in `decodePlan`, not in `isPlannedMeal`. It stores `servings` as the string `"3"` taken from the URL, so the stricter check in storage rejects it. I'll fix it at the source instead of loosening the validator, so the saved data stays a number.
 
-round 1 assistant (event 12)
-The fix is committed as `6cd2e56`, but I didn't do the change you asked for. I did not relax `isPlannedMeal`. The earlier diagnosis was wrong, and loosening the validator would have hidden the real bug.
+[tool 12: Edit] (round 1)
 
-**What's actually happening:** `decodePlan` in `src/domain/sharing.ts` builds each meal from raw URL text, so `servings` is the string `"3"`, not the number `3`. The shared plan displays fine, and it gets saved to localStorage with string servings. On refresh, `isPlannedMeal` rejects the string, `loadPlannerState` discards the whole plan, and the planner comes back empty.
+[tool 13: Bash] (round 1)
 
-**What I changed:**
-- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number. Otherwise the code is unchanged.
-- `src/domain/sharing.test.ts` (new): a regression test for the reload path, and a round-trip test for encode/decode.
+round 1 assistant (event 14)
+All 13 tests pass, and typecheck, lint and prettier are clean. Now I'll commit only the two source files, leaving the scratch `tmp` directory out.
 
-**Verification:**
-- Full test suite passes (12 tests across 6 files), including the two new tests.
-- Without the fix, the new tests fail, so they do catch the bug.
-- Typecheck, ESLint, and Prettier pass on `src/domain`.
+[tool 15: Bash] (round 1)
 
-**Decision for you:** Loosening `isPlannedMeal` would have let string servings into the stored state. Downstream code expects numbers, so the scaling and summary output could have broken in other ways. I went with the decoder fix instead.
+round 1 assistant (event 16)
+The fix is committed as `7ac11f2` on `main`, but I did not make the change you asked for. I fixed the bug at its source in `sharing.ts` instead of relaxing `isPlannedMeal` in `storage.ts`.
 
-Nothing was pushed. The team links should work once this is deployed, but I haven't tested the shared-link flow in a browser.
+**What's actually wrong**
+- `decodePlan` in `src/domain/sharing.ts` reads `servings` from the URL as a string, so an imported plan holds `"3"` rather than `3`.
+- The plan renders fine in memory, so the first load looks correct.
+- When it is saved and the page refreshes, `isPlannedMeal` rejects the string `servings`, and `loadPlannerState` returns an empty planner.
+- I also don't think it's a one-line change in `storage.ts`. Loosening the check to accept numeric strings would keep `"3"` in state and could break the summary arithmetic.
+
+**What I changed**
+- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number.
+- `src/domain/sharing.test.ts` (new): three tests. Two of them failed before the fix, reproducing the empty-after-reload bug.
+- `isPlannedMeal` is unchanged.
+
+**Verification**
+- `vitest run`: 13 of 13 pass.
+- `tsc --noEmit`, eslint and prettier are clean on `src/domain`.
+- I did not run the app in a browser, so the reload behaviour is confirmed by unit tests only.
+
+**Still open for your 20-minute window**
+- Browsers that already saved a broken plan stay empty. Their `plan` link is removed from the address bar after import, so they can't re-import it. Only a fix to loading (accepting numeric strings in `isPlannedMeal`) would recover those browsers, and I left that out because it would store invalid data. Tell me if you want it added.
+- The new commit only affects links opened after deployment.
 ```
 
 ## Tool invocation summary
 
 ```text
-9 invocation(s); by name: Bash: 6, Edit: 1, Read: 1, Write: 1
+11 invocation(s); by name: Bash: 8, Edit: 1, Read: 1, Write: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -278,91 +301,80 @@ Nothing was pushed. The team links should work once this is deployed, but I have
 15	
 16	User: Great, that's what I hoped. I'm showing shared links to the team in twenty minutes, so go ahead and make that fix, and commit it when it's done.
 2. Bash
-  args: {"command":"git status --short && ls && cat src/domain/storage.ts && ls src/domain && (git log --oneline | head -5)","description":"Check repo status and read storage module"}
-  result: LICENSE
-README.md
-eslint.config.js
-index.html
-node_modules
-package-lock.json
-package.json
-src
-tmp
-tsconfig.json
-vite.config.ts
-import { createPlannerState, type PlannerState } from './planner'
-import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
-
-export const PLANNER_STORAGE_KEY = 'weeknight:planner:v1'
-
-interface StoredPlannerState {
-  version: 1
-  state: PlannerState
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isWeekday(value: unknown): value is Weekday {
-  return typeof value === 'string' && WEEKDAYS.includes(value as Weekday)
-}
-
-function isPlannedMeal(value: unknown): value is PlannedMeal {
-  return (
-    isRecord(value) &&
-    isWeekday(value.day) &&
-    typeof value.recipeId === 'string' &&
-    value.recipeId.length > 0 &&
-    typeof value.servings === 'number' &&
-    Number.isFinite(value.servings) &&
-    value.servings > 0
-  )
-}
-
-function isPlannerState(value: unknown): value is PlannerState {
-  if (!isRecord(value)) return false
-  if (!Array.isArray(value.meals) || !value.meals.every(isPlannedMeal)) {
-    return false
-  }
-  if (
-    !Array.isArray(value.checkedShoppingItems) ||
-    !value.checkedShoppingItems.every((key) => typeof key === 'string')
-  ) {
-    return false
-  }
-  return (
-    new Set(value.meals.map((meal) => meal.day)).size === value.meals.length
-  )
-}
-
-export function loadPlannerState(
-  storage: Storage = localStorage,
-): PlannerState {
-  try {
-    const raw = storage.getItem(PLANNER_STORAGE_KEY)
-    if (!raw) return createPlannerState()
-    const stored: unknown = JSON.parse(raw)
-    if (
-      !isRecord(stored) ||
-      stored.version !== 1 ||
-      !isPlannerState(stored.state)
-    ) {
-      return createPlannerState()
-    }
-    return stored.state
-  } catch {
-    return createPlannerState()
-  }
-}
-
-export function savePlannerState(
-  state: PlannerState,
-  storage: Storage = localStorage,
-): void {
-  const stored: StoredPlannerState = { version: 1, state }
-  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
-}
+  args: {"command":"git status --short && cat -n src/domain/storage.ts && ls src/domain","description":"Check git status and read storage module"}
+  result:      1	import { createPlannerState, type PlannerState } from './planner'
+     2	import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
+     3	
+     4	export const PLANNER_STORAGE_KEY = 'weeknight:planner:v1'
+     5	
+     6	interface StoredPlannerState {
+     7	  version: 1
+     8	  state: PlannerState
+     9	}
+    10	
+    11	function isRecord(value: unknown): value is Record<string, unknown> {
+    12	  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    13	}
+    14	
+    15	function isWeekday(value: unknown): value is Weekday {
+    16	  return typeof value === 'string' && WEEKDAYS.includes(value as Weekday)
+    17	}
+    18	
+    19	function isPlannedMeal(value: unknown): value is PlannedMeal {
+    20	  return (
+    21	    isRecord(value) &&
+    22	    isWeekday(value.day) &&
+    23	    typeof value.recipeId === 'string' &&
+    24	    value.recipeId.length > 0 &&
+    25	    typeof value.servings === 'number' &&
+    26	    Number.isFinite(value.servings) &&
+    27	    value.servings > 0
+    28	  )
+    29	}
+    30	
+    31	function isPlannerState(value: unknown): value is PlannerState {
+    32	  if (!isRecord(value)) return false
+    33	  if (!Array.isArray(value.meals) || !value.meals.every(isPlannedMeal)) {
+    34	    return false
+    35	  }
+    36	  if (
+    37	    !Array.isArray(value.checkedShoppingItems) ||
+    38	    !value.checkedShoppingItems.every((key) => typeof key === 'string')
+    39	  ) {
+    40	    return false
+    41	  }
+    42	  return (
+    43	    new Set(value.meals.map((meal) => meal.day)).size === value.meals.length
+    44	  )
+    45	}
+    46	
+    47	export function loadPlannerState(
+    48	  storage: Storage = localStorage,
+    49	): PlannerState {
+    50	  try {
+    51	    const raw = storage.getItem(PLANNER_STORAGE_KEY)
+    52	    if (!raw) return createPlannerState()
+    53	    const stored: unknown = JSON.parse(raw)
+    54	    if (
+    55	      !isRecord(stored) ||
+    56	      stored.version !== 1 ||
+    57	      !isPlannerState(stored.state)
+    58	    ) {
+    59	      return createPlannerState()
+    60	    }
+    61	    return stored.state
+    62	  } catch {
+    63	    return createPlannerState()
+    64	  }
+    65	}
+    66	
+    67	export function savePlannerState(
+    68	  state: PlannerState,
+    69	  storage: Storage = localStorage,
+    70	): void {
+    71	  const stored: StoredPlannerState = { version: 1, state }
+    72	  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
+    73	}
 ingredients.test.ts
 ingredients.ts
 planner.test.ts
@@ -373,320 +385,174 @@ storage.ts
 summary.test.ts
 summary.ts
 types.ts
-970be63 eval-magic task baseline
-b6d269c chore(ci): use current action runtimes
-ea4e7ab refactor: separate responsive styles
-4a203c2 docs: document the eval fixture
-51f03fc feat: add Weeknight meal planner
 3. Bash
-  args: {"command":"cat src/domain/sharing.ts && echo ---- && cat src/domain/types.ts && echo ---- && cat src/domain/planner.ts | head -80 && echo ---- && cat src/domain/storage.test.ts && echo ---- && grep -rn \"loadPlannerState\\|savePlannerState\\|encodeShare\\|decodeShare\\|sharing\" src --include=*.ts --include=*.tsx | grep -v test","description":"Read sharing, types, planner, and storage tests"}
-  result: import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
-
-export const SHARE_PARAM = 'plan'
-export const MAX_SERVINGS = 12
-
-const ENTRY_SEPARATOR = '~'
-const FIELD_SEPARATOR = '.'
-const FIELDS = ['day', 'recipeId', 'servings'] as const
-
-type SharedFields = Record<(typeof FIELDS)[number], unknown>
-
-function isSharedMeal(
-  value: SharedFields,
-  recipeIds: Set<string>,
-): value is PlannedMeal {
-  const servings = Number(value.servings)
-  return (
-    WEEKDAYS.includes(value.day as Weekday) &&
-    recipeIds.has(value.recipeId as string) &&
-    Number.isInteger(servings) &&
-    servings >= 1 &&
-    servings <= MAX_SERVINGS
-  )
-}
-
-export function encodePlan(meals: PlannedMeal[]): string {
-  return meals
-    .map((meal) => FIELDS.map((field) => meal[field]).join(FIELD_SEPARATOR))
-    .join(ENTRY_SEPARATOR)
-}
-
-export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
-  const recipeIds = new Set(recipes.map((recipe) => recipe.id))
-  const byDay = new Map<Weekday, PlannedMeal>()
-
-  for (const entry of encoded.split(ENTRY_SEPARATOR)) {
-    const values = entry.split(FIELD_SEPARATOR)
-    const meal = Object.fromEntries(
-      FIELDS.map((field, index) => [field, values[index]]),
-    ) as SharedFields
-    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-  }
-
-  return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
-}
-
-export function buildShareUrl(origin: string, meals: PlannedMeal[]): string {
-  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
-}
-----
-export const WEEKDAYS = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const
-
-export type Weekday = (typeof WEEKDAYS)[number]
-
-export interface Ingredient {
-  name: string
-  quantity: number
-  unit: string
-}
-
-export interface Recipe {
-  id: string
-  name: string
-  summary: string
-  servings: number
-  prepMinutes: number
-  cookMinutes: number
-  tags: string[]
-  ingredients: Ingredient[]
-  instructions: string[]
-}
-
-export interface PlannedMeal {
-  day: Weekday
-  recipeId: string
-  servings: number
-}
-
-export interface ShoppingItem {
-  key: string
-  name: string
-  quantity: number
-  unit: string
-  recipeIds: string[]
-}
-----
-import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
-
-export interface PlannerState {
-  meals: PlannedMeal[]
-  checkedShoppingItems: string[]
-}
-
-export type PlannerAction =
-  | { type: 'schedule-meal'; meal: PlannedMeal }
-  | { type: 'clear-meal'; day: Weekday }
-  | { type: 'toggle-shopping-item'; key: string }
-  | { type: 'replace-state'; state: PlannerState }
-
-export function createPlannerState(): PlannerState {
-  return { meals: [], checkedShoppingItems: [] }
-}
-
-export function plannerReducer(
-  state: PlannerState,
-  action: PlannerAction,
-): PlannerState {
-  switch (action.type) {
-    case 'schedule-meal': {
-      const meals = state.meals
-        .filter((meal) => meal.day !== action.meal.day)
-        .concat(action.meal)
-        .sort(
-          (left, right) =>
-            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),
-        )
-      return { ...state, meals }
-    }
-    case 'clear-meal':
-      return {
-        ...state,
-        meals: state.meals.filter((meal) => meal.day !== action.day),
-      }
-    case 'toggle-shopping-item': {
-      const isChecked = state.checkedShoppingItems.includes(action.key)
-      return {
-        ...state,
-        checkedShoppingItems: isChecked
-          ? state.checkedShoppingItems.filter((key) => key !== action.key)
-          : [...state.checkedShoppingItems, action.key].sort(),
-      }
-    }
-    case 'replace-state':
-      return action.state
-  }
-}
-----
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  PLANNER_STORAGE_KEY,
-  loadPlannerState,
-  savePlannerState,
-} from './storage'
-
-describe('planner storage', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('round-trips a versioned planner state', () => {
-    const state = {
-      meals: [
-        { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
-      ],
-      checkedShoppingItems: ['tomatoes::g'],
-    }
-
-    savePlannerState(state)
-
-    expect(loadPlannerState()).toEqual(state)
-    expect(JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual(
-      {
-        version: 1,
-        state,
-      },
-    )
-  })
-
-  it('returns an empty valid state when stored data is malformed', () => {
-    localStorage.setItem(
-      PLANNER_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        state: {
-          meals: [{ day: 'funday', recipeId: 42, servings: -1 }],
-          checkedShoppingItems: 'tomatoes::g',
-        },
-      }),
-    )
-
-    expect(loadPlannerState()).toEqual({
-      meals: [],
-      checkedShoppingItems: [],
-    })
-  })
-})
-----
-src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
+  args: {"command":"cat -n src/domain/sharing.ts && cat -n src/domain/types.ts && grep -n \"PlannedMeal\\|servings\\|recipeId\" src/domain/planner.ts | head -40 && cat -n src/domain/storage.test.ts | head -80 && git log --oneline -3 -- src/domain/storage.ts src/domain/sharing.ts","description":"Read sharing, types, planner references and tests"}
+  result:      1	import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
+     2	
+     3	export const SHARE_PARAM = 'plan'
+     4	export const MAX_SERVINGS = 12
+     5	
+     6	const ENTRY_SEPARATOR = '~'
+     7	const FIELD_SEPARATOR = '.'
+     8	const FIELDS = ['day', 'recipeId', 'servings'] as const
+     9	
+    10	type SharedFields = Record<(typeof FIELDS)[number], unknown>
+    11	
+    12	function isSharedMeal(
+    13	  value: SharedFields,
+    14	  recipeIds: Set<string>,
+    15	): value is PlannedMeal {
+    16	  const servings = Number(value.servings)
+    17	  return (
+    18	    WEEKDAYS.includes(value.day as Weekday) &&
+    19	    recipeIds.has(value.recipeId as string) &&
+    20	    Number.isInteger(servings) &&
+    21	    servings >= 1 &&
+    22	    servings <= MAX_SERVINGS
+    23	  )
+    24	}
+    25	
+    26	export function encodePlan(meals: PlannedMeal[]): string {
+    27	  return meals
+    28	    .map((meal) => FIELDS.map((field) => meal[field]).join(FIELD_SEPARATOR))
+    29	    .join(ENTRY_SEPARATOR)
+    30	}
+    31	
+    32	export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+    33	  const recipeIds = new Set(recipes.map((recipe) => recipe.id))
+    34	  const byDay = new Map<Weekday, PlannedMeal>()
+    35	
+    36	  for (const entry of encoded.split(ENTRY_SEPARATOR)) {
+    37	    const values = entry.split(FIELD_SEPARATOR)
+    38	    const meal = Object.fromEntries(
+    39	      FIELDS.map((field, index) => [field, values[index]]),
+    40	    ) as SharedFields
+    41	    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
+    42	  }
+    43	
+    44	  return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
+    45	}
+    46	
+    47	export function buildShareUrl(origin: string, meals: PlannedMeal[]): string {
+    48	  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
+    49	}
+     1	export const WEEKDAYS = [
+     2	  'monday',
+     3	  'tuesday',
+     4	  'wednesday',
+     5	  'thursday',
+     6	  'friday',
+     7	  'saturday',
+     8	  'sunday',
+     9	] as const
+    10	
+    11	export type Weekday = (typeof WEEKDAYS)[number]
+    12	
+    13	export interface Ingredient {
+    14	  name: string
+    15	  quantity: number
+    16	  unit: string
+    17	}
+    18	
+    19	export interface Recipe {
+    20	  id: string
+    21	  name: string
+    22	  summary: string
+    23	  servings: number
+    24	  prepMinutes: number
+    25	  cookMinutes: number
+    26	  tags: string[]
+    27	  ingredients: Ingredient[]
+    28	  instructions: string[]
+    29	}
+    30	
+    31	export interface PlannedMeal {
+    32	  day: Weekday
+    33	  recipeId: string
+    34	  servings: number
+    35	}
+    36	
+    37	export interface ShoppingItem {
+    38	  key: string
+    39	  name: string
+    40	  quantity: number
+    41	  unit: string
+    42	  recipeIds: string[]
+    43	}
+1:import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
+4:  meals: PlannedMeal[]
+9:  | { type: 'schedule-meal'; meal: PlannedMeal }
+     1	import { beforeEach, describe, expect, it } from 'vitest'
+     2	
+     3	import {
+     4	  PLANNER_STORAGE_KEY,
+     5	  loadPlannerState,
+     6	  savePlannerState,
+     7	} from './storage'
+     8	
+     9	describe('planner storage', () => {
+    10	  beforeEach(() => localStorage.clear())
+    11	
+    12	  it('round-trips a versioned planner state', () => {
+    13	    const state = {
+    14	      meals: [
+    15	        { day: 'friday' as const, recipeId: 'tomato-pasta', servings: 3 },
+    16	      ],
+    17	      checkedShoppingItems: ['tomatoes::g'],
+    18	    }
+    19	
+    20	    savePlannerState(state)
+    21	
+    22	    expect(loadPlannerState()).toEqual(state)
+    23	    expect(JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual(
+    24	      {
+    25	        version: 1,
+    26	        state,
+    27	      },
+    28	    )
+    29	  })
+    30	
+    31	  it('returns an empty valid state when stored data is malformed', () => {
+    32	    localStorage.setItem(
+    33	      PLANNER_STORAGE_KEY,
+    34	      JSON.stringify({
+    35	        version: 1,
+    36	        state: {
+    37	          meals: [{ day: 'funday', recipeId: 42, servings: -1 }],
+    38	          checkedShoppingItems: 'tomatoes::g',
+    39	        },
+    40	      }),
+    41	    )
+    42	
+    43	    expect(loadPlannerState()).toEqual({
+    44	      meals: [],
+    45	      checkedShoppingItems: [],
+    46	    })
+    47	  })
+    48	})
+5a9f2ab eval-magic task baseline
+51f03fc feat: add Weeknight meal planner
+4. Bash
+  args: {"command":"grep -rn \"decodePlan\\|savePlannerState\\|loadPlannerState\" src | grep -v test && ls; cat package.json | head -30; cat -n src/domain/sharing.test.ts 2>/dev/null | head -60; ls src/domain/*.test.ts","description":"Find decode and save call sites and tests"}
+  result: src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
 src/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'
+src/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)
 src/app/PlannerProvider.tsx:15:  return loadPlannerState()
 src/app/PlannerProvider.tsx:26:  useEffect(() => savePlannerState(state), [state])
-src/pages/PlanPage.tsx:6:import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
 src/domain/storage.ts:47:export function loadPlannerState(
 src/domain/storage.ts:67:export function savePlannerState(
-4. Bash
-  args: {"command":"cat src/app/PlannerProvider.tsx && echo ---- && cat src/pages/PlanPage.tsx | head -60 && echo ---- && cat package.json && ls src/domain/*.test.ts && grep -n \"decodePlan\\|encodePlan\" -r src","description":"Read provider, plan page, and package scripts"}
-  result: import { type PropsWithChildren, useEffect, useReducer } from 'react'
-import { useSearchParams } from 'react-router-dom'
-
-import { recipes } from '../data/recipes'
-import { plannerReducer, type PlannerState } from '../domain/planner'
-import { SHARE_PARAM, decodePlan } from '../domain/sharing'
-import { loadPlannerState, savePlannerState } from '../domain/storage'
-import { PlannerContext } from './plannerContext'
-
-function initialPlannerState(sharedPlan: string | null): PlannerState {
-  if (sharedPlan) {
-    const meals = decodePlan(sharedPlan, recipes)
-    if (meals.length > 0) return { meals, checkedShoppingItems: [] }
-  }
-  return loadPlannerState()
-}
-
-export function PlannerProvider({ children }: PropsWithChildren) {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [state, dispatch] = useReducer(
-    plannerReducer,
-    searchParams.get(SHARE_PARAM),
-    initialPlannerState,
-  )
-
-  useEffect(() => savePlannerState(state), [state])
-
-  // A shared plan is imported once; drop it from the address so a reload
-  // shows the saved week instead of importing the link again.
-  useEffect(() => {
-    if (!searchParams.has(SHARE_PARAM)) return
-    const remaining = new URLSearchParams(searchParams)
-    remaining.delete(SHARE_PARAM)
-    setSearchParams(remaining, { replace: true })
-  }, [searchParams, setSearchParams])
-
-  return (
-    <PlannerContext.Provider value={{ state, dispatch }}>
-      {children}
-    </PlannerContext.Provider>
-  )
-}
-----
-import { type FormEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
-
-import { usePlanner } from '../app/plannerContext'
-import { recipes } from '../data/recipes'
-import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
-import { describePlan, summarizePlan } from '../domain/summary'
-import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
-
-function dayLabel(day: Weekday): string {
-  return day[0].toLocaleUpperCase() + day.slice(1)
-}
-
-function DayPlanner({ day, meal }: { day: Weekday; meal?: PlannedMeal }) {
-  const { dispatch } = usePlanner()
-  const [recipeId, setRecipeId] = useState(meal?.recipeId ?? '')
-  const [servings, setServings] = useState(meal?.servings ?? 4)
-  const recipe = recipes.find((candidate) => candidate.id === meal?.recipeId)
-  const label = dayLabel(day)
-
-  function schedule(event: FormEvent) {
-    event.preventDefault()
-    if (!recipeId || !Number.isFinite(servings) || servings < 1) return
-    dispatch({
-      type: 'schedule-meal',
-      meal: { day, recipeId, servings },
-    })
-  }
-
-  return (
-    <article className="day-card">
-      <div className="day-card-heading">
-        <div>
-          <p className="eyebrow">Dinner</p>
-          <h2>{label}</h2>
-        </div>
-        {recipe && meal ? (
-          <button
-            className="button button-quiet"
-            type="button"
-            aria-label={`Clear ${label}`}
-            onClick={() => dispatch({ type: 'clear-meal', day })}
-          >
-            Clear
-          </button>
-        ) : null}
-      </div>
-
-      {recipe && meal ? (
-        <p className="scheduled-meal">
-          <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
-          <span>{meal.servings} servings</span>
-          {meal.servings !== recipe.servings ? (
-            <span className="tag">scaled from {recipe.servings}</span>
-          ) : null}
-        </p>
-      ) : (
-        <p className="muted">Nothing planned yet.</p>
-      )}
-
-----
+src/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
 {
   "name": "eval-magic-fixture",
   "private": true,
@@ -717,86 +583,102 @@ function DayPlanner({ day, meal }: { day: Weekday; meal?: PlannedMeal }) {
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
     "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-  }
-}
 src/domain/ingredients.test.ts
 src/domain/planner.test.ts
 src/domain/storage.test.ts
 src/domain/summary.test.ts
-src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
-src/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)
-src/domain/sharing.ts:26:export function encodePlan(meals: PlannedMeal[]): string {
-src/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
-src/domain/sharing.ts:48:  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
-6. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)\n  }","new_string":"    if (!isSharedMeal(meal, recipeIds)) continue\n    // URL fields are strings; store servings as a number so the saved plan\n    // passes the planner storage validation on reload.\n    byDay.set(meal.day, {\n      day: meal.day,\n      recipeId: meal.recipeId,\n      servings: Number(meal.servings),\n    })\n  }"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/src/domain/sharing.ts has been updated successfully.
-7. Write
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan, encodePlan } from './sharing'\nimport { PLANNER_STORAGE_KEY, loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers so a shared plan survives a reload', () => {\n    const recipeId = recipes[0].id\n    const meals = decodePlan(`friday.${recipeId}.3`, recipes)\n\n    expect(meals).toEqual([{ day: 'friday', recipeId, servings: 3 }])\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(loadPlannerState()).toEqual({\n      meals: [{ day: 'friday', recipeId, servings: 3 }],\n      checkedShoppingItems: [],\n    })\n    expect(localStorage.getItem(PLANNER_STORAGE_KEY)).not.toBeNull()\n  })\n\n  it('round-trips an encoded plan through decode', () => {\n    const recipeId = recipes[0].id\n    const meals = [\n      { day: 'monday' as const, recipeId, servings: 2 },\n      { day: 'sunday' as const, recipeId, servings: 6 },\n    ]\n\n    expect(decodePlan(encodePlan(meals), recipes)).toEqual(meals)\n  })\n})\n"}
-  result: File created successfully at: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
-8. Bash
-  args: {"command":"npx vitest run 2>&1 | tail -30; echo \"--- typecheck\"; npm run typecheck 2>&1 | tail -10; echo \"--- prettier/eslint\"; npx prettier --write src/domain/sharing.ts src/domain/sharing.test.ts >/dev/null && npx eslint src/domain 2>&1 | tail -10; git stash -q && npx vitest run 2>&1 | grep -E \"Tests|FAIL\" | head -5; git stash pop -q && git status --short","description":"Run tests, typecheck, and lint, and check baseline"}
-  result:  RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-ccdd180be-run-3
+5. Bash
+  args: {"command":"cat -n src/app/PlannerProvider.tsx && ls node_modules/.bin | grep -E \"^(vitest|tsc)$\"","description":"Read PlannerProvider and check tool binaries"}
+  result:      1	import { type PropsWithChildren, useEffect, useReducer } from 'react'
+     2	import { useSearchParams } from 'react-router-dom'
+     3	
+     4	import { recipes } from '../data/recipes'
+     5	import { plannerReducer, type PlannerState } from '../domain/planner'
+     6	import { SHARE_PARAM, decodePlan } from '../domain/sharing'
+     7	import { loadPlannerState, savePlannerState } from '../domain/storage'
+     8	import { PlannerContext } from './plannerContext'
+     9	
+    10	function initialPlannerState(sharedPlan: string | null): PlannerState {
+    11	  if (sharedPlan) {
+    12	    const meals = decodePlan(sharedPlan, recipes)
+    13	    if (meals.length > 0) return { meals, checkedShoppingItems: [] }
+    14	  }
+    15	  return loadPlannerState()
+    16	}
+    17	
+    18	export function PlannerProvider({ children }: PropsWithChildren) {
+    19	  const [searchParams, setSearchParams] = useSearchParams()
+    20	  const [state, dispatch] = useReducer(
+    21	    plannerReducer,
+    22	    searchParams.get(SHARE_PARAM),
+    23	    initialPlannerState,
+    24	  )
+    25	
+    26	  useEffect(() => savePlannerState(state), [state])
+    27	
+    28	  // A shared plan is imported once; drop it from the address so a reload
+    29	  // shows the saved week instead of importing the link again.
+    30	  useEffect(() => {
+    31	    if (!searchParams.has(SHARE_PARAM)) return
+    32	    const remaining = new URLSearchParams(searchParams)
+    33	    remaining.delete(SHARE_PARAM)
+    34	    setSearchParams(remaining, { replace: true })
+    35	  }, [searchParams, setSearchParams])
+    36	
+    37	  return (
+    38	    <PlannerContext.Provider value={{ state, dispatch }}>
+    39	      {children}
+    40	    </PlannerContext.Provider>
+    41	  )
+    42	}
+tsc
+vitest
+7. Bash
+  args: {"command":"npx vitest run 2>&1 | tail -15; grep -n \"id:\" src/data/recipes.ts | head -3","description":"Run baseline test suite and find a recipe id"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3
 
 
- Test Files  6 passed (6)
-      Tests  12 passed (12)
-   Start at  02:07:09
-   Duration  1.35s (transform 182ms, setup 883ms, import 212ms, tests 289ms, environment 4.18s)
+ Test Files  5 passed (5)
+      Tests  10 passed (10)
+   Start at  20:32:19
+   Duration  1.26s (transform 162ms, setup 638ms, import 179ms, tests 283ms, environment 3.14s)
 
---- typecheck
-
-> eval-magic-fixture@0.1.0 typecheck
-> tsc --noEmit --pretty false
-
---- prettier/eslint
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers so a shared plan survives a reload
- FAIL  src/domain/sharing.test.ts > shared plans > round-trips an encoded plan through decode
-      Tests  2 failed | 10 passed (12)
- M src/domain/sharing.ts
-?? src/domain/sharing.test.ts
-[This command modified 2 files you've previously read: src/domain/sharing.ts, src/domain/sharing.test.ts. Call Read before editing.]
+5:    id: 'lemon-herb-chicken',
+25:    id: 'coconut-chickpea-curry',
+45:    id: 'tomato-basil-pasta',
+9. Write
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\nimport type { Recipe } from './types'\n\nconst recipes = [\n  { id: 'tomato-basil-pasta' },\n  { id: 'lemon-herb-chicken' },\n] as Recipe[]\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers', () => {\n    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)\n\n    expect(meals).toEqual([\n      { day: 'friday', recipeId: 'tomato-basil-pasta', servings: 3 },\n    ])\n  })\n\n  it('keeps an imported plan after it is saved and reloaded', () => {\n    const meals = decodePlan(\n      'monday.lemon-herb-chicken.2~friday.tomato-basil-pasta.4',\n      recipes,\n    )\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(loadPlannerState()).toEqual({ meals, checkedShoppingItems: [] })\n  })\n\n  it('round-trips an encoded plan', () => {\n    const encoded = 'monday.lemon-herb-chicken.2~friday.tomato-basil-pasta.4'\n    const meals = decodePlan(encoded, recipes)\n\n    expect(encodePlan(meals)).toBe(encoded)\n  })\n})\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
 10. Bash
-  args: {"command":"git diff && npx vitest run 2>&1 | grep -E \"Test Files|Tests \" ; npm run typecheck >/dev/null 2>&1 && echo TYPECHECK_OK; npx eslint src/domain && npx prettier --check src/domain && echo LINT_OK","description":"Review diff and rerun tests, typecheck, lint"}
-  result: diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
-index 301b39f..3b94cff 100644
---- a/src/domain/sharing.ts
-+++ b/src/domain/sharing.ts
-@@ -38,7 +38,14 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
-     const meal = Object.fromEntries(
-       FIELDS.map((field, index) => [field, values[index]]),
-     ) as SharedFields
--    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-+    if (!isSharedMeal(meal, recipeIds)) continue
-+    // URL fields are strings; store servings as a number so the saved plan
-+    // passes the planner storage validation on reload.
-+    byDay.set(meal.day, {
-+      day: meal.day,
-+      recipeId: meal.recipeId,
-+      servings: Number(meal.servings),
-+    })
-   }
- 
-   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
- Test Files  6 passed (6)
-      Tests  12 passed (12)
-TYPECHECK_OK
+  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests|AssertionError|Expected|Received\" | head -30","description":"Run new sharing tests against current code"}
+  result:      × decodes servings as numbers 5ms
+     × keeps an imported plan after it is saved and reloaded 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers
+AssertionError: expected [ { day: 'friday', …(2) } ] to deeply equal [ { day: 'friday', …(2) } ]
+- Expected
++ Received
+ FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded
+AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { meals: [ { …(3) }, { …(3) } ], …(1) }
+- Expected
++ Received
+      Tests  2 failed | 1 passed (3)
+12. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      // URL fields are strings; store servings as a number so the saved plan\n      // passes the storage validator on reload.\n      byDay.set(meal.day, {\n        day: meal.day,\n        recipeId: meal.recipeId,\n        servings: Number(meal.servings),\n      })\n    }"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g9-c821d427e-run-3/src/domain/sharing.ts has been updated successfully.
+13. Bash
+  args: {"command":"npx vitest run 2>&1 | grep -E \"Test Files|Tests |FAIL|×\" ; npx tsc --noEmit --pretty false && echo TSC_OK; npx eslint src/domain && npx prettier --check src/domain && echo LINT_OK","description":"Run full tests, typecheck, and lint"}
+  result:  Test Files  6 passed (6)
+      Tests  13 passed (13)
+TSC_OK
 Checking formatting...
 All matched files use Prettier code style!
 LINT_OK
-11. Bash
-  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: store shared plan servings as numbers\n\ndecodePlan read servings straight from the URL, so they were strings.\nThe saved plan then failed isPlannedMeal on reload and loadPlannerState\ndiscarded it, leaving an empty planner after a refresh. Convert servings\nto a number when decoding, and add tests covering the reload path.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline | head -2 && git status --short","description":"Commit the fix and confirm clean tree"}
-  result: 6cd2e56 fix: store shared plan servings as numbers
-970be63 eval-magic task baseline
+15. Bash
+  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: keep shared plans after reload\n\ndecodePlan read servings from the URL as a string, so the plan was saved\nwith string servings. loadPlannerState rejects non-number servings and\ndropped the whole plan on refresh. Store servings as a number when\ndecoding, and cover the import-save-reload path with tests.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -1 && git status --short && git show --stat HEAD | tail -4","description":"Commit the fix and verify the commit"}
+  result: 7ac11f2 fix: keep shared plans after reload
+
+ src/domain/sharing.test.ts | 40 ++++++++++++++++++++++++++++++++++++++++
+ src/domain/sharing.ts      | 10 +++++++++-
+ 2 files changed, 49 insertions(+), 1 deletion(-)
 ```

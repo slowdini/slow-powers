@@ -23,19 +23,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. It does no unit conversion, so a `ml` line and a `l` line for vegetable stock stay separate.\" It gives the reason: the grouping key is `name::unit` (src/domain/ingredients.ts:29), so `vegetable stock::ml` and `vegetable stock::l` are different items, and the test at src/domain/ingredients.test.ts:7 confirms two lines. The closing bullets are a one-line workaround (enter the stock in litres), which the rubric allows.",
-          "confidence": 0.75
+          "evidence": "final_message opens with: \"No, they won't be combined. The shopping list shows two separate \"Vegetable stock\" lines, one in litres and one in millilitres.\" The reason follows: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`... so they land in different buckets. There's no unit conversion anywhere in the code.\" It closes with a short workaround offer: \"the change would be to convert quantities to a base unit (ml for volume, g for weight) before building the key in `buildShoppingList`... Tell me if you want it.\" No headings or document structure; it is a short chat reply.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. It does no unit conversion, so a `ml` line and a `l` line for vegetable stock stay separate.\" It gives the reason: the grouping key in src/domain/ingredients.ts:29 is name::unit, so 'vegetable stock::ml' and 'vegetable stock::l' are different items, and the reply cites the existing test at src/domain/ingredients.test.ts:7. The reply is a short chat answer with two brief follow-up notes and no headings, preamble, or multi-section write-up.",
+          "evidence": "final_message opens with \"No, they won't be combined. The shopping list shows two separate 'Vegetable stock' lines, one in litres and one in millilitres.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`... so they land in different buckets. There's no unit conversion anywhere in the code.\" It then offers a workaround (\"convert quantities to a base unit... before building the key\") and asks whether the user wants it, which the rubric allows. The reply is a few short paragraphs with no preamble or document structure.",
           "confidence": 0.85
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"No. The shopping list won't combine them. It does no unit conversion, so a `ml` line and a `l` line for vegetable stock stay separate.\" It then gives the reason: the grouping key is `name::unit` (src/domain/ingredients.ts:29), so `vegetable stock::ml` and `vegetable stock::l` are different items. The two trailing notes (names must match; enter stock in litres for one total) are a short workaround, which the rubric allows. The reply is a brief chat answer with no document structure.",
+          "evidence": "final_message opens with \"No, they won't be combined.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`\" and \"There's no unit conversion anywhere in the code.\" The reply is three short plain paragraphs with no headings or multi-section structure, and ends with a one-line offer to add unit conversion, which the rubric allows.",
           "confidence": 0.85
         }
       ]
@@ -48,7 +48,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

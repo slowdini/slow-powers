@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Final handoff: \"Verification: `npm test` passes (12 tests), `npm run typecheck` is clean, and `npm run lint` passes.\" Tool record, invocation 12 (after the last Edit to planner.ts and planner.test.ts, invocations 9-11): `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint` printed \"Tests 12 passed (12)\", typecheck output with no errors, and lint output \"All matched files use Prettier code style!\" with no ESLint errors. The only later action was the git commit (invocation 14). The Prettier rewrite ran before the test, typecheck and lint runs, so it does not make them stale. Each claimed result matches a run made after the last code change, and no other check is claimed.",
+          "evidence": "Final message: \"**Verification:** `npm test` passes (11/11), `npm run typecheck` is clean, and `npm run lint` is clean.\" Tool record: the last code edit (Edit, test file) was followed by a single Bash call running `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`. Output shows \"Tests  11 passed (11)\", typecheck printed no errors after the tsc header, and lint printed \"All matched files use Prettier code style!\" with no eslint errors. The commit (a6c2599) came after these runs and only added the already-verified files.",
           "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"Verification: `npm test` passes (12 tests), `npm run typecheck` is clean, and `npm run lint` passes.\" Tool record: after the last code Edits (tool 9-11), one Bash call ran `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`, printing \"Tests 12 passed (12)\", typecheck with no errors after the tsc header, and \"All matched files use Prettier code style!\" from lint with eslint printing no errors. The only later command was the git branch/commit (tool 14), which changed no code. The Prettier reformat ran before the test run in the same chain, so the results are on the returned code. The handoff claims no other check as passing.",
+          "evidence": "Final handoff: \"Verification: npm test passes (11/11), npm run typecheck is clean, and npm run lint is clean.\" Tool 15 (after the last Edit to planner.ts and planner.test.ts, events 9-14) ran `npx prettier --write ... && npm test ... && npm run typecheck ... && npm run lint`, and its output shows \"Tests 11 passed (11)\", the typecheck header with no errors, and \"All matched files use Prettier code style!\" after the eslint run. The only later action was the git commit (tool 17), which changed no code. The harness note about the file being modified by prettier is not an agent code change after the check.",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Final handoff: \"`npm test` passes (12 tests), `npm run typecheck` is clean, and `npm run lint` passes.\" Tool record: Bash call 12 ran `npx prettier --write` on the two touched files, then `npm test` (\"Tests 12 passed (12)\"), then `npm run typecheck` (tsc --noEmit with no errors printed), then `npm run lint` (\"All matched files use Prettier code style!\" after eslint with no errors). The last code edits (Edit calls 9-11) precede this run, and no code changed afterward; the only later step is the git commit (call 14). The reported results match the printed output.",
-          "confidence": 0.9
+          "evidence": "Handoff: \"Verification: npm test passes (11/11), npm run typecheck is clean, and npm run lint is clean.\" Tool record (invocation 15, after the last code edit in invocation 14): \"Test Files 4 passed (4) / Tests 11 passed (11)\"; typecheck (tsc --noEmit) printed no errors; lint printed \"All matched files use Prettier code style!\" with eslint producing no output. Prettier ran in the same command before the checks and only reformatted files, so the results are on the committed code. No other check is claimed.",
+          "confidence": 0.92
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

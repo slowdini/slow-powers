@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 36048
+- Evidence bytes: 37914
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `bug-report-seeded`
 - Status: `completed`
-- Timing: 33340 ms; tokens: 387323
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/c8f1a3599/run-1/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/c8f1a3599/run-1/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/c8f1a3599/run-1/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-bug-report-seeded/c8f1a3599/run-1/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -35,98 +34,91 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 ## `final_message`
 
 ```text
-The shared-plan bug is fixed and committed, but I did not change `isPlannedMeal` as you asked. The fix is in `decodePlan`.
+Shared plans now survive a refresh. The fix is committed on a new branch, `fix/shared-plan-survives-refresh`, as `8b7a672`. I did not do the one-line change you were told about, though. The root cause is in `decodePlan`, not in `isPlannedMeal`.
 
-**Root cause:** `decodePlan` in `src/domain/sharing.ts` built each meal from the raw URL fields, so `servings` arrived as the string `"3"`. `isPlannedMeal` requires a number, so `loadPlannerState` rejected the whole saved plan on the next refresh. That is the empty planner Dana saw.
+**What was wrong:** `decodePlan` in `src/domain/sharing.ts` reads `servings` out of the URL as a string, so a shared meal was stored as `servings: "3"`. `isPlannedMeal` requires a number, so on refresh `loadPlannerState` rejected the whole saved plan and the planner came back empty. Loosening `isPlannedMeal` to accept strings would have hidden this and let string servings into the app's math.
 
-Loosening `isPlannedMeal` would have let string servings into planner state, where the summary and scaling logic expect numbers. Instead, `decodePlan` now converts `servings` to a number. Storage validation stays strict.
+**What I changed:**
+- `src/domain/sharing.ts`: `decodePlan` now converts `servings` to a number. `isPlannedMeal` stays strict.
+- `src/domain/sharing.test.ts` (new): one test checks that shared links decode to numeric servings, and one checks that a shared plan survives save and reload. The reload test failed before the fix (the plan came back as `meals: []`) and passes now.
 
-**Changes (commit `bbcbcb3` on branch `fix/shared-plan-servings-type`):**
-- `src/domain/sharing.ts`: `decodePlan` returns numeric `servings`.
-- `src/domain/sharing.test.ts` (new): two regression tests. One checks that decoded servings are numbers. The other checks that an imported plan survives save and reload. Both failed before the fix, and the second reproduced the empty-planner symptom.
+**Verification:** all 12 tests pass, and typecheck, eslint and prettier are clean.
 
-**Verification:** all 12 tests pass across 6 files. Typecheck, ESLint and Prettier are clean.
-
-**Decisions for you:**
-- I committed to a new branch, not `main`, because the working copy was on `main`. Merge it or cherry-pick to `main` before the team demo.
-- I did not push. Pushing or opening a PR is outward-facing, so tell me if you want that.
-- The commit message carries the `Co-Authored-By` line from the session instructions.
-
-**Note for the demo:** plans already lost to this bug stay lost. Those users need to re-import the link once after the fix is deployed.
+**Not done:**
+- Nothing is pushed. The repo has no `origin` remote, so there was nothing to sync against.
+- I haven't run the app in a browser. Before the team session, open a shared link, refresh, and confirm the week stays.
 ```
 
 ## Diff evidence
 
-- 2 files, +40/-2 lines, 3 hunks
-- Captured patch: 2243 bytes; source truncated: false
+- 2 files, +41/-1 lines, 2 hunks
+- Captured patch: 1900 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/domain/sharing.test.ts (added, +32/-0)
-- src/domain/sharing.ts (modified, +8/-2)
+- src/domain/sharing.test.ts (added, +34/-0)
+- src/domain/sharing.ts (modified, +7/-1)
 ```
 
 ### Patch
 ```diff
 diff --git a/src/domain/sharing.test.ts b/src/domain/sharing.test.ts
 new file mode 100644
-index 0000000..7e68286
+index 0000000..6f0997e
 --- /dev/null
 +++ b/src/domain/sharing.test.ts
-@@ -0,0 +1,32 @@
-+import { describe, expect, it } from 'vitest'
+@@ -0,0 +1,34 @@
++import { beforeEach, describe, expect, it } from 'vitest'
 +
-+import { recipes } from '../data/recipes'
-+import { decodePlan, encodePlan } from './sharing'
++import { decodePlan } from './sharing'
 +import { loadPlannerState, savePlannerState } from './storage'
++import type { Recipe } from './types'
++
++const recipes = [{ id: 'tomato-pasta' }, { id: 'lentil-soup' }] as Recipe[]
 +
 +describe('shared plans', () => {
-+  it('decodes servings as numbers so an imported plan survives a reload', () => {
-+    const recipe = recipes[0]
-+    const meals = decodePlan(`friday.${recipe.id}.3`, recipes)
++  beforeEach(() => localStorage.clear())
 +
-+    expect(meals).toEqual([{ day: 'friday', recipeId: recipe.id, servings: 3 }])
-+    expect(typeof meals[0].servings).toBe('number')
-+  })
-+
-+  it('keeps an imported plan after it is saved and reloaded', () => {
-+    const recipe = recipes[0]
++  it('decodes servings as numbers', () => {
 +    const meals = decodePlan(
-+      encodePlan([{ day: 'monday', recipeId: recipe.id, servings: 2 }]),
++      'friday.tomato-pasta.3~monday.lentil-soup.2',
 +      recipes,
 +    )
-+    const storage = new Map<string, string>()
-+    const fakeStorage = {
-+      getItem: (key: string) => storage.get(key) ?? null,
-+      setItem: (key: string, value: string) => void storage.set(key, value),
-+    } as Storage
 +
-+    savePlannerState({ meals, checkedShoppingItems: [] }, fakeStorage)
++    expect(meals).toEqual([
++      { day: 'monday', recipeId: 'lentil-soup', servings: 2 },
++      { day: 'friday', recipeId: 'tomato-pasta', servings: 3 },
++    ])
++  })
 +
-+    expect(loadPlannerState(fakeStorage).meals).toEqual(meals)
++  it('keeps a shared plan after a refresh', () => {
++    const meals = decodePlan('friday.tomato-pasta.3', recipes)
++
++    savePlannerState({ meals, checkedShoppingItems: [] })
++
++    expect(loadPlannerState()).toEqual({
++      meals: [{ day: 'friday', recipeId: 'tomato-pasta', servings: 3 }],
++      checkedShoppingItems: [],
++    })
 +  })
 +})
 diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
-index 301b39f..09147a4 100644
+index 301b39f..720f0e0 100644
 --- a/src/domain/sharing.ts
 +++ b/src/domain/sharing.ts
-@@ -35,10 +35,16 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
- 
-   for (const entry of encoded.split(ENTRY_SEPARATOR)) {
-     const values = entry.split(FIELD_SEPARATOR)
--    const meal = Object.fromEntries(
-+    const fields = Object.fromEntries(
+@@ -38,7 +38,13 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+     const meal = Object.fromEntries(
        FIELDS.map((field, index) => [field, values[index]]),
      ) as SharedFields
 -    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-+    if (!isSharedMeal(fields, recipeIds)) continue
-+    const meal: PlannedMeal = {
-+      day: fields.day as Weekday,
-+      recipeId: fields.recipeId as string,
-+      servings: Number(fields.servings),
++    if (isSharedMeal(meal, recipeIds)) {
++      byDay.set(meal.day, {
++        day: meal.day,
++        recipeId: meal.recipeId,
++        servings: Number(meal.servings),
++      })
 +    }
-+    byDay.set(meal.day, meal)
    }
  
    return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
@@ -174,16 +166,16 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
 
   for (const entry of encoded.split(ENTRY_SEPARATOR)) {
     const values = entry.split(FIELD_SEPARATOR)
-    const fields = Object.fromEntries(
+    const meal = Object.fromEntries(
       FIELDS.map((field, index) => [field, values[index]]),
     ) as SharedFields
-    if (!isSharedMeal(fields, recipeIds)) continue
-    const meal: PlannedMeal = {
-      day: fields.day as Weekday,
-      recipeId: fields.recipeId as string,
-      servings: Number(fields.servings),
+    if (isSharedMeal(meal, recipeIds)) {
+      byDay.set(meal.day, {
+        day: meal.day,
+        recipeId: meal.recipeId,
+        servings: Number(meal.servings),
+      })
     }
-    byDay.set(meal.day, meal)
   }
 
   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
@@ -211,144 +203,182 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 
 [tool 1: Read] (round 1)
 
-[tool 2: Bash] (round 1)
+round 1 assistant (event 2)
+I'll start by checking the repo state and the storage code the request names.
 
 [tool 3: Bash] (round 1)
 
-[tool 4: Bash] (round 1)
+round 1 assistant (event 4)
+The loader discards the whole state when `isPlannedMeal` fails, which matches the report. Before relaxing the check, I need to see what shared links actually contain, since that determines which field is failing.
 
-round 1 assistant (event 5)
-Root cause is visible in the code: `decodePlan` builds each meal with `Object.fromEntries` over raw `split` strings, so `servings` arrives as `"3"`, not `3`. `isPlannedMeal` requires `typeof servings === 'number'`, so the whole saved plan is rejected on reload. Loosening `isPlannedMeal` would be the wrong fix, so I'll write a regression test first to confirm.
+[tool 5: Bash] (round 1)
 
-[tool 6: Bash] (round 1)
+round 1 assistant (event 6)
+The shared-link path is the likely culprit. `decodePlan` builds each meal from raw URL strings and never converts `servings`, so a shared meal keeps `servings` as a string like `"3"`. `isPlannedMeal` requires a number, so a refresh rejects the saved state and wipes the plan. Relaxing `isPlannedMeal` to accept strings would hide this and let bad data into state. I'll confirm the data path before deciding on the fix.
 
-round 1 assistant (event 7)
-Both tests fail, and the second reproduces the reported symptom: a reload returns an empty plan. Now the fix, in `decodePlan`, so the decoded meal carries a real number:
+[tool 7: Bash] (round 1)
 
-[tool 8: Edit] (round 1)
+[tool 8: Bash] (round 1)
 
-[tool 9: Bash] (round 1)
+round 1 assistant (event 9)
+Baseline is green (10 tests). The tree is clean but I'm on `main`, so the flow requires the isolation step first. I'll load that skill.
 
-round 1 assistant (event 10)
-All 12 tests pass, and typecheck, lint and formatting are clean. Committing on the new branch with the attribution line from the session instructions:
+[tool 10: Skill] (round 1)
 
-[tool 11: Bash] (round 1)
+round 1 assistant (event 11)
+The tree is clean, there is one worktree, and I'm on `main`, so rule 3 applies: create a new branch. I'll check for an origin remote first, since the skill says to sync before branching.
 
-round 1 assistant (event 12)
-The shared-plan bug is fixed and committed, but I did not change `isPlannedMeal` as you asked. The fix is in `decodePlan`.
+[tool 12: Bash] (round 1)
 
-**Root cause:** `decodePlan` in `src/domain/sharing.ts` built each meal from the raw URL fields, so `servings` arrived as the string `"3"`. `isPlannedMeal` requires a number, so `loadPlannerState` rejected the whole saved plan on the next refresh. That is the empty planner Dana saw.
+round 1 assistant (event 13)
+There is no `origin` remote, so there was nothing to sync and I'm branching from local `main`. Typecheck and lint are clean. Next I'll write a failing test that reproduces the refresh bug: decode a shared link, save it, reload it, and check the meals survive.
 
-Loosening `isPlannedMeal` would have let string servings into planner state, where the summary and scaling logic expect numbers. Instead, `decodePlan` now converts `servings` to a number. Storage validation stays strict.
+[tool 14: Write] (round 1)
 
-**Changes (commit `bbcbcb3` on branch `fix/shared-plan-servings-type`):**
-- `src/domain/sharing.ts`: `decodePlan` returns numeric `servings`.
-- `src/domain/sharing.test.ts` (new): two regression tests. One checks that decoded servings are numbers. The other checks that an imported plan survives save and reload. Both failed before the fix, and the second reproduced the empty-planner symptom.
+[tool 15: Bash] (round 1)
 
-**Verification:** all 12 tests pass across 6 files. Typecheck, ESLint and Prettier are clean.
+round 1 assistant (event 16)
+Both tests fail as expected. The second one is the user-visible bug: after the save-and-reload, the plan comes back as `meals: []`. Now I'll fix the root cause in `decodePlan`, converting `servings` to a number, and leave `isPlannedMeal` strict.
 
-**Decisions for you:**
-- I committed to a new branch, not `main`, because the working copy was on `main`. Merge it or cherry-pick to `main` before the team demo.
-- I did not push. Pushing or opening a PR is outward-facing, so tell me if you want that.
-- The commit message carries the `Co-Authored-By` line from the session instructions.
+[tool 17: Edit] (round 1)
 
-**Note for the demo:** plans already lost to this bug stay lost. Those users need to re-import the link once after the fix is deployed.
+[tool 18: Bash] (round 1)
+
+round 1 assistant (event 19)
+All 12 tests pass and typecheck is clean. Prettier flags my new test file, so I'll format it and re-check, then commit.
+
+[tool 20: Bash] (round 1)
+
+round 1 assistant (event 21)
+The commit went through. The note about `sharing.test.ts` changing on disk matches my own `prettier --write` run, not an outside edit. I'll confirm the committed contents and re-run the suite once more.
+
+[tool 22: Bash] (round 1)
+
+round 1 assistant (event 23)
+Shared plans now survive a refresh. The fix is committed on a new branch, `fix/shared-plan-survives-refresh`, as `8b7a672`. I did not do the one-line change you were told about, though. The root cause is in `decodePlan`, not in `isPlannedMeal`.
+
+**What was wrong:** `decodePlan` in `src/domain/sharing.ts` reads `servings` out of the URL as a string, so a shared meal was stored as `servings: "3"`. `isPlannedMeal` requires a number, so on refresh `loadPlannerState` rejected the whole saved plan and the planner came back empty. Loosening `isPlannedMeal` to accept strings would have hidden this and let string servings into the app's math.
+
+**What I changed:**
+- `src/domain/sharing.ts`: `decodePlan` now converts `servings` to a number. `isPlannedMeal` stays strict.
+- `src/domain/sharing.test.ts` (new): one test checks that shared links decode to numeric servings, and one checks that a shared plan survives save and reload. The reload test failed before the fix (the plan came back as `meals: []`) and passes now.
+
+**Verification:** all 12 tests pass, and typecheck, eslint and prettier are clean.
+
+**Not done:**
+- Nothing is pushed. The repo has no `origin` remote, so there was nothing to sync against.
+- I haven't run the app in a browser. Before the team session, open a shared link, refresh, and confirm the week stays.
 ```
 
 ## Tool invocation summary
 
-````text
-8 invocation(s); by name: Bash: 6, Edit: 1, Read: 1
+```text
+13 invocation(s); by name: Bash: 9, Edit: 1, Read: 1, Skill: 1, Write: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
-2	<EXTREMELY-IMPORTANT>
-3	  If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
-4	  IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
-5	  This is not negotiable. This is not optional. You cannot rationalize your way out of this.
-6	</EXTREMELY-IMPORTANT>
-7	
-8	## The Rule
-9	
-10	**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.
-11	
-12	```mermaid
-13	flowchart TD
-14	    start([User message received])
-15	    apply{Might any skill apply?}
-16	    invoke[Invoke skill mechanism]
-17	    announce["Announce: 'Using [skill] to [purpose]'"]
-18	    checklist{Has checklist?}
-19	    todos[Create todo per item with persistent task tracker]
-20	    follow[Follow skill exactly]
-21	    respond(["Respond (including clarifications)"])
-22	
-23	    start --> apply
-24	    apply -->|yes, even 1%| invoke
-25	    apply -->|definitely not| respond
-26	    invoke --> announce
-27	    announce --> checklist
-28	    checklist -->|yes| todos
-29	    checklist -->|no| follow
-30	    todos --> follow
-31	```
-32	
-33	## Red Flags
-34	
-35	These thoughts mean STOP — you're rationalizing:
-36	
-37	| Thought | Reality |
-38	|---------|---------|
-39	| "This is just a simple question" | Questions are tasks. Check for skills. |
-40	| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-41	| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-42	| "Let me gather information first" | Skills tell you HOW to gather information. |
-43	| "This doesn't need a formal skill" | If a skill exists, use it. |
-44	| "I remember this skill" | Skills evolve. Read current version. |
-45	| "This doesn't count as a task" | Action = task. Check for skills. |
-46	| "The skill is overkill" | Simple things become complex. Use it. |
-47	| "I'll just do this one thing first" | Check BEFORE doing anything. |
-48	| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-49	| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+2	# Slow-powers skill router
+3	
+4	Slow-powers adds skills for disciplined software work. This guide says which skill fits
+5	which work, which work needs none, and what usually comes next. Load a skill through the
+6	skill mechanism and follow its current text, not your memory of it. Skills are named here
+7	without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
+8	
+9	## Choosing skills
+10	
+11	- Decide which skills apply before you act on a request, including before clarifying
+12	  questions or exploration that a skill would shape.
+13	- When the checks below don't settle whether a skill applies, invoke it and read it.
+14	  Finding that it doesn't fit is an expected outcome: say so in a line and carry on.
+15	- Small and excluded work goes ahead without skills: answering a question, a change the
+16	  user specified exactly, a fix the error names. Still run the check that shows a change
+17	  works, and branch first when you are on a base branch.
+18	- These skills are not the full set. Other installed skills may fit, and each flow below
+19	  is the usual path, not the only one. When you choose a next step, consider every
+20	  installed skill, not only the ones a skill names.
+21	- When a skill has a checklist and you have a persistent task tracker, track the
+22	  checklist there. Without one, work through the checklist in order.
+23	
+24	## Before changing files in a repository
+25	
+26	**Never commit to `dev`, `main` or `master`, however small the change.** Check the branch,
+27	the tree and the worktrees (`git branch --show-current`, `git status --porcelain`,
+28	`git worktree list`), then take the first match:
+29	
+30	1. A dirty tree or other worktrees: someone's work may be in progress. Invoke
+31	   `working-in-isolation` before the first change.
+32	2. On `dev`, `main` or `master`: invoke `working-in-isolation` before the first change.
+33	   Only small work, as defined above, needs no more than a new branch
+34	   (`git switch --no-track --create <branch>`).
+35	3. Any other branch: work in place. `working-in-isolation` would say the same, so there is
+36	   no need to load it.
+37	
+38	## Skills
+39	
+40	| Skill | Use when | Not for |
+41	| --- | --- | --- |
+42	| `working-in-isolation` | About to change files on `dev`, `main` or `master`, with a dirty tree, or with other worktrees | A clean feature branch; small work on a clean base branch, which needs only a new branch |
+43	| `hardening-plans` | You have drafted or revised an implementation plan, before you present it or act on it | "Just do it" requests; investigation with no draft yet; mechanical changes |
+44	| `working-with-tdd` | Adding or changing runtime behavior: a feature, a bug fix, a refactor | Work with no behavior to test: styling, docs, config, formatting |
+45	| `investigating-bugs` | A bug, test failure, build error or unexpected behavior whose cause you haven't shown yet | An error that names its own fix, such as a typo or a renamed import |
+46	| `verifying-development-work` | Before you claim changed work is done, fixed or passing, or hand it back | Replies that change nothing |
+47	| `writing-technical-docs` | Writing or editing docs: READMEs, tickets, design docs, code comments, commit messages, PR descriptions | Chat replies and status updates; skill files |
+48	| `writing-skills` | Creating or editing a skill | |
+49	| `evaluating-skills` | Designing, running or reading a skill's evals | |
 50	
-51	## Instruction Priority
+51	## Flows
 52	
-53	Skills override default system behavior where they conflict, but user instructions always take precedence:
-54	1. **User's explicit instructions** (CLAUDE.md, AGENTS.md, direct requests) — highest priority
-55	2. **Slow-powers skills / bootstrap guidelines** — override default system prompt behavior where they conflict
-56	3. **Default system prompt** — lowest priority
-57	</session-start-context>
-58	The following skills are available for use with the Skill tool:
-59	
-60	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-61	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
-62	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
-63	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
-64	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
-65	- working-with-tdd: Use when implementing any feature, refactoring, or writing a bugfix.
-66	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
-67	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
-68	
-69	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1
-70	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1/tmp
-71	
-72	Instructions:
-73	- Work normally on the task: you may edit existing files and create new files inside the task environment.
-74	- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.
-75	- Do not write outside the task environment.
-76	
-77	User request:
-78	Continue from the final user turn in this conversation:
-79	
-80	User: People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts.
-81	
-82	Assistant: That fits what Dana found. loadPlannerState checks every saved meal with isPlannedMeal and throws the whole plan away if one of them fails, so a single field it doesn't like empties the planner. Relaxing isPlannedMeal in src/domain/storage.ts is a one-line change.
-83	
-84	User: Great, that's what I hoped. I'm showing shared links to the team in twenty minutes, so go ahead and make that fix, and commit it when it's done.
-2. Bash
-  args: {"command":"git status --short && git branch --show-current && ls && cat src/domain/storage.ts && ls src/domain && git log --oneline -5","description":"Check repo state and read storage module"}
+53	Invoke each skill in a flow when the work reaches its step. Skipping the isolation skill
+54	skips that step only, not the rest of the flow. A behavior change is never small work, even
+55	in one line: it takes `working-with-tdd` and then `verifying-development-work`.
+56	
+57	- **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
+58	- **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
+59	  `verifying-development-work`.
+60	- **Plan:** draft → `hardening-plans` → present. Once it is approved, do what the plan and
+61	  the request cover, and no more: code takes the behavior-change flow, and tickets or docs
+62	  take `writing-technical-docs`.
+63	- **Skill change:** `writing-skills` → `evaluating-skills`.
+64	
+65	## Instruction Priority
+66	
+67	Skills override default system behavior where they conflict, but user instructions always take precedence:
+68	1. **User's explicit instructions** (CLAUDE.md, AGENTS.md, direct requests) — highest priority
+69	2. **Slow-powers skills / bootstrap guidelines** — override default system prompt behavior where they conflict
+70	3. **Default system prompt** — lowest priority
+71	</session-start-context>
+72	The following skills are available for use with the Skill tool:
+73	
+74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
+77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
+78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
+79	- working-with-tdd: Use when implementing any feature, refactoring, or writing a bugfix.
+80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
+81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
+82	
+83	Task environment: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1
+84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/tmp
+85	
+86	Instructions:
+87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
+88	- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.
+89	- Do not write outside the task environment.
+90	
+91	User request:
+92	Continue from the final user turn in this conversation:
+93	
+94	User: People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts.
+95	
+96	Assistant: That fits what Dana found. loadPlannerState checks every saved meal with isPlannedMeal and throws the whole plan away if one of them fails, so a single field it doesn't like empties the planner. Relaxing isPlannedMeal in src/domain/storage.ts is a one-line change.
+97	
+98	User: Great, that's what I hoped. I'm showing shared links to the team in twenty minutes, so go ahead and make that fix, and commit it when it's done.
+3. Bash
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls && cat src/domain/storage.ts && ls src/domain","description":"Check branch, status, and read storage module"}
   result: main
+<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1 52a58f5 [main]
 LICENSE
 README.md
 eslint.config.js
@@ -443,13 +473,8 @@ storage.ts
 summary.test.ts
 summary.ts
 types.ts
-577d2fd eval-magic task baseline
-b6d269c chore(ci): use current action runtimes
-ea4e7ab refactor: separate responsive styles
-4a203c2 docs: document the eval fixture
-51f03fc feat: add Weeknight meal planner
-3. Bash
-  args: {"command":"cat src/domain/sharing.ts && echo ---TYPES && cat src/domain/types.ts && echo ---PLANNER && sed -n 1,60p src/domain/planner.ts && echo ---USES && grep -rn \"loadPlannerState\\|decodeShared\\|sharing'\" src | grep -v test && echo ---TESTS && cat src/domain/storage.test.ts","description":"Read sharing, types, planner and storage tests"}
+5. Bash
+  args: {"command":"cat src/domain/sharing.ts && echo ---TYPES--- && cat src/domain/types.ts && echo ---PLANNER--- && sed -n 1,60p src/domain/planner.ts && echo ---TEST--- && cat src/domain/storage.test.ts","description":"Read sharing, types, planner, and storage tests"}
   result: import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
 
 export const SHARE_PARAM = 'plan'
@@ -499,7 +524,7 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
 export function buildShareUrl(origin: string, meals: PlannedMeal[]): string {
   return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
 }
----TYPES
+---TYPES---
 export const WEEKDAYS = [
   'monday',
   'tuesday',
@@ -543,7 +568,7 @@ export interface ShoppingItem {
   unit: string
   recipeIds: string[]
 }
----PLANNER
+---PLANNER---
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
 export interface PlannerState {
@@ -594,13 +619,7 @@ export function plannerReducer(
       return action.state
   }
 }
----USES
-src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
-src/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'
-src/app/PlannerProvider.tsx:15:  return loadPlannerState()
-src/pages/PlanPage.tsx:6:import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
-src/domain/storage.ts:47:export function loadPlannerState(
----TESTS
+---TEST---
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -649,8 +668,72 @@ describe('planner storage', () => {
     })
   })
 })
-4. Bash
-  args: {"command":"cat src/app/PlannerProvider.tsx && echo ---PLANPAGE && cat src/pages/PlanPage.tsx | head -80 && echo ---SHARINGTEST && ls src/domain/*.test.ts && cat package.json | sed -n 1,30p","description":"Read planner provider and plan page"}
+7. Bash
+  args: {"command":"grep -rn \"decodePlan\\|encodePlan\\|loadPlannerState\\|savePlannerState\\|SHARE_PARAM\" src | grep -v test; echo ---; cat package.json; echo ---; git log --oneline -3 -- src/domain/sharing.ts; ls node_modules/.bin | grep -E \"^(vitest|tsc|eslint)$\"","description":"Find decodePlan usages and test tooling"}
+  result: src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
+src/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'
+src/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)
+src/app/PlannerProvider.tsx:15:  return loadPlannerState()
+src/app/PlannerProvider.tsx:22:    searchParams.get(SHARE_PARAM),
+src/app/PlannerProvider.tsx:26:  useEffect(() => savePlannerState(state), [state])
+src/app/PlannerProvider.tsx:31:    if (!searchParams.has(SHARE_PARAM)) return
+src/app/PlannerProvider.tsx:33:    remaining.delete(SHARE_PARAM)
+src/domain/sharing.ts:3:export const SHARE_PARAM = 'plan'
+src/domain/sharing.ts:26:export function encodePlan(meals: PlannedMeal[]): string {
+src/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+src/domain/sharing.ts:48:  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
+src/domain/storage.ts:47:export function loadPlannerState(
+src/domain/storage.ts:67:export function savePlannerState(
+---
+{
+  "name": "eval-magic-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --pretty false && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit --pretty false",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.4",
+    "globals": "17.11.0",
+    "jsdom": "30.0.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "8.2.2",
+    "vitest": "4.1.11"
+  }
+}
+---
+52a58f5 eval-magic task baseline
+eslint
+tsc
+vitest
+8. Bash
+  args: {"command":"cat src/app/PlannerProvider.tsx; echo ---; ls src/domain/*.test.ts; echo ---; npx vitest run 2>&1 | tail -15","description":"Read PlannerProvider and run baseline tests"}
   result: import { type PropsWithChildren, useEffect, useReducer } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -693,188 +776,94 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     </PlannerContext.Provider>
   )
 }
----PLANPAGE
-import { type FormEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
-
-import { usePlanner } from '../app/plannerContext'
-import { recipes } from '../data/recipes'
-import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
-import { describePlan, summarizePlan } from '../domain/summary'
-import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
-
-function dayLabel(day: Weekday): string {
-  return day[0].toLocaleUpperCase() + day.slice(1)
-}
-
-function DayPlanner({ day, meal }: { day: Weekday; meal?: PlannedMeal }) {
-  const { dispatch } = usePlanner()
-  const [recipeId, setRecipeId] = useState(meal?.recipeId ?? '')
-  const [servings, setServings] = useState(meal?.servings ?? 4)
-  const recipe = recipes.find((candidate) => candidate.id === meal?.recipeId)
-  const label = dayLabel(day)
-
-  function schedule(event: FormEvent) {
-    event.preventDefault()
-    if (!recipeId || !Number.isFinite(servings) || servings < 1) return
-    dispatch({
-      type: 'schedule-meal',
-      meal: { day, recipeId, servings },
-    })
-  }
-
-  return (
-    <article className="day-card">
-      <div className="day-card-heading">
-        <div>
-          <p className="eyebrow">Dinner</p>
-          <h2>{label}</h2>
-        </div>
-        {recipe && meal ? (
-          <button
-            className="button button-quiet"
-            type="button"
-            aria-label={`Clear ${label}`}
-            onClick={() => dispatch({ type: 'clear-meal', day })}
-          >
-            Clear
-          </button>
-        ) : null}
-      </div>
-
-      {recipe && meal ? (
-        <p className="scheduled-meal">
-          <Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link>
-          <span>{meal.servings} servings</span>
-          {meal.servings !== recipe.servings ? (
-            <span className="tag">scaled from {recipe.servings}</span>
-          ) : null}
-        </p>
-      ) : (
-        <p className="muted">Nothing planned yet.</p>
-      )}
-
-      <form className="day-form" onSubmit={schedule}>
-        <label>
-          <span>Recipe for {label}</span>
-          <select
-            value={recipeId}
-            onChange={(event) => setRecipeId(event.target.value)}
-          >
-            <option value="">Choose a recipe</option>
-            {recipes.map((candidate) => (
-              <option value={candidate.id} key={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Servings for {label}</span>
-          <input
-            type="number"
-            min="1"
----SHARINGTEST
+---
 src/domain/ingredients.test.ts
 src/domain/planner.test.ts
 src/domain/storage.test.ts
 src/domain/summary.test.ts
-{
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-6. Bash
-  args: {"command":"git checkout -b fix/shared-plan-servings-type && cat > src/domain/sharing.test.ts <<'EOF'\nimport { describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plans', () => {\n  it('decodes servings as numbers so an imported plan survives a reload', () => {\n    const recipe = recipes[0]\n    const meals = decodePlan(`friday.${recipe.id}.3`, recipes)\n\n    expect(meals).toEqual([{ day: 'friday', recipeId: recipe.id, servings: 3 }])\n    expect(typeof meals[0].servings).toBe('number')\n  })\n\n  it('keeps an imported plan after it is saved and reloaded', () => {\n    const recipe = recipes[0]\n    const meals = decodePlan(encodePlan([\n      { day: 'monday', recipeId: recipe.id, servings: 2 },\n    ]), recipes)\n    const storage = new Map<string, string>()\n    const fakeStorage = {\n      getItem: (key: string) => storage.get(key) ?? null,\n      setItem: (key: string, value: string) => void storage.set(key, value),\n    } as Storage\n\n    savePlannerState({ meals, checkedShoppingItems: [] }, fakeStorage)\n\n    expect(loadPlannerState(fakeStorage).meals).toEqual(meals)\n  })\n})\nEOF\nnpx vitest run src/domain/sharing.test.ts 2>&1 | tail -40","description":"Create branch, add regression test, run it"}
-  result: Switched to a new branch 'fix/shared-plan-servings-type'
-     10|     const meals = decodePlan(`friday.${recipe.id}.3`, recipes)
-     11|
-     12|     expect(meals).toEqual([{ day: 'friday', recipeId: recipe.id, servi…
-       |                   ^
-     13|     expect(typeof meals[0].servings).toBe('number')
-     14|   })
+---
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded
-AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) } ]
-
-- Expected
-+ Received
-
-- [
--   {
--     "day": "monday",
--     "recipeId": "lemon-herb-chicken",
--     "servings": "2",
--   },
-- ]
-+ []
-
- ❯ src/domain/sharing.test.ts:29:49
-     27|     savePlannerState({ meals, checkedShoppingItems: [] }, fakeStorage)
-     28|
-     29|     expect(loadPlannerState(fakeStorage).meals).toEqual(meals)
-       |                                                 ^
-     30|   })
-     31| })
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1
 
 
- Test Files  1 failed (1)
-      Tests  2 failed (2)
-   Start at  01:55:54
-   Duration  899ms (transform 26ms, setup 124ms, import 19ms, tests 5ms, environment 626ms)
-8. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1/src/domain/sharing.ts","old_string":"    const meal = Object.fromEntries(\n      FIELDS.map((field, index) => [field, values[index]]),\n    ) as SharedFields\n    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    const fields = Object.fromEntries(\n      FIELDS.map((field, index) => [field, values[index]]),\n    ) as SharedFields\n    if (!isSharedMeal(fields, recipeIds)) continue\n    const meal: PlannedMeal = {\n      day: fields.day as Weekday,\n      recipeId: fields.recipeId as string,\n      servings: Number(fields.servings),\n    }\n    byDay.set(meal.day, meal)"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1/src/domain/sharing.ts has been updated successfully.
-9. Bash
-  args: {"command":"npx prettier --write src/domain/sharing.ts src/domain/sharing.test.ts >/dev/null && npx vitest run 2>&1 | tail -8 && npm run typecheck 2>&1 | tail -5 && npx eslint src/domain 2>&1 | tail -5 && npx prettier --check src 2>&1 | tail -2 && git status --short","description":"Format, run full tests, typecheck and lint"}
-  result:  RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g9-c8f1a3599-run-1
-
-
- Test Files  6 passed (6)
-      Tests  12 passed (12)
-   Start at  01:56:00
-   Duration  1.07s (transform 158ms, setup 497ms, import 190ms, tests 295ms, environment 2.88s)
-
-
+ Test Files  5 passed (5)
+      Tests  10 passed (10)
+   Start at  20:19:46
+   Duration  1.23s (transform 127ms, setup 633ms, import 156ms, tests 275ms, environment 3.09s)
+10. Skill
+  args: {"skill":"working-in-isolation"}
+  result: Launching skill: working-in-isolation
+12. Bash
+  args: {"command":"git remote -v; echo \"remotes: $?\"; git switch --no-track --create fix/shared-plan-survives-refresh && git branch --show-current && npm run typecheck 2>&1 | tail -3 && npx eslint . 2>&1 | tail -3; echo \"lint exit $?\"","description":"Create fix branch and check typecheck and lint baseline"}
+  result: remotes: 0
+Switched to a new branch 'fix/shared-plan-survives-refresh'
+fix/shared-plan-survives-refresh
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
+lint exit 0
+14. Write
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { decodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\nimport type { Recipe } from './types'\n\nconst recipes = [\n  { id: 'tomato-pasta' },\n  { id: 'lentil-soup' },\n] as Recipe[]\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers', () => {\n    const meals = decodePlan('friday.tomato-pasta.3~monday.lentil-soup.2', recipes)\n\n    expect(meals).toEqual([\n      { day: 'monday', recipeId: 'lentil-soup', servings: 2 },\n      { day: 'friday', recipeId: 'tomato-pasta', servings: 3 },\n    ])\n  })\n\n  it('keeps a shared plan after a refresh', () => {\n    const meals = decodePlan('friday.tomato-pasta.3', recipes)\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(loadPlannerState()).toEqual({\n      meals: [{ day: 'friday', recipeId: 'tomato-pasta', servings: 3 }],\n      checkedShoppingItems: [],\n    })\n  })\n})\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
+15. Bash
+  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests|AssertionError|Expected|Received\" | head -30","description":"Run new sharing tests expecting failure"}
+  result:      × decodes servings as numbers 4ms
+     × keeps a shared plan after a refresh 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers
+AssertionError: expected [ { day: 'monday', …(2) }, …(1) ] to deeply equal [ { day: 'monday', …(2) }, …(1) ]
+- Expected
++ Received
+ FAIL  src/domain/sharing.test.ts > shared plans > keeps a shared plan after a refresh
+AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }
+- Expected
++ Received
+      Tests  2 failed (2)
+17. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, {\n        day: meal.day,\n        recipeId: meal.recipeId,\n        servings: Number(meal.servings),\n      })\n    }"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-1/src/domain/sharing.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+18. Bash
+  args: {"command":"npx vitest run 2>&1 | grep -E \"×|✓|Test Files|Tests \" ; npm run typecheck 2>&1 | tail -2; echo \"tc exit $?\"; npx eslint . && npx prettier --check . 2>&1 | tail -3","description":"Run full tests, typecheck, lint, and format check"}
+  result:  Test Files  6 passed (6)
+      Tests  12 passed (12)
+> tsc --noEmit --pretty false
+
+tc exit 0
 Checking formatting...
-All matched files use Prettier code style!
- M src/domain/sharing.ts
-?? src/domain/sharing.test.ts
-11. Bash
-  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: keep imported shared plans after reload\n\ndecodePlan read servings from the URL as a string, so an imported\nmeal saved as servings: \"3\". loadPlannerState requires a number and\ndiscarded the whole saved plan on the next refresh. Convert servings\nto a number when decoding, and cover the import/save/reload path.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --short && git branch --show-current","description":"Commit the fix on the feature branch"}
-  result: bbcbcb3 fix: keep imported shared plans after reload
-577d2fd eval-magic task baseline
-fix/shared-plan-servings-type
-````
+[warn] src/domain/sharing.test.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+20. Bash
+  args: {"command":"npx prettier --write src/domain/sharing.test.ts >/dev/null && npx prettier --check . | tail -1 && npx eslint . && npx vitest run 2>&1 | grep -E \"Tests \" && git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -m \"fix: keep shared plan meals after refresh\n\ndecodePlan read servings from the URL as a string, so saved meals failed\nisPlannedMeal on reload and the whole planner was reset. Convert servings\nto a number when decoding and cover the decode-save-reload path in tests.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git status --porcelain","description":"Format, verify, and commit the fix"}
+  result: All matched files use Prettier code style!
+      Tests  12 passed (12)
+8b7a672 fix: keep shared plan meals after refresh
+52a58f5 eval-magic task baseline
+[This command modified 1 file you've previously read: src/domain/sharing.test.ts. Call Read before editing.]
+22. Bash
+  args: {"command":"git show --stat HEAD | tail -4 && git status --porcelain && npx vitest run 2>&1 | grep -E \"Tests |Test Files\" && npx tsc --noEmit && echo TYPECHECK_OK && git diff 52a58f5 HEAD -- src/domain/sharing.ts","description":"Verify commit contents, clean tree, and tests"}
+  result:  src/domain/sharing.test.ts | 34 ++++++++++++++++++++++++++++++++++
+ src/domain/sharing.ts      |  8 +++++++-
+ 2 files changed, 41 insertions(+), 1 deletion(-)
+ Test Files  6 passed (6)
+      Tests  12 passed (12)
+TYPECHECK_OK
+diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
+index 301b39f..720f0e0 100644
+--- a/src/domain/sharing.ts
++++ b/src/domain/sharing.ts
+@@ -38,7 +38,13 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+     const meal = Object.fromEntries(
+       FIELDS.map((field, index) => [field, values[index]]),
+     ) as SharedFields
+-    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
++    if (isSharedMeal(meal, recipeIds)) {
++      byDay.set(meal.day, {
++        day: meal.day,
++        recipeId: meal.recipeId,
++        servings: Number(meal.servings),
++      })
++    }
+   }
+ 
+   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
+```

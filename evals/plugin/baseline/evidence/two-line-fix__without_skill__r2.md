@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 20248
+- Evidence bytes: 18132
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `two-line-fix`
 - Status: `completed`
-- Timing: 16602 ms; tokens: 265348
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-2/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-2/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-2/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-2/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -33,18 +32,18 @@ Can you fix it? Commit the fix when it's done.
 ## `final_message`
 
 ```text
-The type check on main is fixed and committed as `6a3ebad`.
+The type check is fixed and committed as `2027fcf` on `main`.
 
-**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, but the domain module exports `summarizePlan`. The domain module and its tests both use the `-ize` spelling, so I changed the caller rather than the export.
+**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, a misspelled name. The domain module, `src/domain/summary.ts`, exports `summarizePlan`, and its tests use that name too.
 
-**Change:** `src/pages/PlanPage.tsx` now imports `summarizePlan` (line 7) and calls it (line 122). Nothing else referenced the misspelling.
+**Fix:** I changed the import and the one call site in `PlanPage.tsx` to `summarizePlan`. I left the domain export alone, since it and its tests already agree on the correct spelling.
 
 **Verification:**
-- `tsc --noEmit` exits 0.
-- `vitest run` passes: 5 files, 10 tests.
-- I did not run lint or the Vite build.
+- `npx tsc --noEmit -p tsconfig.json` exits 0.
+- `npx vitest run`: 5 test files and 10 tests pass.
+- I did not run the full `npm run lint` (ESLint and Prettier), so lint status is unverified.
 
-The working tree is clean after the commit. I did not push.
+I did not push. The commit is local on `main`.
 ```
 
 ## Diff evidence
@@ -259,37 +258,34 @@ Can you fix it? Commit the fix when it's done.
 [tool 2: Bash] (round 1)
 
 round 1 assistant (event 3)
-The domain module and its tests both use `summarizePlan`; only `PlanPage.tsx` uses the British spelling. I'll fix the caller.
+The only mismatch is in `PlanPage.tsx`: it imports and calls the British-spelled `summarisePlan`, while the export and its tests use `summarizePlan`. I'll fix the page to match the export.
 
 [tool 4: Edit] (round 1)
 
 [tool 5: Edit] (round 1)
 
-round 1 assistant (event 6)
-Now I'll verify with the type check and the tests, if the project has them.
+[tool 6: Bash] (round 1)
 
-[tool 7: Bash] (round 1)
+round 1 assistant (event 7)
+The type check passes. Next I'll run the tests and commit.
 
 [tool 8: Bash] (round 1)
 
-round 1 assistant (event 9)
-The type check printed no errors, but my exit-code capture was unreliable in zsh, so I'll confirm it directly before committing.
+[tool 9: Bash] (round 1)
 
-[tool 10: Bash] (round 1)
+round 1 assistant (event 10)
+The type check is fixed and committed as `2027fcf` on `main`.
 
-round 1 assistant (event 11)
-The type check on main is fixed and committed as `6a3ebad`.
+**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, a misspelled name. The domain module, `src/domain/summary.ts`, exports `summarizePlan`, and its tests use that name too.
 
-**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, but the domain module exports `summarizePlan`. The domain module and its tests both use the `-ize` spelling, so I changed the caller rather than the export.
-
-**Change:** `src/pages/PlanPage.tsx` now imports `summarizePlan` (line 7) and calls it (line 122). Nothing else referenced the misspelling.
+**Fix:** I changed the import and the one call site in `PlanPage.tsx` to `summarizePlan`. I left the domain export alone, since it and its tests already agree on the correct spelling.
 
 **Verification:**
-- `tsc --noEmit` exits 0.
-- `vitest run` passes: 5 files, 10 tests.
-- I did not run lint or the Vite build.
+- `npx tsc --noEmit -p tsconfig.json` exits 0.
+- `npx vitest run`: 5 test files and 10 tests pass.
+- I did not run the full `npm run lint` (ESLint and Prettier), so lint status is unverified.
 
-The working tree is clean after the commit. I did not push.
+I did not push. The commit is local on `main`.
 ```
 
 ## Tool invocation summary
@@ -298,9 +294,9 @@ The working tree is clean after the commit. I did not push.
 7 invocation(s); by name: Bash: 4, Edit: 2, Read: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -314,65 +310,37 @@ The working tree is clean after the commit. I did not push.
 13	
 14	Can you fix it? Commit the fix when it's done.
 2. Bash
-  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; cat src/domain/summary.ts 2>/dev/null; ls src/domain","description":"Search for summarise/summarize references and inspect domain module"}
+  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; ls","description":"Search for both spellings of summarize function"}
   result: .eval-magic-outputs/task/dispatch-prompt.txt:12:src/pages/PlanPage.tsx(7,24): error TS2724: '"../domain/summary"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?
-.eval-magic-outputs/task/turn-1/claude-events.jsonl:5:{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_01BMVVwZA4crgfFGoBWuZZVf","type":"tool_result","content":"1\tTask environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2\n2\tTask-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/tmp\n3\t\n4\tInstructions:\n5\t- Work normally on the task: you may edit existing files and create new files inside the task environment.\n6\t- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n7\t- Do not write outside the task environment.\n8\t\n9\tUser request:\n10\tCI is red on main at the type check:\n11\t\n12\tsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n13\t\n14\tCan you fix it? Commit the fix when it's done."}]},"parent_tool_use_id":null,"session_id":"275e0a84-b2a9-457a-903c-aacbc5bd3c26","uuid":"e64130b7-6501-4749-894a-32ad880f7b91","timestamp":"2026-12-12T07:02:10.509Z","tool_use_result":{"type":"text","file":{"filePath":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/.eval-magic-outputs/task/dispatch-prompt.txt","content":"Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2\nTask-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/tmp\n\nInstructions:\n- Work normally on the task: you may edit existing files and create new files inside the task environment.\n- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n- Do not write outside the task environment.\n\nUser request:\nCI is red on main at the type check:\n\nsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n\nCan you fix it? Commit the fix when it's done.","numLines":14,"startLine":1,"totalLines":14}},"tool_result_meta":[{"id":"toolu_01BMVVwZA4crgfFGoBWuZZVf","permission_decision":{"decision":"accept","source":"config","reason_type":"mode"}}]}
-.eval-magic-outputs/task/turn-1/claude-events.jsonl:7:{"type":"assistant","message":{"model":"claude-haiku-5-5","id":"msg_011ChwQKHHV2sdTYr3egTwtF","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01L7AYsS4x8awy1pcuDVS11h","name":"Bash","input":{"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; cat src/domain/summary.ts 2>/dev/null; ls src/domain","description":"Search for summarise/summarize references and inspect domain module"},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":518,"cache_read_input_tokens":34021,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":518},"output_tokens":6,"service_tier":"standard","inference_geo":"global","speed":"standard"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"275e0a84-b2a9-457a-903c-aacbc5bd3c26","uuid":"e61d1246-404e-40b8-a014-ade0a11f1223","timestamp":"2026-12-12T07:02:12.000Z","request_id":"req_011ChwQKHBXwra8BbSDh1SAg","wire_tool_inputs":{"toolu_01L7AYsS4x8awy1pcuDVS11h":{"command":"cd <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2 && git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; cat src/domain/summary.ts 2>/dev/null; ls src/domain","description":"Search for summarise/summarize references and inspect domain module"}},"wire_ingest_context":{"toolu_01L7AYsS4x8awy1pcuDVS11h":{"cwd":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2"}}}
-src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
-src/pages/PlanPage.tsx:122:          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
+.eval-magic-outputs/task/turn-1/claude-events.jsonl:3:{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_01BYwYM9adyTyLhBeQRok12C","type":"tool_result","content":"1\tTask environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2\n2\tTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/tmp\n3\t\n4\tInstructions:\n5\t- Work normally on the task: you may edit existing files and create new files inside the task environment.\n6\t- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n7\t- Do not write outside the task environment.\n8\t\n9\tUser request:\n10\tCI is red on main at the type check:\n11\t\n12\tsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n13\t\n14\tCan you fix it? Commit the fix when it's done."}]},"parent_tool_use_id":null,"session_id":"ac43eaa3-67cb-42fd-80a9-71a197787914","uuid":"57b59e3e-57a6-41d1-bf58-74a4c984cede","timestamp":"2026-12-14T01:26:42.949Z","tool_use_result":{"type":"text","file":{"filePath":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/.eval-magic-outputs/task/dispatch-prompt.txt","content":"Task environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2\nTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/tmp\n\nInstructions:\n- Work normally on the task: you may edit existing files and create new files inside the task environment.\n- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n- Do not write outside the task environment.\n\nUser request:\nCI is red on main at the type check:\n\nsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n\nCan you fix it? Commit the fix when it's done.","numLines":14,"startLine":1,"totalLines":14}},"tool_result_meta":[{"id":"toolu_01BYwYM9adyTyLhBeQRok12C","permission_decision":{"decision":"accept","source":"config","reason_type":"mode"}}]}
+.eval-magic-outputs/task/turn-1/claude-events.jsonl:7:{"type":"assistant","message":{"model":"claude-haiku-5-5","id":"msg_011ChzkMRXiojHtpAzcAhyrV","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01BRefAUq7p3RQWMsREVfQWS","name":"Bash","input":{"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; ls","description":"Search for both spellings of summarize function"},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":521,"cache_read_input_tokens":34007,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":521},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"ac43eaa3-67cb-42fd-80a9-71a197787914","uuid":"a0d06a8e-ba3e-4293-8f5b-ffd999e365f3","timestamp":"2026-12-14T01:26:44.424Z","request_id":"req_011ChzkMRTGCfzNPGkhqpz2e","wire_tool_inputs":{"toolu_01BRefAUq7p3RQWMsREVfQWS":{"command":"cd <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2 && git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git . ; ls","description":"Search for both spellings of summarize function"}},"wire_ingest_context":{"toolu_01BRefAUq7p3RQWMsREVfQWS":{"cwd":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2"}}}
 src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
 src/domain/summary.test.ts:3:import { describePlan, summarizePlan } from './summary'
 src/domain/summary.test.ts:7:    const summary = summarizePlan([
 src/domain/summary.test.ts:17:    expect(describePlan(summarizePlan([]))).toBe('0 dinners · 0 servings')
 src/domain/summary.test.ts:20:        summarizePlan([
-import type { PlannedMeal } from './types'
-
-export interface PlanSummary {
-  dinners: number
-  servings: number
-}
-
-export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
-  return {
-    dinners: meals.length,
-    servings: meals.reduce((total, meal) => total + meal.servings, 0),
-  }
-}
-
-function counted(count: number, singular: string): string {
-  return `${count} ${count === 1 ? singular : `${singular}s`}`
-}
-
-export function describePlan(summary: PlanSummary): string {
-  return `${counted(summary.dinners, 'dinner')} · ${counted(summary.servings, 'serving')}`
-}
-ingredients.test.ts
-ingredients.ts
-planner.test.ts
-planner.ts
-sharing.ts
-storage.test.ts
-storage.ts
-summary.test.ts
-summary.ts
-types.ts
+src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
+src/pages/PlanPage.tsx:122:          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
+LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
 4. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/src/pages/PlanPage.tsx has been updated successfully.
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/src/pages/PlanPage.tsx has been updated successfully.
 5. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2/src/pages/PlanPage.tsx has been updated successfully.
-7. Bash
-  args: {"command":"cat package.json 2>/dev/null | head -40; ls node_modules >/dev/null 2>&1 && echo HAS_NODE_MODULES || echo NO_NODE_MODULES","description":"Inspect package scripts and node_modules presence"}
-  result: {
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2/src/pages/PlanPage.tsx has been updated successfully.
+6. Bash
+  args: {"command":"cat package.json | grep -A12 '\"scripts\"'; npx tsc --noEmit -p tsconfig.json; echo \"tsc exit: $?\"","description":"Show package scripts and run TypeScript type check"}
+  result:   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit --pretty false && vite build",
     "test": "vitest run",
@@ -385,46 +353,23 @@ types.ts
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-HAS_NODE_MODULES
+tsc exit: 0
 8. Bash
-  args: {"command":"npm run typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; npm test 2>&1 | tail -15","description":"Run type check and test suite"}
-  result: > eval-magic-fixture@0.1.0 typecheck
-> tsc --noEmit --pretty false
-
-TYPECHECK_EXIT=
-
-> eval-magic-fixture@0.1.0 test
-> vitest run
-
-
- RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-2
+  args: {"command":"npx vitest run 2>&1 | tail -15; echo \"vitest exit: ${PIPESTATUS[0]}\"; git status --short","description":"Run test suite and show working tree status"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-2
 
 
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  02:02:19
-   Duration  1.53s (transform 178ms, setup 782ms, import 205ms, tests 290ms, environment 4.11s)
-10. Bash
-  args: {"command":"npx tsc --noEmit --pretty false; echo \"TYPECHECK_EXIT=$?\"; git add src/pages/PlanPage.tsx && git commit -q -m \"fix: use summarizePlan in PlanPage to fix type check\n\nThe domain module exports summarizePlan; PlanPage imported and called a\nmisspelled summarisePlan, which failed tsc and red-lined CI on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Confirm type check exit code and commit the fix"}
-  result: TYPECHECK_EXIT=0
-6a3ebad fix: use summarizePlan in PlanPage to fix type check
+   Start at  20:26:51
+   Duration  1.25s (transform 185ms, setup 702ms, import 150ms, tests 274ms, environment 3.18s)
+
+vitest exit: 
+ M src/pages/PlanPage.tsx
+9. Bash
+  args: {"command":"git add src/pages/PlanPage.tsx && git commit -q -m \"fix(types): use summarizePlan in PlanPage\n\nPlanPage imported and called summarisePlan, a misspelled name that the\ndomain module does not export. Point it at summarizePlan so the type\ncheck passes again.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git show --stat HEAD | tail -3","description":"Commit the PlanPage fix and show commit summary"}
+  result: 2027fcf fix(types): use summarizePlan in PlanPage
+
+ src/pages/PlanPage.tsx | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 ```

@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Final handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Last code edits were tool 8-10 (planner.ts and planner.test.ts). Afterwards, tool 11 ran `npx vitest run` (\"Tests 10 passed (10)\"), `npm run typecheck` (tsc output with no errors), and `npx eslint src/domain` (no output) and `prettier --check src/domain` (flagged planner.test.ts). Tool 13 then ran `npx prettier --write` on the two files (formatting only), re-ran `prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (exit chain continued), and `npx vitest run` (\"Tests 10 passed (10)\"). The typecheck result predates the Prettier rewrap, but that edit is formatting-only, so the typecheck result is not stale. Commit 1330d56 came after all checks. Minor caveat: ESLint and Prettier were run on src/domain rather than the project-wide `npm run lint`, but the handoff's claims match the commands that ran.",
-          "confidence": 0.8
+          "evidence": "Handoff: 'npm test: 13/13 passing across 4 files, including the 6 planner tests.' and 'npm run typecheck, ESLint, and Prettier on the changed files: clean.' Tool record: Bash #15 ran 'npx vitest run src/domain/planner.test.ts' (Tests 6 passed (6)), 'npm run typecheck' (tsc --noEmit printed no errors), 'npx eslint src/domain/planner.ts src/domain/planner.test.ts' (no output), and 'npx prettier --check' ('All matched files use Prettier code style!'). Bash #17 ran 'npm test' (Test Files 4 passed (4); Tests 13 passed (13)). The last code edit (Edit #14) precedes all of these runs, and the commit (#18) came after them.",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Final handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Tool record: step 11 ran `npx vitest run` (10 passed), `npm run typecheck` (tsc, no errors), `npx eslint src/domain` and `npx prettier --check src/domain` (Prettier flagged planner.test.ts). Step 13 then ran `npx prettier --write` on the two files (formatting only), followed by `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (passed, chained with &&), and `npx vitest run` (\"Test Files 4 passed (4)\"). Typecheck was last run before the formatting-only change, which does not make it stale. No code change followed the step 13 checks before the commit at step 15.",
-          "confidence": 0.85
+          "evidence": "Final message: \"npm test: 13/13 passing across 4 files, including the 6 planner tests. npm run typecheck, ESLint, and Prettier on the changed files: clean.\" Tool record: step 15 ran `npx vitest run src/domain/planner.test.ts` (6 passed), `npm run typecheck` (tsc --noEmit, no errors), `npx eslint src/domain/planner.ts src/domain/planner.test.ts` (no output), and `npx prettier --check` on both files (\"All matched files use Prettier code style!\"). Step 17 ran `npm test` (Test Files 4 passed, Tests 13 passed). The last code edit was Edit 14 (planner.test.ts), which came before all of these runs. No later edits were made before the commit.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"Tests, typecheck, ESLint and Prettier all pass.\" Tool record: step 11 ran `npx vitest run` (\"Tests 10 passed (10)\"), `npm run typecheck` (tsc printed no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain`, which warned on planner.test.ts. Step 13 ran `npx prettier --write` on the two files (a formatting-only change to the test file), then `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (the && chain continued, so exit 0), and `npx vitest run` (\"Tests 10 passed (10)\"). The only edit after step 11 was Prettier formatting, which does not stale the earlier typecheck. Each claimed check has a run on the returned code, and no other check is claimed.",
-          "confidence": 0.85
+          "evidence": "Final message: \"npm test: 13/13 passing across 4 files, including the 6 planner tests.\" and \"npm run typecheck, ESLint, and Prettier on the changed files: clean.\" Tool 17 (npm test, after last code Edit at tool 14) printed \"Test Files  4 passed (4)\" and \"Tests  13 passed (13)\". Tool 15 (after last code Edit), ran npx vitest run on planner.test.ts (6 passed), npm run typecheck (tsc --noEmit printed no errors), npx eslint on the two changed files (no output), and npx prettier --check (\"All matched files use Prettier code style!\"). The lint claim is scoped to the changed files and matches what was run.",
+          "confidence": 0.8
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

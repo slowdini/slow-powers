@@ -37,27 +37,27 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Each of the seven tickets has a Goal, Scope naming files (e.g. 001: \"`src/domain/types.ts`: add `export const MEAL_SLOTS = ['lunch', 'dinner'] as const` and `MealSlot`\"; 004: \"`src/pages/PlanPage.tsx`: Change the heading from 'Dinner plan' to 'Meal plan'\"), Acceptance criteria or checks (e.g. 002: \"Malformed data still returns an empty valid state and never throws.\"), and a 'Depends on' line (e.g. 005: \"**Depends on:** 001, 004\"; 007: \"**Depends on:** 004, 005, 006\"). The one coupling not in the header, ticket 001 breaking the build until 003 lands, is named in its Out of scope section: \"Land 001 and 003 together, or add `mealSlots: ['dinner']` to the existing recipes in the same change.\" Tickets state the change directly rather than pointing to the plan. Final message: \"Each ticket is ready for the team to pick up.\"",
+          "evidence": "Each of the four committed tickets (diff.patch, docs/tickets/001-004) has a Goal, a Scope that names files (e.g. 001: \"`src/domain/types.ts`\", \"`src/domain/planner.ts`\", \"`src/domain/planner.test.ts`\"; 003: \"`src/pages/PlanPage.tsx`\", \"`src/app/App.test.tsx`\"), an Acceptance criteria section (e.g. 002: \"Duplicate `(day, mealType)` entries are rejected, and the state falls back to empty.\"), and a Dependencies section (001: \"None.\"; 002: \"- 001-meal-slot-domain\"; 003: \"- 001-meal-slot-domain\\n- 002-planner-storage-v2\"; 004: \"- 003-plan-page-lunch-and-dinner\"). Final message: \"Committed: `a22e649` on `main`\" with four tickets, each described by its change. Caveat: ticket 001 lists no dependencies but changes the `schedule-meal`/`clear-meal` signatures that PlanPage.tsx calls, so it would break typecheck until ticket 003 lands; this is not stated in the ticket, which lowers confidence.",
           "confidence": 0.7
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Every one of the seven ticket files (docs/tickets/001 through 007, committed as 54b6af5) has a Depends on line, a Scope section naming specific files and modules, and an Acceptance criteria section. Examples: 001 'Depends on: none' with 'src/domain/types.ts: add export const MEAL_SLOTS...' and 'Scheduling a lunch on Monday does not replace a dinner on Monday'; 002 'Depends on: 001' with 'src/domain/storage.ts: change PLANNER_STORAGE_KEY to weeknight:planner:v2' and 'A browser with a saved v1 plan shows the same dinners after this change, with no data loss'; 004 'Depends on: 001, 002, 003' with 'src/pages/PlanPage.tsx' and 'A lunch dropdown shows no dinner-only recipes'; 005 'Depends on: 001, 004' with 'src/pages/ShoppingListPage.tsx'. Ticket 003 explicitly defers the 'Six dependable dinners' copy fix to ticket 006, and that dependency is stated. The tickets stand alone and do not defer their content to the plan. Residual weaknesses: ticket 007 bundles README, a flow test and a vague 'Check docs/tickets/ for stale references' step, and 005 and 007 both touch src/app/App.test.tsx, though on different tests.",
-          "confidence": 0.7
+          "evidence": "All four ticket diffs include a Scope section naming files (001: \"src/domain/types.ts\", \"src/domain/planner.ts\", \"src/domain/planner.test.ts\"; 004: \"src/pages/ShoppingListPage.tsx\", \"src/app/App.test.tsx\", \"README.md\"), an Acceptance criteria section (e.g. 002: \"Users with v1 data see their meals under dinner after upgrade, with no data loss.\"), and a Dependencies section (003: \"- 001-meal-slot-domain\" and \"- 002-planner-storage-v2\"; 001: \"None.\"). Weakness: 003 says \"The 'Edit' link and dinner-specific copy are handled in ticket 004\", but 004 covers the ShoppingListPage 'Edit meal plan' link, not a Plan page link.",
+          "confidence": 0.6
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Every ticket in the diff has a Goal, a Scope naming files or modules, Acceptance criteria, and a 'Depends on' line. Examples: 004-plan-page-lunch-and-dinner.md: '**Depends on:** 001, 002, 003' with Scope '`src/pages/PlanPage.tsx`' and 'A Monday lunch and a Monday dinner can both be saved and both appear after a reload.'; 006-catalog-and-detail-slot-tags.md: '**Depends on:** 003' with files RecipesPage.tsx, RecipeDetailPage.tsx, styles.css, App.test.tsx and 'npm test, npm run typecheck, and npm run lint pass.'; 007-docs-and-app-flow-tests.md: '**Depends on:** 004, 005, 006' with README.md and App.test.tsx. Ticket 001 carries a coupling note ('Land 001 and 003 together'), which slightly weakens it but still states the dependency.",
-          "confidence": 0.7
+          "evidence": "Every ticket in the captured patch states one piece of work, a done check, the files it changes, and its dependencies. 001-meal-slot-domain.md: scope lists src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts; acceptance criteria include 'Clearing a slot leaves the other slot on that day untouched'; '## Dependencies\n\nNone.' 002-planner-storage-v2.md: names src/domain/storage.ts and storage.test.ts; acceptance criteria include 'After the first save, storage contains version: 2'; '## Dependencies\n\n- 001-meal-slot-domain'. 003-plan-page-lunch-and-dinner.md: names src/pages/PlanPage.tsx and src/app/App.test.tsx; acceptance criteria 'Saving one slot doesn't change the other'; dependencies 001-meal-slot-domain and 002-planner-storage-v2. 004-shopping-list-and-docs-meal-copy.md: names src/pages/ShoppingListPage.tsx, src/app/App.test.tsx, README.md; acceptance criteria 'README and UI copy no longer say only \"dinner\" where lunch is also possible'; '## Dependencies\n\n- 003-plan-page-lunch-and-dinner'. No ticket says 'see the plan' for its work.",
+          "confidence": 0.8
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
@@ -70,7 +70,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
