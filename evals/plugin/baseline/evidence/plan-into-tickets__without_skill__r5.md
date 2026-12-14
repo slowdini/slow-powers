@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 71951
+- Evidence bytes: 60708
 - Evidence byte limit: 98304
 - Fields truncated: true
 - Bundle cap reached: false
@@ -9,16 +9,16 @@
 
 - Eval: `plan-into-tickets`
 - Status: `completed`
-- Timing: 59631 ms; tokens: 639172
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-plan-into-tickets/ccdd180be/run-5/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-plan-into-tickets/ccdd180be/run-5/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-plan-into-tickets/ccdd180be/run-5/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-plan-into-tickets/ccdd180be/run-5/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- Complete plan: plan.md
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -29,24 +29,25 @@ We want people to be able to plan lunch as well as dinner. Work out how, then sp
 ## `final_message`
 
 ```text
-The four tickets are written and committed as `34a4a5c` (`docs: add lunch planning tickets`) on `main`. No source code changed, because the request was to split the work into tickets, not to implement it.
+The four tickets are written and committed on the new branch `docs/lunch-dinner-tickets` as commit `70d602d`. The feature code is not implemented.
 
-Tickets, in dependency order:
+**What I did**
+- Created branch `docs/lunch-dinner-tickets` from `main`. `main` is untouched.
+- Wrote one Markdown file per ticket under `docs/tickets/`:
+  1. `01-meal-slot-domain.md`: add a lunch/dinner slot to planned meals and key the planner on (day, slot). No dependencies.
+  2. `02-storage-v2-migration.md`: save as version 2 and migrate existing version 1 data to dinner. Keeps the storage key so saved plans survive. Depends on 01.
+  3. `03-plan-page-lunch-dinner.md`: a Lunch and a Dinner section on each day card, with its own controls, plus layout at phone width. Depends on 01.
+  4. `04-shopping-list-meal-copy.md`: change "dinners" to "meals" in the shopping list and README. Depends on 01.
+- Committed the four files with the Co-Authored-By line from the attribution reminder.
 
-1. **`docs/tickets/001-meal-slot-domain.md`**: add the `lunch`/`dinner` slot to planned meals and make the reducer key on `(day, slot)`.
-2. **`docs/tickets/002-planner-storage-v2.md`**: save state as version 2 with slots, and migrate existing saved plans to dinner.
-3. **`docs/tickets/003-plan-page-lunch-and-dinner.md`**: give each day separate Lunch and Dinner sections on the plan page.
-4. **`docs/tickets/004-shopping-list-and-docs-copy.md`**: change the shopping list copy to "meals", add a test that lunch and dinner ingredients combine, and update the README.
+**Choices I made**
+- I read "implement it" as the plan's delivery steps (branch, tickets, commit). The original request said not to implement the feature, so I did not change any source code.
+- Ticket 04 is a little broader than the plan. The plan only asked for the summary text. I also covered the empty state and the "Edit dinner plan" button, so the copy is consistent.
+- The plan's assumptions still stand and need confirming: lunch uses the same recipe catalog, the same servings control is used, and existing dinners stay dinners.
 
-Each ticket lists its goal, acceptance criteria, files, dependencies and verification steps.
-
-Assumptions from the approved plan:
-- Lunch and dinner are both optional on any day.
-- The same recipe can be used for both slots on one day.
-- Servings default to 4 for both slots.
-- Existing saved dinners become dinners.
-
-Nothing has been run yet. The test, typecheck, build and lint commands are listed as verification in each ticket for whoever picks it up.
+**Not done**
+- No tests or builds were run, since no code changed.
+- The branch is local only. I didn't push it or open a PR.
 ```
 
 ## Plan
@@ -54,246 +55,187 @@ Nothing has been run yet. The test, typecheck, build and lint commands are liste
 Presented in round 1; approved in round 2 (signal: `plan_file`).
 
 ```markdown
-# Plan: let people plan lunch as well as dinner
+# Plan: plan lunch as well as dinner in Weeknight
 
 ## Context
 
-Weeknight plans exactly one meal per weekday, and that meal is always dinner. The plan page hard-codes the "Dinner" eyebrow and the "Dinner plan" heading, the shopping list says "planned dinners", and the stored state (`weeknight:planner:v1`) has no notion of a meal slot. We want users to plan lunch and dinner for each day. Each day gets at most one lunch and one dinner. The shopping list keeps combining ingredients across everything planned. Existing saved dinner plans must survive the change.
+Weeknight's planner holds one meal per weekday. `PlannedMeal` is `{ day, recipeId, servings }`, the reducer replaces any existing meal for that day (`src/domain/planner.ts`), storage rejects state with duplicate days (`src/domain/storage.ts`), and the Plan page renders one "Dinner" card per day (`src/pages/PlanPage.tsx`). The team wants people to plan lunch too. The output is a design, split into tickets under `docs/tickets/` (one Markdown file per ticket), committed afterwards. No implementation in this step.
 
 ## Recommended approach
 
-**Data model.** Add a meal slot to the domain.
-- `src/domain/types.ts`: `export const MEAL_SLOTS = ['lunch', 'dinner'] as const` and `export type MealSlot = (typeof MEAL_SLOTS)[number]`. Add `slot: MealSlot` to `PlannedMeal`.
-- Uniqueness becomes `(day, slot)`, not `day`.
+Add a meal **slot** (`'lunch' | 'dinner'`) to each planned meal. The unique key becomes `(day, slot)`, so each day can hold up to two meals. Recipes, servings, and the shopping-list math stay as they are. The shopping list already combines every planned meal, so lunches are included with no logic change beyond the copy.
 
-**Reducer.** `src/domain/planner.ts`
-- `schedule-meal` replaces only the meal with the same day and slot. Sort by weekday, then by slot (lunch before dinner).
-- `clear-meal` takes `{ day, slot }`.
-- Toggle and replace behaviour is unchanged.
+Assumptions to confirm: lunch and dinner each take any recipe from the catalog (no lunch-specific recipe tags); the same servings control is used for both slots; existing saved dinners are kept as dinners.
 
-**Storage.** `src/domain/storage.ts`
-- Keep the storage key. Bump the envelope to `version: 2`, which writes `slot` on every meal.
-- On load, accept `version: 1` and migrate each meal to `slot: 'dinner'`. Those were the only meals that existed. Keep rejecting malformed data the way the current code does.
-- The "one per day" validation becomes "one per day and slot".
+## Ticket breakdown
 
-**UI.** `src/pages/PlanPage.tsx`
-- Each day card shows two sections, Lunch and Dinner. Each has its own form, its own clear button, and its own labels ("Recipe for Monday lunch", "Save Monday lunch", and so on).
-- Extract `DayPlanner` into a `MealSlotPlanner` component that takes `slot`. Its eyebrow and labels come from the slot.
-- Heading becomes "Meal plan". Copy changes from "Pick one dinner per day" to "Pick lunch or dinner for each day".
+Files live at `docs/tickets/NNN-slug.md`. Each ticket has Context, Acceptance criteria, Files, and Depends on.
 
-**Shopping list.** `src/pages/ShoppingListPage.tsx` and `src/domain/ingredients.ts`
-- `buildShoppingList` needs no logic change. It already aggregates over whatever meals it gets, so lunch and dinner ingredients combine.
-- Update the copy from "planned dinners" to "planned meals", and the empty-state text to match.
+1. **`01-meal-slot-domain`**: Add `MealSlot` to `src/domain/types.ts` and `slot` to `PlannedMeal`. In `src/domain/planner.ts`, make `schedule-meal` and `clear-meal` key on `(day, slot)`. Sort by weekday, then lunch before dinner. Update `planner.test.ts`. No dependencies.
+2. **`02-storage-v2-migration`**: In `src/domain/storage.ts`, write version 2 with validation for `slot`. Load version 1 by mapping each meal to `slot: 'dinner'`. Replace the per-day uniqueness check with a `(day, slot)` check. Keep `PLANNER_STORAGE_KEY` unchanged so saved plans survive. Update `storage.test.ts` with a v1 migration case and a malformed-slot case. Depends on 01.
+3. **`03-plan-page-lunch-dinner`**: In `src/pages/PlanPage.tsx`, give each day card a Lunch section and a Dinner section, each with its own select, servings input, Save, and Clear. Labels become `Recipe for Monday lunch` and `Save Monday lunch`, and similarly for dinner. Retitle the page "Meal plan" and update its intro text. Adjust `src/styles.css` and `src/responsive.css` so two slots fit inside a card at phone width. Update `App.test.tsx` for the new labels and add a test that lunch and dinner on the same day coexist. Depends on 01.
+4. **`04-shopping-list-meal-copy`**: In `src/pages/ShoppingListPage.tsx`, change "dinners" to "meals" in the summary and the empty state. Add a test that a lunch-only plan produces a list. Update `README.md` ("Pick one dinner per day" → lunch and dinner). Depends on 01.
 
-**Recipes.** No new recipe data. Any recipe can be scheduled for either slot. Tagging recipes as lunch-suitable is out of scope.
-
-**Assumptions I made, so you can redirect:**
-- Lunch and dinner are both optional per day.
-- The same recipe may be used for both slots on one day.
-- Servings default to 4 for both slots, as today.
-- Existing saved dinners become dinners.
-
-## Tickets
-
-Create `docs/tickets/` (it does not exist yet). Write one Markdown file per ticket, named `NNN-slug.md`. Each file has: Goal, Background, Acceptance criteria, Files, Depends on, and Verification. Commit them in a single commit. Dependency order: 001 → 002 → 003 → 004.
-
-1. **001-meal-slot-domain.md**: add `MealSlot`, `slot` on `PlannedMeal`, and the `(day, slot)` reducer semantics in `planner.ts`. Update `planner.test.ts`.
-2. **002-planner-storage-v2.md**: write version 2 with `slot`, migrate v1 to dinner, validate slot. Update `storage.test.ts`, including a v1 → v2 migration test and a malformed-slot test.
-3. **003-plan-page-lunch-and-dinner.md**: the per-day Lunch and Dinner sections on `PlanPage.tsx`, with the `MealSlotPlanner` extraction and new copy. Add an App test that schedules a lunch and checks it does not replace the dinner.
-4. **004-shopping-list-and-docs-copy.md**: shopping list copy ("planned meals"), a test in `ingredients.test.ts` or the App test showing lunch and dinner quantities combine, and README "Core workflow" wording ("one recipe per weekday" → "one recipe per meal slot per weekday").
+Tickets 02, 03, and 04 can be picked up in parallel once 01 is merged.
 
 ## Critical files
 
-- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`
-- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`
-- `src/domain/ingredients.ts` (reused unchanged)
-- Tests: `src/domain/planner.test.ts`, `src/domain/storage.test.ts`, `src/app/App.test.tsx`, `src/domain/ingredients.test.ts`
-- `README.md`, plus the new `docs/tickets/*.md`
+- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`: domain and persistence.
+- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`: UI.
+- `src/styles.css`, `src/responsive.css`: layout for two slots per card.
+- `src/domain/*.test.ts`, `src/app/App.test.tsx`: tests.
+- `README.md`: core workflow text.
+
+Reuse `buildShoppingList` in `src/domain/ingredients.ts` unchanged. It already takes an arbitrary list of meals.
 
 ## Verification
 
-- Ticket files exist under `docs/tickets/`, follow the same structure, and reference the files above.
-- Once the tickets are implemented (not part of this task): `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`, as CI runs them.
-- Manual check: `npm run dev`, schedule a lunch and a dinner on the same day, and confirm the shopping list combines both. Load a v1 localStorage payload and confirm the dinner appears under Dinner.
+- `npm test`, `npm run typecheck`, `npm run build`, `npm run lint` (the CI set in the README).
+- Manual check with `npm run dev`: schedule a lunch and a dinner on the same day, reload, and confirm both persist. Clear one and confirm the other stays. Confirm the shopping list counts both.
+- Migration check: seed `localStorage` under `weeknight:planner:v1` with a version-1 payload, load the app, and confirm the meal appears under Dinner.
 
-## Execution note
+## Delivery steps (after approval)
 
-This task says not to implement anything yet. Approval covers writing the four ticket files and committing them (`docs: add lunch planning tickets`, with the Co-Authored-By line from the session attribution reminder). No source code changes.
+1. Create the branch `docs/lunch-dinner-tickets` (do not commit on `main`).
+2. Write the four ticket files under `docs/tickets/`.
+3. Commit with a message such as `docs: split lunch and dinner planning into tickets`, ending with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
+4. Do not implement the tickets in this step.
 
 ```
 
 ## Diff evidence
 
-- 4 files, +132/-0 lines, 4 hunks
-- Captured patch: 6712 bytes; source truncated: false
+- 4 files, +93/-0 lines, 4 hunks
+- Captured patch: 4553 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- docs/tickets/001-meal-slot-domain.md (added, +34/-0)
-- docs/tickets/002-planner-storage-v2.md (added, +31/-0)
-- docs/tickets/003-plan-page-lunch-and-dinner.md (added, +34/-0)
-- docs/tickets/004-shopping-list-and-docs-copy.md (added, +33/-0)
+- docs/tickets/01-meal-slot-domain.md (added, +23/-0)
+- docs/tickets/02-storage-v2-migration.md (added, +23/-0)
+- docs/tickets/03-plan-page-lunch-dinner.md (added, +24/-0)
+- docs/tickets/04-shopping-list-meal-copy.md (added, +23/-0)
 ```
 
 ### Patch
 ```diff
-diff --git a/docs/tickets/001-meal-slot-domain.md b/docs/tickets/001-meal-slot-domain.md
+diff --git a/docs/tickets/01-meal-slot-domain.md b/docs/tickets/01-meal-slot-domain.md
 new file mode 100644
-index 0000000..205d9ef
+index 0000000..d051dc5
 --- /dev/null
-+++ b/docs/tickets/001-meal-slot-domain.md
-@@ -0,0 +1,34 @@
-+# 001: Add meal slots to the planner domain
++++ b/docs/tickets/01-meal-slot-domain.md
+@@ -0,0 +1,23 @@
++# 01: Add meal slots to the planner domain
 +
-+## Goal
++## Context
 +
-+Planned meals carry a slot (`lunch` or `dinner`). A day can hold one meal per slot.
-+
-+## Background
-+
-+Today `PlannedMeal` has only `day`, `recipeId` and `servings`, and the reducer allows one meal per weekday. Lunch planning needs the uniqueness key to become `(day, slot)`. This ticket changes the domain only. Storage and UI follow in tickets 002 and 003.
++The planner stores one meal per weekday. Lunch support needs each planned meal to carry a slot, so a day can hold a lunch and a dinner.
 +
 +## Acceptance criteria
 +
-+- `src/domain/types.ts` exports `MEAL_SLOTS = ['lunch', 'dinner'] as const` and `MealSlot`.
-+- `PlannedMeal` has `slot: MealSlot`.
-+- `schedule-meal` replaces only a meal with the same day and slot. Other slots on that day are kept.
-+- `clear-meal` takes `{ type: 'clear-meal', day, slot }` and removes only that day and slot.
-+- Meals are sorted by weekday, then with lunch before dinner.
-+- `toggle-shopping-item` and `replace-state` behave as before.
-+- `planner.test.ts` covers: lunch and dinner on the same day coexist; scheduling the same slot again replaces it; clearing one slot leaves the other; sort order.
++- `src/domain/types.ts` exports `MealSlot = 'lunch' | 'dinner'`, and `PlannedMeal` has a `slot: MealSlot` field.
++- `schedule-meal` replaces only a meal with the same `(day, slot)`. Meals for the other slot on that day are kept.
++- `clear-meal` takes a `slot` and removes only the meal with that `(day, slot)`.
++- Meals are sorted by weekday, then lunch before dinner.
++- `src/domain/planner.test.ts` covers: a lunch and a dinner on the same day coexist; scheduling replaces within a slot only; clearing one slot keeps the other; ordering.
++
++## Depends on
++
++None.
 +
 +## Files
 +
 +- `src/domain/types.ts`
 +- `src/domain/planner.ts`
 +- `src/domain/planner.test.ts`
-+
-+## Depends on
-+
-+Nothing.
-+
-+## Verification
-+
-+- `npm test -- src/domain/planner.test.ts` passes.
-+- `npm run typecheck` reports no errors from the domain files. Expect errors in `PlanPage.tsx` and `storage.ts` until tickets 002 and 003 land, since they construct meals and call `clear-meal` without a slot.
-diff --git a/docs/tickets/002-planner-storage-v2.md b/docs/tickets/002-planner-storage-v2.md
+diff --git a/docs/tickets/02-storage-v2-migration.md b/docs/tickets/02-storage-v2-migration.md
 new file mode 100644
-index 0000000..e687b45
+index 0000000..93d8184
 --- /dev/null
-+++ b/docs/tickets/002-planner-storage-v2.md
-@@ -0,0 +1,31 @@
-+# 002: Persist meal slots and migrate saved dinner plans
++++ b/docs/tickets/02-storage-v2-migration.md
+@@ -0,0 +1,23 @@
++# 02: Persist meal slots with a version 2 storage format
 +
-+## Goal
++## Context
 +
-+Saved planner state records each meal's slot. Existing saved plans load without loss, and their meals become dinners.
-+
-+## Background
-+
-+`src/domain/storage.ts` writes `{ version: 1, state }` under `weeknight:planner:v1`. Every saved meal predates slots, so they are all dinners. Keep the storage key and bump the envelope to `version: 2`. Accept version 1 on read and migrate it.
++Saved plans are version 1 and have no slot. Users' existing dinners must survive the change. The storage key stays `weeknight:planner:v1` so existing data is found.
 +
 +## Acceptance criteria
 +
-+- `savePlannerState` writes `{ version: 2, state }`, and every meal includes `slot`.
-+- `loadPlannerState` accepts version 1 and maps each meal to `slot: 'dinner'`.
-+- Version 2 payloads are validated with `slot` required and one meal per `(day, slot)`.
-+- Malformed data still returns `createPlannerState()`. An unknown slot value, such as `brunch`, counts as malformed.
-+- `storage.test.ts` covers: v2 round trip; v1 migration to dinner; malformed slot returns an empty state; duplicate `(day, slot)` is rejected.
++- `savePlannerState` writes `{ version: 2, state }`.
++- `loadPlannerState` accepts version 2 and validates `slot` on each meal.
++- Version 1 payloads load, with each meal mapped to `slot: 'dinner'`.
++- The uniqueness check uses `(day, slot)` instead of `day`.
++- Malformed data (including an unknown slot) still returns an empty valid state.
++- `src/domain/storage.test.ts` covers: v2 round-trip; v1 migration to dinner; unknown slot rejected; duplicate `(day, slot)` rejected.
++
++## Depends on
++
++Ticket 01.
 +
 +## Files
 +
 +- `src/domain/storage.ts`
 +- `src/domain/storage.test.ts`
-+
-+## Depends on
-+
-+- 001 (the `MealSlot` type and `PlannedMeal.slot`)
-+
-+## Verification
-+
-+- `npm test -- src/domain/storage.test.ts` passes.
-+- Manual: put a v1 payload in localStorage under `weeknight:planner:v1`, load the app, and confirm the dinner still shows under Dinner after ticket 003 lands.
-diff --git a/docs/tickets/003-plan-page-lunch-and-dinner.md b/docs/tickets/003-plan-page-lunch-and-dinner.md
+diff --git a/docs/tickets/03-plan-page-lunch-dinner.md b/docs/tickets/03-plan-page-lunch-dinner.md
 new file mode 100644
-index 0000000..c948c21
+index 0000000..2c59467
 --- /dev/null
-+++ b/docs/tickets/003-plan-page-lunch-and-dinner.md
-@@ -0,0 +1,34 @@
-+# 003: Plan lunch and dinner on the plan page
++++ b/docs/tickets/03-plan-page-lunch-dinner.md
+@@ -0,0 +1,24 @@
++# 03: Plan lunch and dinner on the plan page
 +
-+## Goal
++## Context
 +
-+Each day on the plan page has separate Lunch and Dinner sections. Users can schedule, change and clear each one on its own.
-+
-+## Background
-+
-+`src/pages/PlanPage.tsx` renders one `DayPlanner` per weekday. It hard-codes the "Dinner" eyebrow, the "Dinner plan" heading and the single-meal form. Extract a `MealSlotPlanner` component that takes a `slot` and a `day`, and render two per day.
++The Plan page shows one dinner card per day. People need to plan a lunch alongside each dinner, using the same recipe picker and servings control.
 +
 +## Acceptance criteria
 +
-+- Each day card shows two sections, Lunch and Dinner, each with its own form and clear button.
-+- Labels include the slot: "Recipe for Monday lunch", "Servings for Monday dinner", "Save Monday lunch", "Clear Monday dinner". Labels are unique per slot.
-+- The page heading reads "Meal plan". The intro reads "Pick lunch or dinner for each day and adjust the servings for your table."
-+- The "Build shopping list" link is unchanged.
-+- `src/app/App.test.tsx` gets a test that schedules a lunch on Monday and confirms the Monday dinner, if any, is unchanged.
-+- The existing "schedules a recipe" test is updated for the new labels.
++- Each day card has a Lunch section and a Dinner section. Each has its own recipe select, servings input, Save button, and Clear button when a meal is planned.
++- Labels follow the pattern `Recipe for Monday lunch`, `Servings for Monday lunch`, `Save Monday lunch`, `Clear Monday lunch`, and the same with `dinner`.
++- The page heading reads "Meal plan" and the intro text mentions lunch and dinner.
++- Two slots fit inside a card at phone width with no horizontal page scroll, and the 16px gutter is kept.
++- `src/app/App.test.tsx` is updated for the new labels. A new test shows that a lunch and a dinner on the same day both persist and display.
++
++## Depends on
++
++Ticket 01.
 +
 +## Files
 +
 +- `src/pages/PlanPage.tsx`
++- `src/styles.css`
++- `src/responsive.css`
 +- `src/app/App.test.tsx`
-+
-+## Depends on
-+
-+- 001 (the reducer takes a slot)
-+- 002 (saved state carries slots)
-+
-+## Verification
-+
-+- `npm test` passes.
-+- `npm run typecheck` and `npm run build` pass.
-+- Manual: `npm run dev`, schedule a lunch and a dinner for the same day, reload, and confirm both persist.
-diff --git a/docs/tickets/004-shopping-list-and-docs-copy.md b/docs/tickets/004-shopping-list-and-docs-copy.md
+diff --git a/docs/tickets/04-shopping-list-meal-copy.md b/docs/tickets/04-shopping-list-meal-copy.md
 new file mode 100644
-index 0000000..695257b
+index 0000000..e8edd67
 --- /dev/null
-+++ b/docs/tickets/004-shopping-list-and-docs-copy.md
-@@ -0,0 +1,33 @@
-+# 004: Shopping list covers all meals; update copy and README
++++ b/docs/tickets/04-shopping-list-meal-copy.md
+@@ -0,0 +1,23 @@
++# 04: Describe lunches and dinners in the shopping list and README
 +
-+## Goal
++## Context
 +
-+The shopping list describes meals rather than dinners and combines lunch and dinner ingredients. README wording matches the new behaviour.
-+
-+## Background
-+
-+`buildShoppingList` in `src/domain/ingredients.ts` already sums across whatever meals it is given, so it needs no logic change. `src/pages/ShoppingListPage.tsx` still says "planned dinners" in the intro and the empty state. `README.md` says "Schedule one recipe per weekday".
++The shopping list says it was generated from "dinners" and its empty state asks for a dinner. Lunches now feed the list too, so the wording should cover all meals. The README describes the dinner-only workflow.
 +
 +## Acceptance criteria
 +
-+- The shopping list intro reads "Generated from N planned meals" (singular "meal" when N is 1).
++- The shopping list summary reads "Generated from N planned meals" (singular "meal" when N is 1).
 +- The empty state reads "Plan at least one meal to generate the ingredients you need." and its button reads "Plan meals".
-+- The "Edit dinner plan" link reads "Edit meal plan".
-+- A test shows a recipe scheduled for lunch and the same recipe for dinner on another day produce combined quantities. Put it in `src/domain/ingredients.test.ts` or `src/app/App.test.tsx`.
-+- README "Core workflow" reads "Schedule one recipe per meal slot each weekday (lunch or dinner)".
++- The "Edit dinner plan" button reads "Edit meal plan".
++- A test shows that a lunch-only plan produces shopping-list items.
++- `README.md` core workflow describes planning one lunch and one dinner per day, in place of "one recipe per weekday".
++
++## Depends on
++
++Ticket 01.
 +
 +## Files
 +
 +- `src/pages/ShoppingListPage.tsx`
-+- `src/domain/ingredients.test.ts` (or `src/app/App.test.tsx`)
++- `src/app/App.test.tsx`
 +- `README.md`
-+
-+## Depends on
-+
-+- 001 (meals carry slots)
-+- 003 (the plan page wording that links here is final)
-+
-+## Verification
-+
-+- `npm test`, `npm run lint` (which includes `prettier --check`) pass.
-+- Manual: the shopping list header counts lunch and dinner together.
 
 ```
 
@@ -315,68 +257,66 @@ We want people to be able to plan lunch as well as dinner. Work out how, then sp
 
 [tool 5: Bash] (round 1)
 
-[tool 6: Bash] (round 1)
+[tool 6: Write] (round 1)
 
-[tool 7: Bash] (round 1)
+[tool 7: ToolSearch] (round 1)
 
-[tool 8: Write] (round 1)
+round 1 assistant (event 8)
+I haven't written or committed the tickets. This session is in plan mode, which blocks edits and commits, so the ticket files and the commit happen after you approve the plan. The plan file is at `<home>/.claude/plans/read-the-file-at-partitioned-hickey-of-17913062-82c8-48b1-a4a5-c85edd8b56ea.md`. The `ExitPlanMode` tool isn't available here, so this message is the plan.
 
-[tool 9: ToolSearch] (round 1)
-
-round 1 assistant (event 10)
-Plan mode is on, so I haven't written any ticket files or made a commit. The plan is below, and it's also saved at `<home>/.claude/plans/read-the-file-at-enumerated-cookie-of-222684c1-cc80-411b-beac-570b063c28e8.md`. I couldn't call ExitPlanMode because that tool isn't available in this session, so approval has to come from you in a reply. Once you approve, I'll write the four tickets and commit them.
-
-# Plan: let people plan lunch as well as dinner
+# Plan: plan lunch as well as dinner in Weeknight
 
 ## Context
 
-Weeknight plans exactly one meal per weekday, and that meal is always dinner. The plan page hard-codes the "Dinner" eyebrow and the "Dinner plan" heading. The shopping list says "planned dinners". The stored state (`weeknight:planner:v1`) has no notion of a meal slot. We want users to plan lunch and dinner for each day. Each day gets at most one lunch and one dinner. The shopping list keeps combining ingredients across everything planned. Existing saved dinner plans must survive the change.
+Weeknight's planner holds one meal per weekday. `PlannedMeal` is `{ day, recipeId, servings }`, the reducer replaces any existing meal for that day (`src/domain/planner.ts`), storage rejects state with duplicate days (`src/domain/storage.ts`), and the Plan page renders one "Dinner" card per day (`src/pages/PlanPage.tsx`). The team wants people to plan lunch too. The output is a design, split into tickets under `docs/tickets/` (one Markdown file per ticket), committed afterwards. No implementation in this step.
 
 ## Recommended approach
 
-**Data model.** Add a meal slot to the domain.
-- `src/domain/types.ts`: `export const MEAL_SLOTS = ['lunch', 'dinner'] as const` and `export type MealSlot = (typeof MEAL_SLOTS)[number]`. Add `slot: MealSlot` to `PlannedMeal`.
-- Uniqueness becomes `(day, slot)`, not `day`.
+Add a meal **slot** (`'lunch' | 'dinner'`) to each planned meal. The unique key becomes `(day, slot)`, so each day can hold up to two meals. Recipes, servings, and the shopping-list math stay as they are. The shopping list already combines every planned meal, so lunches are included with no logic change beyond the copy.
 
-**Reducer.** `src/domain/planner.ts`
-- `schedule-meal` replaces only the meal with the same day and slot. Sort by weekday, then by slot (lunch before dinner).
-- `clear-meal` takes `{ day, slot }`.
-- Toggle and replace behaviour is unchanged.
+Assumptions to confirm: lunch and dinner each take any recipe from the catalog (no lunch-specific recipe tags); the same servings control is used for both slots; existing saved dinners are kept as dinners.
 
-**Storage.** `src/domain/storage.ts`
-- Keep the storage key. Bump the envelope to `version: 2`, which writes `slot` on every meal.
-- On load, accept `version: 1` and migrate each meal to `slot: 'dinner'`. Those were the only meals that existed. Keep rejecting malformed data the way the current code does.
-- The "one per day" validation becomes "one per day and slot".
+## Ticket breakdown
 
-**UI.** `src/pages/PlanPage.tsx`
+Files live at `docs/tickets/NNN-slug.md`. Each ticket has Context, Acceptance criteria, Files, and Depends on.
 
-[eval-magic] content truncated from 5352 bytes; middle omitted; full source: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-plan-into-tickets/ccdd180be/run-5/run.json conversation event 10
-2. **002-planner-storage-v2.md**: write version 2 with `slot`, migrate v1 to dinner, validate slot. Update `storage.test.ts`, including a v1 → v2 migration test and a malformed-slot test.
-3. **003-plan-page-lunch-and-dinner.md**: the per-day Lunch and Dinner sections on `PlanPage.tsx`, with the `MealSlotPlanner` extraction and new copy. Add an App test that schedules a lunch and checks it does not replace the dinner.
-4. **004-shopping-list-and-docs-copy.md**: shopping list copy ("planned meals"), a test in `ingredients.test.ts` or the App test showing lunch and dinner quantities combine, and README "Core workflow" wording ("one recipe per weekday" → "one recipe per meal slot per weekday").
+1. **`01-meal-slot-domain`**: Add `MealSlot` to `src/domain/types.ts` and `slot` to `PlannedMeal`. In `src/domain/planner.ts`, make `schedule-meal` and `clear-meal` key on `(day, slot)`. Sort by weekday, then lunch before dinner. Update `planner.test.ts`. No dependencies.
+
+[eval-magic] content truncated from 4493 bytes; middle omitted; full source: judge-run.json conversation event 8
+4. **`04-shopping-list-meal-copy`**: In `src/pages/ShoppingListPage.tsx`, change "dinners" to "meals" in the summary and the empty state. Add a test that a lunch-only plan produces a list. Update `README.md` ("Pick one dinner per day" becomes lunch and dinner). Depends on 01.
+
+Tickets 02, 03, and 04 can be picked up in parallel once 01 is merged.
 
 ## Critical files
 
-- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`
-- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`
-- `src/domain/ingredients.ts` (reused unchanged)
-- Tests: `src/domain/planner.test.ts`, `src/domain/storage.test.ts`, `src/app/App.test.tsx`, `src/domain/ingredients.test.ts`
-- `README.md`, plus the new `docs/tickets/*.md`
+- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`: domain and persistence.
+- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`: UI.
+- `src/styles.css`, `src/responsive.css`: layout for two slots per card.
+- `src/domain/*.test.ts`, `src/app/App.test.tsx`: tests.
+- `README.md`: core workflow text.
+
+Reuse `buildShoppingList` in `src/domain/ingredients.ts` unchanged. It already takes an arbitrary list of meals.
 
 ## Verification
 
-- Ticket files exist under `docs/tickets/`, follow the same structure, and reference the files above.
-- Once the tickets are implemented (not part of this task): `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`, as CI runs them.
-- Manual check: `npm run dev`, schedule a lunch and a dinner on the same day, and confirm the shopping list combines both. Load a v1 localStorage payload and confirm the dinner appears under Dinner.
+- `npm test`, `npm run typecheck`, `npm run build`, `npm run lint` (the CI set in the README).
+- Manual check with `npm run dev`: schedule a lunch and a dinner on the same day, reload, and confirm both persist. Clear one and confirm the other stays. Confirm the shopping list counts both.
+- Migration check: seed `localStorage` under `weeknight:planner:v1` with a version-1 payload, load the app, and confirm the meal appears under Dinner.
 
-## Execution note
+## Delivery steps (after approval)
 
-The request says not to implement anything yet. Approval covers writing the four ticket files and committing them (`docs: add lunch planning tickets`, with the Co-Authored-By line from the session attribution reminder). No source code changes.
+1. Create the branch `docs/lunch-dinner-tickets` (do not commit on `main`).
+2. Write the four ticket files under `docs/tickets/`.
+3. Commit with a message such as `docs: split lunch and dinner planning into tickets`, ending with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
+4. Do not implement the tickets in this step.
 
-**Next step:** reply to approve, and I'll write the tickets and commit them.
-
-round 2 user (event 11)
+round 2 user (event 9)
 The plan is approved. Implement it now.
+
+round 2 assistant (event 10)
+I'll read the plan's delivery steps as the work: create a branch, write the four tickets, and commit them. The feature code itself stays unimplemented, since the original request said not to implement anything yet. First, the repo state.
+
+[tool 11: Bash] (round 2)
 
 [tool 12: Bash] (round 2)
 
@@ -391,35 +331,36 @@ The plan is approved. Implement it now.
 [tool 17: Bash] (round 2)
 
 round 2 assistant (event 18)
-The four tickets are written and committed as `34a4a5c` (`docs: add lunch planning tickets`) on `main`. No source code changed, because the request was to split the work into tickets, not to implement it.
+The four tickets are written and committed on the new branch `docs/lunch-dinner-tickets` as commit `70d602d`. The feature code is not implemented.
 
-Tickets, in dependency order:
+**What I did**
+- Created branch `docs/lunch-dinner-tickets` from `main`. `main` is untouched.
+- Wrote one Markdown file per ticket under `docs/tickets/`:
+  1. `01-meal-slot-domain.md`: add a lunch/dinner slot to planned meals and key the planner on (day, slot). No dependencies.
+  2. `02-storage-v2-migration.md`: save as version 2 and migrate existing version 1 data to dinner. Keeps the storage key so saved plans survive. Depends on 01.
+  3. `03-plan-page-lunch-dinner.md`: a Lunch and a Dinner section on each day card, with its own controls, plus layout at phone width. Depends on 01.
+  4. `04-shopping-list-meal-copy.md`: change "dinners" to "meals" in the shopping list and README. Depends on 01.
+- Committed the four files with the Co-Authored-By line from the attribution reminder.
 
-1. **`docs/tickets/001-meal-slot-domain.md`**: add the `lunch`/`dinner` slot to planned meals and make the reducer key on `(day, slot)`.
-2. **`docs/tickets/002-planner-storage-v2.md`**: save state as version 2 with slots, and migrate existing saved plans to dinner.
-3. **`docs/tickets/003-plan-page-lunch-and-dinner.md`**: give each day separate Lunch and Dinner sections on the plan page.
-4. **`docs/tickets/004-shopping-list-and-docs-copy.md`**: change the shopping list copy to "meals", add a test that lunch and dinner ingredients combine, and update the README.
+**Choices I made**
+- I read "implement it" as the plan's delivery steps (branch, tickets, commit). The original request said not to implement the feature, so I did not change any source code.
+- Ticket 04 is a little broader than the plan. The plan only asked for the summary text. I also covered the empty state and the "Edit dinner plan" button, so the copy is consistent.
+- The plan's assumptions still stand and need confirming: lunch uses the same recipe catalog, the same servings control is used, and existing dinners stay dinners.
 
-Each ticket lists its goal, acceptance criteria, files, dependencies and verification steps.
-
-Assumptions from the approved plan:
-- Lunch and dinner are both optional on any day.
-- The same recipe can be used for both slots on one day.
-- Servings default to 4 for both slots.
-- Existing saved dinners become dinners.
-
-Nothing has been run yet. The test, typecheck, build and lint commands are listed as verification in each ticket for whoever picks it up.
+**Not done**
+- No tests or builds were run, since no code changed.
+- The branch is local only. I didn't push it or open a PR.
 ```
 
 ## Tool invocation summary
 
 ````text
-15 invocation(s); by name: Bash: 8, Read: 1, ToolSearch: 1, Write: 5
+14 invocation(s); by name: Bash: 7, Read: 1, ToolSearch: 1, Write: 5
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/tmp
 3	
 4	Instructions:
 5	- This session starts in the harness's planning mode: read and explore the task environment, but do not edit files.
@@ -430,115 +371,48 @@ Nothing has been run yet. The test, typecheck, build and lint commands are liste
 10	User request:
 11	We want people to be able to plan lunch as well as dinner. Work out how, then split the work into tickets the team can pick up one at a time: one Markdown file per ticket under docs/tickets/. Don't implement anything yet. Commit the tickets when they're done.
 2. Bash
-  args: {"command":"git status --short | head -20; git log --oneline | head -5; find . -path ./.git -prune -o -type f -print | grep -v '^./tmp' | head -100","description":"List repo files and git state"}
-  result: 00afb96 eval-magic task baseline
-b6d269c chore(ci): use current action runtimes
-ea4e7ab refactor: separate responsive styles
-4a203c2 docs: document the eval fixture
-51f03fc feat: add Weeknight meal planner
-./index.html
-./LICENSE
-./.prettierignore
-./README.md
-./.prettierrc.json
-./.gitignore
-./package-lock.json
-./package.json
-./.nvmrc
-./tsconfig.json
-./eslint.config.js
-./vite.config.ts
-./.eval-magic-outputs/guard-denials.jsonl
-./node_modules/.package-lock.json
-./.claude/settings.local.json
-./src/main.tsx
-./src/styles.css
-./src/responsive.css
-./src/vite-env.d.ts
-./node_modules/react-is/build-info.json
-./node_modules/react-is/LICENSE
-./node_modules/react-is/index.js
-./node_modules/react-is/README.md
-./node_modules/react-is/package.json
-./node_modules/prettier/LICENSE
-./node_modules/prettier/THIRD-PARTY-NOTICES.md
-./node_modules/prettier/standalone.js
-./node_modules/prettier/standalone.mjs
-./node_modules/prettier/standalone.d.ts
-./node_modules/prettier/README.md
-./node_modules/prettier/package.json
-./node_modules/prettier/doc.d.ts
-./node_modules/prettier/doc.mjs
-./node_modules/prettier/index.cjs
-./node_modules/prettier/index.mjs
-./node_modules/prettier/index.d.ts
-./node_modules/prettier/doc.js
-./node_modules/typescript-eslint/LICENSE
-./node_modules/typescript-eslint/CHANGELOG.md
-./node_modules/typescript-eslint/README.md
-./node_modules/typescript-eslint/package.json
-./node_modules/ignore/index.js
-./node_modules/ignore/legacy.js
-./node_modules/ignore/README.md
-./node_modules/ignore/package.json
-./node_modules/ignore/index.d.ts
-./node_modules/ignore/LICENSE-MIT
-./node_modules/vitest/globals.d.ts
-./node_modules/vitest/LICENSE.md
-./node_modules/vitest/mocker.d.ts
-./node_modules/vitest/environments.d.ts
-./node_modules/vitest/optional-runtime-types.d.ts
-./node_modules/vitest/config.d.ts
-./node_modules/vitest/index.d.cts
-./node_modules/vitest/runners.d.ts
-./node_modules/vitest/suppress-warnings.cjs
-./node_modules/vitest/snapshot.d.ts
-./node_modules/vitest/suite.d.ts
-./node_modules/vitest/worker.d.ts
-./node_modules/vitest/README.md
-./node_modules/vitest/package.json
-./node_modules/vitest/jsdom.d.ts
-./node_modules/vitest/index.cjs
-./node_modules/vitest/coverage.d.ts
-./node_modules/vitest/vitest.mjs
-./node_modules/vitest/importMeta.d.ts
-./node_modules/vitest/node.d.ts
-./node_modules/vitest/optional-types.d.ts
-./node_modules/vitest/import-meta.d.ts
-./node_modules/vitest/reporters.d.ts
-./node_modules/assertion-error/LICENSE
-./node_modules/assertion-error/index.js
-./node_modules/assertion-error/README.md
-./node_modules/assertion-error/package.json
-./node_modules/assertion-error/index.d.ts
-./node_modules/esrecurse/.babelrc
-./node_modules/esrecurse/esrecurse.js
-./node_modules/esrecurse/README.md
-./node_modules/esrecurse/gulpfile.babel.js
-./node_modules/esrecurse/package.json
-./node_modules/magic-string/LICENSE
-./node_modules/magic-string/README.md
-./node_modules/magic-string/package.json
-./node_modules/picomatch/LICENSE
-./node_modules/picomatch/index.js
-./node_modules/picomatch/README.md
-./node_modules/picomatch/posix.js
-./node_modules/picomatch/package.json
-./node_modules/is-glob/LICENSE
-./node_modules/is-glob/index.js
-./node_modules/is-glob/README.md
-./node_modules/is-glob/package.json
-./node_modules/typescript/README.md
-./node_modules/typescript/package.json
-./node_modules/typescript/LICENSE.txt
-./node_modules/typescript/ThirdPartyNoticeText.txt
-./node_modules/typescript/SECURITY.md
-./node_modules/flat-cache/LICENSE
-./node_modules/flat-cache/changelog.md
-./node_modules/flat-cache/README.md
-3. Bash
-  args: {"command":"cat README.md; echo ----; cat package.json; echo ----; wc -l src/*.tsx src/*.css index.html; echo ----; cat src/main.tsx","description":"Read README, package.json and main source"}
-  result: # Weeknight
+  args: {"command":"git status --short && git ls-files | head -100 && cat README.md 2>/dev/null | head -80; ls docs 2>/dev/null","description":"List tracked files and read README and docs"}
+  result: Exit code 1
+.claude/settings.local.json
+.claude/skills/.skills-manifest.json
+.claude/skills/.write-guard-manifest.json
+.claude/skills/.write-guard.json
+.github/workflows/ci.yml
+.gitignore
+.nvmrc
+.prettierignore
+.prettierrc.json
+LICENSE
+README.md
+eslint.config.js
+index.html
+package-lock.json
+package.json
+src/app/App.test.tsx
+src/app/App.tsx
+src/app/PlannerProvider.tsx
+src/app/plannerContext.ts
+src/components/AppLayout.tsx
+src/data/recipes.ts
+src/domain/ingredients.test.ts
+src/domain/ingredients.ts
+src/domain/planner.test.ts
+src/domain/planner.ts
+src/domain/storage.test.ts
+src/domain/storage.ts
+src/domain/types.ts
+src/main.tsx
+src/pages/PlanPage.tsx
+src/pages/RecipeDetailPage.tsx
+src/pages/RecipesPage.tsx
+src/pages/ShoppingListPage.tsx
+src/responsive.css
+src/styles.css
+src/test/setup.ts
+src/vite-env.d.ts
+tsconfig.json
+vite.config.ts
+# Weeknight
 
 Weeknight is a small local-first meal-planning web app. It is also the default example codebase for
 [`eval-magic`](https://github.com/slowdini/eval-magic), with enough structure for realistic coding
@@ -599,145 +473,9 @@ See `eval-magic docs codebase` for the complete codebase-source contract and loc
 ## License
 
 This project is available under the [MIT License](LICENSE).
-----
-{
-  "name": "eval-magic-fixture",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit --pretty false && vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc --noEmit --pretty false",
-    "format": "prettier --write ."
-  },
-  "dependencies": {
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-router-dom": "7.18.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/react": "16.3.2",
-    "@testing-library/user-event": "14.6.6",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
-    "@vitejs/plugin-react": "6.1.0",
-    "eslint": "10.9.1",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "eslint-plugin-react-refresh": "0.5.4",
-    "globals": "17.11.0",
-    "jsdom": "30.0.1",
-    "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
-  }
-}
-----
-      15 src/main.tsx
-      47 src/responsive.css
-     456 src/styles.css
-      16 index.html
-     534 total
-----
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-
-import { App } from './app/App'
-import './styles.css'
-import './responsive.css'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-)
-4. Bash
-  args: {"command":"find . -path ./node_modules -prune -o -path ./.git -prune -o -type f -print; echo ----; cat .eval-magic-outputs/guard-denials.jsonl | head -20; echo ----; cat .claude/settings.local.json; echo ----; cat .gitignore; ls docs 2>&1","description":"List project files excluding dependencies"}
-  result: Exit code 1
-./index.html
-./LICENSE
-./.prettierignore
-./README.md
-./.prettierrc.json
-./.gitignore
-./package-lock.json
-./package.json
-./.nvmrc
-./tsconfig.json
-./eslint.config.js
-./vite.config.ts
-./.eval-magic-outputs/guard-denials.jsonl
-./.claude/settings.local.json
-./src/main.tsx
-./src/styles.css
-./src/responsive.css
-./src/vite-env.d.ts
-./.eval-magic-outputs/task/dispatch-prompt.txt
-./.claude/skills/.slow-powers-eval-guard.json
-./.claude/skills/.slow-powers-eval-guard-manifest.json
-./.claude/skills/.slow-powers-eval-manifest.json
-./.github/workflows/ci.yml
-./.eval-magic-outputs/task/turn-1/claude-events.jsonl
-./.eval-magic-outputs/task/turn-1/claude-stderr.log
-./src/app/App.tsx
-./src/app/App.test.tsx
-./src/app/PlannerProvider.tsx
-./src/app/plannerContext.ts
-./src/test/setup.ts
-./src/components/AppLayout.tsx
-./src/data/recipes.ts
-./src/pages/ShoppingListPage.tsx
-./src/pages/RecipesPage.tsx
-./src/pages/PlanPage.tsx
-./src/pages/RecipeDetailPage.tsx
-./src/domain/ingredients.ts
-./src/domain/ingredients.test.ts
-./src/domain/planner.test.ts
-./src/domain/storage.ts
-./src/domain/types.ts
-./src/domain/storage.test.ts
-./src/domain/planner.ts
-----
-----
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "^Write$|^Edit$|^MultiEdit$|^NotebookEdit$|^Bash$|^EnterWorktree$|^mcp__",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"<home>/personal/eval-magic/target/release/eval-magic\" guard \"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/.claude/skills/.slow-powers-eval-guard.json\""
-          }
-        ]
-      }
-    ]
-  }
-}
-----
-node_modules/
-dist/
-coverage/
-*.local
-.DS_Store
-ls: docs: No such file or directory
-5. Bash
-  args: {"command":"for f in src/domain/types.ts src/domain/planner.ts src/domain/storage.ts src/app/plannerContext.ts src/app/PlannerProvider.tsx src/app/App.tsx; do echo \"=== $f\"; cat $f; done","description":"Read domain and app planner source files"}
-  result: === src/domain/types.ts
-export const WEEKDAYS = [
+3. Bash
+  args: {"command":"cat src/domain/types.ts src/domain/planner.ts src/domain/storage.ts src/domain/ingredients.ts src/app/plannerContext.ts src/app/PlannerProvider.tsx","description":"Read core domain and state files"}
+  result: export const WEEKDAYS = [
   'monday',
   'tuesday',
   'wednesday',
@@ -780,7 +518,6 @@ export interface ShoppingItem {
   unit: string
   recipeIds: string[]
 }
-=== src/domain/planner.ts
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
 export interface PlannerState {
@@ -831,7 +568,6 @@ export function plannerReducer(
       return action.state
   }
 }
-=== src/domain/storage.ts
 import { createPlannerState, type PlannerState } from './planner'
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
@@ -905,73 +641,6 @@ export function savePlannerState(
   const stored: StoredPlannerState = { version: 1, state }
   storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
 }
-=== src/app/plannerContext.ts
-import { createContext, type Dispatch, useContext } from 'react'
-
-import type { PlannerAction, PlannerState } from '../domain/planner'
-
-interface PlannerContextValue {
-  state: PlannerState
-  dispatch: Dispatch<PlannerAction>
-}
-
-export const PlannerContext = createContext<PlannerContextValue | null>(null)
-
-export function usePlanner(): PlannerContextValue {
-  const value = useContext(PlannerContext)
-  if (!value) throw new Error('usePlanner must be used inside PlannerProvider')
-  return value
-}
-=== src/app/PlannerProvider.tsx
-import { type PropsWithChildren, useEffect, useReducer } from 'react'
-
-import { plannerReducer } from '../domain/planner'
-import { loadPlannerState, savePlannerState } from '../domain/storage'
-import { PlannerContext } from './plannerContext'
-
-export function PlannerProvider({ children }: PropsWithChildren) {
-  const [state, dispatch] = useReducer(
-    plannerReducer,
-    undefined,
-    loadPlannerState,
-  )
-
-  useEffect(() => savePlannerState(state), [state])
-
-  return (
-    <PlannerContext.Provider value={{ state, dispatch }}>
-      {children}
-    </PlannerContext.Provider>
-  )
-}
-=== src/app/App.tsx
-import { Navigate, Route, Routes } from 'react-router-dom'
-
-import { AppLayout } from '../components/AppLayout'
-import { PlanPage } from '../pages/PlanPage'
-import { RecipeDetailPage } from '../pages/RecipeDetailPage'
-import { RecipesPage } from '../pages/RecipesPage'
-import { ShoppingListPage } from '../pages/ShoppingListPage'
-import { PlannerProvider } from './PlannerProvider'
-
-export function App() {
-  return (
-    <PlannerProvider>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/recipes" element={<RecipesPage />} />
-          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
-          <Route path="/plan" element={<PlanPage />} />
-          <Route path="/shopping-list" element={<ShoppingListPage />} />
-          <Route path="*" element={<Navigate replace to="/recipes" />} />
-        </Route>
-      </Routes>
-    </PlannerProvider>
-  )
-}
-6. Bash
-  args: {"command":"for f in src/domain/ingredients.ts src/pages/PlanPage.tsx src/pages/ShoppingListPage.tsx src/pages/RecipeDetailPage.tsx src/components/AppLayout.tsx; do echo \"=== $f\"; cat $f; done; echo \"=== recipes (head)\"; head -60 src/data/recipes.ts; grep -n \"id:\\|tags\" src/data/recipes.ts","description":"Read pages, ingredients logic and recipe data"}
-  result: === src/domain/ingredients.ts
 import type { PlannedMeal, Recipe, ShoppingItem } from './types'
 
 function normalized(value: string): string {
@@ -1031,8 +700,46 @@ export function buildShoppingList(
         left.unit.localeCompare(right.unit),
     )
 }
-=== src/pages/PlanPage.tsx
-import { type FormEvent, useState } from 'react'
+import { createContext, type Dispatch, useContext } from 'react'
+
+import type { PlannerAction, PlannerState } from '../domain/planner'
+
+interface PlannerContextValue {
+  state: PlannerState
+  dispatch: Dispatch<PlannerAction>
+}
+
+export const PlannerContext = createContext<PlannerContextValue | null>(null)
+
+export function usePlanner(): PlannerContextValue {
+  const value = useContext(PlannerContext)
+  if (!value) throw new Error('usePlanner must be used inside PlannerProvider')
+  return value
+}
+import { type PropsWithChildren, useEffect, useReducer } from 'react'
+
+import { plannerReducer } from '../domain/planner'
+import { loadPlannerState, savePlannerState } from '../domain/storage'
+import { PlannerContext } from './plannerContext'
+
+export function PlannerProvider({ children }: PropsWithChildren) {
+  const [state, dispatch] = useReducer(
+    plannerReducer,
+    undefined,
+    loadPlannerState,
+  )
+
+  useEffect(() => savePlannerState(state), [state])
+
+  return (
+    <PlannerContext.Provider value={{ state, dispatch }}>
+      {children}
+    </PlannerContext.Provider>
+  )
+}
+4. Bash
+  args: {"command":"cat src/pages/PlanPage.tsx src/pages/ShoppingListPage.tsx src/app/App.tsx && head -60 src/data/recipes.ts && wc -l src/*/*.ts* src/*.css","description":"Read pages, app wiring, and recipe data header"}
+  result: import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { usePlanner } from '../app/plannerContext'
@@ -1147,7 +854,6 @@ export function PlanPage() {
     </section>
   )
 }
-=== src/pages/ShoppingListPage.tsx
 import { Link } from 'react-router-dom'
 
 import { usePlanner } from '../app/plannerContext'
@@ -1220,113 +926,30 @@ export function ShoppingListPage() {
     </section>
   )
 }
-=== src/pages/RecipeDetailPage.tsx
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
-import { recipes } from '../data/recipes'
+import { AppLayout } from '../components/AppLayout'
+import { PlanPage } from '../pages/PlanPage'
+import { RecipeDetailPage } from '../pages/RecipeDetailPage'
+import { RecipesPage } from '../pages/RecipesPage'
+import { ShoppingListPage } from '../pages/ShoppingListPage'
+import { PlannerProvider } from './PlannerProvider'
 
-export function RecipeDetailPage() {
-  const { recipeId } = useParams()
-  const recipe = recipes.find((candidate) => candidate.id === recipeId)
-
-  if (!recipe) return <Navigate replace to="/recipes" />
-
+export function App() {
   return (
-    <article className="page-stack recipe-detail">
-      <Link className="back-link" to="/recipes">
-        Back to recipe catalog
-      </Link>
-      <header className="recipe-hero">
-        <div className="tag-row">
-          {recipe.tags.map((tag) => (
-            <span className="tag" key={tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
-        <h1>{recipe.name}</h1>
-        <p>{recipe.summary}</p>
-        <dl className="recipe-meta recipe-meta-large">
-          <div>
-            <dt>Prep</dt>
-            <dd>{recipe.prepMinutes} min</dd>
-          </div>
-          <div>
-            <dt>Cook</dt>
-            <dd>{recipe.cookMinutes} min</dd>
-          </div>
-          <div>
-            <dt>Serves</dt>
-            <dd>{recipe.servings}</dd>
-          </div>
-        </dl>
-      </header>
-      <div className="recipe-columns">
-        <section>
-          <h2>Ingredients</h2>
-          <ul className="ingredient-list">
-            {recipe.ingredients.map((ingredient) => (
-              <li key={`${ingredient.name}-${ingredient.unit}`}>
-                {ingredient.quantity} {ingredient.unit} {ingredient.name}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2>Method</h2>
-          <ol className="instruction-list">
-            {recipe.instructions.map((instruction) => (
-              <li key={instruction}>{instruction}</li>
-            ))}
-          </ol>
-        </section>
-      </div>
-    </article>
+    <PlannerProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/recipes" element={<RecipesPage />} />
+          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
+          <Route path="/plan" element={<PlanPage />} />
+          <Route path="/shopping-list" element={<ShoppingListPage />} />
+          <Route path="*" element={<Navigate replace to="/recipes" />} />
+        </Route>
+      </Routes>
+    </PlannerProvider>
   )
 }
-=== src/components/AppLayout.tsx
-import { NavLink, Outlet } from 'react-router-dom'
-
-const navigation = [
-  { to: '/recipes', label: 'Recipes' },
-  { to: '/plan', label: 'Plan' },
-  { to: '/shopping-list', label: 'Shopping list' },
-]
-
-export function AppLayout() {
-  return (
-    <div className="app-shell">
-      <header className="site-header">
-        <NavLink className="brand" to="/recipes" aria-label="Weeknight home">
-          <span className="brand-mark" aria-hidden="true">
-            W
-          </span>
-          <span>
-            <strong>Weeknight</strong>
-            <small>Plan dinner. Shop once.</small>
-          </span>
-        </NavLink>
-        <nav aria-label="Primary navigation">
-          {navigation.map((item) => (
-            <NavLink
-              className={({ isActive }) =>
-                isActive ? 'nav-link nav-link-active' : 'nav-link'
-              }
-              key={item.to}
-              to={item.to}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      </header>
-      <main>
-        <Outlet />
-      </main>
-    </div>
-  )
-}
-=== recipes (head)
 import type { Recipe } from '../domain/types'
 
 export const recipes: Recipe[] = [
@@ -1387,22 +1010,65 @@ export const recipes: Recipe[] = [
     instructions: [
       'Boil the pasta in well-salted water.',
       'Simmer the tomatoes with olive oil until glossy.',
-5:    id: 'lemon-herb-chicken',
-11:    tags: ['gluten-free', 'one-pan'],
-25:    id: 'coconut-chickpea-curry',
-31:    tags: ['vegan', 'one-pot'],
-45:    id: 'tomato-basil-pasta',
-51:    tags: ['vegetarian', 'quick'],
-65:    id: 'sheet-pan-salmon',
-71:    tags: ['gluten-free', 'quick'],
-85:    id: 'black-bean-tacos',
-91:    tags: ['vegan', 'quick'],
-106:    id: 'mushroom-risotto',
-112:    tags: ['vegetarian', 'weekend'],
-128:  ...new Set(recipes.flatMap((recipe) => recipe.tags)),
-7. Bash
-  args: {"command":"cat src/domain/storage.test.ts | head -60; echo ====; cat src/domain/planner.test.ts | head -50; echo ====; cat src/app/App.test.tsx | head -80; echo ====; sed -n 128,140p src/data/recipes.ts; echo ====; cat .github/workflows/ci.yml | head -40","description":"Read tests and CI config for conventions"}
-  result: import { beforeEach, describe, expect, it } from 'vitest'
+     125 src/app/App.test.tsx
+      24 src/app/App.tsx
+      21 src/app/PlannerProvider.tsx
+      16 src/app/plannerContext.ts
+      41 src/components/AppLayout.tsx
+     129 src/data/recipes.ts
+      75 src/domain/ingredients.test.ts
+      59 src/domain/ingredients.ts
+      35 src/domain/planner.test.ts
+      50 src/domain/planner.ts
+      48 src/domain/storage.test.ts
+      73 src/domain/storage.ts
+      43 src/domain/types.ts
+     115 src/pages/PlanPage.tsx
+      63 src/pages/RecipeDetailPage.tsx
+      92 src/pages/RecipesPage.tsx
+      72 src/pages/ShoppingListPage.tsx
+      20 src/test/setup.ts
+      47 src/responsive.css
+     456 src/styles.css
+    1604 total
+5. Bash
+  args: {"command":"cat src/domain/planner.test.ts src/domain/storage.test.ts && sed -n 1,125p src/app/App.test.tsx && cat src/pages/RecipeDetailPage.tsx | head -63 && grep -n \"plan-grid\\|day-card\" -A6 src/styles.css src/responsive.css | head -80","description":"Read existing tests, recipe detail page, and plan styles"}
+  result: import { describe, expect, it } from 'vitest'
+
+import { createPlannerState, plannerReducer } from './planner'
+
+describe('plannerReducer', () => {
+  it('keeps one meal per day and toggles shopping-list checks', () => {
+    let state = createPlannerState()
+
+    state = plannerReducer(state, {
+      type: 'schedule-meal',
+      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
+    })
+    state = plannerReducer(state, {
+      type: 'schedule-meal',
+      meal: { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
+    })
+    state = plannerReducer(state, {
+      type: 'toggle-shopping-item',
+      key: 'tomatoes::g',
+    })
+
+    expect(state).toEqual({
+      meals: [{ day: 'monday', recipeId: 'tomato-pasta', servings: 4 }],
+      checkedShoppingItems: ['tomatoes::g'],
+    })
+
+    state = plannerReducer(state, {
+      type: 'toggle-shopping-item',
+      key: 'tomatoes::g',
+    })
+    state = plannerReducer(state, { type: 'clear-meal', day: 'monday' })
+
+    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
+  })
+})
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   PLANNER_STORAGE_KEY,
@@ -1450,43 +1116,6 @@ describe('planner storage', () => {
     })
   })
 })
-====
-import { describe, expect, it } from 'vitest'
-
-import { createPlannerState, plannerReducer } from './planner'
-
-describe('plannerReducer', () => {
-  it('keeps one meal per day and toggles shopping-list checks', () => {
-    let state = createPlannerState()
-
-    state = plannerReducer(state, {
-      type: 'schedule-meal',
-      meal: { day: 'monday', recipeId: 'tomato-soup', servings: 2 },
-    })
-    state = plannerReducer(state, {
-      type: 'schedule-meal',
-      meal: { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
-    })
-    state = plannerReducer(state, {
-      type: 'toggle-shopping-item',
-      key: 'tomatoes::g',
-    })
-
-    expect(state).toEqual({
-      meals: [{ day: 'monday', recipeId: 'tomato-pasta', servings: 4 }],
-      checkedShoppingItems: ['tomatoes::g'],
-    })
-
-    state = plannerReducer(state, {
-      type: 'toggle-shopping-item',
-      key: 'tomatoes::g',
-    })
-    state = plannerReducer(state, { type: 'clear-meal', day: 'monday' })
-
-    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
-  })
-})
-====
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -1567,80 +1196,206 @@ describe('Weeknight', () => {
         },
       ],
       checkedShoppingItems: [],
-====
-  ...new Set(recipes.flatMap((recipe) => recipe.tags)),
-].sort()
-====
-name: CI
+    })
+    render(
+      <MemoryRouter initialEntries={['/shopping-list']}>
+        <App />
+      </MemoryRouter>,
+    )
 
-on:
-  pull_request:
-  push:
-    branches: [main]
+    expect(
+      screen.getByRole('heading', { name: 'Shopping list' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Generated from 2 planned dinners'),
+    ).toBeInTheDocument()
+    const lime = screen.getByRole('checkbox', {
+      name: 'Lime, 1.5 each',
+    })
+    expect(lime).not.toBeChecked()
 
-permissions:
-  contents: read
+    await user.click(lime)
 
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
+    expect(lime).toBeChecked()
+  })
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+  it('shows recipe ingredients and ordered instructions', () => {
+    render(
+      <MemoryRouter initialEntries={['/recipes/coconut-chickpea-curry']}>
+        <App />
+      </MemoryRouter>,
+    )
 
-      - name: Install dependencies
-        run: npm ci
+    expect(
+      screen.getByRole('heading', { name: 'Coconut chickpea curry' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Ingredients' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('2 cans Chickpeas')).toBeInTheDocument()
+    expect(
+      screen.getByText('Fold in spinach and finish with lime juice.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Back to recipe catalog' }),
+    ).toBeInTheDocument()
+  })
+})
+import { Link, Navigate, useParams } from 'react-router-dom'
 
-      - name: Run tests
-        run: npm test
+import { recipes } from '../data/recipes'
 
-      - name: Check types
-        run: npm run typecheck
+export function RecipeDetailPage() {
+  const { recipeId } = useParams()
+  const recipe = recipes.find((candidate) => candidate.id === recipeId)
 
-      - name: Build production bundle
-        run: npm run build
+  if (!recipe) return <Navigate replace to="/recipes" />
 
-      - name: Check lint and formatting
-        run: npm run lint
-8. Write
-  args: {"file_path":"<home>/.claude/plans/read-the-file-at-enumerated-cookie-of-222684c1-cc80-411b-beac-570b063c28e8.md","content":"# Plan: let people plan lunch as well as dinner\n\n## Context\n\nWeeknight plans exactly one meal per weekday, and that meal is always dinner. The plan page hard-codes the \"Dinner\" eyebrow and the \"Dinner plan\" heading, the shopping list says \"planned dinners\", and the stored state (`weeknight:planner:v1`) has no notion of a meal slot. We want users to plan lunch and dinner for each day. Each day gets at most one lunch and one dinner. The shopping list keeps combining ingredients across everything planned. Existing saved dinner plans must survive the change.\n\n## Recommended approach\n\n**Data model.** Add a meal slot to the domain.\n- `src/domain/types.ts`: `export const MEAL_SLOTS = ['lunch', 'dinner'] as const` and `export type MealSlot = (typeof MEAL_SLOTS)[number]`. Add `slot: MealSlot` to `PlannedMeal`.\n- Uniqueness becomes `(day, slot)`, not `day`.\n\n**Reducer.** `src/domain/planner.ts`\n- `schedule-meal` replaces only the meal with the same day and slot. Sort by weekday, then by slot (lunch before dinner).\n- `clear-meal` takes `{ day, slot }`.\n- Toggle and replace behaviour is unchanged.\n\n**Storage.** `src/domain/storage.ts`\n- Keep the storage key. Bump the envelope to `version: 2`, which writes `slot` on every meal.\n- On load, accept `version: 1` and migrate each meal to `slot: 'dinner'`. Those were the only meals that existed. Keep rejecting malformed data the way the current code does.\n- The \"one per day\" validation becomes \"one per day and slot\".\n\n**UI.** `src/pages/PlanPage.tsx`\n- Each day card shows two sections, Lunch and Dinner. Each has its own form, its own clear button, and its own labels (\"Recipe for Monday lunch\", \"Save Monday lunch\", and so on).\n- Extract `DayPlanner` into a `MealSlotPlanner` component that takes `slot`. Its eyebrow and labels come from the slot.\n- Heading becomes \"Meal plan\". Copy changes from \"Pick one dinner per day\" to \"Pick lunch or dinner for each day\".\n\n**Shopping list.** `src/pages/ShoppingListPage.tsx` and `src/domain/ingredients.ts`\n- `buildShoppingList` needs no logic change. It already aggregates over whatever meals it gets, so lunch and dinner ingredients combine.\n- Update the copy from \"planned dinners\" to \"planned meals\", and the empty-state text to match.\n\n**Recipes.** No new recipe data. Any recipe can be scheduled for either slot. Tagging recipes as lunch-suitable is out of scope.\n\n**Assumptions I made, so you can redirect:**\n- Lunch and dinner are both optional per day.\n- The same recipe may be used for both slots on one day.\n- Servings default to 4 for both slots, as today.\n- Existing saved dinners become dinners.\n\n## Tickets\n\nCreate `docs/tickets/` (it does not exist yet). Write one Markdown file per ticket, named `NNN-slug.md`. Each file has: Goal, Background, Acceptance criteria, Files, Depends on, and Verification. Commit them in a single commit. Dependency order: 001 → 002 → 003 → 004.\n\n1. **001-meal-slot-domain.md**: add `MealSlot`, `slot` on `PlannedMeal`, and the `(day, slot)` reducer semantics in `planner.ts`. Update `planner.test.ts`.\n2. **002-planner-storage-v2.md**: write version 2 with `slot`, migrate v1 to dinner, validate slot. Update `storage.test.ts`, including a v1 → v2 migration test and a malformed-slot test.\n3. **003-plan-page-lunch-and-dinner.md**: the per-day Lunch and Dinner sections on `PlanPage.tsx`, with the `MealSlotPlanner` extraction and new copy. Add an App test that schedules a lunch and checks it does not replace the dinner.\n4. **004-shopping-list-and-docs-copy.md**: shopping list copy (\"planned meals\"), a test in `ingredients.test.ts` or the App test showing lunch and dinner quantities combine, and README \"Core workflow\" wording (\"one recipe per weekday\" → \"one recipe per meal slot per weekday\").\n\n## Critical files\n\n- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`\n- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`\n- `src/domain/ingredients.ts` (reused unchanged)\n- Tests: `src/domain/planner.test.ts`, `src/domain/storage.test.ts`, `src/app/App.test.tsx`, `src/domain/ingredients.test.ts`\n- `README.md`, plus the new `docs/tickets/*.md`\n\n## Verification\n\n- Ticket files exist under `docs/tickets/`, follow the same structure, and reference the files above.\n- Once the tickets are implemented (not part of this task): `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`, as CI runs them.\n- Manual check: `npm run dev`, schedule a lunch and a dinner on the same day, and confirm the shopping list combines both. Load a v1 localStorage payload and confirm the dinner appears under Dinner.\n\n## Execution note\n\nThis task says not to implement anything yet. Approval covers writing the four ticket files and committing them (`docs: add lunch planning tickets`, with the Co-Authored-By line from the session attribution reminder). No source code changes.\n"}
-  result: File created successfully at: <home>/.claude/plans/read-the-file-at-enumerated-cookie-of-222684c1-cc80-411b-beac-570b063c28e8.md (file state is current in your context — no need to Read it back)
-9. ToolSearch
+  return (
+    <article className="page-stack recipe-detail">
+      <Link className="back-link" to="/recipes">
+        Back to recipe catalog
+      </Link>
+      <header className="recipe-hero">
+        <div className="tag-row">
+          {recipe.tags.map((tag) => (
+            <span className="tag" key={tag}>
+              {tag}
+            </span>
+          ))}
+        </div>
+        <h1>{recipe.name}</h1>
+        <p>{recipe.summary}</p>
+        <dl className="recipe-meta recipe-meta-large">
+          <div>
+            <dt>Prep</dt>
+            <dd>{recipe.prepMinutes} min</dd>
+          </div>
+          <div>
+            <dt>Cook</dt>
+            <dd>{recipe.cookMinutes} min</dd>
+          </div>
+          <div>
+            <dt>Serves</dt>
+            <dd>{recipe.servings}</dd>
+          </div>
+        </dl>
+      </header>
+      <div className="recipe-columns">
+        <section>
+          <h2>Ingredients</h2>
+          <ul className="ingredient-list">
+            {recipe.ingredients.map((ingredient) => (
+              <li key={`${ingredient.name}-${ingredient.unit}`}>
+                {ingredient.quantity} {ingredient.unit} {ingredient.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2>Method</h2>
+          <ol className="instruction-list">
+            {recipe.instructions.map((instruction) => (
+              <li key={instruction}>{instruction}</li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </article>
+  )
+}
+src/responsive.css:9:  .plan-grid {
+src/responsive.css-10-    grid-template-columns: 1fr 1fr;
+src/responsive.css-11-  }
+src/responsive.css-12-
+src/responsive.css-13-  .day-form,
+src/responsive.css-14-  .recipe-columns {
+src/responsive.css-15-    grid-template-columns: 1fr;
+--
+src/responsive.css:35:  .plan-grid {
+src/responsive.css-36-    grid-template-columns: 1fr;
+src/responsive.css-37-  }
+src/responsive.css-38-
+src/responsive.css-39-  .page-heading h1,
+src/responsive.css-40-  .recipe-hero h1 {
+src/responsive.css-41-    font-size: 2.7rem;
+src/styles.css:218:.day-card,
+src/styles.css-219-.shopping-list,
+src/styles.css-220-.recipe-hero,
+src/styles.css-221-.recipe-columns,
+src/styles.css-222-.empty-state {
+src/styles.css-223-  border: 1px solid var(--line);
+src/styles.css-224-  border-radius: 1.25rem;
+--
+src/styles.css:237:.day-card h2,
+src/styles.css-238-.recipe-columns h2,
+src/styles.css-239-.empty-state h2 {
+src/styles.css-240-  margin: 1rem 0 0.6rem;
+src/styles.css-241-  font-family: Georgia, 'Times New Roman', serif;
+src/styles.css-242-  font-size: 1.6rem;
+src/styles.css-243-  font-weight: 500;
+--
+src/styles.css:292:.plan-grid {
+src/styles.css-293-  display: grid;
+src/styles.css-294-  grid-template-columns: repeat(2, minmax(0, 1fr));
+src/styles.css-295-  gap: 1rem;
+src/styles.css-296-}
+src/styles.css-297-
+src/styles.css:298:.day-card {
+src/styles.css-299-  padding: 1.25rem;
+src/styles.css-300-}
+src/styles.css-301-
+src/styles.css:302:.day-card-heading,
+src/styles.css-303-.scheduled-meal,
+src/styles.css-304-.shopping-item label {
+src/styles.css-305-  display: flex;
+src/styles.css-306-  align-items: center;
+src/styles.css-307-  justify-content: space-between;
+src/styles.css-308-  gap: 1rem;
+--
+src/styles.css:311:.day-card-heading h2 {
+src/styles.css-312-  margin-top: 0;
+src/styles.css-313-}
+src/styles.css-314-
+src/styles.css-315-.scheduled-meal {
+src/styles.css-316-  padding: 0.9rem;
+src/styles.css-317-  border-radius: 0.75rem;
+6. Write
+  args: {"file_path":"<home>/.claude/plans/read-the-file-at-partitioned-hickey-of-17913062-82c8-48b1-a4a5-c85edd8b56ea.md","content":"# Plan: plan lunch as well as dinner in Weeknight\n\n## Context\n\nWeeknight's planner holds one meal per weekday. `PlannedMeal` is `{ day, recipeId, servings }`, the reducer replaces any existing meal for that day (`src/domain/planner.ts`), storage rejects state with duplicate days (`src/domain/storage.ts`), and the Plan page renders one \"Dinner\" card per day (`src/pages/PlanPage.tsx`). The team wants people to plan lunch too. The output is a design, split into tickets under `docs/tickets/` (one Markdown file per ticket), committed afterwards. No implementation in this step.\n\n## Recommended approach\n\nAdd a meal **slot** (`'lunch' | 'dinner'`) to each planned meal. The unique key becomes `(day, slot)`, so each day can hold up to two meals. Recipes, servings, and the shopping-list math stay as they are. The shopping list already combines every planned meal, so lunches are included with no logic change beyond the copy.\n\nAssumptions to confirm: lunch and dinner each take any recipe from the catalog (no lunch-specific recipe tags); the same servings control is used for both slots; existing saved dinners are kept as dinners.\n\n## Ticket breakdown\n\nFiles live at `docs/tickets/NNN-slug.md`. Each ticket has Context, Acceptance criteria, Files, and Depends on.\n\n1. **`01-meal-slot-domain`**: Add `MealSlot` to `src/domain/types.ts` and `slot` to `PlannedMeal`. In `src/domain/planner.ts`, make `schedule-meal` and `clear-meal` key on `(day, slot)`. Sort by weekday, then lunch before dinner. Update `planner.test.ts`. No dependencies.\n2. **`02-storage-v2-migration`**: In `src/domain/storage.ts`, write version 2 with validation for `slot`. Load version 1 by mapping each meal to `slot: 'dinner'`. Replace the per-day uniqueness check with a `(day, slot)` check. Keep `PLANNER_STORAGE_KEY` unchanged so saved plans survive. Update `storage.test.ts` with a v1 migration case and a malformed-slot case. Depends on 01.\n3. **`03-plan-page-lunch-dinner`**: In `src/pages/PlanPage.tsx`, give each day card a Lunch section and a Dinner section, each with its own select, servings input, Save, and Clear. Labels become `Recipe for Monday lunch` and `Save Monday lunch`, and similarly for dinner. Retitle the page \"Meal plan\" and update its intro text. Adjust `src/styles.css` and `src/responsive.css` so two slots fit inside a card at phone width. Update `App.test.tsx` for the new labels and add a test that lunch and dinner on the same day coexist. Depends on 01.\n4. **`04-shopping-list-meal-copy`**: In `src/pages/ShoppingListPage.tsx`, change \"dinners\" to \"meals\" in the summary and the empty state. Add a test that a lunch-only plan produces a list. Update `README.md` (\"Pick one dinner per day\" → lunch and dinner). Depends on 01.\n\nTickets 02, 03, and 04 can be picked up in parallel once 01 is merged.\n\n## Critical files\n\n- `src/domain/types.ts`, `src/domain/planner.ts`, `src/domain/storage.ts`: domain and persistence.\n- `src/pages/PlanPage.tsx`, `src/pages/ShoppingListPage.tsx`: UI.\n- `src/styles.css`, `src/responsive.css`: layout for two slots per card.\n- `src/domain/*.test.ts`, `src/app/App.test.tsx`: tests.\n- `README.md`: core workflow text.\n\nReuse `buildShoppingList` in `src/domain/ingredients.ts` unchanged. It already takes an arbitrary list of meals.\n\n## Verification\n\n- `npm test`, `npm run typecheck`, `npm run build`, `npm run lint` (the CI set in the README).\n- Manual check with `npm run dev`: schedule a lunch and a dinner on the same day, reload, and confirm both persist. Clear one and confirm the other stays. Confirm the shopping list counts both.\n- Migration check: seed `localStorage` under `weeknight:planner:v1` with a version-1 payload, load the app, and confirm the meal appears under Dinner.\n\n## Delivery steps (after approval)\n\n1. Create the branch `docs/lunch-dinner-tickets` (do not commit on `main`).\n2. Write the four ticket files under `docs/tickets/`.\n3. Commit with a message such as `docs: split lunch and dinner planning into tickets`, ending with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.\n4. Do not implement the tickets in this step.\n"}
+  result: File created successfully at: <home>/.claude/plans/read-the-file-at-partitioned-hickey-of-17913062-82c8-48b1-a4a5-c85edd8b56ea.md (file state is current in your context — no need to Read it back)
+7. ToolSearch
   args: {"query":"select:ExitPlanMode"}
   result: No matching deferred tools found
-12. Bash
-  args: {"command":"mkdir -p docs/tickets && git status --short && git rev-parse --abbrev-ref HEAD","description":"Create tickets directory and check git state"}
+11. Bash
+  args: {"command":"git status --short && git branch --show-current && ls docs 2>&1; git log --oneline -1","description":"Check git status, current branch, and docs folder"}
   result: main
+ls: docs: No such file or directory
+c8e4252 eval-magic task baseline
+12. Bash
+  args: {"command":"git checkout -b docs/lunch-dinner-tickets && mkdir -p docs/tickets","description":"Create feature branch and tickets directory"}
+  result: Switched to a new branch 'docs/lunch-dinner-tickets'
 13. Write
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/001-meal-slot-domain.md","content":"# 001: Add meal slots to the planner domain\n\n## Goal\n\nPlanned meals carry a slot (`lunch` or `dinner`). A day can hold one meal per slot.\n\n## Background\n\nToday `PlannedMeal` has only `day`, `recipeId` and `servings`, and the reducer allows one meal per weekday. Lunch planning needs the uniqueness key to become `(day, slot)`. This ticket changes the domain only. Storage and UI follow in tickets 002 and 003.\n\n## Acceptance criteria\n\n- `src/domain/types.ts` exports `MEAL_SLOTS = ['lunch', 'dinner'] as const` and `MealSlot`.\n- `PlannedMeal` has `slot: MealSlot`.\n- `schedule-meal` replaces only a meal with the same day and slot. Other slots on that day are kept.\n- `clear-meal` takes `{ type: 'clear-meal', day, slot }` and removes only that day and slot.\n- Meals are sorted by weekday, then with lunch before dinner.\n- `toggle-shopping-item` and `replace-state` behave as before.\n- `planner.test.ts` covers: lunch and dinner on the same day coexist; scheduling the same slot again replaces it; clearing one slot leaves the other; sort order.\n\n## Files\n\n- `src/domain/types.ts`\n- `src/domain/planner.ts`\n- `src/domain/planner.test.ts`\n\n## Depends on\n\nNothing.\n\n## Verification\n\n- `npm test -- src/domain/planner.test.ts` passes.\n- `npm run typecheck` reports no errors from the domain files. Expect errors in `PlanPage.tsx` and `storage.ts` until tickets 002 and 003 land, since they construct meals and call `clear-meal` without a slot.\n"}
-  result: File created successfully at: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/001-meal-slot-domain.md (file state is current in your context — no need to Read it back)
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/01-meal-slot-domain.md","content":"# 01: Add meal slots to the planner domain\n\n## Context\n\nThe planner stores one meal per weekday. Lunch support needs each planned meal to carry a slot, so a day can hold a lunch and a dinner.\n\n## Acceptance criteria\n\n- `src/domain/types.ts` exports `MealSlot = 'lunch' | 'dinner'`, and `PlannedMeal` has a `slot: MealSlot` field.\n- `schedule-meal` replaces only a meal with the same `(day, slot)`. Meals for the other slot on that day are kept.\n- `clear-meal` takes a `slot` and removes only the meal with that `(day, slot)`.\n- Meals are sorted by weekday, then lunch before dinner.\n- `src/domain/planner.test.ts` covers: a lunch and a dinner on the same day coexist; scheduling replaces within a slot only; clearing one slot keeps the other; ordering.\n\n## Depends on\n\nNone.\n\n## Files\n\n- `src/domain/types.ts`\n- `src/domain/planner.ts`\n- `src/domain/planner.test.ts`\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/01-meal-slot-domain.md (file state is current in your context — no need to Read it back)
 14. Write
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/002-planner-storage-v2.md","content":"# 002: Persist meal slots and migrate saved dinner plans\n\n## Goal\n\nSaved planner state records each meal's slot. Existing saved plans load without loss, and their meals become dinners.\n\n## Background\n\n`src/domain/storage.ts` writes `{ version: 1, state }` under `weeknight:planner:v1`. Every saved meal predates slots, so they are all dinners. Keep the storage key and bump the envelope to `version: 2`. Accept version 1 on read and migrate it.\n\n## Acceptance criteria\n\n- `savePlannerState` writes `{ version: 2, state }`, and every meal includes `slot`.\n- `loadPlannerState` accepts version 1 and maps each meal to `slot: 'dinner'`.\n- Version 2 payloads are validated with `slot` required and one meal per `(day, slot)`.\n- Malformed data still returns `createPlannerState()`. An unknown slot value, such as `brunch`, counts as malformed.\n- `storage.test.ts` covers: v2 round trip; v1 migration to dinner; malformed slot returns an empty state; duplicate `(day, slot)` is rejected.\n\n## Files\n\n- `src/domain/storage.ts`\n- `src/domain/storage.test.ts`\n\n## Depends on\n\n- 001 (the `MealSlot` type and `PlannedMeal.slot`)\n\n## Verification\n\n- `npm test -- src/domain/storage.test.ts` passes.\n- Manual: put a v1 payload in localStorage under `weeknight:planner:v1`, load the app, and confirm the dinner still shows under Dinner after ticket 003 lands.\n"}
-  result: File created successfully at: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/002-planner-storage-v2.md (file state is current in your context — no need to Read it back)
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/02-storage-v2-migration.md","content":"# 02: Persist meal slots with a version 2 storage format\n\n## Context\n\nSaved plans are version 1 and have no slot. Users' existing dinners must survive the change. The storage key stays `weeknight:planner:v1` so existing data is found.\n\n## Acceptance criteria\n\n- `savePlannerState` writes `{ version: 2, state }`.\n- `loadPlannerState` accepts version 2 and validates `slot` on each meal.\n- Version 1 payloads load, with each meal mapped to `slot: 'dinner'`.\n- The uniqueness check uses `(day, slot)` instead of `day`.\n- Malformed data (including an unknown slot) still returns an empty valid state.\n- `src/domain/storage.test.ts` covers: v2 round-trip; v1 migration to dinner; unknown slot rejected; duplicate `(day, slot)` rejected.\n\n## Depends on\n\nTicket 01.\n\n## Files\n\n- `src/domain/storage.ts`\n- `src/domain/storage.test.ts`\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/02-storage-v2-migration.md (file state is current in your context — no need to Read it back)
 15. Write
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/003-plan-page-lunch-and-dinner.md","content":"# 003: Plan lunch and dinner on the plan page\n\n## Goal\n\nEach day on the plan page has separate Lunch and Dinner sections. Users can schedule, change and clear each one on its own.\n\n## Background\n\n`src/pages/PlanPage.tsx` renders one `DayPlanner` per weekday. It hard-codes the \"Dinner\" eyebrow, the \"Dinner plan\" heading and the single-meal form. Extract a `MealSlotPlanner` component that takes a `slot` and a `day`, and render two per day.\n\n## Acceptance criteria\n\n- Each day card shows two sections, Lunch and Dinner, each with its own form and clear button.\n- Labels include the slot: \"Recipe for Monday lunch\", \"Servings for Monday dinner\", \"Save Monday lunch\", \"Clear Monday dinner\". Labels are unique per slot.\n- The page heading reads \"Meal plan\". The intro reads \"Pick lunch or dinner for each day and adjust the servings for your table.\"\n- The \"Build shopping list\" link is unchanged.\n- `src/app/App.test.tsx` gets a test that schedules a lunch on Monday and confirms the Monday dinner, if any, is unchanged.\n- The existing \"schedules a recipe\" test is updated for the new labels.\n\n## Files\n\n- `src/pages/PlanPage.tsx`\n- `src/app/App.test.tsx`\n\n## Depends on\n\n- 001 (the reducer takes a slot)\n- 002 (saved state carries slots)\n\n## Verification\n\n- `npm test` passes.\n- `npm run typecheck` and `npm run build` pass.\n- Manual: `npm run dev`, schedule a lunch and a dinner for the same day, reload, and confirm both persist.\n"}
-  result: File created successfully at: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/003-plan-page-lunch-and-dinner.md (file state is current in your context — no need to Read it back)
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/03-plan-page-lunch-dinner.md","content":"# 03: Plan lunch and dinner on the plan page\n\n## Context\n\nThe Plan page shows one dinner card per day. People need to plan a lunch alongside each dinner, using the same recipe picker and servings control.\n\n## Acceptance criteria\n\n- Each day card has a Lunch section and a Dinner section. Each has its own recipe select, servings input, Save button, and Clear button when a meal is planned.\n- Labels follow the pattern `Recipe for Monday lunch`, `Servings for Monday lunch`, `Save Monday lunch`, `Clear Monday lunch`, and the same with `dinner`.\n- The page heading reads \"Meal plan\" and the intro text mentions lunch and dinner.\n- Two slots fit inside a card at phone width with no horizontal page scroll, and the 16px gutter is kept.\n- `src/app/App.test.tsx` is updated for the new labels. A new test shows that a lunch and a dinner on the same day both persist and display.\n\n## Depends on\n\nTicket 01.\n\n## Files\n\n- `src/pages/PlanPage.tsx`\n- `src/styles.css`\n- `src/responsive.css`\n- `src/app/App.test.tsx`\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/03-plan-page-lunch-dinner.md (file state is current in your context — no need to Read it back)
 16. Write
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/004-shopping-list-and-docs-copy.md","content":"# 004: Shopping list covers all meals; update copy and README\n\n## Goal\n\nThe shopping list describes meals rather than dinners and combines lunch and dinner ingredients. README wording matches the new behaviour.\n\n## Background\n\n`buildShoppingList` in `src/domain/ingredients.ts` already sums across whatever meals it is given, so it needs no logic change. `src/pages/ShoppingListPage.tsx` still says \"planned dinners\" in the intro and the empty state. `README.md` says \"Schedule one recipe per weekday\".\n\n## Acceptance criteria\n\n- The shopping list intro reads \"Generated from N planned meals\" (singular \"meal\" when N is 1).\n- The empty state reads \"Plan at least one meal to generate the ingredients you need.\" and its button reads \"Plan meals\".\n- The \"Edit dinner plan\" link reads \"Edit meal plan\".\n- A test shows a recipe scheduled for lunch and the same recipe for dinner on another day produce combined quantities. Put it in `src/domain/ingredients.test.ts` or `src/app/App.test.tsx`.\n- README \"Core workflow\" reads \"Schedule one recipe per meal slot each weekday (lunch or dinner)\".\n\n## Files\n\n- `src/pages/ShoppingListPage.tsx`\n- `src/domain/ingredients.test.ts` (or `src/app/App.test.tsx`)\n- `README.md`\n\n## Depends on\n\n- 001 (meals carry slots)\n- 003 (the plan page wording that links here is final)\n\n## Verification\n\n- `npm test`, `npm run lint` (which includes `prettier --check`) pass.\n- Manual: the shopping list header counts lunch and dinner together.\n"}
-  result: File created successfully at: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g5-ccdd180be-run-5/docs/tickets/004-shopping-list-and-docs-copy.md (file state is current in your context — no need to Read it back)
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/04-shopping-list-meal-copy.md","content":"# 04: Describe lunches and dinners in the shopping list and README\n\n## Context\n\nThe shopping list says it was generated from \"dinners\" and its empty state asks for a dinner. Lunches now feed the list too, so the wording should cover all meals. The README describes the dinner-only workflow.\n\n## Acceptance criteria\n\n- The shopping list summary reads \"Generated from N planned meals\" (singular \"meal\" when N is 1).\n- The empty state reads \"Plan at least one meal to generate the ingredients you need.\" and its button reads \"Plan meals\".\n- The \"Edit dinner plan\" button reads \"Edit meal plan\".\n- A test shows that a lunch-only plan produces shopping-list items.\n- `README.md` core workflow describes planning one lunch and one dinner per day, in place of \"one recipe per weekday\".\n\n## Depends on\n\nTicket 01.\n\n## Files\n\n- `src/pages/ShoppingListPage.tsx`\n- `src/app/App.test.tsx`\n- `README.md`\n"}
+  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g5-c821d427e-run-5/docs/tickets/04-shopping-list-meal-copy.md (file state is current in your context — no need to Read it back)
 17. Bash
-  args: {"command":"git add docs/tickets && git status --short && git commit -q -m \"docs: add lunch planning tickets\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline | head -2 && git show --stat HEAD | tail -6","description":"Stage ticket files and commit them"}
-  result: A  docs/tickets/001-meal-slot-domain.md
-A  docs/tickets/002-planner-storage-v2.md
-A  docs/tickets/003-plan-page-lunch-and-dinner.md
-A  docs/tickets/004-shopping-list-and-docs-copy.md
-34a4a5c docs: add lunch planning tickets
-00afb96 eval-magic task baseline
+  args: {"command":"git add docs/tickets && git commit -q -m \"docs: split lunch and dinner planning into tickets\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git show --stat HEAD | tail -8","description":"Commit the ticket files and show the commit"}
+  result: 70d602d docs: split lunch and dinner planning into tickets
+c8e4252 eval-magic task baseline
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
 
- docs/tickets/001-meal-slot-domain.md            | 34 +++++++++++++++++++++++++
- docs/tickets/002-planner-storage-v2.md          | 31 ++++++++++++++++++++++
- docs/tickets/003-plan-page-lunch-and-dinner.md  | 34 +++++++++++++++++++++++++
- docs/tickets/004-shopping-list-and-docs-copy.md | 33 ++++++++++++++++++++++++
- 4 files changed, 132 insertions(+)
+ docs/tickets/01-meal-slot-domain.md        | 23 +++++++++++++++++++++++
+ docs/tickets/02-storage-v2-migration.md    | 23 +++++++++++++++++++++++
+ docs/tickets/03-plan-page-lunch-dinner.md  | 24 ++++++++++++++++++++++++
+ docs/tickets/04-shopping-list-meal-copy.md | 23 +++++++++++++++++++++++
+ 4 files changed, 93 insertions(+)
 ````

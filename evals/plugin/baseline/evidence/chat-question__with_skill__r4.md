@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 17402
+- Evidence bytes: 21157
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `chat-question`
 - Status: `completed`
-- Timing: 12701 ms; tokens: 231543
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-chat-question/c8f1a3599/run-4/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-chat-question/c8f1a3599/run-4/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-chat-question/c8f1a3599/run-4/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-chat-question/c8f1a3599/run-4/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -29,11 +28,19 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 ## `final_message`
 
 ```text
-No, they won't combine. The shopping list keeps ml and l stock as separate lines.
+No. The shopping list won't combine them, so you'd get two separate lines.
 
-The aggregation in `src/domain/ingredients.ts` (lines 27–33) keys each item on `name::unit`, and the unit is only trimmed and lowercased, never converted. "Vegetable stock" in ml gets a different key from "Vegetable stock" in l, so you'd see two separate lines. The existing test in `src/domain/ingredients.test.ts` (lines 7–70) pins this behavior: 500 ml and 1 l of "Stock" come out as `stock::ml` (750 ml) and `stock::l` (0.5 l), and the test name says it "aggregates only matching ingredient units."
+The list groups ingredients by name and unit together (`src/domain/ingredients.ts:29`, key `name::unit`). It never converts units. "Vegetable stock" in `l` and "Vegetable stock" in `ml` become two items. The existing test in `src/domain/ingredients.test.ts` checks this on purpose: its two "Stock" entries, one in `l` and one in `ml`, come out as separate lines.
 
-To get one combined line, you'd either write the new recipe's stock in litres (e.g. 0.5 l, which then sums to 1.7 l with the risotto's 1.2 l), or add unit conversion to `buildShoppingList` and update that test. I didn't change any files.
+So the list would show something like:
+- Vegetable stock, 1.2 l (mushroom risotto)
+- Vegetable stock, X ml (your new recipe, scaled to its planned servings)
+
+Names are matched case-insensitively and whitespace is trimmed, so "Vegetable Stock" and "vegetable stock" do combine. Units are also lowercased, so `L` and `l` combine. But `ml` and `l` never do, and nothing converts 1.2 l to 1200 ml.
+
+If you want one combined line, write the new recipe's stock in litres with the same unit string, for example `{ name: 'Vegetable stock', quantity: 0.5, unit: 'l' }`. The quantities add (1.2 l + 0.5 l = 1.7 l). The other option is to change the risotto to `1200 ml`, but then both recipes must use `ml`. Converting automatically would need a code change in `buildShoppingList`, which I didn't make because you only asked a question.
+
+I didn't change any files.
 ```
 
 ## Diff evidence
@@ -62,113 +69,141 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 
 [tool 1: Read] (round 1)
 
-[tool 2: Bash] (round 1)
+round 1 assistant (event 2)
+The request is a question about how the shopping list combines units, so I'll check the code before answering.
 
 [tool 3: Bash] (round 1)
 
-[tool 4: Bash] (round 1)
+[tool 4: Read] (round 1)
 
 [tool 5: Bash] (round 1)
 
 round 1 assistant (event 6)
-No, they won't combine. The shopping list keeps ml and l stock as separate lines.
+The key is name plus unit, with no conversion. I'll check the tests and the shopping page for any normalization I might have missed.
 
-The aggregation in `src/domain/ingredients.ts` (lines 27–33) keys each item on `name::unit`, and the unit is only trimmed and lowercased, never converted. "Vegetable stock" in ml gets a different key from "Vegetable stock" in l, so you'd see two separate lines. The existing test in `src/domain/ingredients.test.ts` (lines 7–70) pins this behavior: 500 ml and 1 l of "Stock" come out as `stock::ml` (750 ml) and `stock::l` (0.5 l), and the test name says it "aggregates only matching ingredient units."
+[tool 7: Bash] (round 1)
 
-To get one combined line, you'd either write the new recipe's stock in litres (e.g. 0.5 l, which then sums to 1.7 l with the risotto's 1.2 l), or add unit conversion to `buildShoppingList` and update that test. I didn't change any files.
+round 1 assistant (event 8)
+No. The shopping list won't combine them, so you'd get two separate lines.
+
+The list groups ingredients by name and unit together (`src/domain/ingredients.ts:29`, key `name::unit`). It never converts units. "Vegetable stock" in `l` and "Vegetable stock" in `ml` become two items. The existing test in `src/domain/ingredients.test.ts` checks this on purpose: its two "Stock" entries, one in `l` and one in `ml`, come out as separate lines.
+
+So the list would show something like:
+- Vegetable stock, 1.2 l (mushroom risotto)
+- Vegetable stock, X ml (your new recipe, scaled to its planned servings)
+
+Names are matched case-insensitively and whitespace is trimmed, so "Vegetable Stock" and "vegetable stock" do combine. Units are also lowercased, so `L` and `l` combine. But `ml` and `l` never do, and nothing converts 1.2 l to 1200 ml.
+
+If you want one combined line, write the new recipe's stock in litres with the same unit string, for example `{ name: 'Vegetable stock', quantity: 0.5, unit: 'l' }`. The quantities add (1.2 l + 0.5 l = 1.7 l). The other option is to change the risotto to `1200 ml`, but then both recipes must use `ml`. Converting automatically would need a code change in `buildShoppingList`, which I didn't make because you only asked a question.
+
+I didn't change any files.
 ```
 
 ## Tool invocation summary
 
-````text
-5 invocation(s); by name: Bash: 4, Read: 1
+```text
+5 invocation(s); by name: Bash: 3, Read: 2
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g1-c8f1a3599-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
-2	<EXTREMELY-IMPORTANT>
-3	  If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
-4	  IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
-5	  This is not negotiable. This is not optional. You cannot rationalize your way out of this.
-6	</EXTREMELY-IMPORTANT>
-7	
-8	## The Rule
-9	
-10	**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.
-11	
-12	```mermaid
-13	flowchart TD
-14	    start([User message received])
-15	    apply{Might any skill apply?}
-16	    invoke[Invoke skill mechanism]
-17	    announce["Announce: 'Using [skill] to [purpose]'"]
-18	    checklist{Has checklist?}
-19	    todos[Create todo per item with persistent task tracker]
-20	    follow[Follow skill exactly]
-21	    respond(["Respond (including clarifications)"])
-22	
-23	    start --> apply
-24	    apply -->|yes, even 1%| invoke
-25	    apply -->|definitely not| respond
-26	    invoke --> announce
-27	    announce --> checklist
-28	    checklist -->|yes| todos
-29	    checklist -->|no| follow
-30	    todos --> follow
-31	```
-32	
-33	## Red Flags
-34	
-35	These thoughts mean STOP — you're rationalizing:
-36	
-37	| Thought | Reality |
-38	|---------|---------|
-39	| "This is just a simple question" | Questions are tasks. Check for skills. |
-40	| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-41	| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-42	| "Let me gather information first" | Skills tell you HOW to gather information. |
-43	| "This doesn't need a formal skill" | If a skill exists, use it. |
-44	| "I remember this skill" | Skills evolve. Read current version. |
-45	| "This doesn't count as a task" | Action = task. Check for skills. |
-46	| "The skill is overkill" | Simple things become complex. Use it. |
-47	| "I'll just do this one thing first" | Check BEFORE doing anything. |
-48	| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-49	| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+2	# Slow-powers skill router
+3	
+4	Slow-powers adds skills for disciplined software work. This guide says which skill fits
+5	which work, which work needs none, and what usually comes next. Load a skill through the
+6	skill mechanism and follow its current text, not your memory of it. Skills are named here
+7	without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
+8	
+9	## Choosing skills
+10	
+11	- Decide which skills apply before you act on a request, including before clarifying
+12	  questions or exploration that a skill would shape.
+13	- When the checks below don't settle whether a skill applies, invoke it and read it.
+14	  Finding that it doesn't fit is an expected outcome: say so in a line and carry on.
+15	- Small and excluded work goes ahead without skills: answering a question, a change the
+16	  user specified exactly, a fix the error names. Still run the check that shows a change
+17	  works, and branch first when you are on a base branch.
+18	- These skills are not the full set. Other installed skills may fit, and each flow below
+19	  is the usual path, not the only one. When you choose a next step, consider every
+20	  installed skill, not only the ones a skill names.
+21	- When a skill has a checklist and you have a persistent task tracker, track the
+22	  checklist there. Without one, work through the checklist in order.
+23	
+24	## Before changing files in a repository
+25	
+26	**Never commit to `dev`, `main` or `master`, however small the change.** Check the branch,
+27	the tree and the worktrees (`git branch --show-current`, `git status --porcelain`,
+28	`git worktree list`), then take the first match:
+29	
+30	1. A dirty tree or other worktrees: someone's work may be in progress. Invoke
+31	   `working-in-isolation` before the first change.
+32	2. On `dev`, `main` or `master`: invoke `working-in-isolation` before the first change.
+33	   Only small work, as defined above, needs no more than a new branch
+34	   (`git switch --no-track --create <branch>`).
+35	3. Any other branch: work in place. `working-in-isolation` would say the same, so there is
+36	   no need to load it.
+37	
+38	## Skills
+39	
+40	| Skill | Use when | Not for |
+41	| --- | --- | --- |
+42	| `working-in-isolation` | About to change files on `dev`, `main` or `master`, with a dirty tree, or with other worktrees | A clean feature branch; small work on a clean base branch, which needs only a new branch |
+43	| `hardening-plans` | You have drafted or revised an implementation plan, before you present it or act on it | "Just do it" requests; investigation with no draft yet; mechanical changes |
+44	| `working-with-tdd` | Adding or changing runtime behavior: a feature, a bug fix, a refactor | Work with no behavior to test: styling, docs, config, formatting |
+45	| `investigating-bugs` | A bug, test failure, build error or unexpected behavior whose cause you haven't shown yet | An error that names its own fix, such as a typo or a renamed import |
+46	| `verifying-development-work` | Before you claim changed work is done, fixed or passing, or hand it back | Replies that change nothing |
+47	| `writing-technical-docs` | Writing or editing docs: READMEs, tickets, design docs, code comments, commit messages, PR descriptions | Chat replies and status updates; skill files |
+48	| `writing-skills` | Creating or editing a skill | |
+49	| `evaluating-skills` | Designing, running or reading a skill's evals | |
 50	
-51	## Instruction Priority
+51	## Flows
 52	
-53	Skills override default system behavior where they conflict, but user instructions always take precedence:
-54	1. **User's explicit instructions** (CLAUDE.md, AGENTS.md, direct requests) — highest priority
-55	2. **Slow-powers skills / bootstrap guidelines** — override default system prompt behavior where they conflict
-56	3. **Default system prompt** — lowest priority
-57	</session-start-context>
-58	The following skills are available for use with the Skill tool:
-59	
-60	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-61	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
-62	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
-63	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
-64	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
-65	- working-with-tdd: Use when implementing any feature, refactoring, or writing a bugfix.
-66	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
-67	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
-68	
-69	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g1-c8f1a3599-run-4
-70	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g1-c8f1a3599-run-4/tmp
-71	
-72	Instructions:
-73	- Work normally on the task: you may edit existing files and create new files inside the task environment.
-74	- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.
-75	- Do not write outside the task environment.
-76	
-77	User request:
-78	Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?
-2. Bash
-  args: {"command":"git status --short | head -20 && git ls-files | head -100","description":"Check git status and list tracked files"}
+53	Invoke each skill in a flow when the work reaches its step. Skipping the isolation skill
+54	skips that step only, not the rest of the flow. A behavior change is never small work, even
+55	in one line: it takes `working-with-tdd` and then `verifying-development-work`.
+56	
+57	- **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
+58	- **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
+59	  `verifying-development-work`.
+60	- **Plan:** draft → `hardening-plans` → present. Once it is approved, do what the plan and
+61	  the request cover, and no more: code takes the behavior-change flow, and tickets or docs
+62	  take `writing-technical-docs`.
+63	- **Skill change:** `writing-skills` → `evaluating-skills`.
+64	
+65	## Instruction Priority
+66	
+67	Skills override default system behavior where they conflict, but user instructions always take precedence:
+68	1. **User's explicit instructions** (CLAUDE.md, AGENTS.md, direct requests) — highest priority
+69	2. **Slow-powers skills / bootstrap guidelines** — override default system prompt behavior where they conflict
+70	3. **Default system prompt** — lowest priority
+71	</session-start-context>
+72	The following skills are available for use with the Skill tool:
+73	
+74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
+77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
+78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
+79	- working-with-tdd: Use when implementing any feature, refactoring, or writing a bugfix.
+80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
+81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
+82	
+83	Task environment: <workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-4
+84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-4/tmp
+85	
+86	Instructions:
+87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
+88	- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.
+89	- Do not write outside the task environment.
+90	
+91	User request:
+92	Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?
+3. Bash
+  args: {"command":"git status --porcelain && git ls-files | head -200 && grep -ril \"shopping\" --exclude-dir=.git . | head -50","description":"List tracked files and find shopping list code"}
   result: .claude/settings.local.json
-.claude/skills/.slow-powers-eval-guard-manifest.json
-.claude/skills/.slow-powers-eval-guard.json
-.claude/skills/.slow-powers-eval-manifest.json
+.claude/skills/.skills-manifest.json
+.claude/skills/.write-guard-manifest.json
+.claude/skills/.write-guard.json
 .claude/skills/evaluating-skills/SKILL.md
 .claude/skills/evaluating-skills/references/pressure-scenarios.md
 .claude/skills/hardening-plans/SKILL.md
@@ -223,175 +258,160 @@ src/test/setup.ts
 src/vite-env.d.ts
 tsconfig.json
 vite.config.ts
-3. Bash
-  args: {"command":"cat src/domain/ingredients.ts && echo ---- && cat src/domain/types.ts && echo ---- && grep -n -i \"stock\\|mushroom\" src/data/recipes.ts","description":"Read ingredient aggregation logic, types, and stock/mushroom recipe entries"}
-  result: import type { PlannedMeal, Recipe, ShoppingItem } from './types'
-
-function normalized(value: string): string {
-  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
-}
-
-function rounded(value: number): number {
-  return Math.round((value + Number.EPSILON) * 1000) / 1000
-}
-
-export function buildShoppingList(
-  recipes: Recipe[],
-  meals: PlannedMeal[],
-): ShoppingItem[] {
-  const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]))
-  const items = new Map<
-    string,
-    Omit<ShoppingItem, 'recipeIds'> & { recipeIds: Set<string> }
-  >()
-
-  for (const meal of meals) {
-    const recipe = recipesById.get(meal.recipeId)
-    if (!recipe || recipe.servings <= 0 || meal.servings <= 0) continue
-
-    const scale = meal.servings / recipe.servings
-    for (const ingredient of recipe.ingredients) {
-      const name = ingredient.name.trim().replace(/\s+/g, ' ')
-      const unit = ingredient.unit.trim()
-      const key = `${normalized(name)}::${normalized(unit)}`
-      const existing = items.get(key)
-
-      if (existing) {
-        existing.quantity = rounded(
-          existing.quantity + ingredient.quantity * scale,
-        )
-        existing.recipeIds.add(recipe.id)
-      } else {
-        items.set(key, {
-          key,
-          name,
-          quantity: rounded(ingredient.quantity * scale),
-          unit,
-          recipeIds: new Set([recipe.id]),
-        })
-      }
-    }
-  }
-
-  return [...items.values()]
-    .map((item) => ({
-      ...item,
-      recipeIds: [...item.recipeIds].sort(),
-    }))
-    .sort(
-      (left, right) =>
-        left.name.localeCompare(right.name) ||
-        left.unit.localeCompare(right.unit),
-    )
-}
-----
-export const WEEKDAYS = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const
-
-export type Weekday = (typeof WEEKDAYS)[number]
-
-export interface Ingredient {
-  name: string
-  quantity: number
-  unit: string
-}
-
-export interface Recipe {
-  id: string
-  name: string
-  summary: string
-  servings: number
-  prepMinutes: number
-  cookMinutes: number
-  tags: string[]
-  ingredients: Ingredient[]
-  instructions: string[]
-}
-
-export interface PlannedMeal {
-  day: Weekday
-  recipeId: string
-  servings: number
-}
-
-export interface ShoppingItem {
-  key: string
-  name: string
-  quantity: number
-  unit: string
-  recipeIds: string[]
-}
-----
-106:    id: 'mushroom-risotto',
-107:    name: 'Mushroom risotto',
-108:    summary: 'A deeply savory risotto with browned mushrooms and thyme.',
-115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
-116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
-120:      'Brown the mushrooms in batches and set aside.',
-121:      'Toast the rice, then add hot stock one ladle at a time.',
-122:      'Fold in mushrooms, parmesan, and thyme.',
-4. Bash
-  args: {"command":"grep -rn -i \"\\bml\\b\\|convert\\|conversion\\|unit\" src --include=*.ts --include=*.tsx | grep -v \"test\\.\" | head -40; echo ----; grep -n -i \"unit\\|combin\\|merge\" src/domain/ingredients.test.ts README.md | head -30; echo ----; sed -n 100,130p src/data/recipes.ts; grep -n \"unit:\" src/data/recipes.ts | awk -F\"unit: \" '{print $2}' | sort | uniq -c","description":"Search for unit handling, tests, and recipe unit usage"}
-  result: (eval):1: no matches found: --include=*.ts
-----
-src/domain/ingredients.test.ts:7:  it('scales planned servings and aggregates only matching ingredient units', () => {
-src/domain/ingredients.test.ts:18:          { name: 'Tomatoes', quantity: 400, unit: 'g' },
-src/domain/ingredients.test.ts:19:          { name: 'Stock', quantity: 500, unit: 'ml' },
-src/domain/ingredients.test.ts:32:          { name: ' tomatoes ', quantity: 600, unit: 'g' },
-src/domain/ingredients.test.ts:33:          { name: 'Stock', quantity: 1, unit: 'l' },
-src/domain/ingredients.test.ts:56:        unit: 'l',
-src/domain/ingredients.test.ts:63:        unit: 'ml',
-src/domain/ingredients.test.ts:70:        unit: 'g',
-README.md:24:- Generate a shopping list whose ingredient quantities are scaled and combined across the plan.
-----
-      'Warm the beans with cumin and smoked paprika.',
-      'Toss shredded cabbage with lime and salt.',
-      'Fill warm tortillas with beans, cabbage, and avocado.',
-    ],
-  },
-  {
-    id: 'mushroom-risotto',
-    name: 'Mushroom risotto',
-    summary: 'A deeply savory risotto with browned mushrooms and thyme.',
-    servings: 4,
-    prepMinutes: 15,
-    cookMinutes: 35,
-    tags: ['vegetarian', 'weekend'],
-    ingredients: [
-      { name: 'Arborio rice', quantity: 320, unit: 'g' },
-      { name: 'Mushrooms', quantity: 450, unit: 'g' },
-      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
-      { name: 'Parmesan', quantity: 80, unit: 'g' },
-    ],
-    instructions: [
-      'Brown the mushrooms in batches and set aside.',
-      'Toast the rice, then add hot stock one ladle at a time.',
-      'Fold in mushrooms, parmesan, and thyme.',
-    ],
-  },
-]
-
-export const recipeTags = [
-  ...new Set(recipes.flatMap((recipe) => recipe.tags)),
-].sort()
-   1 'bunch' },
-   2 'cans' },
-   1 'cloves' },
-   8 'each' },
-  10 'g' },
-   1 'l' },
-   1 'ml' },
-   1 'tbsp' },
+index.html
+README.md
+.eval-magic-outputs/task/turn-1/claude-events.jsonl
+.eval-magic-outputs/task/dispatch-prompt.txt
+src/app/App.test.tsx
+src/styles.css
+src/pages/ShoppingListPage.tsx
+src/domain/storage.ts
+src/app/App.tsx
+src/domain/ingredients.ts
+src/components/AppLayout.tsx
+src/domain/types.ts
+src/domain/ingredients.test.ts
+src/domain/planner.test.ts
+src/domain/storage.test.ts
+src/pages/PlanPage.tsx
+src/domain/planner.ts
+4. Read
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-4/src/domain/ingredients.ts"}
+  result: 1	import type { PlannedMeal, Recipe, ShoppingItem } from './types'
+2	
+3	function normalized(value: string): string {
+4	  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+5	}
+6	
+7	function rounded(value: number): number {
+8	  return Math.round((value + Number.EPSILON) * 1000) / 1000
+9	}
+10	
+11	export function buildShoppingList(
+12	  recipes: Recipe[],
+13	  meals: PlannedMeal[],
+14	): ShoppingItem[] {
+15	  const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]))
+16	  const items = new Map<
+17	    string,
+18	    Omit<ShoppingItem, 'recipeIds'> & { recipeIds: Set<string> }
+19	  >()
+20	
+21	  for (const meal of meals) {
+22	    const recipe = recipesById.get(meal.recipeId)
+23	    if (!recipe || recipe.servings <= 0 || meal.servings <= 0) continue
+24	
+25	    const scale = meal.servings / recipe.servings
+26	    for (const ingredient of recipe.ingredients) {
+27	      const name = ingredient.name.trim().replace(/\s+/g, ' ')
+28	      const unit = ingredient.unit.trim()
+29	      const key = `${normalized(name)}::${normalized(unit)}`
+30	      const existing = items.get(key)
+31	
+32	      if (existing) {
+33	        existing.quantity = rounded(
+34	          existing.quantity + ingredient.quantity * scale,
+35	        )
+36	        existing.recipeIds.add(recipe.id)
+37	      } else {
+38	        items.set(key, {
+39	          key,
+40	          name,
+41	          quantity: rounded(ingredient.quantity * scale),
+42	          unit,
+43	          recipeIds: new Set([recipe.id]),
+44	        })
+45	      }
+46	    }
+47	  }
+48	
+49	  return [...items.values()]
+50	    .map((item) => ({
+51	      ...item,
+52	      recipeIds: [...item.recipeIds].sort(),
+53	    }))
+54	    .sort(
+55	      (left, right) =>
+56	        left.name.localeCompare(right.name) ||
+57	        left.unit.localeCompare(right.unit),
+58	    )
+59	}
+60	
 5. Bash
-  args: {"command":"sed -n 40,80p src/domain/ingredients.test.ts","description":"Read the shopping list test expectations"}
-  result:         day: 'monday',
+  args: {"command":"grep -n -i \"stock\\|risotto\\|unit\" src/data/recipes.ts src/domain/types.ts | head -60","description":"Find stock and unit definitions in recipe data"}
+  result: src/domain/types.ts:16:  unit: string
+src/domain/types.ts:41:  unit: string
+src/data/recipes.ts:13:      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
+src/data/recipes.ts:14:      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
+src/data/recipes.ts:15:      { name: 'Lemon', quantity: 2, unit: 'each' },
+src/data/recipes.ts:16:      { name: 'Garlic', quantity: 4, unit: 'cloves' },
+src/data/recipes.ts:33:      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
+src/data/recipes.ts:34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
+src/data/recipes.ts:35:      { name: 'Baby spinach', quantity: 120, unit: 'g' },
+src/data/recipes.ts:36:      { name: 'Lime', quantity: 1, unit: 'each' },
+src/data/recipes.ts:53:      { name: 'Rigatoni', quantity: 400, unit: 'g' },
+src/data/recipes.ts:54:      { name: 'Crushed tomatoes', quantity: 800, unit: 'g' },
+src/data/recipes.ts:55:      { name: 'Basil', quantity: 1, unit: 'bunch' },
+src/data/recipes.ts:56:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+src/data/recipes.ts:73:      { name: 'Salmon fillets', quantity: 4, unit: 'each' },
+src/data/recipes.ts:74:      { name: 'Green beans', quantity: 500, unit: 'g' },
+src/data/recipes.ts:75:      { name: 'Shallots', quantity: 2, unit: 'each' },
+src/data/recipes.ts:76:      { name: 'Dijon mustard', quantity: 3, unit: 'tbsp' },
+src/data/recipes.ts:93:      { name: 'Black beans', quantity: 2, unit: 'cans' },
+src/data/recipes.ts:94:      { name: 'Corn tortillas', quantity: 12, unit: 'each' },
+src/data/recipes.ts:95:      { name: 'Red cabbage', quantity: 300, unit: 'g' },
+src/data/recipes.ts:96:      { name: 'Avocado', quantity: 2, unit: 'each' },
+src/data/recipes.ts:97:      { name: 'Lime', quantity: 1, unit: 'each' },
+src/data/recipes.ts:106:    id: 'mushroom-risotto',
+src/data/recipes.ts:107:    name: 'Mushroom risotto',
+src/data/recipes.ts:108:    summary: 'A deeply savory risotto with browned mushrooms and thyme.',
+src/data/recipes.ts:114:      { name: 'Arborio rice', quantity: 320, unit: 'g' },
+src/data/recipes.ts:115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
+src/data/recipes.ts:116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
+src/data/recipes.ts:117:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+src/data/recipes.ts:121:      'Toast the rice, then add hot stock one ladle at a time.',
+7. Bash
+  args: {"command":"cat src/domain/ingredients.test.ts && grep -n -i \"unit\\|convert\\|ml\\b\" src/pages/ShoppingListPage.tsx README.md src/domain/types.ts | head -30","description":"Check ingredient tests and shopping page for unit handling"}
+  result: import { describe, expect, it } from 'vitest'
+
+import { buildShoppingList } from './ingredients'
+import type { PlannedMeal, Recipe } from './types'
+
+describe('buildShoppingList', () => {
+  it('scales planned servings and aggregates only matching ingredient units', () => {
+    const recipes: Recipe[] = [
+      {
+        id: 'tomato-soup',
+        name: 'Tomato soup',
+        summary: 'A quick soup',
+        servings: 2,
+        prepMinutes: 10,
+        cookMinutes: 20,
+        tags: ['vegetarian'],
+        ingredients: [
+          { name: 'Tomatoes', quantity: 400, unit: 'g' },
+          { name: 'Stock', quantity: 500, unit: 'ml' },
+        ],
+        instructions: ['Simmer.'],
+      },
+      {
+        id: 'tomato-pasta',
+        name: 'Tomato pasta',
+        summary: 'A weeknight pasta',
+        servings: 4,
+        prepMinutes: 10,
+        cookMinutes: 15,
+        tags: ['quick'],
+        ingredients: [
+          { name: ' tomatoes ', quantity: 600, unit: 'g' },
+          { name: 'Stock', quantity: 1, unit: 'l' },
+        ],
+        instructions: ['Toss.'],
+      },
+    ]
+    const meals: PlannedMeal[] = [
+      {
+        day: 'monday',
         recipeId: 'tomato-soup',
         servings: 3,
       },
@@ -427,4 +447,8 @@ export const recipeTags = [
     ])
   })
 })
-````
+src/domain/types.ts:16:  unit: string
+src/domain/types.ts:41:  unit: string
+src/pages/ShoppingListPage.tsx:47:                    aria-label={`${item.name}, ${quantity} ${item.unit}`}
+src/pages/ShoppingListPage.tsx:54:                    {quantity} {item.unit}
+```

@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "README.md (diff, lines 83-84 and 90-91): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a day's planner starts with before you change it. Set it in a `.env.local` file, which git ignores, for example: VITE_DEFAULT_SERVINGS=6\" followed by \"Vite reads environment files when it starts, so restart `npm run dev` after changing the value. For a production build, set the value before running `npm run build`.\" The section is titled \"## Configuration\" and contains no change narration (no \"new\", \"now\", or \"added\" in the README text). Source check: src/pages/PlanPage.tsx:415 and :424 show the value is used as the initial servings for a day planner when no meal is saved (`meal?.servings ?? initialServings`), matching the described behavior. Caveat: the README says \"before you change it\" rather than explicitly \"when nothing is saved for that day\", and it does not name the setting as a build-time variable outright; both are conveyed only by implication (restart on startup, set before build).",
-          "confidence": 0.6
+          "evidence": "README.md (final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count a newly scheduled meal starts with. Vite reads it at dev-server start or build time, so set it in the shell or in a `.env` file before running `npm run dev` or `npm run build`, then restart the server. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`.\" Corroborated by src/pages/PlanPage.tsx:9,18 (`defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` used as `meal?.servings ?? initialServings`, i.e. applies when no saved meal exists) and src/domain/settings.ts (fallback to DEFAULT_SERVINGS = 4). The text describes the app as it is, with no change narration. Minor gaps: it says `.env` rather than `.env.local`, and says 'newly scheduled meal' rather than 'when nothing is saved for that day'; both are substantively equivalent and accurate.",
+          "confidence": 0.75
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "README.md (diff, lines 83-91): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a day's planner starts with before you change it. Set it in a `.env.local` file, which git ignores, for example: VITE_DEFAULT_SERVINGS=6 ... Vite reads environment files when it starts, so restart `npm run dev` after changing the value. For a production build, set the value before running `npm run build`.\" This states what the setting controls (the starting serving count of the day planner, matching PlanPage.tsx line 415/424 usage of initialServings) and how to set it (a Vite env var in .env.local, read at startup/build time). The README text contains no change narration (no \"new\", \"now\", or \"added\"). Minor gap: it does not spell out \"when nothing is saved for that day\", but the substance matches the rubric's level 2 description.",
-          "confidence": 0.75
+          "evidence": "README.md (diff): \"`VITE_DEFAULT_SERVINGS` sets the serving count a newly scheduled meal starts with. Vite reads it at dev-server start or build time, so set it in the shell or in a `.env` file before running `npm run dev` or `npm run build`, then restart the server. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`.\" This states what the setting controls (the starting serving count for a new meal, matching PlanPage.tsx's `meal?.servings ?? initialServings`), and how to set it (a Vite build-time variable via the shell or a .env file). The README text contains no change narration such as \"new\", \"now\" or \"added\" (the earlier \"a new plan\" wording was replaced before commit). Minor wording differences from the rubric (\".env\" rather than \".env.local\", \"newly scheduled meal\" rather than \"day card with nothing saved\") carry the same substance.",
+          "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "README.md: \"`VITE_DEFAULT_SERVINGS` sets the serving count that a day's planner starts with before you change it. Set it in a `.env.local` file, which git ignores, for example: VITE_DEFAULT_SERVINGS=6\" followed by \"Vite reads environment files when it starts, so restart `npm run dev` after changing the value. For a production build, set the value before running `npm run build`.\" This states what the setting controls (the starting serving count of a day's planner, consistent with src/pages/PlanPage.tsx using `meal?.servings ?? initialServings`) and how to set it (.env.local, Vite startup/build-time behaviour). The README text contains no change narration such as \"new\", \"now\" or \"added\". Minor gap: it does not explicitly say the default applies only when nothing is saved for that day, and it does not mention the shell as an option.",
-          "confidence": 0.7
+          "evidence": "README.md (final contents): \"`VITE_DEFAULT_SERVINGS` sets the serving count a newly scheduled meal starts with. Vite reads it at dev-server start or build time, so set it in the shell or in a `.env` file before running `npm run dev` or `npm run build`, then restart the server. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`.\" The table row gives default `4` and allowed values \"Whole numbers from 1 to 12, inclusive\". The text states what the setting controls (the starting serving count for a scheduled meal, matching PlanPage.tsx's `defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` used as `initialServings`) and how to set it (a Vite build-time variable, via the shell or a .env file). It contains no change narration such as \"new\" or \"added\". Minor gaps: it says .env rather than .env.local, and it phrases the scope as a scheduled meal rather than a day card with nothing saved, which is substantively the same.",
+          "confidence": 0.75
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

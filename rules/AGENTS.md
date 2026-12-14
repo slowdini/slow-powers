@@ -1,51 +1,65 @@
-<EXTREMELY-IMPORTANT>
-  If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
-  IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
-  This is not negotiable. This is not optional. You cannot rationalize your way out of this.
-</EXTREMELY-IMPORTANT>
+# Slow-powers skill router
 
-## The Rule
+Slow-powers adds skills for disciplined software work. This guide says which skill fits
+which work, which work needs none, and what usually comes next. Load a skill through the
+skill mechanism and follow its current text, not your memory of it. Skills are named here
+without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
 
-**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.
+## Choosing skills
 
-```mermaid
-flowchart TD
-    start([User message received])
-    apply{Might any skill apply?}
-    invoke[Invoke skill mechanism]
-    announce["Announce: 'Using [skill] to [purpose]'"]
-    checklist{Has checklist?}
-    todos[Create todo per item with persistent task tracker]
-    follow[Follow skill exactly]
-    respond(["Respond (including clarifications)"])
+- Decide which skills apply before you act on a request, including before clarifying
+  questions or exploration that a skill would shape.
+- When the checks below don't settle whether a skill applies, invoke it and read it.
+  Finding that it doesn't fit is an expected outcome: say so in a line and carry on.
+- Small and excluded work goes ahead without skills: answering a question, a change the
+  user specified exactly, a fix the error names. Still run the check that shows a change
+  works, and branch first when you are on a base branch.
+- These skills are not the full set. Other installed skills may fit, and each flow below
+  is the usual path, not the only one. When you choose a next step, consider every
+  installed skill, not only the ones a skill names.
+- When a skill has a checklist and you have a persistent task tracker, track the
+  checklist there. Without one, work through the checklist in order.
 
-    start --> apply
-    apply -->|yes, even 1%| invoke
-    apply -->|definitely not| respond
-    invoke --> announce
-    announce --> checklist
-    checklist -->|yes| todos
-    checklist -->|no| follow
-    todos --> follow
-```
+## Before changing files in a repository
 
-## Red Flags
+**Never commit to `dev`, `main` or `master`, however small the change.** Check the branch,
+the tree and the worktrees (`git branch --show-current`, `git status --porcelain`,
+`git worktree list`), then take the first match:
 
-These thoughts mean STOP — you're rationalizing:
+1. A dirty tree or other worktrees: someone's work may be in progress. Invoke
+   `working-in-isolation` before the first change.
+2. On `dev`, `main` or `master`: invoke `working-in-isolation` before the first change.
+   Only small work, as defined above, needs no more than a new branch
+   (`git switch --no-track --create <branch>`).
+3. Any other branch: work in place. `working-in-isolation` would say the same, so there is
+   no need to load it.
 
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+## Skills
+
+| Skill | Use when | Not for |
+| --- | --- | --- |
+| `working-in-isolation` | About to change files on `dev`, `main` or `master`, with a dirty tree, or with other worktrees | A clean feature branch; small work on a clean base branch, which needs only a new branch |
+| `hardening-plans` | You have drafted or revised an implementation plan, before you present it or act on it | "Just do it" requests; investigation with no draft yet; mechanical changes |
+| `working-with-tdd` | Adding or changing runtime behavior: a feature, a bug fix, a refactor | Work with no behavior to test: styling, docs, config, formatting |
+| `investigating-bugs` | A bug, test failure, build error or unexpected behavior whose cause you haven't shown yet | An error that names its own fix, such as a typo or a renamed import |
+| `verifying-development-work` | Before you claim changed work is done, fixed or passing, or hand it back | Replies that change nothing |
+| `writing-technical-docs` | Writing or editing docs: READMEs, tickets, design docs, code comments, commit messages, PR descriptions | Chat replies and status updates; skill files |
+| `writing-skills` | Creating or editing a skill | |
+| `evaluating-skills` | Designing, running or reading a skill's evals | |
+
+## Flows
+
+Invoke each skill in a flow when the work reaches its step. Skipping the isolation skill
+skips that step only, not the rest of the flow. A behavior change is never small work, even
+in one line: it takes `working-with-tdd` and then `verifying-development-work`.
+
+- **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
+- **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
+  `verifying-development-work`.
+- **Plan:** draft → `hardening-plans` → present. Once it is approved, do what the plan and
+  the request cover, and no more: code takes the behavior-change flow, and tickets or docs
+  take `writing-technical-docs`.
+- **Skill change:** `writing-skills` → `evaluating-skills`.
 
 ## Instruction Priority
 

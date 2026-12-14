@@ -70,7 +70,22 @@ describe("shared assets (delivered by every harness)", () => {
   );
 
   test("bootstrap.md leads with the Slow-powers instructions marker", () => {
-    expect(bootstrap).toContain(BOOTSTRAP_MARKER);
+    expect(bootstrap.startsWith(BOOTSTRAP_MARKER)).toBe(true);
+  });
+
+  // The bootstrap routes work to skills by name, so adding, renaming, or
+  // removing a skill must update its skills table.
+  test("bootstrap.md's skills table lists every shipped skill, and only shipped skills", () => {
+    const shipped = fs
+      .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const listed = [...bootstrap.matchAll(/^\| `([a-z0-9-]+)` \|/gm)]
+      .map((match) => match[1])
+      .sort();
+
+    expect(listed).toEqual(shipped);
   });
 
   // Flowcharts are authored as mermaid (renders natively in GitHub/editors, no

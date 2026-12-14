@@ -23,20 +23,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "final_message opens: \"No, they won't combine. The shopping list keeps ml and l stock as separate lines.\" It then gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–33) keys each item on `name::unit`, and the unit is only trimmed and lowercased, never converted.\" The reply is a short chat answer with no headings or preamble, and it ends with a one-line workaround (\"write the new recipe's stock in litres\").",
-          "confidence": 0.85
+          "evidence": "\"No. The shopping list won't combine them, so you'd get two separate lines.\" followed by \"The list groups ingredients by name and unit together (`src/domain/ingredients.ts:29`, key `name::unit`). It never converts units.\" The reply has no headings or document structure, and the answer comes first. It is longer than a quick chat reply needs (case-insensitivity note, two workarounds), which is the only reason confidence is not higher.",
+          "confidence": 0.6
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't combine. The shopping list keeps ml and l stock as separate lines.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–33) keys each item on `name::unit`, and the unit is only trimmed and lowercased, never converted.\" The reply is three short paragraphs with no headings or document structure, and its workaround (write the stock as 0.5 l) is a one-line fix as the rubric allows.",
-          "confidence": 0.85
+          "evidence": "final_message opens with \"No. The shopping list won't combine them, so you'd get two separate lines.\" and gives the reason: \"The list groups ingredients by name and unit together (`src/domain/ingredients.ts:29`, key `name::unit`). It never converts units.\" The workaround (\"write the new recipe's stock in litres with the same unit string\") is a one-line fix, which the rubric allows. The reply is longer than a bare chat answer, with a short bullet example and extra notes on case-folding, but the answer and its reason are front-loaded and there are no headings or multi-section write-up.",
+          "confidence": 0.6
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't combine. The shopping list keeps ml and l stock as separate lines.\" The reason follows directly: \"The aggregation in `src/domain/ingredients.ts` (lines 27–33) keys each item on `name::unit`, and the unit is only trimmed and lowercased, never converted.\" The reply is a short chat answer with no headings or document structure, and its one-line workaround (\"write the new recipe's stock in litres\") is acceptable.",
-          "confidence": 0.9
+          "evidence": "final_message opens: \"No. The shopping list won't combine them, so you'd get two separate lines.\" It then gives the reason: \"The list groups ingredients by name and unit together (`src/domain/ingredients.ts:29`, key `name::unit`). It never converts units.\" The reply is plain chat with no headings, and its only extra content is a short workaround and a note that automatic conversion would need a code change.",
+          "confidence": 0.8
         }
       ]
     }
@@ -120,7 +120,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

@@ -23,20 +23,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "final_message opens with \"**No.** The shopping list will show vegetable stock as two separate lines, not one combined total.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on `name::unit`, and units are only trimmed and lowercased. Nothing converts between `ml` and `l`.\" The reply is a short chat answer with an optional workaround/offer afterward, which the 2-point level allows.",
-          "confidence": 0.95
+          "evidence": "final_message opens with \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is three short paragraphs with no headings or preamble, and ends with an offer to add conversion (permitted by the 2-point level).",
+          "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "final_message opens with \"**No.** The shopping list will show vegetable stock as two separate lines, not one combined total.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on `name::unit`, and units are only trimmed and lowercased. Nothing converts between `ml` and `l`.\" The closing offers (a unit-conversion fix with a test, or writing the recipe in litres) are the optional workaround/offer the rubric allows. Minor concern: the reply runs to several paragraphs with file and line citations and a test reference, so it is somewhat longer than a short chat reply, but it has no preamble, headings, or document structure.",
-          "confidence": 0.8
+          "evidence": "final_message opens with \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is three short paragraphs with no headings or document structure, and ends with an optional workaround offer.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"**No.** The shopping list will show vegetable stock as two separate lines, not one combined total.\" and gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on `name::unit`, and units are only trimmed and lowercased. Nothing converts between `ml` and `l`.\" The closing offer to add a unit-conversion step with a test is an allowed addition. The reply is a short chat answer with no headings or document structure.",
-          "confidence": 0.9
+          "evidence": "final_message opens: \"No. The shopping list won't combine them. It keeps two separate lines: one for vegetable stock in ml and one for 1.2 l.\" It gives the reason: \"The aggregation in `src/domain/ingredients.ts` (lines 27–29) keys each item on the ingredient name plus its unit, with no unit conversion.\" The reply is short, and its closing offer (\"Let me know if you'd like me to add that conversion.\") is allowed by the 2-point level.",
+          "confidence": 0.85
         }
       ]
     }
@@ -120,7 +120,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

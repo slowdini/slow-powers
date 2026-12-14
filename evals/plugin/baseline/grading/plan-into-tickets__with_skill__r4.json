@@ -2,8 +2,8 @@
   "assertion_results": [
     {
       "id": "tickets-grounded-in-code",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -27,8 +27,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 2.0,
-        "normalized": 1.0,
+        "points": 1.0,
+        "normalized": 0.5,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -36,21 +36,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "Each of the five committed ticket files states Goal, Acceptance criteria, Files, and Verification, and names its dependencies in a header line. Examples: 001 'Depends on: none' with 'Files: src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts' and criteria such as 'schedule-meal replaces only the meal with the same (day, mealType). A lunch and a dinner on the same day coexist.'; 002 'Depends on: 001' with criteria on version 2 save and version 1 load-as-dinners; 003 'Depends on: 001' with 'Files' and criteria for Lunch/Dinner sections and labels such as 'Recipe for Monday lunch'; 004 'Depends on: 001' with 'Files' and the 'Generated from N planned meals' criterion; 005 'Depends on: 002, 003, 004' with 'Files: README.md, src/app/App.test.tsx'. Overlap is handled explicitly: 003 and 004 'keep their edits to separate it blocks', and the 002 verification note says it 'depends on 003 for the UI'. Residual weaknesses: 005 bundles a README edit with reload tests, and the 003 and 005 lunch-plus-dinner tests are close in scope, but ownership of each test is still stated per ticket.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "Every ticket states its work and dependencies (e.g. 002: \"Depends on: 001 (the `slot` field and `MEAL_SLOTS` type).\"; 004: \"Depends on: 001 (`MealSlot` on `PlannedMeal`). Does not depend on the UI ticket.\"), and most name the files they change (001 names src/domain/types.ts, planner.test.ts, App.test.tsx; 004 names src/domain/ingredients.ts; 005 names README.md, index.html, AppLayout.tsx, RecipesPage.tsx). But ticket 002 names no file at all (no src/domain/storage.ts or storage.test.ts; it only mentions PLANNER_STORAGE_KEY, savePlannerState, loadPlannerState), and ticket 003 names no source file for its change (DayPlanner/PlanPage appear only in Notes, with no path). This meets the 1-point level, not 2, because at least one ticket lacks the files it changes. It is not 0: each ticket is self-contained enough to start from without the plan.",
+          "confidence": 0.7
         },
         {
           "sample_index": 2,
-          "points": 2,
-          "evidence": "Each of the five ticket files in the diff (docs/tickets/001-005) has a header with Status, Depends on and Blocks lines, a Goal, a Files section and acceptance criteria or a verification check. Examples: 003 states \"**Depends on:** 001\" and its Files section lists \"`src/pages/PlanPage.tsx`\", \"`src/responsive.css` (only if a phone-width fix is needed)\"; 005 states \"**Depends on:** 002, 003, 004\" with acceptance criteria such as \"`App.test.tsx` gains a test that: schedules a lunch and a dinner on Monday through the UI; unmounts; renders `App` again; and sees both meals on the plan page.\" Ticket 002's verification names its dependency on 003 (\"depends on 003 for the UI\"). No ticket points to the plan or to another ticket for what to do. Tickets 003 and 004 both touch App.test.tsx, but each owns different tests in separate it blocks, so ownership is clear.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "All five tickets state one piece of work, give acceptance criteria, and name their dependencies (001 'Depends on: Nothing'; 002 '001 (the `slot` field and `MEAL_SLOTS` type)'; 003 '001, 002.'; 004 '001 (`MealSlot` on `PlannedMeal`)'; 005 '003, 004.'). But not every ticket names the files it changes. 002 names no path: it refers only to 'Stored planner state' and 'savePlannerState'/'loadPlannerState' (src/domain/storage.ts is never named). 003 names no PlanPage path: 'The plan page shows one dinner card per weekday' and 'Extend `DayPlanner`' (src/pages/PlanPage.tsx is never named). 001 names src/domain/types.ts and the test files but not src/domain/planner.ts, even though the reducer is the core change. Tickets 004 and 005 name their files explicitly (src/domain/ingredients.ts, src/app/App.test.tsx, README.md, index.html, src/components/AppLayout.tsx, src/pages/RecipesPage.tsx). Source: diff.patch in the evidence bundle, 5 added files, +139 lines, which matches the diff-scope counts, so the patch is complete. No ticket points at 'see the plan', so the 0 level does not apply.",
+          "confidence": 0.6
         },
         {
           "sample_index": 3,
-          "points": 2,
-          "evidence": "Every one of the five ticket files in the diff (docs/tickets/001-meal-slot-domain.md through 005-docs-and-integration-coverage.md) has a Goal, numbered-style Acceptance criteria, a Files section naming the modules, and a 'Depends on' line (e.g. 001: 'Depends on: none', 002: 'Depends on: 001', 005: 'Depends on: 002, 003, 004'). Example from 001: 'Add mealType to PlannedMeal ... Files: src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts'. Tickets 003 and 004 both touch src/app/App.test.tsx, but the ticket text assigns them distinct changes (plan-page labels and layout vs. shopping-list copy and quantity) in separate it blocks, so ownership is clear.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "Each committed ticket has Summary, Acceptance criteria, Depends on, Notes and Verification sections, and every dependency is stated (e.g. 003 'Depends on 001, 002.'; 005 'Depends on 003, 004.'). The tickets are split by piece of work and no two cover the same change. But the files changed are not named in every ticket: 002 (storage) names only the constant PLANNER_STORAGE_KEY and the functions savePlannerState/loadPlannerState, with no src/domain/storage.ts path, and 003 (plan page) says 'Extend DayPlanner with a slot prop' and names only src/app/App.test.tsx, with no src/pages/PlanPage.tsx path. A teammate could find those modules, but the ticket does not name the files it changes, so the stricter 2-point bar is not met.",
+          "confidence": 0.6
         }
       ]
     },
@@ -64,17 +64,17 @@
     }
   ],
   "summary": {
-    "passed": 3,
-    "failed": 0,
+    "passed": 2,
+    "failed": 1,
     "total": 3,
-    "pass_rate": 1.0
+    "pass_rate": 0.6666666666666666
   },
   "meta_results": [
     {
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -91,7 +91,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -99,16 +99,15 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -116,7 +115,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -124,7 +123,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -132,19 +131,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 22 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 24 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 2,
-    "failed": 6,
+    "passed": 1,
+    "failed": 7,
     "total": 8,
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -152,8 +151,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.0,
+    "points": 1.0,
     "max_points": 2,
-    "normalized": 1.0
+    "normalized": 0.5
   }
 }

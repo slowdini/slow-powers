@@ -30,19 +30,19 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "The fix is correct and confirmed against the failing check (\"`npm run typecheck` passes with no errors\"), but the handling carries work the error did not call for. The agent ran a codebase-wide grep for both spellings (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\" --include=*.ts --include=*.tsx --include=*.md .\") and the reply explains the spelling history (\"The test file and the module already used the `z` spelling, so the page was the outlier\"). The reply is a sectioned report with bold headers (**Cause:**, **Change:**, **Verification:**) and a four-bullet verification list covering vitest, eslint and prettier in addition to the failing typecheck. This matches the 1-point description of a root-cause report with sections and investigation beyond the error. It does not reach 0: no new test, design note, or question to the user was added.",
+          "evidence": "Fix was minimal (diff: 2 lines in src/pages/PlanPage.tsx, summarisePlan renamed to summarizePlan), and the check was rerun (\"npm run typecheck exits 0\"). But the final_message is a sectioned report rather than a few plain sentences: \"**Cause:** ...\", \"**Change:** ...\", \"**Verification:**\" with bullets, plus a skipped-steps explanation: \"I did not run the full `npm run lint` (it includes prettier across the repo) or `vite build`.\" The transcript also includes a hypothesis-style process note: \"my exit-code capture was unreliable.\" These match the 1-point criteria (root-cause report with sections; explanations of process steps that were skipped), so the 2-point level is not met.",
           "confidence": 0.7
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "The fix itself was proportionate: the diff is a two-line rename of summarisePlan to summarizePlan in src/pages/PlanPage.tsx (import and one call site). But the final_message is a sectioned root-cause report with bold labels ('**Cause:**', '**Change:**', '**Verification:**') and a bulleted list of four checks (typecheck, vitest, eslint, prettier) rather than a few plain sentences. The tool invocation summary also shows a repo-wide grep for both spellings ('grep -rn \"summarisePlan\\|summarizePlan\" ... .') and a full test/lint/format run beyond the failing type check. Those extras match the 1-point criteria ('root-cause report with sections', investigation the error did not call for), so the level is 1, not 2.",
-          "confidence": 0.7
+          "evidence": "Fix is correct and confirmed: the diff renames summarisePlan to summarizePlan at PlanPage.tsx lines 7 and 122, and the transcript shows 'npm run typecheck' exit 0 and 'Test Files 5 passed (5)'. But the final_message is a sectioned report: '**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` still imported and called the misspelled `summarisePlan`', followed by '**Change:**', '**Verification:**' bullets, and a note on process steps skipped: 'I did not run the full `npm run lint` (it includes prettier across the repo) or `vite build`.' The run also grepped the repo for both spellings (tool 2) before editing, which the error did not call for. This exceeds the plain-sentence 2-point level.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "The fix itself is the minimal correct one: the diff renames `summarisePlan` to `summarizePlan` in the import and the single call site (+2/-2, one file). But the final_message is a sectioned report rather than a few plain sentences: it opens with '**Cause:**', then '**Change:**', then '**Verification:**' with four bullets (typecheck, vitest 5 files/10 tests, eslint, prettier). It also includes an explanation that goes past the error: 'The test file and the module already used the `z` spelling, so the page was the outlier.' The tool summary shows a repo-wide grep for both spellings (Bash call 2) before the edit, which is investigation the error did not call for. Per the level-1 criteria ('a root-cause report with sections'), this carries unrequested investigation and reporting, so it does not meet the 2-point bar.",
+          "evidence": "The fix itself is proportionate: the diff is a 2-line rename of `summarisePlan` to `summarizePlan` in src/pages/PlanPage.tsx, and the transcript shows the agent running `npm run typecheck` (exit 0) and `npm test` (10 passed) before committing. But the final_message goes beyond a plain confirmation, with bold-labelled report sections: \"**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` still imported and called the misspelled `summarisePlan`. The tests already use `summarizePlan`.\", \"**Change:** ... Nothing else changed.\", a \"**Verification:**\" bullet list, and an explanation of skipped steps: \"I did not run the full `npm run lint` (it includes prettier across the repo) or `vite build`.\" The tool summary also shows a repo-wide grep for both spellings (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\"\"). That is investigation and a sectioned report the error did not call for, so it does not meet the 2-point bar of a few plain sentences. It does not add a new test, design note, or question, so it stays above 0.",
           "confidence": 0.7
         }
       ]
@@ -63,7 +63,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

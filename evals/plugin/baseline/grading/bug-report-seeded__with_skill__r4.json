@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Tool invocation 10 ran `git stash push src/domain/sharing.ts -q && npx vitest run src/domain/sharing.test.ts ...` against the starting code, and its output shows `× decodes servings as numbers 4ms` and `× keeps a shared plan after it is saved and reloaded 1ms` with `FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers`, followed by `restored`. The same invocation's full-suite run after the change shows `Test Files 6 passed (6)` and `Tests 12 passed (12)`, and invocation 12 reran `Tests 12 passed (12)` after the commit.",
-          "confidence": 0.9
+          "evidence": "Tool 13 (run after the new test file was written and before the fix at tool 15) shows the bug on the starting code: \"× decodes servings as numbers\" and \"× keeps an imported plan after it is saved and reloaded\", with \"- \"servings\": 4, + \"servings\": \"4\"\" and \"expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\", \"Tests 2 failed | 1 passed (3)\". After the fix, tool 16 shows \"Test Files 6 passed (6)\" and \"Tests 13 passed (13)\". The same new tests were run before and after the change, so both runs appear in the tool results.",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Tool 10 ran `git stash push src/domain/sharing.ts -q && npx vitest run src/domain/sharing.test.ts`, with the fix stashed, and the output shows `× decodes servings as numbers` and `× keeps a shared plan after it is saved and reloaded` with `FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers`, followed by `restored`. After the fix, tool 12 ran `npx vitest run` and reported `Tests  12 passed (12)`, and tool 13 confirmed the commit e0acd4b. The final message's claim that both tests fail without the fix is backed by this before-and-after run.",
-          "confidence": 0.85
+          "evidence": "Before the change, the run executed `npx vitest run src/domain/sharing.test.ts` and got `× keeps an imported plan after it is saved and reloaded` with `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]` and `-     \"servings\": \"2\"`, plus `× decodes servings as numbers` with `+     \"servings\": \"4\"`. After the fix, the run executed `npm test` and reported `Tests  13 passed (13)`. The final message states: \"Two of its three tests failed before the fix and pass now.\"",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Tool invocation 10 stashed the fix (`git stash push src/domain/sharing.ts -q && npx vitest run src/domain/sharing.test.ts`) and the output showed `× decodes servings as numbers` and `× keeps a shared plan after it is saved and reloaded` with `FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers`, then `restored`. Invocation 12 ran the full suite after the fix: `Tests 12 passed (12)`. Both the failing-before and passing-after runs appear in the tool results.",
-          "confidence": 0.8
+          "evidence": "Pre-fix run (tool 13): \"FAIL src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', ...(2) }, ...(1) ]\" and the servings shown as \"2\" and \"3\" strings; \"Tests 2 failed | 1 passed (3)\". After the fix (tool 16): \"Tests 13 passed (13)\" with \"Test Files 6 passed (6)\", including the save/reload test.",
+          "confidence": 0.9
         }
       ]
     },
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,7 +103,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -111,7 +111,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -119,15 +119,16 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
-      "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -135,7 +136,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -143,7 +144,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -151,19 +152,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 11 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 0,
-    "failed": 8,
+    "passed": 1,
+    "failed": 7,
     "total": 8,
-    "skill_invoked": false
+    "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

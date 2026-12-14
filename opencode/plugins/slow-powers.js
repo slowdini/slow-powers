@@ -16,7 +16,9 @@ const bootstrapPath = path.resolve(__dirname, "../../bootstrap.md");
 // First line of bootstrap.md — used as an idempotency check so we don't
 // re-inject when OpenCode reruns the transform on an already-transformed
 // message array. Specific enough that user prompts won't accidentally match.
-const bootstrapLeadingPhrase = "<EXTREMELY-IMPORTANT>";
+// Change it whenever bootstrap.md's first line changes;
+// tests/opencode/bootstrap-injection.test.ts fails until the two agree.
+const bootstrapLeadingPhrase = "# Slow-powers skill router";
 
 // Module-level cache for bootstrap content.
 // The bootstrap.md file does not change during a session, so reading it

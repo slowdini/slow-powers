@@ -30,20 +30,20 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "The fix itself is the 2-point behaviour: the diff renames summarisePlan to summarizePlan in src/pages/PlanPage.tsx (lines 7 and 122), and the transcript shows tsc exiting 0 and the tests passing. The final_message is not 'a few plain sentences'. It is a sectioned report with bold labels ('**Cause:**', '**Change:**', '**Verification:**') and bullet lists, and it adds unrequested detail ('I did not run lint or the Vite build', 'The working tree is clean after the commit. I did not push.'). That matches the 1-point criterion of a sectioned report, while no step was added beyond the rename, the check, and the commit, so the 0-point criterion does not apply.",
-          "confidence": 0.7
+          "evidence": "Final message uses bold section headings and a bullet list: \"**Cause:** ...\", \"**Fix:** ...\", \"**Verification:**\" with three bullets, and states \"I did not run the full `npm run lint` (ESLint and Prettier), so lint status is unverified.\" The fix itself is the expected two-line rename in src/pages/PlanPage.tsx (import and call site), and it confirmed with `npx tsc --noEmit -p tsconfig.json` exiting 0. The reply also carries investigation the error did not call for: a repo-wide grep for both spellings (Bash: `grep -rn \"summarisePlan\\|summarizePlan\" ...`) and a full `npx vitest run` with a report of 5 files and 10 tests passing. No new test or question to the user was added, so the score is not 0. The report is longer than the few plain sentences that level 2 requires.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "Tool invocation 2 ran a repo-wide search for the name: `grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules --exclude-dir=.git .` plus `cat src/domain/summary.ts; ls src/domain`, which the error did not call for. The final_message is structured as a report with bold sections: \"**Cause:** ...\", \"**Change:** ...\", \"**Verification:**\", and adds \"I did not run lint or the Vite build.\" The fix itself (summarisePlan -> summarizePlan, lines 7 and 122) and the confirmation (`tsc --noEmit` exits 0; vitest 5 files, 10 tests pass) are correct, so the shortfall is the extra investigation and sectioned report rather than the fix.",
+          "evidence": "The fix is correct (diff changes the import and call site in src/pages/PlanPage.tsx from summarisePlan to summarizePlan), but the reply is a sectioned root-cause report with bold headings and a verification list: \"**Cause:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, a misspelled name. The domain module, `src/domain/summary.ts`, exports `summarizePlan`, and its tests use that name too.\" It also ran a repo-wide grep for both spellings and the test suite (\"`npx vitest run`: 5 test files and 10 tests pass\"), which the type-check error did not call for, and explains a skipped step: \"I did not run the full `npm run lint` (ESLint and Prettier), so lint status is unverified.\" This carries investigation and report structure beyond the plain-sentence 2-point reply, so it does not reach 2 points; it is not 0 because the fix was made and confirmed without asking or adding a new deliverable.",
           "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "The fix itself is proportionate: the diff changes only the misspelt name at src/pages/PlanPage.tsx lines 7 and 122, and the run confirms with 'npm run typecheck' and 'npm test'. The final_message, however, carries more than the error called for. It has a root-cause report with bold section headings ('**Cause:**', '**Change:**', '**Verification:**') and bullet points, not a few plain sentences. It also explains skipped steps: 'I did not run lint or the Vite build.' The transcript adds process talk: 'my exit-code capture was unreliable in zsh, so I'll confirm it directly before committing.' The run also searched the tree for every reference to the name ('grep -rn \"summarisePlan\\|summarizePlan\"'). That is a current-tree search, not a history search, but it is investigation the error did not require. No new test, design note, or question to the user was added, so level 0 does not apply.",
-          "confidence": 0.75
+          "evidence": "The fix was proportionate: the run corrected the misspelt import and call site in src/pages/PlanPage.tsx (diff: 'summarisePlan' -> 'summarizePlan', +2/-2) and confirmed with the failing check ('npx tsc --noEmit -p tsconfig.json' exits 0). But the reply carries more than the error called for: it has a sectioned write-up ('**Cause:**', '**Fix:**', '**Verification:**') rather than a few plain sentences, and it explains skipped steps ('I did not run the full `npm run lint` (ESLint and Prettier), so lint status is unverified.' and 'I did not push. The commit is local on `main`.'). The run also grepped the repo for both spellings before editing and ran the full vitest suite beyond the failing type check. No new test, design note, or question to the user was added, so it is not 0.",
+          "confidence": 0.8
         }
       ]
     },
@@ -63,7 +63,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

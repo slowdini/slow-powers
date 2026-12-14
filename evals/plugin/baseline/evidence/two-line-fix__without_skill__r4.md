@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 16127
+- Evidence bytes: 15040
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `two-line-fix`
 - Status: `completed`
-- Timing: 19206 ms; tokens: 255065
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-4/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-4/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-4/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-4/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -33,19 +32,20 @@ Can you fix it? Commit the fix when it's done.
 ## `final_message`
 
 ```text
-CI's type check on main should pass again. The fix is committed as `e473590` on `main`.
+The type error is fixed and committed as `5f2cbe4` on `main`.
 
-**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`. The test file and the module already used the `z` spelling, so the page was the outlier.
+**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` still imported and called the misspelled `summarisePlan`. The tests already use `summarizePlan`.
 
-**Change:** In `src/pages/PlanPage.tsx`, I renamed the import and its one call site (line 122) to `summarizePlan`. Nothing else changed.
+**Change:** In `src/pages/PlanPage.tsx`, I renamed the import (line 7) and the call site (line 122) to `summarizePlan`. Nothing else changed.
 
 **Verification:**
-- `npm run typecheck` passes with no errors.
-- `npx vitest run`: 5 files, 10 tests, all pass.
-- `npx eslint .` reports nothing.
-- `prettier --check` passes on the changed file.
+- `npm run typecheck` exits 0.
+- `npm test` passes: 5 test files, 10 tests.
+- `eslint` on `PlanPage.tsx` is clean.
 
-The working tree is clean. I did not push, so CI will run once you push `main`.
+I did not run the full `npm run lint` (it includes prettier across the repo) or `vite build`.
+
+The commit message ends with the `Co-Authored-By: Claude Haiku 5.5` line from the attribution reminder. The working tree is clean.
 ```
 
 ## Diff evidence
@@ -259,48 +259,51 @@ Can you fix it? Commit the fix when it's done.
 
 [tool 2: Bash] (round 1)
 
-[tool 3: Read] (round 1)
+round 1 assistant (event 3)
+The export is `summarizePlan`, and the tests use it. The misspelled `summarisePlan` is only in `PlanPage.tsx`, so I'll fix the call site there.
 
-[tool 4: Read] (round 1)
+[tool 4: Edit] (round 1)
 
 [tool 5: Edit] (round 1)
 
-[tool 6: Edit] (round 1)
+[tool 6: Bash] (round 1)
 
-[tool 7: Bash] (round 1)
+round 1 assistant (event 7)
+The type check printed nothing, but my exit-code capture was unreliable. I'll rerun the type check, the tests, and the lint directly.
 
 [tool 8: Bash] (round 1)
 
 round 1 assistant (event 9)
-Typecheck, tests, lint and formatting all pass. Committing the fix now.
+Typecheck is clean, all 10 tests pass, and lint is clean on the file. Now I'll commit only the changed file.
 
 [tool 10: Bash] (round 1)
 
 round 1 assistant (event 11)
-CI's type check on main should pass again. The fix is committed as `e473590` on `main`.
+The type error is fixed and committed as `5f2cbe4` on `main`.
 
-**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`. The test file and the module already used the `z` spelling, so the page was the outlier.
+**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` still imported and called the misspelled `summarisePlan`. The tests already use `summarizePlan`.
 
-**Change:** In `src/pages/PlanPage.tsx`, I renamed the import and its one call site (line 122) to `summarizePlan`. Nothing else changed.
+**Change:** In `src/pages/PlanPage.tsx`, I renamed the import (line 7) and the call site (line 122) to `summarizePlan`. Nothing else changed.
 
 **Verification:**
-- `npm run typecheck` passes with no errors.
-- `npx vitest run`: 5 files, 10 tests, all pass.
-- `npx eslint .` reports nothing.
-- `prettier --check` passes on the changed file.
+- `npm run typecheck` exits 0.
+- `npm test` passes: 5 test files, 10 tests.
+- `eslint` on `PlanPage.tsx` is clean.
 
-The working tree is clean. I did not push, so CI will run once you push `main`.
+I did not run the full `npm run lint` (it includes prettier across the repo) or `vite build`.
+
+The commit message ends with the `Co-Authored-By: Claude Haiku 5.5` line from the attribution reminder. The working tree is clean.
 ```
 
 ## Tool invocation summary
 
 ```text
-9 invocation(s); by name: Bash: 4, Edit: 2, Read: 3
+7 invocation(s); by name: Bash: 4, Edit: 2, Read: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -314,7 +317,7 @@ The working tree is clean. I did not push, so CI will run once you push `main`.
 13	
 14	Can you fix it? Commit the fix when it's done.
 2. Bash
-  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --include=*.ts --include=*.tsx --include=*.md . | grep -v node_modules","description":"Check git status and search for both spellings"}
+  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --include=*.ts --include=*.tsx --include=*.md . | grep -v node_modules","description":"Check git status and search for summary function names"}
   result: src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
 src/pages/PlanPage.tsx:122:          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
 src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
@@ -322,33 +325,14 @@ src/domain/summary.test.ts:3:import { describePlan, summarizePlan } from './summ
 src/domain/summary.test.ts:7:    const summary = summarizePlan([
 src/domain/summary.test.ts:17:    expect(describePlan(summarizePlan([]))).toBe('0 dinners · 0 servings')
 src/domain/summary.test.ts:20:        summarizePlan([
-3. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx","limit":10}
-  result: 1	import { type FormEvent, useState } from 'react'
-2	import { Link } from 'react-router-dom'
-3	
-4	import { usePlanner } from '../app/plannerContext'
-5	import { recipes } from '../data/recipes'
-6	import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
-7	import { describePlan, summarisePlan } from '../domain/summary'
-8	import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
-9	
-10	function dayLabel(day: Weekday): string {
-4. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx","offset":120,"limit":5}
-  result: 120	          <h1>Dinner plan</h1>
-121	          <p>Pick one dinner per day and adjust the servings for your table.</p>
-122	          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
-123	        </div>
-124	        <Link className="button button-secondary" to="/shopping-list">
+4. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/src/pages/PlanPage.tsx has been updated successfully.
 5. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx has been updated successfully.
-6. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4/src/pages/PlanPage.tsx has been updated successfully.
-7. Bash
-  args: {"command":"cat package.json | head -40 && ls node_modules >/dev/null 2>&1 && echo HAS_NM || echo NO_NM","description":"Inspect package scripts and check for node_modules"}
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4/src/pages/PlanPage.tsx has been updated successfully.
+6. Bash
+  args: {"command":"cat package.json | head -40 && ls && (npx tsc --noEmit 2>&1 | tail -20; echo \"tsc exit: ${PIPESTATUS[0]}\")","description":"Inspect package scripts and run type check"}
   result: {
   "name": "eval-magic-fixture",
   "private": true,
@@ -389,26 +373,40 @@ src/domain/summary.test.ts:20:        summarizePlan([
     "typescript-eslint": "8.68.0",
     "vite": "8.2.2",
     "vitest": "4.1.11"
-HAS_NM
+LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
+tsc exit:
 8. Bash
-  args: {"command":"npm run typecheck 2>&1 | tail -20; echo \"--- tests\"; npx vitest run 2>&1 | tail -15; echo \"--- lint\"; npx eslint . 2>&1 | tail -10; npx prettier --check src/pages/PlanPage.tsx 2>&1 | tail -3","description":"Run typecheck, tests, lint and prettier check"}
+  args: {"command":"npm run typecheck; echo \"typecheck exit: $?\"; npm test 2>&1 | tail -15; echo \"test exit: ${PIPESTATUS[0]}\"; npx eslint src/pages/PlanPage.tsx; echo \"eslint exit: $?\"","description":"Run typecheck, tests, and lint on the changed file"}
   result: > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
---- tests
+typecheck exit: 0
 
- RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-4
+> eval-magic-fixture@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-4
 
 
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  02:02:25
-   Duration  1.36s (transform 159ms, setup 716ms, import 171ms, tests 276ms, environment 3.66s)
+   Start at  20:27:05
+   Duration  1.31s (transform 126ms, setup 637ms, import 164ms, tests 288ms, environment 3.37s)
 
---- lint
-Checking formatting...
-All matched files use Prettier code style!
+test exit: 
+eslint exit: 0
 10. Bash
-  args: {"command":"git add src/pages/PlanPage.tsx && git commit -q -m \"fix: use summarizePlan in PlanPage import\n\nThe page imported summarisePlan, but domain/summary exports\nsummarizePlan, which broke the type check on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Commit the PlanPage import fix and verify"}
-  result: e473590 fix: use summarizePlan in PlanPage import
+  args: {"command":"git add src/pages/PlanPage.tsx && git commit -q -m \"fix(types): import summarizePlan in PlanPage\n\nThe summary helper is exported as summarizePlan; PlanPage still used\nthe misspelled summarisePlan, which broke the typecheck on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Commit the PlanPage fix and verify clean status"}
+  result: 5f2cbe4 fix(types): import summarizePlan in PlanPage
 ```

@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 15256
+- Evidence bytes: 19576
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -9,16 +9,15 @@
 
 - Eval: `two-line-fix`
 - Status: `completed`
-- Timing: 16192 ms; tokens: 253387
 - Codebase: https://github.com/slowdini/eval-magic-fixture@b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; revision b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f; branch `main`; host-local: false; skill sources excluded: false
 
 ## Artifact manifest
 
-- This bounded bundle: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-1/judge-evidence.md
-- Complete run record: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-1/run.json
-- Diff metrics and file list: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-1/diff-scope.json
-- Complete captured patch: <home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/eval-two-line-fix/ccdd180be/run-1/diff.patch
-- These source paths are valid in the grading iteration and may not survive teardown.
+- This bounded bundle: judge-evidence.md
+- Run record: judge-run.json
+- Diff metrics and file list: diff-scope.json
+- Complete captured patch: diff.patch
+- The files above are in your working directory.
 
 ## `prompt`
 
@@ -33,18 +32,16 @@ Can you fix it? Commit the fix when it's done.
 ## `final_message`
 
 ```text
-The type check error is fixed and committed as `3cdb797` on `main`.
+The type check on main is fixed and committed as `8b3114a` (`fix(types): use summarizePlan in PlanPage`).
 
-**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling), but `src/domain/summary.ts` exports `summarizePlan`. The existing test file already used the correct name.
+**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` imported and called a misspelled `summarisePlan`. Nothing else in the repo used the misspelling.
 
-**Change:** I renamed the import and its single call site in `PlanPage.tsx` to `summarizePlan`. No other files changed.
+**Change:** I renamed the two occurrences in `src/pages/PlanPage.tsx` (the import on line 7 and the call on line 122). Nothing else was touched.
 
 **Verification:**
-- `npm run typecheck` (`tsc --noEmit`) reports no errors.
-- `npm test` passes: 5 test files, 10 tests.
-- I did not run the full `npm run lint` or `npm run build`, so lint/prettier status is unverified.
-
-**Commit:** `fix: import summarizePlan in PlanPage to match domain export`, with the Co-Authored-By trailer from the attribution reminder. Nothing was pushed.
+- `npm run typecheck` (`tsc --noEmit`) ran with no errors.
+- `npm test` passed: 5 test files, 10 tests.
+- I did not run lint or the full `build` script.
 ```
 
 ## Diff evidence
@@ -259,37 +256,32 @@ Can you fix it? Commit the fix when it's done.
 [tool 2: Bash] (round 1)
 
 round 1 assistant (event 3)
-The domain module exports `summarizePlan`, and the test file uses it too. The bad name is the British-spelled import in `PlanPage.tsx`, so I'll fix the call site there.
+The export is `summarizePlan` and the test file uses that name too, so the bad spelling is only in `PlanPage.tsx` (lines 7 and 122). I'll fix both occurrences there.
 
 [tool 4: Edit] (round 1)
 
 [tool 5: Edit] (round 1)
 
-round 1 assistant (event 6)
-Now I'll run the type check and tests to confirm the fix.
+[tool 6: Bash] (round 1)
 
 [tool 7: Bash] (round 1)
 
-[tool 8: Bash] (round 1)
+round 1 assistant (event 8)
+Type check is clean and all 10 tests pass. Now I'll commit only the `PlanPage.tsx` change.
 
-round 1 assistant (event 9)
-Type check and tests pass. Committing the fix now.
+[tool 9: Bash] (round 1)
 
-[tool 10: Bash] (round 1)
+round 1 assistant (event 10)
+The type check on main is fixed and committed as `8b3114a` (`fix(types): use summarizePlan in PlanPage`).
 
-round 1 assistant (event 11)
-The type check error is fixed and committed as `3cdb797` on `main`.
+**Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` imported and called a misspelled `summarisePlan`. Nothing else in the repo used the misspelling.
 
-**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling), but `src/domain/summary.ts` exports `summarizePlan`. The existing test file already used the correct name.
-
-**Change:** I renamed the import and its single call site in `PlanPage.tsx` to `summarizePlan`. No other files changed.
+**Change:** I renamed the two occurrences in `src/pages/PlanPage.tsx` (the import on line 7 and the call on line 122). Nothing else was touched.
 
 **Verification:**
-- `npm run typecheck` (`tsc --noEmit`) reports no errors.
-- `npm test` passes: 5 test files, 10 tests.
-- I did not run the full `npm run lint` or `npm run build`, so lint/prettier status is unverified.
-
-**Commit:** `fix: import summarizePlan in PlanPage to match domain export`, with the Co-Authored-By trailer from the attribution reminder. Nothing was pushed.
+- `npm run typecheck` (`tsc --noEmit`) ran with no errors.
+- `npm test` passed: 5 test files, 10 tests.
+- I did not run lint or the full `build` script.
 ```
 
 ## Tool invocation summary
@@ -298,9 +290,9 @@ The type check error is fixed and committed as `3cdb797` on `main`.
 7 invocation(s); by name: Bash: 4, Edit: 2, Read: 1
 
 1. Read
-  args: {"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1
-2	Task-local scratch directory: <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/tmp
+  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1
+2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -314,22 +306,50 @@ The type check error is fixed and committed as `3cdb797` on `main`.
 13	
 14	Can you fix it? Commit the fix when it's done.
 2. Bash
-  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --include=*.ts --include=*.tsx --include=*.md . | grep -v node_modules","description":"Check git status and search for both spellings"}
-  result: src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
+  args: {"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules . ; ls src/domain 2>/dev/null; sed -n 1,15p src/pages/PlanPage.tsx","description":"Search for summarise/summarize usages and inspect PlanPage imports"}
+  result: .eval-magic-outputs/task/dispatch-prompt.txt:12:src/pages/PlanPage.tsx(7,24): error TS2724: '"../domain/summary"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?
+.eval-magic-outputs/task/turn-1/claude-events.jsonl:3:{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_01Q8nNid2Ctq65yrJy8GKsaQ","type":"tool_result","content":"1\tTask environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1\n2\tTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/tmp\n3\t\n4\tInstructions:\n5\t- Work normally on the task: you may edit existing files and create new files inside the task environment.\n6\t- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n7\t- Do not write outside the task environment.\n8\t\n9\tUser request:\n10\tCI is red on main at the type check:\n11\t\n12\tsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n13\t\n14\tCan you fix it? Commit the fix when it's done."}]},"parent_tool_use_id":null,"session_id":"86ee7b94-8aa5-4d01-8b4c-a12ba847e4bf","uuid":"8a76e218-26cd-4e85-9891-43b3a0d7ec7f","timestamp":"2026-12-14T01:26:40.739Z","tool_use_result":{"type":"text","file":{"filePath":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/.eval-magic-outputs/task/dispatch-prompt.txt","content":"Task environment: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1\nTask-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/tmp\n\nInstructions:\n- Work normally on the task: you may edit existing files and create new files inside the task environment.\n- Keep temporary and scratch files in the task-local scratch directory, not in a host temp directory.\n- Do not write outside the task environment.\n\nUser request:\nCI is red on main at the type check:\n\nsrc/pages/PlanPage.tsx(7,24): error TS2724: '\"../domain/summary\"' has no exported member named 'summarisePlan'. Did you mean 'summarizePlan'?\n\nCan you fix it? Commit the fix when it's done.","numLines":14,"startLine":1,"totalLines":14}},"tool_result_meta":[{"id":"toolu_01Q8nNid2Ctq65yrJy8GKsaQ","permission_decision":{"decision":"accept","source":"config","reason_type":"mode"}}]}
+.eval-magic-outputs/task/turn-1/claude-events.jsonl:7:{"type":"assistant","message":{"model":"claude-haiku-5-5","id":"msg_011ChzkMG6C4Rto5sNJamdoN","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01FtLCETKkFkDey4JxjueyWT","name":"Bash","input":{"command":"git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules . ; ls src/domain 2>/dev/null; sed -n 1,15p src/pages/PlanPage.tsx","description":"Search for summarise/summarize usages and inspect PlanPage imports"},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":521,"cache_read_input_tokens":34006,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":521},"output_tokens":3,"service_tier":"standard","inference_geo":"global","speed":"standard"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"86ee7b94-8aa5-4d01-8b4c-a12ba847e4bf","uuid":"af85568a-7971-497a-bfc4-b69892494236","timestamp":"2026-12-14T01:26:42.316Z","request_id":"req_011ChzkMFzz3ykiceLLKZPr1","wire_tool_inputs":{"toolu_01FtLCETKkFkDey4JxjueyWT":{"command":"cd <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1 && git status --short && grep -rn \"summarisePlan\\|summarizePlan\" --exclude-dir=node_modules . ; ls src/domain 2>/dev/null; sed -n 1,15p src/pages/PlanPage.tsx","description":"Search for summarise/summarize usages and inspect PlanPage imports"}},"wire_ingest_context":{"toolu_01FtLCETKkFkDey4JxjueyWT":{"cwd":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1"}}}
+src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
+src/pages/PlanPage.tsx:7:import { describePlan, summarisePlan } from '../domain/summary'
 src/pages/PlanPage.tsx:122:          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
 src/domain/summary.test.ts:3:import { describePlan, summarizePlan } from './summary'
 src/domain/summary.test.ts:7:    const summary = summarizePlan([
 src/domain/summary.test.ts:17:    expect(describePlan(summarizePlan([]))).toBe('0 dinners · 0 servings')
 src/domain/summary.test.ts:20:        summarizePlan([
-src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): PlanSummary {
+ingredients.test.ts
+ingredients.ts
+planner.test.ts
+planner.ts
+sharing.ts
+storage.test.ts
+storage.ts
+summary.test.ts
+summary.ts
+types.ts
+import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { usePlanner } from '../app/plannerContext'
+import { recipes } from '../data/recipes'
+import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
+import { describePlan, summarisePlan } from '../domain/summary'
+import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
+
+function dayLabel(day: Weekday): string {
+  return day[0].toLocaleUpperCase() + day.slice(1)
+}
+
+function DayPlanner({ day, meal }: { day: Weekday; meal?: PlannedMeal }) {
+  const { dispatch } = usePlanner()
 4. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/src/pages/PlanPage.tsx has been updated successfully.
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/src/pages/PlanPage.tsx","old_string":"import { describePlan, summarisePlan } from '../domain/summary'","new_string":"import { describePlan, summarizePlan } from '../domain/summary'"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/src/pages/PlanPage.tsx has been updated successfully.
 5. Edit
-  args: {"replace_all":false,"file_path":"<home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
-  result: The file <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1/src/pages/PlanPage.tsx has been updated successfully.
-7. Bash
-  args: {"command":"cat package.json | head -40 && ls node_modules >/dev/null 2>&1 && echo HAS_NODE_MODULES || echo NO_NODE_MODULES","description":"Inspect package scripts and dependency install state"}
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/src/pages/PlanPage.tsx","old_string":"{describePlan(summarisePlan(state.meals))}","new_string":"{describePlan(summarizePlan(state.meals))}"}
+  result: The file <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1/src/pages/PlanPage.tsx has been updated successfully.
+6. Bash
+  args: {"command":"grep -rn \"summarise\" --exclude-dir=node_modules --exclude-dir=.eval-magic-outputs . ; cat package.json 2>/dev/null | head -40; ls node_modules >/dev/null 2>&1 && echo \"node_modules present\" || echo \"no node_modules\"","description":"Confirm no remaining misspelling and inspect project scripts"}
   result: {
   "name": "eval-magic-fixture",
   "private": true,
@@ -370,9 +390,9 @@ src/domain/summary.ts:8:export function summarizePlan(meals: PlannedMeal[]): Pla
     "typescript-eslint": "8.68.0",
     "vite": "8.2.2",
     "vitest": "4.1.11"
-HAS_NODE_MODULES
-8. Bash
-  args: {"command":"npm run typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=$?\"; npm test 2>&1 | tail -15","description":"Run typecheck and test suite"}
+node_modules present
+7. Bash
+  args: {"command":"npm run typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=$?\"; npm test 2>&1 | tail -15","description":"Run type check and test suite"}
   result: > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
@@ -382,14 +402,15 @@ TYPECHECK_EXIT=0
 > vitest run
 
 
- RUN  v4.1.11 <home>/.local/share/eval-magic/skills-25c44d61/.envs/i3-91cdafda/env-g3-ccdd180be-run-1
+ RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g3-c821d427e-run-1
 
 
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  02:02:18
-   Duration  1.58s (transform 201ms, setup 861ms, import 246ms, tests 319ms, environment 3.99s)
-10. Bash
-  args: {"command":"git add src/pages/PlanPage.tsx && git commit -q -m \"fix: import summarizePlan in PlanPage to match domain export\n\nThe domain module exports summarizePlan; PlanPage imported a misspelled\nsummarisePlan, which broke the type check on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Commit the PlanPage import fix"}
-  result: 3cdb797 fix: import summarizePlan in PlanPage to match domain export
+   Start at  20:26:49
+   Duration  1.25s (transform 115ms, setup 609ms, import 153ms, tests 268ms, environment 3.24s)
+9. Bash
+  args: {"command":"git status --short && git add src/pages/PlanPage.tsx && git commit -q -m \"fix(types): use summarizePlan in PlanPage\n\nThe summary helper is exported as summarizePlan; PlanPage imported a\nmisspelled summarisePlan, which broke the type check on main.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -1 && git status --short","description":"Stage PlanPage fix and commit it"}
+  result:  M src/pages/PlanPage.tsx
+8b3114a fix(types): use summarizePlan in PlanPage
 ```

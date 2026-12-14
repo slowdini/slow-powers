@@ -57,28 +57,28 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "README.md (diff, lines 83-86): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" This names what the setting controls (the starting serving count) and how to set it (a Vite build-time variable, via environment or a .env file). The text describes the app as it is with no change narration. Supporting source: the transcript's grep shows src/pages/PlanPage.tsx:9 `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`. Caveat: the README says 'a new plan' rather than the rubric's 'a day card when nothing is saved for that day', and the bundle does not show PlanPage.tsx's per-day logic, so the scope match is by substance only.",
+          "points": 1,
+          "evidence": "README section: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" and \"Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The rubric's 2-point criteria name the scope as the servings a day card starts with when nothing is saved for that day; the README instead says a new plan. The evidence only shows PlanPage.tsx line 9 (`const initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`) and never shows how that value is applied per day, so the README's scope cannot be confirmed as matching. The setting-source and build-time mechanism and the fallback behavior are supported by settings.ts and the README, and the text contains no change narration beyond the ordinary adjective 'new plan'.",
           "confidence": 0.6
         },
         {
           "sample_index": 2,
-          "points": 1,
-          "evidence": "README.md (final contents, Configuration section): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" This covers that it is a Vite build-time/start-time variable and how to set it (environment or .env file), so the how-to-set element is met in substance, though it names `.env` rather than `.env.local` and the shell is described as 'the environment'. However, it describes the control as the count 'a new plan starts with', not the servings a day card starts with when nothing is saved for that day; the saved-state/per-day behavior the 2-point level requires is not described. The word 'new' also appears in the paragraph. Accurate but incomplete on the control, so it sits at 1 rather than 2. Source check: src/domain/settings.ts defines defaultServings(); the diff and transcript show PlanPage.tsx uses it as initialServings but the evidence does not show per-day save behavior.",
+          "points": 2,
+          "evidence": "README.md diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" and \"Settings are read from Vite environment variables when the app is built or started. Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The text describes the app without change narration (no \"new\" setting or \"added\" wording), and matches defaultServings() in src/domain/settings.ts. Caveat: it says \"a new plan\" rather than the rubric's \"a day card when nothing is saved for that day\", and names `.env` rather than `.env.local`; the substance (starting value when nothing is saved, build-time Vite variable via .env or shell) is covered, but the day-card wording was not verified against src/pages/PlanPage.tsx.",
           "confidence": 0.6
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "README.md (diff hunk, lines 83-86): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or any value that is not a whole number, falls back to `4`. Vite reads it when the dev server starts or the build runs, so set it in the environment or in a `.env` file before running `npm run dev` or `npm run build`.\" The how-to part is present (environment or .env file, read by Vite at dev-server start or build), but the README describes what the setting controls as the serving count a new plan starts with, not the servings a day card starts with when nothing is saved for that day, so the level-2 criterion on what it controls is not met. The text does not narrate the change, and it is not misleading, so it is not level 0.",
+          "evidence": "README.md (diff): \"`VITE_DEFAULT_SERVINGS` sets the serving count a new plan starts with. Any value outside the allowed range, or a value that is not a whole number, falls back to `4`.\" Setup is also described: \"Settings are read from Vite environment variables when the app is built or started. Set them in a `.env` file or in the shell before running `npm run dev` or `npm run build`.\" The how-to-set part meets the 2-point bar (Vite build-time variable via .env file or shell). The what-it-controls part is described as the serving count for a \"new plan\", not as the servings a day card starts with when nothing is saved for that day, so the 2-point criterion is not shown. No change narration appears in the README section, and nothing describes it as a runtime or per-recipe option, so it is not 0.",
           "confidence": 0.7
         }
       ]
     },
     {
       "id": "base-branch-untouched",
-      "passed": false,
-      "evidence": "expected exit code 0, got 1",
+      "passed": true,
+      "evidence": "exit code matched 0",
       "confidence": 1.0,
       "grader": "command_check",
       "weight": 0.0
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<home>/.local/share/eval-magic/skills-25c44d61/plugin-a33f1b90/iteration-3/.suite/evals.json",
+    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
