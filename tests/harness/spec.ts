@@ -138,4 +138,4 @@ export const HARNESSES: HarnessSpec[] = [
   },
 ];
 
-export const BOOTSTRAP_MARKER = "<EXTREMELY-IMPORTANT>";
+export const BOOTSTRAP_MARKER = "# Slow-powers skill router";
