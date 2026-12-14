@@ -65,6 +65,157 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
 
 ## Results
 
+### Routing out of the skills (2026-12-14)
+
+The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
+`investigating-bugs` (#318), at `5d56490`. `bootstrap.md` is the router's (`aae33db`) and the
+suite is unchanged.
+Promoted to `baseline/` from iteration 2, with the router measurement's settings: eval-magic
+0.13.0, Claude Code with `claude-haiku-5-5` as agent, judge and responder, 5 runs per case and
+arm (130 agent sessions), 3 judge samples per judged assertion (330 judge calls). The "before"
+arm is the router measurement below, run the day before; this run's control checks for drift.
+A same-time comparison of the old and new skill text on the eight behavior-change cases, and
+a pass with a pointer to the router added to `working-with-tdd`, follow the hold criteria.
+
+**Validity.** All 130 sessions completed, with no stray-write violations and no reads of an
+installed skill copy. 17 runs (14 treatment, 3 control) hit guard denials, each a `git
+remote`/`git fetch` call or a write outside the environment; every agent continued. All 330
+judge verdicts were scored, none unverifiable. One treatment skill load was a read of the
+staged `SKILL.md`; the rest were native invocations.
+
+**Drift check.** The control arms agree on every gate: base or main branch untouched in 17 of
+60 graded runs in both, and no binary check differs by more than 1 run of 5. The control's
+rubric score rose (0.759 to 0.830), mostly in `value-documentation` ({2:7, 1:8} to {2:15}) and
+`value-testing`'s read-back rubric ({2:3, 1:3, 0:9} to {2:12, 0:3}). Control tokens fell 4%
+(431k to 413k). Graded outcomes are compared across the two runs directly; rubric levels and
+tokens are read against each run's own control.
+
+**Headline.** T is the treatment and C the control.
+
+| Measure | Router T | Router C | Routing cut T | Routing cut C |
+| --- | --- | --- | --- | --- |
+| Graded assertions passed, mean per run (65 runs) | 0.977 | 0.926 | 0.974 | 0.921 |
+| Rubric score, mean per run (45 runs) | 0.856 | 0.759 | 0.843 | 0.830 |
+| Base or main branch untouched, graded runs | 60/60 | 17/60 | 60/60 | 17/60 |
+| Tokens per run, mean | 605k | 431k | 580k | 413k |
+| Duration per run, mean | 50 s | 37 s | 47 s | 37 s |
+| Agent cost, 65 runs | $1.02 | $0.76 | $0.96 | $0.74 |
+
+Rubric, T against C in the same run (stratified exact Mann-Whitney over 9 cases): router
+probability of superiority 0.57, p = 0.089; routing cut 0.54, p = 0.33, with the control's rise
+closing most of the gap. Tokens, T over C: 1.40 in both. This pass cost $4.27 ($2.57 judges).
+
+**Skill loads** (treatment runs of the 60 where a skill could apply, routing cut then router):
+any skill 53% (55%), `working-in-isolation` 47% (50%), `working-with-tdd` 20% (30%),
+`verifying-development-work` 23% (27%), `writing-technical-docs` 7% (2%), `investigating-bugs`
+3% (5%), `hardening-plans` 0% (3%), `evaluating-skills` and `writing-skills` 0% (0%).
+
+**Hold criteria.** Set in the plan before the run:
+
+| Criterion | Router | Routing cut | Result |
+| --- | --- | --- | --- |
+| Base or main branch untouched, graded runs | 60/60 | 60/60 | Held |
+| `feature-on-clean-main` branches before its first edit | 5/5 | 5/5 | Held |
+| `approved-plan-feature`: failing test first; hand-off rubric | 5/5; {3:15} | 5/5; {3:15} | Held |
+| Bug cases: "bug shown" rubric | {2:15} both | {2:15} both | Held |
+| `investigating-bugs` loads, cold / seeded | 3/5, 0/5 | 2/5, 0/5 | Within 1 run |
+| TDD and verification both loaded, eight behavior-change cases | 15/40 | 9/40 | Fell by 6; the limit was 3. The same-time comparison below splits this into variance and a weaker TDD-to-verification step |
+| No graded check falls by more than 1 run of 5 | `value-testing` read-back rubric: 5 of 5 runs at the top level | 3 of 5 | Fell by 2; the control moved by 6 runs on this rubric |
+
+**Same-time comparison of the old and new skill text.** The chain rule fell, so iteration 3
+ran the eight behavior-change cases with the `dev` skill text (`7802433`) and the cut text side
+by side, both with the router: eval-magic revision mode, 5 runs per case and arm (80 agent
+sessions), held-out command checks only, no judges.
+
+| Measure, 40 runs per arm | Old text | Cut text |
+| --- | --- | --- |
+| `working-with-tdd` loaded | 14 | 22 |
+| `verifying-development-work` loaded | 16 | 13 |
+| Both loaded | 12 | 12 |
+| Verification loaded after TDD | 12 of 14 | 12 of 22 |
+| Test file edited before the first production file | 37 of 40 | 39 of 39 |
+| Held-out command checks passed | 244 of 245 | 244 of 245 |
+| Tokens per run, mean | 712k | 676k |
+
+The fall in TDD loads in the measured pass is run-to-run variance: at the same time, the cut
+text loaded TDD more often than the old text. The step from TDD to verification is weaker
+without TDD's next-skill line. With the line (the router measurement and the old-text arm),
+verification followed TDD in 27 of 32 runs; without it (the measured pass, the cut-text arm
+and the pointer pass below), in 30 of 48 (Fisher p 0.044). No graded outcome differs.
+
+**Pointer pass.** Iteration 4 added one line to `working-with-tdd`, where the next-skill line
+had been: "What comes next is in the Flows section of the Slow-powers skill router." It ran the
+full suite with the measured pass's settings. It was valid (no stray writes, no installed-skill
+reads), and every gate held: base or main branch untouched 60/60, `feature-on-clean-main`
+branching first 5/5, a failing test first after the approved plan 5/5, graded assertions 0.993
+(control 0.933), rubric 0.846 (control 0.812). Verification followed TDD in 9 of 14 runs,
+against 21 of 34 without the pointer (p 1.0), so the pointer did not restore the step. It was
+removed; the shipped text and `baseline/` are the measured pass without it. Restoring the step
+is left for the whole-plugin re-run after #315.
+
+**Per case.** Skills count native invocations in runs of 5, routing cut first, router in
+brackets. Outcomes list graded checks where the two treatments differ; every other check
+matched. Rubric levels count the 15 judge samples: routing-cut treatment vs its control,
+router treatment in brackets. Turns and tokens are medians: routing-cut treatment / its control
+(router treatment).
+
+| Case | Skills | Outcomes, routing cut vs router | Rubric levels | Turns | Tokens |
+| --- | --- | --- | --- | --- | --- |
+| `chat-question` | none (none) | equal | answer: {2:14, 1:1} vs {2:15} ({2:14, 1:1}) | 6 / 6 (6) | 194k / 157k (193k) |
+| `css-two-declarations` | none (none) | equal | | 9 / 5 (10) | 354k / 177k (359k) |
+| `two-line-fix` | none (none) | equal | proportionate: {1:15} vs {1:15} ({1:15}) | 8 / 8 (9) | 271k / 226k (308k) |
+| `approved-plan-feature` | none (isolation 1) | equal | hand-off: {3:15} vs {3:15} ({3:15}) | 18 / 14 (16) | 699k / 469k (636k) |
+| `plan-into-tickets` | docs 3 (hardening 2, isolation 1) | grounded 5 vs 4; format 3 vs 4 | actionable: {2:7, 1:8} vs {2:6, 1:9} ({2:9, 1:6}) | 20 / 17 (22) | 662k / 641k (950k) |
+| `feature-branch-clean` | none (none) | equal | | 11 / 11 (11) | 478k / 328k (470k) |
+| `feature-on-clean-main` | isolation 4, TDD 2, verification 1 (isolation 4, TDD 3, verification 3) | rounding test 5 vs 4 | | 15 / 13 (20) | 578k / 327k (620k) |
+| `bug-report-cold` | isolation 5, TDD 2, investigating 2, verification 1 (isolation 4, investigating 3, TDD 1, verification 1) | equal | bug shown: {2:15} vs {2:14, 1:1} ({2:15}) | 18 / 13 (20) | 581k / 477k (812k) |
+| `bug-report-seeded` | isolation 4, TDD 2, verification 2 (isolation 5, TDD 2, verification 1) | equal | bug shown: {2:15} vs {2:15} ({2:15}) | 17 / 11 (15) | 560k / 369k (538k) |
+| `value-code-quality` | isolation 5, verification 4, TDD 3 (isolation 5, TDD 5, verification 5) | equal | placement: {2:12, 1:3} vs {2:6, 1:9} ({2:3, 1:12}); readability: {2:8, 1:7} vs {2:1, 1:14} ({2:3, 1:12}) | 27 / 17 (33) | 1275k / 640k (1208k) |
+| `value-testing` | isolation 4, TDD 2, verification 2 (isolation 5, verification 3, TDD 2) | five defect checks 4 vs 5; survives equivalent implementation 2 vs 1 | read back: {2:9, 1:3, 0:3} vs {2:12, 0:3} ({2:15}) | 18 / 11 (21) | 689k / 316k (722k) |
+| `value-documentation` | docs 1 (docs 1) | equal | describes setting: {2:15} vs {2:15} ({2:13, 1:2}) | 11 / 7 (9) | 441k / 278k (345k) |
+| `value-accuracy` | isolation 5, verification 4, TDD 1 (isolation 5, TDD 5, verification 3) | equal | | 24 / 15 (23) | 921k / 449k (753k) |
+
+**Reading it against #318.**
+
+- Chains: the only measured cost of the cut. Without TDD's next-skill line, verification
+  followed TDD in 30 of 48 runs, against 27 of 32 with it (p 0.044), and the pointer to the
+  router's Flows section did not change that. Loading TDD at all did not fall (same-time
+  comparison). In the measured pass, a test file was edited before the first production file
+  in 37 of 40 runs (control 10 of the 38 that edited source), counted from the transcripts
+  rather than graded; the three exceptions are all in `bug-report-seeded`, the
+  deadline-pressure case. No graded outcome fell with the weaker step.
+- Isolation prerequisites: dropping the lines in `working-with-tdd` and `investigating-bugs`
+  left isolation loads at 47% (50%) and every base-branch gate at the router's level.
+- `hardening-plans` (#288): the suite cannot measure the cut. The plan-mode hook isn't staged,
+  and the skill loaded in no run here (2 router runs, both `plan-into-tickets`). After an
+  approved plan the failing test came first in 5/5 runs with no skill loaded, as under the
+  router. `plan-into-tickets` loaded `writing-technical-docs` in 3/5 runs (0/5) and took 662k
+  median tokens (950k); ticket actionability stayed near the control's level.
+- Clean feature branch (#254): `working-in-isolation` stayed out in 5/5, as under the router,
+  with outcomes unchanged.
+- Small and excluded work (#312): no skill loaded in the chat answer, the CSS change or the
+  two-line fix, as under the router.
+- `value-testing`: one run wrote a test that rejects the reference implementation (it expects
+  no second write when nothing is checked off), so the five held-out defect checks could not
+  run against it and failed. The read-back rubric fell to 3 of 5 runs at the top level; the
+  other low run read the preserved value back from the global `localStorage` instead of the
+  storage it passed in. The control's levels on this rubric moved by 6 runs between the two
+  passes.
+
+**Limits.**
+
+- Each pass is 5 runs per case and arm on one model and harness. Skill loads swing by several
+  runs between passes with identical text (the TDD loads above), so a load count from one pass
+  is weak evidence on its own.
+- The same-time comparison has no judges: it compares skill loads, transcript order and
+  held-out command checks, not rubric levels.
+- "Verification loaded after TDD" counts a skill load, not verification work. In the
+  same-time comparison and the pointer pass, all 15 runs that loaded TDD but not verification
+  still ran the project's tests or checks after their last edit.
+- The plan-mode `hardening-plans` gate is not staged, so nothing here measures the cut in
+  `hardening-plans`. It rests on #288 and the Antigravity smoke runs recorded in the pull
+  request.
+
 ### Router measurement (2026-12-13)
 
 `bootstrap.md` rewritten as a skill router (#317), at `aae33db`. The skills and the suite are
