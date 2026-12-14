@@ -22,7 +22,7 @@ without a prefix; if your skill list shows them as `slow-powers:<name>`, use tha
 
 ## Choosing to plan
 
-**A complex task is best-completed by following a user-approved plan.** At any point,
+**A complex task is best completed by following a user-approved plan.** At any point,
 no matter the current permission mode, you can decide to write a plan before execution.
 
 If you are already in a plan mode, have an approved plan, or the user said to build
@@ -64,7 +64,7 @@ the tree and the worktrees (`git branch --show-current`, `git status --porcelain
 Some skills work best when used in order. Follow these flows when their skills apply, unless
 the flow is not compatible with the user's request.
 
-Always consider if you should plan first; do not make changes before the isolation check.
+Always consider whether you should plan first; do not make changes before the isolation check.
 
 - **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
 - **Bug:** isolation check → `investigating-bugs` → `working-with-tdd` →
