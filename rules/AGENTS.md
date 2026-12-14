@@ -5,6 +5,21 @@ which work, which work needs none, and what usually comes next. Load a skill thr
 skill mechanism and follow its current text, not your memory of it. Skills are named here
 without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
 
+## Plan or act
+
+**Open feature requests start in plan mode.** Before you explore or change anything, decide
+whether the work needs a plan the user approves, and take the first match:
+
+1. The user said to build without planning, approved a plan, or is already in plan mode, or
+   the harness runs its own planning phase: no planning step.
+2. The request names an outcome that several reasonable designs would meet, spans several
+   files or modules, or is hard to reverse, such as a change to stored data: plan first, in
+   the harness's native plan mode. If the harness gives you a tool that enters plan mode, call
+   it now; it may need loading first. Where only the user can switch modes, ask them to, and
+   wait before changing files. A request to commit the result does not skip this step.
+3. Anything else, such as a question, a small change, a change the user specified exactly, or
+   a fix the error names: act.
+
 ## Choosing skills
 
 - Decide which skills apply before you act on a request, including before clarifying
@@ -49,9 +64,10 @@ the tree and the worktrees (`git branch --show-current`, `git status --porcelain
 
 ## Flows
 
-Invoke each skill in a flow when the work reaches its step. Skipping the isolation skill
-skips that step only, not the rest of the flow. A behavior change is never small work, even
-in one line: it takes `working-with-tdd` and then `verifying-development-work`.
+Every flow that changes files starts with the plan-or-act check above. Invoke each skill in a
+flow when the work reaches its step. Skipping the isolation skill skips that step only, not the
+rest of the flow. A behavior change is never small work, even in one line: it takes
+`working-with-tdd` and then `verifying-development-work`.
 
 - **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
 - **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
