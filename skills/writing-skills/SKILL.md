@@ -210,12 +210,17 @@ core insight, not the surface category.
 
 ## Cross-referencing other skills
 
-Use the skill's qualified name with an explicit requirement marker:
+Keep the order between skills, what comes before or after each one, in one always-loaded
+place such as a router or bootstrap, not in skill bodies. A skill's body is read only after
+the skill is invoked, and a chain spread across several skills drifts when one of them
+changes. Slow-powers keeps its flows in the skill router (`bootstrap.md`): add a step there,
+not a prerequisite or next-skill line in a skill.
 
-- ✅ `**REQUIRED BACKGROUND:** You must understand slow-powers:working-with-tdd`
-- ✅ `**REQUIRED PREREQUISITE:** You must have already completed slow-powers:investigating-bugs`
-- ✅ `**REQUIRED NEXT SKILL:** You must complete slow-powers:investigating-bugs next`
-- ❌ `See skills/testing/working-with-tdd` — unclear if required, harness-specific path
+A skill names another skill only to hand over content it doesn't own. Use the skill's
+qualified name and say what the other skill owns:
+
+- ✅ `slow-powers:writing-skills owns the skill doc type; on a conflict it takes precedence`
+- ❌ `See skills/testing/working-with-tdd` — harness-specific path
 - ❌ `@skills/testing/working-with-tdd/SKILL.md` — the `@` prefix force-loads the file on
   session start, burning context before you need it.
 
