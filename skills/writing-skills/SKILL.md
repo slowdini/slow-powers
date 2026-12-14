@@ -210,12 +210,6 @@ core insight, not the surface category.
 
 ## Cross-referencing other skills
 
-Keep the order between skills, what comes before or after each one, in one always-loaded
-place such as a router or bootstrap, not in skill bodies. A skill's body is read only after
-the skill is invoked, and a chain spread across several skills drifts when one of them
-changes. Slow-powers keeps its flows in the skill router (`bootstrap.md`): add a step there,
-not a prerequisite or next-skill line in a skill.
-
 A skill names another skill only to hand over content it doesn't own. Use the skill's
 qualified name and say what the other skill owns:
 
