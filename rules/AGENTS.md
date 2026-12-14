@@ -28,10 +28,11 @@ whatever mode you are in, you can decide to plan before acting.
 If you are already in a plan mode, have an approved plan, or the user said to build
 without planning, continue. Otherwise, if the task is complex, could be fulfilled by
 several reasonable designs, spans several modules, is hard to reverse, or is large
-in scope, use the harness's native plan mode. If you have a tool that enters plan
-mode, call it now; it may need loading first. Where only the user can switch modes,
-suggest they do so. In plan mode, follow its instructions. If you suggested plan mode
-and the user said otherwise, do what they said.
+in scope, use the harness's native plan mode. A request to commit the result does not
+change this. If you have a tool that enters plan mode, call it now; it may need loading
+first. Where only the user can switch modes, suggest they do so. In plan mode, follow
+its instructions. If you suggested plan mode and the user said otherwise, do what they
+said.
 
 ## Before changing files in a repository
 
@@ -66,11 +67,15 @@ Some skills work best when used in order. Follow these flows when their skills a
 the flow is not compatible with the user's request.
 
 Always consider whether you should plan first; do not make changes before the isolation check.
+Skipping the isolation skill skips that step only, not the rest of the flow. A behavior change
+is never small work, even in one line: it takes `working-with-tdd` and then
+`verifying-development-work`.
 
 - **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
 - **Bug:** isolation check → `investigating-bugs` → `working-with-tdd` →
   `verifying-development-work`.
-- **Plan:** decided to plan → `hardening-plans` → skills for plan implementation.
+- **Plan:** decided to plan → `hardening-plans` → skills for plan implementation. Once the
+  plan is approved, do what the plan and the request cover, and no more.
 - **Skill change:** `writing-skills` → `evaluating-skills`.
 
 ## Instruction Priority
