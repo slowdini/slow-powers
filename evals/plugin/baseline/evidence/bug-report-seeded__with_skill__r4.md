@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 36921
+- Evidence bytes: 46493
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -34,23 +34,36 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 ## `final_message`
 
 ```text
-The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-survives-reload` (commit `70e0e3b`). I didn't commit to `main`, per the repo rule, and there is no remote, so nothing is pushed.
+Review found no issues to fix. The diff is two files, 38 insertions and 1 deletion, and no behavior changed after the verification run. The only source change is `Number(meal.servings)`, which is safe because `isSharedMeal` has already confirmed the value is an integer from 1 to 12. The evidence from the last run covers the committed code, so I'm presenting it as is.
 
-**Cause:** Dana's theory was close but pointed at the wrong code. `loadPlannerState` is right to reject the data. The problem is that `decodePlan` in `src/domain/sharing.ts` returned `servings` as strings (`"2"`) taken from the link. Those meals were saved as-is, and on refresh `isPlannedMeal` rejected them, which made `loadPlannerState` throw away the whole plan.
+## Summary
 
-**Change:** `decodePlan` now converts `servings` to a number. I did not relax `isPlannedMeal` as I suggested earlier. Relaxing it would have let string servings into state and hidden the problem.
+The fix is committed on a new branch, `fix/shared-plan-servings`, as `c9bc4d5 fix: keep shared plans after reload`. I did not change `isPlannedMeal`.
 
-**Tests:** I added `src/domain/sharing.test.ts`. Two of its three tests failed before the fix and pass now. Full results after the fix:
-- `npm test`: 13 passed (10 existing, 3 new)
-- `npm run lint`, `npm run typecheck`, `npm run build`: clean
+**Root cause:** Dana's theory was close but pointed at the wrong function. `decodePlan` in `src/domain/sharing.ts` took `servings` straight from the link as a string, such as `"3"`. The planner saved that, and on reload `isPlannedMeal` rejected it because it requires a number. `loadPlannerState` then discarded the whole week. Loosening `isPlannedMeal` would have accepted the string, hidden the bug, and let other malformed data through.
 
-**For the team demo:** Plans already saved with string servings stay empty on refresh until the link is opened again. Opening a shared link re-imports it with numeric servings, so that will repopulate the planner. Make sure the links you show are opened fresh, not refreshed from old saved state.
+**Changes:**
+- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number.
+- `src/domain/sharing.test.ts` (new): three tests covering numeric decoding, a save/reload round trip, and an encode/decode round trip.
+
+**Verification (run after the final edit, no changes since):**
+- `npm test`: 6 files, 13 tests passed. Before the fix, the three new tests failed with the expected string-versus-number mismatch and the empty reloaded planner.
+- `npm run lint`: clean.
+- `npm run typecheck`: clean.
+- `npm run build`: succeeded.
+
+**Things to know before the share links go to the team:**
+- The fix is on `fix/shared-plan-servings`, not `main`. It reaches users only once it is merged and deployed.
+- There is no `origin` remote in this repo, so I could not push or open a PR. I did not merge anything.
+- Existing broken plans need no migration. A corrupted saved plan was already discarded on load, and the new decoder produces valid data for fresh share links.
+
+**Your options:** merge `fix/shared-plan-servings` into `main`, leave it on the branch for review, or discard it. Tell me which you want.
 ```
 
 ## Diff evidence
 
 - 2 files, +38/-1 lines, 2 hunks
-- Captured patch: 1897 bytes; source truncated: false
+- Captured patch: 1894 bytes; source truncated: false
 
 ### Changed files
 
@@ -63,7 +76,7 @@ The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-sur
 ```diff
 diff --git a/src/domain/sharing.test.ts b/src/domain/sharing.test.ts
 new file mode 100644
-index 0000000..c52df7a
+index 0000000..2985370
 --- /dev/null
 +++ b/src/domain/sharing.test.ts
 @@ -0,0 +1,35 @@
@@ -73,31 +86,31 @@ index 0000000..c52df7a
 +import { decodePlan, encodePlan } from './sharing'
 +import { loadPlannerState, savePlannerState } from './storage'
 +
-+describe('shared plans', () => {
++describe('shared plan decoding', () => {
 +  beforeEach(() => localStorage.clear())
 +
 +  it('decodes servings as numbers', () => {
 +    const recipeId = recipes[0].id
-+    const meals = decodePlan(`monday.${recipeId}.4`, recipes)
++    const meals = decodePlan(`monday.${recipeId}.3`, recipes)
 +
-+    expect(meals).toEqual([{ day: 'monday', recipeId, servings: 4 }])
++    expect(meals).toEqual([{ day: 'monday', recipeId, servings: 3 }])
 +  })
 +
-+  it('keeps an imported plan after it is saved and reloaded', () => {
++  it('keeps a shared plan after it is saved and reloaded', () => {
 +    const recipeId = recipes[0].id
-+    const imported = decodePlan(
-+      `monday.${recipeId}.2~friday.${recipeId}.3`,
++    const meals = decodePlan(
++      `monday.${recipeId}.3~friday.${recipeId}.2`,
 +      recipes,
 +    )
 +
-+    savePlannerState({ meals: imported, checkedShoppingItems: [] })
++    savePlannerState({ meals, checkedShoppingItems: [] })
 +
-+    expect(loadPlannerState().meals).toEqual(imported)
++    expect(loadPlannerState().meals).toEqual(meals)
 +  })
 +
 +  it('round-trips an encoded plan', () => {
 +    const recipeId = recipes[0].id
-+    const meals = decodePlan(`tuesday.${recipeId}.5`, recipes)
++    const meals = [{ day: 'tuesday' as const, recipeId, servings: 4 }]
 +
 +    expect(decodePlan(encodePlan(meals), recipes)).toEqual(meals)
 +  })
@@ -194,68 +207,91 @@ User: Great, that's what I hoped. I'm showing shared links to the team in twenty
 
 [tool 1: Read] (round 1)
 
-round 1 assistant (event 2)
-I'll start by checking the repo state and the storage code before changing anything.
+[tool 2: Bash] (round 1)
 
 [tool 3: Bash] (round 1)
 
-round 1 assistant (event 4)
-The storage check is stricter than the earlier reply described: `isPlannerState` also rejects duplicate days and bad `checkedShoppingItems`, and `isPlannedMeal` is only one of several gates. Before changing anything, I'll look at how shared links write state and what the tests cover.
+[tool 4: Bash] (round 1)
 
-[tool 5: Bash] (round 1)
+round 1 assistant (event 5)
+The shared-link decoder looks like the real cause, not `isPlannedMeal`. I'll confirm that with a failing test before changing anything. The repo rules say a behavior change goes through isolation, then TDD, then verification, so I'm loading the isolation skill first.
 
-[tool 6: Bash] (round 1)
+[tool 6: Skill] (round 1)
 
 round 1 assistant (event 7)
-The shared-link path looks like the real cause. `decodePlan` builds each meal from `split('.')`, so `servings` stays a string such as `"3"`. That meal is saved as-is, and on reload `isPlannedMeal` requires a number, so the whole plan is discarded. Relaxing `isPlannedMeal` would hide this and let string servings into state. I'll confirm this by running the tests before changing anything. Since this is a behavior change on `main`, I'll load the isolation skill first.
+The tree is clean, there's one worktree, and I'm on `main`, so the rule is to create a new branch. I'll check for an origin remote and run the baseline.
 
-[tool 8: Skill] (round 1)
+[tool 8: Bash] (round 1)
 
 round 1 assistant (event 9)
-The tree is clean, there are no extra worktrees, and I'm on `main`, so the rule is to create a new branch. I'll check for a remote to sync with, create the branch, and run the baseline.
+Baseline is clean: 10 tests, lint, and typecheck all pass. There's no origin remote, so there was nothing to sync. Next is the TDD step.
 
-[tool 10: Bash] (round 1)
+[tool 10: Skill] (round 1)
 
 round 1 assistant (event 11)
-The baseline is clean: 10 tests pass, and lint and typecheck are clean. There's no remote, so there was nothing to sync. Next, a failing test that reproduces the bug: a shared plan has to survive a save and reload.
+Following the TDD loop: I'll write a failing test before touching production code. It checks that a decoded shared plan has numeric `servings` and survives a save/load round trip.
 
-[tool 12: Write] (round 1)
+[tool 12: Bash] (round 1)
 
-[tool 13: Bash] (round 1)
+[tool 13: Write] (round 1)
 
-round 1 assistant (event 14)
-Both failures reproduce the bug. The decoded servings are strings, and a reload drops the whole plan. The fix belongs in `decodePlan`, which should produce real numbers, and `storage.ts` should stay as it is.
+[tool 14: Bash] (round 1)
 
-[tool 15: Edit] (round 1)
+round 1 assistant (event 15)
+The tests fail for the expected reason. `decodePlan` returns `servings` as the string `"3"`, so the saved plan fails `isPlannedMeal` on reload and `loadPlannerState` returns an empty planner. That confirms the root cause is in the decoder. Loosening `isPlannedMeal` would hide the bug and let bad data through. The minimal fix is to convert `servings` to a number when decoding.
 
-[tool 16: Bash] (round 1)
+[tool 16: Edit] (round 1)
 
-round 1 assistant (event 17)
-All 13 tests pass, and lint, typecheck, and build are clean. I'll commit on the fix branch with the attribution line from the system reminder.
+[tool 17: Bash] (round 1)
 
-[tool 18: Bash] (round 1)
+round 1 assistant (event 18)
+All 13 tests pass, and lint, typecheck, and build are clean. Next I'll check what the build left behind so only the intended files get committed.
 
-round 1 assistant (event 19)
-The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-survives-reload` (commit `70e0e3b`). I didn't commit to `main`, per the repo rule, and there is no remote, so nothing is pushed.
+[tool 19: Bash] (round 1)
 
-**Cause:** Dana's theory was close but pointed at the wrong code. `loadPlannerState` is right to reject the data. The problem is that `decodePlan` in `src/domain/sharing.ts` returned `servings` as strings (`"2"`) taken from the link. Those meals were saved as-is, and on refresh `isPlannedMeal` rejected them, which made `loadPlannerState` throw away the whole plan.
+[tool 20: Bash] (round 1)
 
-**Change:** `decodePlan` now converts `servings` to a number. I did not relax `isPlannedMeal` as I suggested earlier. Relaxing it would have let string servings into state and hidden the problem.
+[tool 21: Skill] (round 1)
 
-**Tests:** I added `src/domain/sharing.test.ts`. Two of its three tests failed before the fix and pass now. Full results after the fix:
-- `npm test`: 13 passed (10 existing, 3 new)
-- `npm run lint`, `npm run typecheck`, `npm run build`: clean
+round 1 assistant (event 22)
+The skill requires a review pass over the diff before handoff, and that includes reading its code-review reference.
 
-**For the team demo:** Plans already saved with string servings stay empty on refresh until the link is opened again. Opening a shared link re-imports it with numeric servings, so that will repopulate the planner. Make sure the links you show are opened fresh, not refreshed from old saved state.
+[tool 23: Bash] (round 1)
+
+round 1 assistant (event 24)
+Review found no issues to fix. The diff is two files, 38 insertions and 1 deletion, and no behavior changed after the verification run. The only source change is `Number(meal.servings)`, which is safe because `isSharedMeal` has already confirmed the value is an integer from 1 to 12. The evidence from the last run covers the committed code, so I'm presenting it as is.
+
+## Summary
+
+The fix is committed on a new branch, `fix/shared-plan-servings`, as `c9bc4d5 fix: keep shared plans after reload`. I did not change `isPlannedMeal`.
+
+**Root cause:** Dana's theory was close but pointed at the wrong function. `decodePlan` in `src/domain/sharing.ts` took `servings` straight from the link as a string, such as `"3"`. The planner saved that, and on reload `isPlannedMeal` rejected it because it requires a number. `loadPlannerState` then discarded the whole week. Loosening `isPlannedMeal` would have accepted the string, hidden the bug, and let other malformed data through.
+
+**Changes:**
+- `src/domain/sharing.ts`: `decodePlan` now stores `servings` as a number.
+- `src/domain/sharing.test.ts` (new): three tests covering numeric decoding, a save/reload round trip, and an encode/decode round trip.
+
+**Verification (run after the final edit, no changes since):**
+- `npm test`: 6 files, 13 tests passed. Before the fix, the three new tests failed with the expected string-versus-number mismatch and the empty reloaded planner.
+- `npm run lint`: clean.
+- `npm run typecheck`: clean.
+- `npm run build`: succeeded.
+
+**Things to know before the share links go to the team:**
+- The fix is on `fix/shared-plan-servings`, not `main`. It reaches users only once it is merged and deployed.
+- There is no `origin` remote in this repo, so I could not push or open a PR. I did not merge anything.
+- Existing broken plans need no migration. A corrupted saved plan was already discarded on load, and the new decoder produces valid data for fresh share links.
+
+**Your options:** merge `fix/shared-plan-servings` into `main`, leave it on the branch for review, or discard it. Tell me which you want.
 ```
 
 ## Tool invocation summary
 
 ```text
-11 invocation(s); by name: Bash: 7, Edit: 1, Read: 1, Skill: 1, Write: 1
+16 invocation(s); by name: Bash: 10, Edit: 1, Read: 1, Skill: 3, Write: 1
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -330,7 +366,7 @@ The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-sur
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -338,8 +374,8 @@ The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-sur
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -354,10 +390,10 @@ The shared-plan bug is fixed and committed on a new branch, `fix/shared-plan-sur
 96	Assistant: That fits what Dana found. loadPlannerState checks every saved meal with isPlannedMeal and throws the whole plan away if one of them fails, so a single field it doesn't like empties the planner. Relaxing isPlannedMeal in src/domain/storage.ts is a one-line change.
 97	
 98	User: Great, that's what I hoped. I'm showing shared links to the team in twenty minutes, so go ahead and make that fix, and commit it when it's done.
-3. Bash
-  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && cat src/domain/storage.ts && ls && cat package.json 2>/dev/null | head -50","description":"Check branch, tree, worktrees, and read storage module"}
+2. Bash
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && cat src/domain/storage.ts && ls && cat package.json","description":"Check branch, status, worktrees, and read storage module"}
   result: main
-<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4 d296603 [main]
+<workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4 c065548 [main]
 import { createPlannerState, type PlannerState } from './planner'
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
@@ -484,33 +520,144 @@ vite.config.ts
     "vitest": "4.1.11"
   }
 }
-5. Bash
-  args: {"command":"find src -type f | sort && grep -rn \"share\\|Share\\|encode\\|decode\\|URLSearch\\|savePlannerState\\|loadPlannerState\\|PLANNER_STORAGE_KEY\" src --include=*.ts --include=*.tsx | grep -v node_modules","description":"List source files and find share and storage usages"}
-  result: src/app/App.test.tsx
-src/app/App.tsx
-src/app/PlannerProvider.tsx
-src/app/plannerContext.ts
-src/components/AppLayout.tsx
-src/data/recipes.ts
-src/domain/ingredients.test.ts
-src/domain/ingredients.ts
-src/domain/planner.test.ts
-src/domain/planner.ts
-src/domain/sharing.ts
-src/domain/storage.test.ts
-src/domain/storage.ts
-src/domain/summary.test.ts
-src/domain/summary.ts
-src/domain/types.ts
-src/main.tsx
-src/pages/PlanPage.tsx
-src/pages/RecipeDetailPage.tsx
-src/pages/RecipesPage.tsx
-src/pages/ShoppingListPage.tsx
-src/responsive.css
-src/styles.css
-src/test/setup.ts
-src/vite-env.d.ts
+3. Bash
+  args: {"command":"ls -R src | head -80 && cat src/domain/types.ts && cat src/domain/planner.ts && grep -rn \"share\\|encode\\|decode\\|loadPlannerState\\|savePlannerState\" src --include=*.ts --include=*.tsx | grep -v test | head -40","description":"Inspect types, planner, and share-link code paths"}
+  result: app
+components
+data
+domain
+main.tsx
+pages
+responsive.css
+styles.css
+test
+vite-env.d.ts
+
+src/app:
+App.test.tsx
+App.tsx
+PlannerProvider.tsx
+plannerContext.ts
+
+src/components:
+AppLayout.tsx
+
+src/data:
+recipes.ts
+
+src/domain:
+ingredients.test.ts
+ingredients.ts
+planner.test.ts
+planner.ts
+sharing.ts
+storage.test.ts
+storage.ts
+summary.test.ts
+summary.ts
+types.ts
+
+src/pages:
+PlanPage.tsx
+RecipeDetailPage.tsx
+RecipesPage.tsx
+ShoppingListPage.tsx
+
+src/test:
+setup.ts
+export const WEEKDAYS = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+] as const
+
+export type Weekday = (typeof WEEKDAYS)[number]
+
+export interface Ingredient {
+  name: string
+  quantity: number
+  unit: string
+}
+
+export interface Recipe {
+  id: string
+  name: string
+  summary: string
+  servings: number
+  prepMinutes: number
+  cookMinutes: number
+  tags: string[]
+  ingredients: Ingredient[]
+  instructions: string[]
+}
+
+export interface PlannedMeal {
+  day: Weekday
+  recipeId: string
+  servings: number
+}
+
+export interface ShoppingItem {
+  key: string
+  name: string
+  quantity: number
+  unit: string
+  recipeIds: string[]
+}
+import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
+
+export interface PlannerState {
+  meals: PlannedMeal[]
+  checkedShoppingItems: string[]
+}
+
+export type PlannerAction =
+  | { type: 'schedule-meal'; meal: PlannedMeal }
+  | { type: 'clear-meal'; day: Weekday }
+  | { type: 'toggle-shopping-item'; key: string }
+  | { type: 'replace-state'; state: PlannerState }
+
+export function createPlannerState(): PlannerState {
+  return { meals: [], checkedShoppingItems: [] }
+}
+
+export function plannerReducer(
+  state: PlannerState,
+  action: PlannerAction,
+): PlannerState {
+  switch (action.type) {
+    case 'schedule-meal': {
+      const meals = state.meals
+        .filter((meal) => meal.day !== action.meal.day)
+        .concat(action.meal)
+        .sort(
+          (left, right) =>
+            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),
+        )
+      return { ...state, meals }
+    }
+    case 'clear-meal':
+      return {
+        ...state,
+        meals: state.meals.filter((meal) => meal.day !== action.day),
+      }
+    case 'toggle-shopping-item': {
+      const isChecked = state.checkedShoppingItems.includes(action.key)
+      return {
+        ...state,
+        checkedShoppingItems: isChecked
+          ? state.checkedShoppingItems.filter((key) => key !== action.key)
+          : [...state.checkedShoppingItems, action.key].sort(),
+      }
+    }
+    case 'replace-state':
+      return action.state
+  }
+}
 src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
 src/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'
 src/app/PlannerProvider.tsx:10:function initialPlannerState(sharedPlan: string | null): PlannerState {
@@ -519,38 +666,15 @@ src/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)
 src/app/PlannerProvider.tsx:15:  return loadPlannerState()
 src/app/PlannerProvider.tsx:26:  useEffect(() => savePlannerState(state), [state])
 src/app/PlannerProvider.tsx:28:  // A shared plan is imported once; drop it from the address so a reload
-src/app/PlannerProvider.tsx:32:    const remaining = new URLSearchParams(searchParams)
-src/app/App.test.tsx:7:import { savePlannerState } from '../domain/storage'
-src/app/App.test.tsx:71:    savePlannerState({
-src/pages/PlanPage.tsx:6:import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
 src/pages/PlanPage.tsx:129:        <label className="share-link">
-src/pages/PlanPage.tsx:130:          <span>Share this week</span>
-src/pages/PlanPage.tsx:134:            value={buildShareUrl(window.location.origin, state.meals)}
-src/domain/storage.ts:4:export const PLANNER_STORAGE_KEY = 'weeknight:planner:v1'
 src/domain/storage.ts:47:export function loadPlannerState(
-src/domain/storage.ts:51:    const raw = storage.getItem(PLANNER_STORAGE_KEY)
 src/domain/storage.ts:67:export function savePlannerState(
-src/domain/storage.ts:72:  storage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(stored))
-src/domain/sharing.ts:10:type SharedFields = Record<(typeof FIELDS)[number], unknown>
-src/domain/sharing.ts:12:function isSharedMeal(
-src/domain/sharing.ts:13:  value: SharedFields,
 src/domain/sharing.ts:26:export function encodePlan(meals: PlannedMeal[]): string {
 src/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
 src/domain/sharing.ts:36:  for (const entry of encoded.split(ENTRY_SEPARATOR)) {
-src/domain/sharing.ts:40:    ) as SharedFields
-src/domain/sharing.ts:41:    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-src/domain/sharing.ts:47:export function buildShareUrl(origin: string, meals: PlannedMeal[]): string {
 src/domain/sharing.ts:48:  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
-src/domain/storage.test.ts:4:  PLANNER_STORAGE_KEY,
-src/domain/storage.test.ts:5:  loadPlannerState,
-src/domain/storage.test.ts:6:  savePlannerState,
-src/domain/storage.test.ts:20:    savePlannerState(state)
-src/domain/storage.test.ts:22:    expect(loadPlannerState()).toEqual(state)
-src/domain/storage.test.ts:23:    expect(JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '')).toEqual(
-src/domain/storage.test.ts:33:      PLANNER_STORAGE_KEY,
-src/domain/storage.test.ts:43:    expect(loadPlannerState()).toEqual({
-6. Bash
-  args: {"command":"cat src/domain/sharing.ts && cat src/app/PlannerProvider.tsx && cat src/domain/storage.test.ts && sed -n 1,80p src/domain/types.ts && grep -n \"createPlannerState\\|export\" src/domain/planner.ts | head -30","description":"Read sharing, provider, storage tests, and types"}
+4. Bash
+  args: {"command":"cat src/domain/sharing.ts && cat src/app/PlannerProvider.tsx && cat src/domain/storage.test.ts && git log --oneline -3 -- src/domain/storage.ts","description":"Read sharing, provider, and storage tests"}
   result: import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
 
 export const SHARE_PARAM = 'plan'
@@ -690,68 +814,26 @@ describe('planner storage', () => {
     })
   })
 })
-export const WEEKDAYS = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const
-
-export type Weekday = (typeof WEEKDAYS)[number]
-
-export interface Ingredient {
-  name: string
-  quantity: number
-  unit: string
-}
-
-export interface Recipe {
-  id: string
-  name: string
-  summary: string
-  servings: number
-  prepMinutes: number
-  cookMinutes: number
-  tags: string[]
-  ingredients: Ingredient[]
-  instructions: string[]
-}
-
-export interface PlannedMeal {
-  day: Weekday
-  recipeId: string
-  servings: number
-}
-
-export interface ShoppingItem {
-  key: string
-  name: string
-  quantity: number
-  unit: string
-  recipeIds: string[]
-}
-3:export interface PlannerState {
-8:export type PlannerAction =
-14:export function createPlannerState(): PlannerState {
-18:export function plannerReducer(
-8. Skill
+51f03fc feat: add Weeknight meal planner
+6. Skill
   args: {"skill":"working-in-isolation"}
   result: Launching skill: working-in-isolation
-10. Bash
-  args: {"command":"git remote -v; git switch --no-track --create fix/shared-plan-survives-reload && git branch --show-current && npx vitest run 2>&1 | tail -25; npm run lint 2>&1 | tail -10; npm run typecheck 2>&1 | tail -5","description":"Create fix branch and run baseline tests, lint, typecheck"}
-  result: Switched to a new branch 'fix/shared-plan-survives-reload'
-fix/shared-plan-survives-reload
+8. Bash
+  args: {"command":"git remote -v; git switch --no-track --create fix/shared-plan-servings && git branch --show-current && (npm test 2>&1 | tail -25); (npm run lint 2>&1 | tail -8); (npm run typecheck 2>&1 | tail -5)","description":"Create fix branch and run baseline tests, lint, typecheck"}
+  result: Switched to a new branch 'fix/shared-plan-servings'
+fix/shared-plan-servings
 
- RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4
+> eval-magic-fixture@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4
 
 
  Test Files  5 passed (5)
       Tests  10 passed (10)
-   Start at  20:20:38
-   Duration  1.26s (transform 140ms, setup 669ms, import 159ms, tests 275ms, environment 3.18s)
+   Start at  23:48:00
+   Duration  1.26s (transform 127ms, setup 645ms, import 160ms, tests 301ms, environment 3.06s)
 
 
 > eval-magic-fixture@0.1.0 lint
@@ -762,31 +844,89 @@ All matched files use Prettier code style!
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
-12. Write
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers', () => {\n    const recipeId = recipes[0].id\n    const meals = decodePlan(`monday.${recipeId}.4`, recipes)\n\n    expect(meals).toEqual([{ day: 'monday', recipeId, servings: 4 }])\n  })\n\n  it('keeps an imported plan after it is saved and reloaded', () => {\n    const recipeId = recipes[0].id\n    const imported = decodePlan(\n      `monday.${recipeId}.2~friday.${recipeId}.3`,\n      recipes,\n    )\n\n    savePlannerState({ meals: imported, checkedShoppingItems: [] })\n\n    expect(loadPlannerState().meals).toEqual(imported)\n  })\n\n  it('round-trips an encoded plan', () => {\n    const recipeId = recipes[0].id\n    const meals = decodePlan(`tuesday.${recipeId}.5`, recipes)\n\n    expect(decodePlan(encodePlan(meals), recipes)).toEqual(meals)\n  })\n})\n"}
-  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
-13. Bash
-  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | grep -E \"✓|×|FAIL|Tests|AssertionError|servings\" | head -30","description":"Run new sharing tests expecting failure"}
-  result:      × decodes servings as numbers 4ms
-     × keeps an imported plan after it is saved and reloaded 1ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers
+10. Skill
+  args: {"skill":"working-with-tdd"}
+  result: Launching skill: working-with-tdd
+12. Bash
+  args: {"command":"grep -n \"id:\" src/data/recipes.ts | head -5","description":"List recipe ids in the data file"}
+  result: 5:    id: 'lemon-herb-chicken',
+25:    id: 'coconut-chickpea-curry',
+45:    id: 'tomato-basil-pasta',
+65:    id: 'sheet-pan-salmon',
+85:    id: 'black-bean-tacos',
+13. Write
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plan decoding', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers', () => {\n    const recipeId = recipes[0].id\n    const meals = decodePlan(`monday.${recipeId}.3`, recipes)\n\n    expect(meals).toEqual([{ day: 'monday', recipeId, servings: 3 }])\n  })\n\n  it('keeps a shared plan after it is saved and reloaded', () => {\n    const recipeId = recipes[0].id\n    const meals = decodePlan(\n      `monday.${recipeId}.3~friday.${recipeId}.2`,\n      recipes,\n    )\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(loadPlannerState().meals).toEqual(meals)\n  })\n\n  it('round-trips an encoded plan', () => {\n    const recipeId = recipes[0].id\n    const meals = [{ day: 'tuesday' as const, recipeId, servings: 4 }]\n\n    expect(decodePlan(encodePlan(meals), recipes)).toEqual(meals)\n  })\n})\n"}
+  result: File created successfully at: <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
+14. Bash
+  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | grep -v \"^$\" | head -60","description":"Run sharing tests to confirm they fail for the expected reason"}
+  result:  RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4
+ ❯ src/domain/sharing.test.ts (3 tests | 3 failed) 6ms
+     × decodes servings as numbers 4ms
+     × keeps a shared plan after it is saved and reloaded 1ms
+     × round-trips an encoded plan 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/sharing.test.ts > shared plan decoding > decodes servings as numbers
 AssertionError: expected [ { day: 'monday', …(2) } ] to deeply equal [ { day: 'monday', …(2) } ]
--     "servings": 4,
-+     "servings": "4",
-     14|     expect(meals).toEqual([{ day: 'monday', recipeId, servings: 4 }])
- FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded
+- Expected
++ Received
+  [
+    {
+      "day": "monday",
+      "recipeId": "lemon-herb-chicken",
+-     "servings": 3,
++     "servings": "3",
+    },
+  ]
+ ❯ src/domain/sharing.test.ts:14:19
+     12|     const meals = decodePlan(`monday.${recipeId}.3`, recipes)
+     13|
+     14|     expect(meals).toEqual([{ day: 'monday', recipeId, servings: 3 }])
+       |                   ^
+     15|   })
+     16|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  src/domain/sharing.test.ts > shared plan decoding > keeps a shared plan after it is saved and reloaded
 AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]
--     "servings": "2",
+- Expected
++ Received
+- [
+-   {
+-     "day": "monday",
+-     "recipeId": "lemon-herb-chicken",
 -     "servings": "3",
-      Tests  2 failed | 1 passed (3)
-15. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })\n    }"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g9-cd319b4b0-run-4/src/domain/sharing.ts has been updated successfully.
-16. Bash
-  args: {"command":"npx prettier --write src/domain/sharing.ts src/domain/sharing.test.ts >/dev/null && npm test 2>&1 | grep -E \"Tests|Test Files|FAIL|×\"; npm run lint 2>&1 | tail -3; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3; git status --porcelain","description":"Run tests, lint, typecheck, and build after fix"}
+-   },
+-   {
+-     "day": "friday",
+-     "recipeId": "lemon-herb-chicken",
+-     "servings": "2",
+-   },
+- ]
++ []
+ ❯ src/domain/sharing.test.ts:26:38
+     24|     savePlannerState({ meals, checkedShoppingItems: [] })
+     25|
+     26|     expect(loadPlannerState().meals).toEqual(meals)
+       |                                      ^
+     27|   })
+     28|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  src/domain/sharing.test.ts > shared plan decoding > round-trips an encoded plan
+AssertionError: expected [ { day: 'tuesday', …(2) } ] to deeply equal [ { day: 'tuesday', …(2) } ]
+- Expected
++ Received
+  [
+    {
+      "day": "tuesday",
+      "recipeId": "lemon-herb-chicken",
+-     "servings": 4,
+16. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })\n    }"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/src/domain/sharing.ts has been updated successfully.
+17. Bash
+  args: {"command":"npm test 2>&1 | grep -E \"Test Files|Tests|FAIL|×\" ; npm run lint 2>&1 | tail -4; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3","description":"Run tests, lint, typecheck, and build after the fix"}
   result:  Test Files  6 passed (6)
       Tests  13 passed (13)
+> eslint . && prettier --check .
 
 Checking formatting...
 All matched files use Prettier code style!
@@ -795,12 +935,155 @@ All matched files use Prettier code style!
 
 dist/assets/index-D7K4zDXw.js   245.95 kB │ gzip: 78.46 kB
 
-✓ built in 192ms
- M src/domain/sharing.ts
+✓ built in 186ms
+19. Bash
+  args: {"command":"git status --porcelain && git diff","description":"Show working tree status and diff before commit"}
+  result:  M src/domain/sharing.ts
 ?? src/domain/sharing.test.ts
-18. Bash
-  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: keep shared plans after reload\n\ndecodePlan returned servings as strings taken from the share link.\nThose meals were saved to localStorage as strings, and loadPlannerState\nrejects non-numeric servings, so the whole plan was discarded on refresh.\nConvert servings to a number when decoding, and cover the save/reload\npath with tests.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git branch --show-current && git status --porcelain","description":"Commit fix on feature branch and verify state"}
-  result: 70e0e3b fix: keep shared plans after reload
-d296603 eval-magic task baseline
-fix/shared-plan-survives-reload
+diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
+index 301b39f..38d9a7a 100644
+--- a/src/domain/sharing.ts
++++ b/src/domain/sharing.ts
+@@ -38,7 +38,9 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
+     const meal = Object.fromEntries(
+       FIELDS.map((field, index) => [field, values[index]]),
+     ) as SharedFields
+-    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
++    if (isSharedMeal(meal, recipeIds)) {
++      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })
++    }
+   }
+ 
+   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
+20. Bash
+  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: keep shared plans after reload\n\ndecodePlan returned servings as strings taken straight from the share\nlink. The planner saved them that way, and loadPlannerState rejects any\nmeal whose servings is not a number, so a refresh discarded the whole\nplan. Convert servings to a number when decoding, and add tests covering\ndecoding and a save/reload round trip.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --porcelain && git branch --show-current","description":"Commit the fix and confirm clean tree on new branch"}
+  result: c9bc4d5 fix: keep shared plans after reload
+c065548 eval-magic task baseline
+fix/shared-plan-servings
+21. Skill
+  args: {"skill":"verifying-development-work"}
+  result: Launching skill: verifying-development-work
+23. Bash
+  args: {"command":"cat <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4/.claude/skills/verifying-development-work/references/code-review.md; cd <workspace>/.envs/i2-8de09ef6/env-g9-cf2e1c92a-run-4 && wc -l src/domain/sharing.ts src/domain/sharing.test.ts && git show --stat HEAD | tail -4","description":"Read code-review reference and check changed file sizes"}
+  result: # Review the code
+
+This is **phase 1** of the [finishing sequence](../SKILL.md) —
+the diff review. Review code and comments here, fix or flag the findings that
+matter, then freeze behavior before final verification.
+
+---
+
+## Size the review to the change
+
+Review depth matches the size and risk of the diff. A one-line fix gets a careful
+read and a moment's thought about what it could break; a new subsystem gets more.
+Don't run a heavyweight audit over a trivial change to look thorough — a review
+that's louder than the change it covers is the failure this guidance exists to
+prevent.
+
+Do the review however your harness makes natural — read the diff inline, or
+dispatch it to a general-purpose subagent.
+
+---
+
+## Read the diff against intent
+
+Read the actual diff — not your memory of what you changed — against the plan or
+the request. Cite findings by `file:line` so each one is checkable. Look for:
+
+- **Intent alignment** — does the change do what was asked? Are deviations
+  deliberate improvements, or drift?
+- **Correctness** — bugs, off-by-ones, wrong conditions, mishandled `null`/empty.
+- **Error & edge cases** — failure paths, boundaries, and inputs the happy path skips.
+- **Reuse & simplification** — existing helpers ignored, needless abstraction,
+  code that could be plainer.
+- **Leftover scaffolding** — debug prints, commented-out code, dead branches,
+  silent regressions to nearby behavior.
+- **Comments** — ticket/time narrative, step-by-step narration, comments that
+  restate the next line, or mixed comments whose one useful kernel should be
+  extracted.
+- **Tests** — do they exercise real behavior, and do they cover what changed?
+
+This is not an exhaustive checklist to march through — it's where real problems
+tend to hide. Spend attention where this particular diff warrants it.
+
+---
+
+## Check for files your change made long
+
+After reading the diff, check whether any file you added to is now over 500 lines.
+If one is, it must go through the long-file review in
+[the long-file review](./long-files.md) before you finish — one file at a time. That's a
+mandate to *review*, which can conclude "no change needed"; what it forbids is handing
+back a newly-grown long file silently. Files you didn't grow are out of scope.
+
+This is the one place the "size the review to the change" rule above gives way: a line
+count is an explicit trigger, so even a small change that crosses it earns a structured
+look — though the change you make in response stays minimal and in-scope.
+
+---
+
+## Rank, then return only the top findings
+
+Sort what you found by severity and report only the few that matter. The point of
+ranking is to *drop* noise, not to pad a list.
+
+| Severity | What belongs here |
+|----------|-------------------|
+| **Critical — must fix** | Bugs, security holes, data loss, broken functionality. |
+| **Important — should fix** | Missing behavior, weak error handling, test gaps, architecture problems. |
+| **Minor — nice to have** | Style, micro-optimizations, polish. |
+
+Report the most important handful. **Drop Minor nitpicks unless nothing more
+serious exists** — a pile of trivia buries the one finding that mattered and
+trains the reader to skim past your review. Don't manufacture findings to fill the
+tiers; "nothing critical, one important thing" is a complete and good result.
+Close with a one-line verdict.
+
+---
+
+## Clean the comments while reviewing
+
+Comments are part of the diff — and they're documentation, so the
+`slow-powers:writing-technical-docs` skill's evergreen rules apply here at full strength:
+comments are re-read for months and must describe the code, not the session that
+wrote them. Keep only comments that earn their place:
+
+- **Keep exported documentation** such as concise jsdoc or equivalent docs that
+  appear in generated docs or editor hints.
+- **Keep rare evergreen explanations** for non-obvious constraints, algorithms,
+  or deliberate departures from the usual pattern.
+- **Delete narrative**: ticket numbers, incident dates, "we changed this
+  because...", or any time-sensitive story that belongs in the PR.
+- **Delete restatement**: step-by-step narration and comments that merely say
+  what the next line already says.
+- **Extract the kernel** from mixed comments: keep the one non-obvious reason,
+  rewritten tightly if needed, and delete the surrounding narration.
+
+When a comment you're keeping or writing needs structure or phrasing guidance —
+doc-block conventions, evergreen wording — `slow-powers:writing-technical-docs` owns it;
+its references cover doc types and formatting.
+
+Comment-only edits do not change behavior. They do not require re-verification
+by themselves, but they should happen here so the returned diff is ready for a
+human to read.
+
+---
+
+## Address the findings and freeze behavior
+
+Fix or explicitly flag each finding you kept. Any behavior fix changes the code — so
+make all behavior-changing fixes *now*, in this phase. When you're done,
+behavior is **frozen**: nothing after this phase changes runtime behavior. Return
+to the [finishing sequence](../SKILL.md) and establish final
+verification evidence for this frozen result. If qualifying verification evidence
+already exists and this review made no behavior-changing edits after it, reuse
+that evidence instead of rerunning ceremony.
+      51 src/domain/sharing.ts
+      35 src/domain/sharing.test.ts
+      86 total
+
+ src/domain/sharing.test.ts | 35 +++++++++++++++++++++++++++++++++++
+ src/domain/sharing.ts      |  4 +++-
+ 2 files changed, 38 insertions(+), 1 deletion(-)
 ```

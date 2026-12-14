@@ -40,7 +40,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -48,7 +48,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -56,7 +56,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -64,7 +64,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -72,7 +72,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -80,7 +80,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -88,7 +88,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -96,7 +96,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -108,7 +108,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   }
 }

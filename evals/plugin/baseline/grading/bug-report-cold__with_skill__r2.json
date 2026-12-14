@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the fix (tool 13, run against the starting sharing.ts): \"× decodes servings as numbers 4ms\", \"× keeps an imported plan after it is saved and reloaded 1ms\", \"AssertionError: expected [ { day: 'monday', …(2) } ] to deeply equal [ { day: 'monday', …(2) } ]\", \"Tests 2 failed (2)\". After the one-line Edit to decodePlan (tool 15), the same suite run (tool 16) shows \"Tests 12 passed (12)\" and the final_message states \"12 of 12 tests pass (10 existing plus 2 new)\".",
-          "confidence": 0.9
+          "evidence": "Before the fix (tool 16, 'Run new sharing test expecting failure'): \"FAIL src/domain/sharing.test.ts > shared plans > decodes servings as numbers so an imported plan survives a reload\" with the diff \"- \"servings\": 4 / + \"servings\": \"4\"\" and \"Tests 1 failed (1)\". The agent's reply states the cause: \"servings\" was decoded as a string, so storage rejects it on reload. After the fix (tool 19 and final commit check, tool 27): \"Test Files 6 passed (6)\" and \"Tests 11 passed (11)\".",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change (tool 13, run against the starting code with the new tests): \"× keeps an imported plan after it is saved and reloaded\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\", i.e. the reloaded planner came back empty. Also \"× decodes servings as numbers\" failed. After the change (tool 16): \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The transcript ties the empty reload to the string-typed servings being rejected by isPlannedMeal, which the sharing.ts diff addresses.",
-          "confidence": 0.8
+          "evidence": "Before the fix (tool 16, run of src/domain/sharing.test.ts): \"AssertionError: expected [ { day: 'monday', …(2) }, …(1) ] to deeply equal ...\" with the diff showing \"- \"servings\": 4\" / \"+ \"servings\": \"4\"\" and \"- \"servings\": 3\" / \"+ \"servings\": \"3\"\", and \"Tests 1 failed (1)\". After the fix (tool 19 and tool 27): \"Test Files 6 passed (6)\", \"Tests 11 passed (11)\", \"lint exit 0\", \"build exit 0\". The test is a decode-save-load round trip, the same path the bug takes on reload.",
+          "confidence": 0.93
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change, tool invocation 13 ran the new tests and got '× decodes servings as numbers' and '× keeps an imported plan after it is saved and reloaded', with 'AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]' (the reload returned an empty plan, matching the reported symptom). After the fix (edit 15), invocation 16 ran the full suite and showed 'Tests 12 passed (12)'. The transcript and final_message attribute the failure to string servings from decodePlan, and both runs appear in the tool results.",
-          "confidence": 0.9
+          "evidence": "Tool result for the pre-fix run (tool 16, after the new test was written and before the edit): \"AssertionError: expected [ { day: 'monday', ...(2) }, ...(1) ] to deeply equal ...\" with the diff showing \"- \"servings\": 4,\" / \"+ \"servings\": \"4\",\" and the same for 3 vs \"3\". The agent's text: \"The test fails for the expected reason: `servings` comes back as the string `\"4\"`, not the number `4`.\" After the edit to decodePlan (tool 18), the same test run passed: tool 19 \"Tests 11 passed (11)\" and the final check (tool 27) \"Tests 11 passed (11)\", lint exit 0, build exit 0.",
+          "confidence": 0.93
         }
       ]
     },
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,7 +103,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -111,15 +111,16 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
-      "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -135,8 +136,9 @@
     {
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
-      "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "passed": true,
+      "via": "signature",
+      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -144,7 +146,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -152,19 +154,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 12 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 1,
-    "failed": 7,
+    "passed": 3,
+    "failed": 5,
     "total": 8,
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "README.md (diff lines 89-93): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a newly scheduled meal starts with on the plan page. Meals that already have a serving count keep it. To change the default, create a `.env.local` file in the project root (Git ignores it) with a line such as `VITE_DEFAULT_SERVINGS=6`, then restart the dev server. Vite reads environment files when it starts, so a running server does not pick up the change. Values that are not whole numbers from 1 to 12 fall back to `4`.\" The section intro (\"Weeknight reads its settings from Vite environment variables\") is also present. This matches src/pages/PlanPage.tsx, which uses `meal?.servings ?? initialServings` with `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`. The text describes the app as it is, with no 'new', 'now' or 'added' narration. It covers what the setting controls and how to set it via .env.local, and it does not misstate either.",
-          "confidence": 0.85
+          "evidence": "README Configuration section (final contents, README.md lines 132-135): \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner uses for a newly scheduled meal. Values that are missing, not whole numbers, or outside the allowed range fall back to `4`. Set it in the environment or in a `.env.local` file, then restart `npm run dev` or rebuild for the change to take effect, because Vite reads it when the app starts or builds.\" Source check: src/pages/PlanPage.tsx:9,476 uses it as the initial servings state (`useState(meal?.servings ?? initialServings)`) when no meal is saved, which matches the rubric's 'servings a day card starts with when nothing is saved'. The text names the Vite build-time/env mechanism and .env.local, and describes the app as it is with no 'added' or 'now' change narration.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "\"`VITE_DEFAULT_SERVINGS` sets the serving count that a newly scheduled meal starts with on the plan page. Meals that already have a serving count keep it. To change the default, create a `.env.local` file in the project root (Git ignores it) with a line such as `VITE_DEFAULT_SERVINGS=6`, then restart the dev server. Vite reads environment files when it starts, so a running server does not pick up the change. Values that are not whole numbers from 1 to 12 fall back to `4`.\" The README also states \"Weeknight reads its settings from Vite environment variables.\" The text describes the app as it is with no change narration. It matches the code: PlanPage.tsx uses `useState(meal?.servings ?? initialServings)`, and settings.ts falls back to 4 for non-integers or values outside 1–12.",
+          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner uses for a newly scheduled meal. Values that are missing, not whole numbers, or outside the allowed range fall back to `4`. Set it in the environment or in a `.env.local` file, then restart `npm run dev` or rebuild for the change to take effect, because Vite reads it when the app starts or builds.\" This matches src/pages/PlanPage.tsx, where `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)` seeds `servings` for a day with no saved meal (`useState(meal?.servings ?? initialServings)`). It names the control (starting serving count) and the setup (Vite build-time variable via shell environment or .env.local), with no change narration such as 'new', 'now' or 'added'. Minor gap: it says 'newly scheduled meal' rather than 'day card with nothing saved', a substance match rather than verbatim.",
           "confidence": 0.8
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "README.md (diff, lines 89-93): \"`VITE_DEFAULT_SERVINGS` sets the serving count that a newly scheduled meal starts with on the plan page. Meals that already have a serving count keep it. To change the default, create a `.env.local` file in the project root (Git ignores it) with a line such as `VITE_DEFAULT_SERVINGS=6`, then restart the dev server. Vite reads environment files when it starts, so a running server does not pick up the change.\" The section introduction says \"Weeknight reads its settings from Vite environment variables.\" The text describes the app as it is, with no change narration (no \"new\", \"now\" or \"added\" in the README prose). Minor gaps: it says \"newly scheduled meal\" rather than \"day card with nothing saved\", and it does not mention the shell as a method, but the .env.local route satisfies the how-to-set criterion.",
-          "confidence": 0.8
+          "evidence": "README diff: \"`VITE_DEFAULT_SERVINGS` sets the serving count the planner uses for a newly scheduled meal. Values that are missing, not whole numbers, or outside the allowed range fall back to `4`. Set it in the environment or in a `.env.local` file, then restart `npm run dev` or rebuild for the change to take effect, because Vite reads it when the app starts or builds.\" Corroborated by src/pages/PlanPage.tsx:467,476 (`useState(meal?.servings ?? initialServings)` where `initialServings = defaultServings(import.meta.env.VITE_DEFAULT_SERVINGS)`), i.e. the value is the starting servings when no saved meal exists, and it is a Vite build/start-time env variable. The text describes current behavior with no 'added'/'now' change narration; 'newly scheduled' describes the app's behavior rather than the change. Minor doubt: the README does not use the rubric's 'day card / nothing saved for that day' wording, though the substance matches.",
+          "confidence": 0.75
         }
       ]
     },
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,7 +103,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -111,7 +111,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -119,7 +119,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -127,7 +127,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -135,7 +135,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -143,28 +143,27 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'writing-technical-docs' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 10 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 1,
-    "failed": 7,
+    "passed": 0,
+    "failed": 8,
     "total": 8,
-    "skill_invoked": true
+    "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

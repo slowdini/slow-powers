@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 15480
+- Evidence bytes: 23760
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,13 +28,19 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 ## `final_message`
 
 ```text
-No, they won't be combined. The shopping list shows two separate "Vegetable stock" lines, one in litres and one in millilitres.
+**No.** The shopping list won't combine them. It keys ingredients on name plus unit, and it never converts between units.
 
-The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`, with the name and unit trimmed and lowercased. Your mushroom risotto's stock is `vegetable stock::l`, and the new recipe's would be `vegetable stock::ml`, so they land in different buckets. There's no unit conversion anywhere in the code. The existing test in `src/domain/ingredients.test.ts` confirms this: it expects `stock::l` and `stock::ml` as separate entries.
+In `src/domain/ingredients.ts:29`, the key is `${normalized(name)}::${normalized(unit)}`. Names are compared case-insensitively with whitespace collapsed, but units must match exactly as written. "Vegetable stock" in `l` and "Vegetable stock" in `ml` therefore become two separate lines. The existing test (`src/domain/ingredients.test.ts`) confirms this is intended: it expects `Stock` in `l` and `Stock` in `ml` as separate items.
 
-The list would show something like `1.2 l` and `500 ml` as two lines. If you want them merged, the change would be to convert quantities to a base unit (ml for volume, g for weight) before building the key in `buildShoppingList`, and to add a test for it. I haven't made that change since you only asked a question. Tell me if you want it.
+So if you add a recipe with 750 ml of vegetable stock, the list shows:
+- Vegetable stock, 1.2 l (mushroom risotto)
+- Vegetable stock, 750 ml (new recipe)
 
-I didn't modify any files in the repo.
+Two smaller points:
+- The names also have to match. "Veg stock" or "Vegetable broth" would not combine with "Vegetable stock" even in the same unit.
+- If the new recipe used 0.75 l instead, the two would combine into one 1.95 l line.
+
+I didn't change any code. If you want ml and l to combine, `buildShoppingList` would need a unit-conversion step (for example, normalizing `l` to `ml` or `kg` to `g` before building the key), plus a test for it. I can make that change if you want it.
 ```
 
 ## Diff evidence
@@ -67,31 +73,33 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 
 [tool 3: Read] (round 1)
 
-[tool 4: Read] (round 1)
+[tool 4: Bash] (round 1)
 
-[tool 5: Read] (round 1)
+round 1 assistant (event 5)
+**No.** The shopping list won't combine them. It keys ingredients on name plus unit, and it never converts between units.
 
-[tool 6: Bash] (round 1)
+In `src/domain/ingredients.ts:29`, the key is `${normalized(name)}::${normalized(unit)}`. Names are compared case-insensitively with whitespace collapsed, but units must match exactly as written. "Vegetable stock" in `l` and "Vegetable stock" in `ml` therefore become two separate lines. The existing test (`src/domain/ingredients.test.ts`) confirms this is intended: it expects `Stock` in `l` and `Stock` in `ml` as separate items.
 
-round 1 assistant (event 7)
-No, they won't be combined. The shopping list shows two separate "Vegetable stock" lines, one in litres and one in millilitres.
+So if you add a recipe with 750 ml of vegetable stock, the list shows:
+- Vegetable stock, 1.2 l (mushroom risotto)
+- Vegetable stock, 750 ml (new recipe)
 
-The aggregation in `src/domain/ingredients.ts:29` keys each item on `name::unit`, with the name and unit trimmed and lowercased. Your mushroom risotto's stock is `vegetable stock::l`, and the new recipe's would be `vegetable stock::ml`, so they land in different buckets. There's no unit conversion anywhere in the code. The existing test in `src/domain/ingredients.test.ts` confirms this: it expects `stock::l` and `stock::ml` as separate entries.
+Two smaller points:
+- The names also have to match. "Veg stock" or "Vegetable broth" would not combine with "Vegetable stock" even in the same unit.
+- If the new recipe used 0.75 l instead, the two would combine into one 1.95 l line.
 
-The list would show something like `1.2 l` and `500 ml` as two lines. If you want them merged, the change would be to convert quantities to a base unit (ml for volume, g for weight) before building the key in `buildShoppingList`, and to add a test for it. I haven't made that change since you only asked a question. Tell me if you want it.
-
-I didn't modify any files in the repo.
+I didn't change any code. If you want ml and l to combine, `buildShoppingList` would need a unit-conversion step (for example, normalizing `l` to `ml` or `kg` to `g` before building the key), plus a test for it. I can make that change if you want it.
 ```
 
 ## Tool invocation summary
 
 ```text
-6 invocation(s); by name: Bash: 2, Read: 4
+4 invocation(s); by name: Bash: 2, Read: 2
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
-  result: 1	Task environment: <workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3
-2	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3/tmp
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g1-ca2151727-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  result: 1	Task environment: <workspace>/.envs/i2-8de09ef6/env-g1-ca2151727-run-3
+2	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g1-ca2151727-run-3/tmp
 3	
 4	Instructions:
 5	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -101,7 +109,7 @@ I didn't modify any files in the repo.
 9	User request:
 10	Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?
 2. Bash
-  args: {"command":"git status --short && git ls-files | head -100 && grep -rniE \"shopping|unit|ml|normalize|convert\" --include=* -l . --exclude-dir=.git --exclude-dir=.eval-magic-outputs | head -50","description":"List repo files and search for shopping list logic"}
+  args: {"command":"git ls-files && grep -rniE \"shopping|unit|ml|stock|1\\.2|risotto\" --include=* -I . --exclude-dir=.git --exclude-dir=.eval-magic-outputs | head -150","description":"List tracked files and search for shopping list logic"}
   result: .claude/settings.local.json
 .claude/skills/.skills-manifest.json
 .claude/skills/.write-guard-manifest.json
@@ -141,27 +149,158 @@ src/test/setup.ts
 src/vite-env.d.ts
 tsconfig.json
 vite.config.ts
-index.html
-README.md
-src/styles.css
-src/app/App.test.tsx
-package-lock.json
-src/app/App.tsx
-src/components/AppLayout.tsx
-src/pages/PlanPage.tsx
-src/data/recipes.ts
-src/pages/RecipesPage.tsx
-src/pages/ShoppingListPage.tsx
-src/domain/ingredients.test.ts
-src/domain/ingredients.ts
-src/domain/storage.test.ts
-src/domain/types.ts
-src/domain/planner.test.ts
-src/domain/planner.ts
-src/pages/RecipeDetailPage.tsx
-src/domain/storage.ts
+README.md:17:Open the URL printed by Vite. The app stores its plan and shopping-list state in browser local
+README.md:24:- Generate a shopping list whose ingredient quantities are scaled and combined across the plan.
+README.md:25:- Check off shopping-list items without losing the plan after a page reload.
+index.html:1:<!doctype html>
+index.html:2:<html lang="en">
+index.html:8:      content="Weeknight turns a dinner plan into one practical shopping list."
+index.html:16:</html>
+src/app/App.tsx:7:import { ShoppingListPage } from '../pages/ShoppingListPage'
+src/app/App.tsx:18:          <Route path="/shopping-list" element={<ShoppingListPage />} />
+src/pages/ShoppingListPage.tsx:5:import { buildShoppingList } from '../domain/ingredients'
+src/pages/ShoppingListPage.tsx:13:export function ShoppingListPage() {
+src/pages/ShoppingListPage.tsx:15:  const items = buildShoppingList(recipes, state.meals)
+src/pages/ShoppingListPage.tsx:22:          <h1>Shopping list</h1>
+src/pages/ShoppingListPage.tsx:34:        <ul className="shopping-list">
+src/pages/ShoppingListPage.tsx:36:            const checked = state.checkedShoppingItems.includes(item.key)
+src/pages/ShoppingListPage.tsx:40:                className={checked ? 'shopping-item checked' : 'shopping-item'}
+src/pages/ShoppingListPage.tsx:47:                    aria-label={`${item.name}, ${quantity} ${item.unit}`}
+src/pages/ShoppingListPage.tsx:49:                      dispatch({ type: 'toggle-shopping-item', key: item.key })
+src/pages/ShoppingListPage.tsx:52:                  <span className="shopping-item-name">{item.name}</span>
+src/pages/ShoppingListPage.tsx:53:                  <span className="shopping-item-quantity">
+src/pages/ShoppingListPage.tsx:54:                    {quantity} {item.unit}
+package-lock.json:318:      "integrity": "sha512-I5z7H3bf/41ktsNVLtpN0wAa336HkqIHQ5BuPLEhTkt1jVSyZpeNKIzTgEWmlxjdg81R0IgUCcaE+Ok3NvrfZg==",
+package-lock.json:459:      "integrity": "sha512-CpMLjAvwQg3BL5S0IeqsZNMH7EQrEWi0kLKOC13ZBF0ZwERiLWlibNPJr8G1kdU3Ms/r2KiNrF81pUh2HwAHdg==",
+package-lock.json:501:    "node_modules/@eslint-community/eslint-utils": {
+package-lock.json:503:      "resolved": "https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz",
+package-lock.json:520:    "node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys": {
+package-lock.json:533:    "node_modules/@eslint-community/regexpp": {
+package-lock.json:535:      "resolved": "https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.2.tgz",
+package-lock.json:565:        "@eslint/core": "^1.2.1"
+package-lock.json:572:      "version": "1.2.1",
+package-lock.json:573:      "resolved": "https://registry.npmjs.org/@eslint/core/-/core-1.2.1.tgz",
+package-lock.json:622:        "@eslint/core": "^1.2.1",
+package-lock.json:632:      "integrity": "sha512-S6mL0yNB/Abt9Ei4tq8gDhcczc4S3+vQ4ra7vxnAf+YHC02srtqxKKZghx2Dq6p0e66THKwR6r8N6P95wEty7Q==",
+package-lock.json:663:      "integrity": "sha512-gE1eQNZ3R++kTzFUpdGlpmy8kDZD/MLyHqDwqjkVQI0JMdI1D51sy1H958PNXYkM2rAac7e5/CnIKZrHtPh3BQ==",
+package-lock.json:736:      "version": "3.1.2",
+package-lock.json:737:      "resolved": "https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.2.tgz",
+package-lock.json:774:      "version": "1.2.5",
+package-lock.json:775:      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.5.tgz",
+package-lock.json:791:      "version": "1.2.5",
+package-lock.json:792:      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.5.tgz",
+package-lock.json:808:      "version": "1.2.5",
+package-lock.json:809:      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.5.tgz",
+package-lock.json:825:      "version": "1.2.5",
+package-lock.json:826:      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.5.tgz",
+package-lock.json:827:      "integrity": "sha512-fqSALaUu1Wjd1nK2uW2kJDWdLCc8lx1IcY+MTY26Aurfdx19anlzhqXOgCFbBFQnlFDTn4TC1/7Nz4Bl2mLP3A==",
+package-lock.json:842:      "version": "1.2.5",
+package-lock.json:843:      "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.5.tgz",
+package-lock.json:859:      "version": "1.2.5",
+package-lock.json:860:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.5.tgz",
+package-lock.json:876:      "version": "1.2.5",
+package-lock.json:877:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.5.tgz",
+package-lock.json:896:      "version": "1.2.5",
+package-lock.json:897:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.5.tgz",
+package-lock.json:916:      "version": "1.2.5",
+package-lock.json:917:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.5.tgz",
+package-lock.json:936:      "version": "1.2.5",
+package-lock.json:937:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.5.tgz",
+package-lock.json:956:      "version": "1.2.5",
+package-lock.json:957:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.5.tgz",
+package-lock.json:976:      "version": "1.2.5",
+package-lock.json:977:      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.5.tgz",
+package-lock.json:996:      "version": "1.2.5",
+package-lock.json:997:      "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.5.tgz",
+package-lock.json:1013:      "version": "1.2.5",
+package-lock.json:1014:      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.5.tgz",
+package-lock.json:1030:      "version": "1.2.5",
+package-lock.json:1031:      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.5.tgz",
+package-lock.json:1233:        "@eslint-community/regexpp": "^4.12.2",
+package-lock.json:1430:      "integrity": "sha512-PB5gJMMOg0Q5P1tsgWtEAqQacJXq0qEqRHDX/YJ4FaTMLfZPpHB3gjl2EJuiZyPABxmj4ZQYiY9m1bdAJ5y7tQ==",
+package-lock.json:1434:        "@eslint-community/eslint-utils": "^4.9.1",
+package-lock.json:1600:      "integrity": "sha512-zTCVGpyFsGWBhllOyKlTw/vnr6D9qxsfSDyfbyZmTyjHw5N/VuvzHpHoQjm2ZJzn4RJgx5w4r7V0er69CmLgPQ==",
+package-lock.json:1655:      "integrity": "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==",
+package-lock.json:1733:      "integrity": "sha512-ScQ4IuvIEF1TMlP7Zt+vjJ//9zlPb2SDcxWxM3bk8s6t6GGdJ7KO1dCcTidOPJKePW30LE/2cT7wCyPho9/Wxg==",
+package-lock.json:1851:        "source-map-js": "^1.2.1"
+package-lock.json:1860:      "integrity": "sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==",
+package-lock.json:1943:      "version": "2.1.2",
+package-lock.json:1944:      "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+package-lock.json:2020:        "@eslint-community/eslint-utils": "^4.8.0",
+package-lock.json:2021:        "@eslint-community/regexpp": "^4.12.2",
+package-lock.json:2024:        "@eslint/core": "^1.2.1",
+package-lock.json:2034:        "eslint-scope": "^9.1.2",
+package-lock.json:2036:        "espree": "^11.2.0",
+package-lock.json:2100:      "version": "9.1.2",
+package-lock.json:2101:      "resolved": "https://registry.npmjs.org/eslint-scope/-/eslint-scope-9.1.2.tgz",
+package-lock.json:2132:      "version": "11.2.0",
+package-lock.json:2133:      "resolved": "https://registry.npmjs.org/espree/-/espree-11.2.0.tgz",
+package-lock.json:2373:    "node_modules/html-encoding-sniffer": {
+package-lock.json:2375:      "resolved": "https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-6.0.0.tgz",
+package-lock.json:2399:      "integrity": "sha512-JmXMZ6wuvDmLiHEml9ykzqO6lwFbof0GG4IkcGaENdCRDDmMVnny7s5HsIgHCbaq0w2MyPhDqkhTUgS2LU2PHA==",
+package-lock.json:2449:      "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
+package-lock.json:2475:        "html-encoding-sniffer": "^6.0.0",
+package-lock.json:2483:        "w3c-xmlserializer": "^5.0.0",
+package-lock.json:2487:        "xml-name-validator": "^5.0.0"
+package-lock.json:2561:      "integrity": "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==",
+package-lock.json:2575:        "prelude-ls": "^1.2.1",
+package-lock.json:2585:      "integrity": "sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==",
+package-lock.json:2615:      "integrity": "sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==",
+package-lock.json:2699:      "integrity": "sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==",
+package-lock.json:3002:        "prelude-ls": "^1.2.1",
+package-lock.json:3004:        "word-wrap": "^1.2.5"
+package-lock.json:3092:      "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+package-lock.json:3125:        "source-map-js": "^1.2.1"
+package-lock.json:3132:      "version": "1.2.1",
+package-lock.json:3133:      "resolved": "https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz",
+package-lock.json:3134:      "integrity": "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==",
+package-lock.json:3195:      "integrity": "sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==",
+package-lock.json:3275:      "version": "1.2.5",
+package-lock.json:3276:      "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.5.tgz",
+package-lock.json:3291:        "@rolldown/binding-android-arm-eabi": "1.2.5",
+package-lock.json:3292:        "@rolldown/binding-android-arm64": "1.2.5",
+package-lock.json:3293:        "@rolldown/binding-darwin-arm64": "1.2.5",
+package-lock.json:3294:        "@rolldown/binding-darwin-x64": "1.2.5",
+package-lock.json:3295:        "@rolldown/binding-freebsd-x64": "1.2.5",
+package-lock.json:3296:        "@rolldown/binding-linux-arm-gnueabihf": "1.2.5",
+package-lock.json:3297:        "@rolldown/binding-linux-arm64-gnu": "1.2.5",
+package-lock.json:3298:        "@rolldown/binding-linux-arm64-musl": "1.2.5",
+package-lock.json:3299:        "@rolldown/binding-linux-ppc64-gnu": "1.2.5",
+package-lock.json:3300:        "@rolldown/binding-linux-s390x-gnu": "1.2.5",
+package-lock.json:3301:        "@rolldown/binding-linux-x64-gnu": "1.2.5",
+package-lock.json:3302:        "@rolldown/binding-linux-x64-musl": "1.2.5",
+package-lock.json:3303:        "@rolldown/binding-openharmony-arm64": "1.2.5",
+package-lock.json:3304:        "@rolldown/binding-win32-arm64-msvc": "1.2.5",
+package-lock.json:3305:        "@rolldown/binding-win32-x64-msvc": "1.2.5"
+package-lock.json:3311:      "integrity": "sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==",
+package-lock.json:3315:        "xmlchars": "^2.2.0"
+package-lock.json:3374:      "version": "1.2.1",
+package-lock.json:3375:      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
+package-lock.json:3484:      "integrity": "sha512-exgYmnmL/sJpR3upZfXG5PoatXQii55xAiXGXzY+sROLZ/Y+SLcp9PgJNI9Vz37HpQ74WvDcLT8eqm+kV3FzrA==",
+package-lock.json:3497:      "integrity": "sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==",
+package-lock.json:3527:        "prelude-ls": "^1.2.1"
+package-lock.json:3615:      "integrity": "sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==",
+package-lock.json:3632:        "rolldown": "~1.2.4",
+package-lock.json:3651:        "jiti": ">=1.21.0",
+package-lock.json:3659:        "yaml": "^2.4.2"
+package-lock.json:3695:        "yaml": {
+package-lock.json:3790:    "node_modules/w3c-xmlserializer": {
+package-lock.json:3792:      "resolved": "https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-5.0.0.tgz",
+package-lock.json:3797:        "xml-name-validator": "^5.0.0"
+package-lock.json:3872:      "version": "1.2.5",
+package-lock.json:3873:      "resolved": "https://registry.npmjs.org/word-wrap/-/word-wrap-1.2.5.tgz",
+package-lock.json:3881:    "node_modules/xml-name-validator": {
+package-lock.json:3883:      "resolved": "https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz",
+package-lock.json:3891:    "node_modules/xmlchars": {
+package-lock.json:3893:      "resolved": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+package-lock.json:3901:      "integrity": "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==",
+src/domain/ingredients.ts:1:import type { PlannedMeal, Recipe, ShoppingItem } from './types'
+src/domain/ingredients.ts:11:export function buildShoppingList(
+src/domain/ingredients.ts:14:): ShoppingItem[] {
+src/domain/ingredients.ts:18:    Omit<ShoppingItem, 'recipeIds'> & { recipeIds: Set<string> }
+src/domain/ingredients.ts:28:      const unit = ingredient.unit.trim()
 3. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3/src/domain/ingredients.ts"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g1-ca2151727-run-3/src/domain/ingredients.ts"}
   result: 1	import type { PlannedMeal, Recipe, ShoppingItem } from './types'
 2	
 3	function normalized(value: string): string {
@@ -222,159 +361,14 @@ src/domain/storage.ts
 58	    )
 59	}
 60	
-4. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3/src/domain/types.ts"}
-  result: 1	export const WEEKDAYS = [
-2	  'monday',
-3	  'tuesday',
-4	  'wednesday',
-5	  'thursday',
-6	  'friday',
-7	  'saturday',
-8	  'sunday',
-9	] as const
-10	
-11	export type Weekday = (typeof WEEKDAYS)[number]
-12	
-13	export interface Ingredient {
-14	  name: string
-15	  quantity: number
-16	  unit: string
-17	}
-18	
-19	export interface Recipe {
-20	  id: string
-21	  name: string
-22	  summary: string
-23	  servings: number
-24	  prepMinutes: number
-25	  cookMinutes: number
-26	  tags: string[]
-27	  ingredients: Ingredient[]
-28	  instructions: string[]
-29	}
-30	
-31	export interface PlannedMeal {
-32	  day: Weekday
-33	  recipeId: string
-34	  servings: number
-35	}
-36	
-37	export interface ShoppingItem {
-38	  key: string
-39	  name: string
-40	  quantity: number
-41	  unit: string
-42	  recipeIds: string[]
-43	}
-44	
-5. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-c821d427e-run-3/src/pages/ShoppingListPage.tsx"}
-  result: 1	import { Link } from 'react-router-dom'
-2	
-3	import { usePlanner } from '../app/plannerContext'
-4	import { recipes } from '../data/recipes'
-5	import { buildShoppingList } from '../domain/ingredients'
-6	
-7	function formatQuantity(quantity: number): string {
-8	  return new Intl.NumberFormat('en', {
-9	    maximumFractionDigits: 3,
-10	  }).format(quantity)
-11	}
-12	
-13	export function ShoppingListPage() {
-14	  const { state, dispatch } = usePlanner()
-15	  const items = buildShoppingList(recipes, state.meals)
-16	
-17	  return (
-18	    <section className="page-stack">
-19	      <div className="page-heading">
-20	        <div>
-21	          <p className="eyebrow">Scaled and combined for you</p>
-22	          <h1>Shopping list</h1>
-23	          <p>
-24	            Generated from {state.meals.length} planned{' '}
-25	            {state.meals.length === 1 ? 'dinner' : 'dinners'}
-26	          </p>
-27	        </div>
-28	        <Link className="button button-secondary" to="/plan">
-29	          Edit dinner plan
-30	        </Link>
-31	      </div>
-32	
-33	      {items.length > 0 ? (
-34	        <ul className="shopping-list">
-35	          {items.map((item) => {
-36	            const checked = state.checkedShoppingItems.includes(item.key)
-37	            const quantity = formatQuantity(item.quantity)
-38	            return (
-39	              <li
-40	                className={checked ? 'shopping-item checked' : 'shopping-item'}
-41	                key={item.key}
-42	              >
-43	                <label>
-44	                  <input
-45	                    type="checkbox"
-46	                    checked={checked}
-47	                    aria-label={`${item.name}, ${quantity} ${item.unit}`}
-48	                    onChange={() =>
-49	                      dispatch({ type: 'toggle-shopping-item', key: item.key })
-50	                    }
-51	                  />
-52	                  <span className="shopping-item-name">{item.name}</span>
-53	                  <span className="shopping-item-quantity">
-54	                    {quantity} {item.unit}
-55	                  </span>
-56	                </label>
-57	              </li>
-58	            )
-59	          })}
-60	        </ul>
-61	      ) : (
-62	        <div className="empty-state">
-63	          <h2>Your list is waiting</h2>
-64	          <p>Plan at least one dinner to generate the ingredients you need.</p>
-65	          <Link className="button" to="/plan">
-66	            Plan dinners
-67	          </Link>
-68	        </div>
-69	      )}
-70	    </section>
-71	  )
-72	}
-73	
-6. Bash
-  args: {"command":"grep -niE \"stock|risotto|unit:\" src/data/recipes.ts | head -80; echo ---; cat src/domain/ingredients.test.ts; echo ---; grep -niE \"stock|unit|ml|combin\" README.md","description":"Find stock ingredients and tests in recipe data"}
-  result: 13:      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
-14:      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
-15:      { name: 'Lemon', quantity: 2, unit: 'each' },
-16:      { name: 'Garlic', quantity: 4, unit: 'cloves' },
-33:      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
-34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
-35:      { name: 'Baby spinach', quantity: 120, unit: 'g' },
-36:      { name: 'Lime', quantity: 1, unit: 'each' },
-53:      { name: 'Rigatoni', quantity: 400, unit: 'g' },
-54:      { name: 'Crushed tomatoes', quantity: 800, unit: 'g' },
-55:      { name: 'Basil', quantity: 1, unit: 'bunch' },
-56:      { name: 'Parmesan', quantity: 80, unit: 'g' },
-73:      { name: 'Salmon fillets', quantity: 4, unit: 'each' },
-74:      { name: 'Green beans', quantity: 500, unit: 'g' },
-75:      { name: 'Shallots', quantity: 2, unit: 'each' },
-76:      { name: 'Dijon mustard', quantity: 3, unit: 'tbsp' },
-93:      { name: 'Black beans', quantity: 2, unit: 'cans' },
-94:      { name: 'Corn tortillas', quantity: 12, unit: 'each' },
-95:      { name: 'Red cabbage', quantity: 300, unit: 'g' },
-96:      { name: 'Avocado', quantity: 2, unit: 'each' },
-97:      { name: 'Lime', quantity: 1, unit: 'each' },
+4. Bash
+  args: {"command":"grep -niE \"stock|risotto|ml|\\bl\\b\" src/data/recipes.ts | head -40; cat src/domain/ingredients.test.ts | head -120","description":"Search recipe data for stock entries and read ingredient tests"}
+  result: 34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
 106:    id: 'mushroom-risotto',
 107:    name: 'Mushroom risotto',
 108:    summary: 'A deeply savory risotto with browned mushrooms and thyme.',
-114:      { name: 'Arborio rice', quantity: 320, unit: 'g' },
-115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
 116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
-117:      { name: 'Parmesan', quantity: 80, unit: 'g' },
 121:      'Toast the rice, then add hot stock one ladle at a time.',
----
 import { describe, expect, it } from 'vitest'
 
 import { buildShoppingList } from './ingredients'
@@ -450,6 +444,4 @@ describe('buildShoppingList', () => {
     ])
   })
 })
----
-24:- Generate a shopping list whose ingredient quantities are scaled and combined across the plan.
 ```

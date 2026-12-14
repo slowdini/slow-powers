@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Tool invocation 10 (before the fix, after the new test file was written) ran `npx vitest run src/domain/sharing.test.ts` and reported \"× decodes servings as numbers\" and \"× keeps an imported plan after it is saved and reloaded\", with \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { meals: [ { …(3) }, { …(3) } ], …(1) }\" and \"Tests 2 failed | 1 passed (3)\". The fix was applied in invocation 12 (Edit to sharing.ts), and invocation 13 then ran the full suite after the change: \"Test Files 6 passed (6)\", \"Tests 13 passed (13)\".",
+          "evidence": "Before the fix, the agent ran `npx vitest run src/domain/sharing.test.ts` (tool invocation 8) and got 'FAIL ... keeps an imported plan after it is saved and reloaded' with 'AssertionError: expected [] to deeply equal [ { day: 'monday', ...}, ... ]', where the decoded meals had \"servings\": \"3\" and \"4\" as strings and the reloaded plan was []. A second failure showed \"servings\": \"2\" where 2 was expected. After the Edit to decodePlan (tool invocation 10), the agent ran the full suite (tool invocation 11) and got 'Tests 13 passed (13)' across 6 files. Both runs are in the tool results.",
           "confidence": 0.92
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the fix (tool 10, `npx vitest run src/domain/sharing.test.ts`): \"× decodes servings as numbers\" and \"× keeps an imported plan after it is saved and reloaded\", with \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { meals: [ { …(3) }, { …(3) } ], …(1) }\" and \"Tests 2 failed | 1 passed (3)\". After the fix (tool 13, full `npx vitest run`): \"Tests 13 passed (13)\" and \"Test Files 6 passed (6)\", which include the same reload test.",
-          "confidence": 0.92
+          "evidence": "Before the fix, the tool invocation summary shows the agent ran `npx vitest run src/domain/sharing.test.ts` (invocation 8) and got 'Tests 3 failed (3)'. The failure output shows the reload bug directly: the keeps-imported-plan test received `[]` where it expected the meals with `\"servings\": \"3\"` and `\"servings\": \"4\"`, and the round-trip test received `\"servings\": \"2\"` (string) instead of `2`. After the change (invocation 10, the Edit to decodePlan), invocation 11 ran the full suite and reported 'Test Files 6 passed (6)' and 'Tests 13 passed (13)'. The final_message also states the reload test 'failed before the fix'.",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Before the change (tool 10, npx vitest run src/domain/sharing.test.ts): \"× keeps an imported plan after it is saved and reloaded\" with \"AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { meals: [ { …(3) }, { …(3) } ], …(1) }\", and \"× decodes servings as numbers\". After the change (tool 13, npx vitest run): \"Test Files 6 passed (6)\", \"Tests 13 passed (13)\". The diff changes decodePlan in src/domain/sharing.ts to store servings as Number(meal.servings).",
-          "confidence": 0.9
+          "evidence": "Tool invocation 8 (Bash, `npx vitest run src/domain/sharing.test.ts`, run before the Edit) shows the bug on the starting code: \"AssertionError: expected [] to deeply equal [ { day: 'monday', ...(2) }, ...(1) ]\" with the received servings as the string \"3\" in the decoded meals, and \"AssertionError: expected [ { day: 'sunday', ...(2) } ] to deeply equal ...\" with \"servings\": \"2\" (string). Tool invocation 11 (Bash, `npx vitest run 2>&1 | tail -15`) run after the Edit shows \"Test Files 6 passed (6)\" and \"Tests 13 passed (13)\".",
+          "confidence": 0.93
         }
       ]
     },
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

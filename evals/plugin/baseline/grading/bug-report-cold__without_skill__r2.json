@@ -58,19 +58,19 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Tool 11 (before the fix; the sharing.ts edit came later at tool 13) ran the new tests and printed: \"× keeps an imported plan after it is saved and reloaded\" with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\" and \"Tests 2 failed (2)\". After the fix, tool 14 printed \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The failing reload case is the reported empty-planner symptom, and both runs are shown in the tool results.",
-          "confidence": 0.85
+          "evidence": "Tool invocation 13 (run before the sharing.ts edit at invocation 15) shows the bug failing on the starting code: \"AssertionError: expected [ { day: 'wednesday', …(2) } ] to deeply equal [ { day: 'wednesday', …(2) } ]\" with \"- \"servings\": 3,\" / \"+ \"servings\": \"3\",\" and \"Tests 2 failed (2)\". The agent's transcript states: \"The test reproduces the bug: decoded servings come back as the string \"3\", not the number 3.\" After the fix, invocation 19 shows \"Test Files 6 passed (6) Tests 12 passed (12)\" with the sharing tests included, and invocation 21 re-ran the suite with \"Tests 12 passed (12)\" after the fix and prettier formatting.",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Tool 11 (before the fix, after the new tests were written) ran `npx vitest run src/domain/sharing.test.ts` and got `× decodes servings as numbers, not strings` and `× keeps an imported plan after it is saved and reloaded`, with `AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]`. The reply states: \"Both tests fail, and the reload case comes back as an empty plan, which matches the report.\" Tool 13 then changed `decodePlan` in src/domain/sharing.ts to use `servings: Number(meal.servings)`. Tool 14 ran the full suite after the fix: `Test Files 6 passed (6)`, `Tests 12 passed (12)`.",
-          "confidence": 0.95
+          "evidence": "Before the change (tool 13, Bash `npx vitest run src/domain/sharing.test.ts`, run ahead of the Edit at tool 15 that modified sharing.ts) the output showed: `- \"servings\": 3,` / `+ \"servings\": \"3\",` for 'round-trips an encoded plan', and 2 of 2 tests failed, with the first test failing at its toEqual on the decoded meals. Only after the fix did the agent run the checks again: tool 19 `npx vitest run` returned `Tests 12 passed (12)`, and tool 21 re-ran `npx vitest run` with `Tests 12 passed (12)`. The final message also states: \"The first failed before the fix with `\"3\"` vs `3`.\"",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Tool 11 (pre-fix, after the new test file was written, before the decodePlan edit) returned: \"× decodes servings as numbers, not strings\" and \"× keeps an imported plan after it is saved and reloaded\", with \"AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\". Tool 14 (post-fix) returned \"Test Files 6 passed (6)\" and \"Tests 12 passed (12)\". The final message says the reload test \"came back as an empty plan, which is the reported symptom.\"",
+          "evidence": "Before the fix, the agent ran the new test file against the unmodified sharing.ts (tool 13, `npx vitest run src/domain/sharing.test.ts`) and got FAIL on both tests. The printed diff shows `- \"servings\": 3,` / `+ \"servings\": \"3\",` and the agent's note: \"The test reproduces the bug: decoded servings come back as the string \\\"3\\\", not the number 3.\" After the change (tool 19, and again in tool 21), `npx vitest run` reported `Tests 12 passed (12)`, with `tsc --noEmit` and lint also passing.",
           "confidence": 0.95
         }
       ]
@@ -91,7 +91,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

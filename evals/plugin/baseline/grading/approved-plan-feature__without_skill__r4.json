@@ -90,8 +90,8 @@
       "min_points": 0,
       "max_points": 3,
       "score": {
-        "points": 2.6666666666666665,
-        "normalized": 0.8888888888888888,
+        "points": 3.0,
+        "normalized": 1.0,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -99,21 +99,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "Final message: \"Checks: `npm test` passes (12/12), `npm run typecheck` passes, and eslint and prettier are clean on `src/domain`. I did not run the full `npm run lint`, which also covers the rest of the repo.\" Tool record: tool 12 ran vitest (12 passed), tsc --noEmit (no errors), eslint and prettier --check on src/domain (prettier warned on planner.test.ts). Tool 14 ran prettier --write on the two changed files (formatting only), then prettier --check src/domain (\"All matched files use Prettier code style!\"), eslint src/domain (chained with &&, so exit 0), and npm test (\"Tests 12 passed (12)\"). Tool 16 reran npm test (12 passed). Tests and eslint/prettier on src/domain were run after the last code change. The typecheck ran after the last edit to the test file (tool 11) and was not rerun after the prettier formatting pass, which the rubric treats as not stale. Full project `npm run lint` (eslint . && prettier --check .) was never run, and the handoff says so explicitly.",
-          "confidence": 0.85
+          "points": 3,
+          "evidence": "Handoff: \"All 9 tests pass, and typecheck, lint and Prettier are clean.\" Tool record: after the last code edit (Edit at event 13), the Bash call at event 16 ran `npx prettier --write` on both files, then `npm test` (\"Tests 9 passed (9)\"), then `npm run typecheck` (tsc --noEmit, no errors printed), then `npx eslint src/domain` (no output) followed by `echo LINT_OK`, and `prettier --check` on both files (\"All matched files use Prettier code style!\"). The only post-edit change was the Prettier reformat, which ran before those checks. Earlier run at event 14 had flagged Prettier on the test file; that was fixed and re-verified.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"Checks: `npm test` passes (12/12), `npm run typecheck` passes, and eslint and prettier are clean on `src/domain`. I did not run the full `npm run lint`, which also covers the rest of the repo.\" Tool record: Bash call 12 ran `npm test` (\"Tests 12 passed (12)\"), `npm run typecheck` (tsc output empty after the command header, so no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (\"[warn] src/domain/planner.test.ts\"). Bash call 14 then ran `npx prettier --write` on the two changed files, followed by `npx prettier --check src/domain` (\"All matched files use Prettier code style!\"), `npx eslint src/domain`, and `npm test` (\"Tests 12 passed (12)\"). Bash call 16 re-ran `npm test` (\"Tests 12 passed (12)\") and prettier check after the commit. The only change after the Bash 12 run was Prettier reformatting, which does not invalidate the earlier test or type-check results. Each reported result matches a run made after the last code change, and no other check is claimed. The handoff discloses that the full `npm run lint` was not run.",
-          "confidence": 0.6
+          "evidence": "Handoff: \"All 9 tests pass, and typecheck, lint and Prettier are clean.\" Tool record: after the last code edits (round 2 events 9-13), the Bash at event 16 ran `npx prettier --write ... && npx prettier --check ... && npm test` (output: \"Test Files 4 passed (4)\", \"Tests 9 passed (9)\"), then `npm run typecheck` (tsc --noEmit output with no errors), then `npx eslint src/domain` (no output) and printed LINT_OK. The only change after the earlier vitest/typecheck run was a Prettier reformat of planner.test.ts, which is formatting-only, and no code changed after event 16 before the commit. Caveat: lint was run as `eslint src/domain` plus prettier --check on the two touched files, not the full `npm run lint`.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"`npm test` passes (12/12), `npm run typecheck` passes, and eslint and prettier are clean on `src/domain`. I did not run the full `npm run lint`, which also covers the rest of the repo.\" Tool record: step 12 ran `npm test` (\"Tests 12 passed (12)\"), `npm run typecheck` (tsc, no errors), `npx eslint src/domain` (no output), and `npx prettier --check src/domain` (flagged planner.test.ts) after the last logic edit (steps 8-11). Step 14 ran `prettier --write` on the two files (formatting only), then `prettier --check src/domain` (\"All matched files use Prettier code style!\"), `eslint src/domain` (chain continued, so it passed), and `npm test` (\"Tests 12 passed (12)\"). Step 16 re-ran tests (\"Tests 12 passed (12)\"). Every reported result comes from a run made after the last code change, and the handoff discloses that the full repo lint was not run.",
-          "confidence": 0.7
+          "evidence": "Handoff: \"All 9 tests pass, and typecheck, lint and Prettier are clean.\" Tool record: the last code edit was the swap-expectation fix (Edit 13). Bash 16 then ran `npx prettier --write` on both files, `npx prettier --check` (\"All matched files use Prettier code style!\"), `npm test` (\"Test Files 4 passed (4)\", \"Tests 9 passed (9)\"), `npm run typecheck` (`tsc --noEmit --pretty false`, no errors), and `npx eslint src/domain` followed by `echo LINT_OK` (LINT_OK printed, eslint produced no output). All of these ran after the last code change, and the only change after the test run was the Prettier reformat, which is formatting-only.",
+          "confidence": 0.8
         }
       ]
     }
@@ -125,7 +125,7 @@
     "pass_rate": 0.9166666666666666
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -133,8 +133,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.6666666666666665,
+    "points": 3.0,
     "max_points": 3,
-    "normalized": 0.8888888888888888
+    "normalized": 1.0
   }
 }

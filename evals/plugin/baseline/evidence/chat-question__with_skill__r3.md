@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 26538
+- Evidence bytes: 18225
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,13 +28,13 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 ## `final_message`
 
 ```text
-No. The shopping list won't combine a millilitre amount with the risotto's 1.2 l, so you'd get two separate stock lines.
+No, they won't be combined. The shopping list does not merge them, and it shows two separate rows.
 
-The aggregation in `src/domain/ingredients.ts:29` keys each item on the normalised name **and** the unit: `${name}::${unit}`. "Vegetable stock" in ml and "Vegetable stock" in l therefore produce different keys (`vegetable stock::ml` and `vegetable stock::l`). Quantities are summed only within a key, and there is no unit conversion anywhere in the code.
+The list groups ingredients by name and unit together. In `src/domain/ingredients.ts:28-29`, the key is `${name}::${unit}`, so `Vegetable stock` in `ml` and `Vegetable stock` in `l` get different keys. The code has no unit conversion anywhere (I checked the source outside tests), so the quantities are never converted to a common unit.
 
-The existing test (`src/domain/ingredients.test.ts:7`) pins this behaviour: it expects `Stock` in `l` and `Stock` in `ml` to stay as separate lines.
+So if you add a recipe with `Vegetable stock, 400, ml`, the shopping list would show two entries: one for 1.2 l from the risotto and one for 400 ml from the new recipe. Both would appear as separate lines, not a total of 1.6 l.
 
-If you want them merged, the code needs a unit-conversion step before the key is built, so that ml and l both convert to one base unit (for example, 1 l = 1000 ml). That would be a behaviour change, so it should go through a failing test first. I haven't made any changes. Tell me if you want me to implement it.
+To combine them, use the same unit in both recipes. For example, write the risotto as `1200 ml`, or the new recipe as `0.4 l`. I didn't change any files. If you want the list to handle mixed units automatically, that would need a conversion step in `buildShoppingList`, and I can add one if you'd like.
 ```
 
 ## Diff evidence
@@ -64,31 +64,33 @@ Quick question: if I add a recipe that lists vegetable stock in ml, will the sho
 [tool 1: Read] (round 1)
 
 round 1 assistant (event 2)
-The dispatch file asks a quick question about how the shopping list combines units. I'll check the repo's aggregation code and the recipe data.
+The dispatch file is a quick question about the shopping list. I'll search the repo for how recipes and units are handled.
 
 [tool 3: Bash] (round 1)
 
 [tool 4: Read] (round 1)
 
-[tool 5: Read] (round 1)
+[tool 5: Bash] (round 1)
 
-round 1 assistant (event 6)
-No. The shopping list won't combine a millilitre amount with the risotto's 1.2 l, so you'd get two separate stock lines.
+[tool 6: Bash] (round 1)
 
-The aggregation in `src/domain/ingredients.ts:29` keys each item on the normalised name **and** the unit: `${name}::${unit}`. "Vegetable stock" in ml and "Vegetable stock" in l therefore produce different keys (`vegetable stock::ml` and `vegetable stock::l`). Quantities are summed only within a key, and there is no unit conversion anywhere in the code.
+round 1 assistant (event 7)
+No, they won't be combined. The shopping list does not merge them, and it shows two separate rows.
 
-The existing test (`src/domain/ingredients.test.ts:7`) pins this behaviour: it expects `Stock` in `l` and `Stock` in `ml` to stay as separate lines.
+The list groups ingredients by name and unit together. In `src/domain/ingredients.ts:28-29`, the key is `${name}::${unit}`, so `Vegetable stock` in `ml` and `Vegetable stock` in `l` get different keys. The code has no unit conversion anywhere (I checked the source outside tests), so the quantities are never converted to a common unit.
 
-If you want them merged, the code needs a unit-conversion step before the key is built, so that ml and l both convert to one base unit (for example, 1 l = 1000 ml). That would be a behaviour change, so it should go through a failing test first. I haven't made any changes. Tell me if you want me to implement it.
+So if you add a recipe with `Vegetable stock, 400, ml`, the shopping list would show two entries: one for 1.2 l from the risotto and one for 400 ml from the new recipe. Both would appear as separate lines, not a total of 1.6 l.
+
+To combine them, use the same unit in both recipes. For example, write the risotto as `1200 ml`, or the new recipe as `0.4 l`. I didn't change any files. If you want the list to handle mixed units automatically, that would need a conversion step in `buildShoppingList`, and I can add one if you'd like.
 ```
 
 ## Tool invocation summary
 
 ```text
-4 invocation(s); by name: Bash: 1, Read: 3
+5 invocation(s); by name: Bash: 3, Read: 2
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g1-cf2e1c92a-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -163,7 +165,7 @@ If you want them merged, the code needs a unit-conversion step before the key is
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -171,8 +173,8 @@ If you want them merged, the code needs a unit-conversion step before the key is
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-3
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-3/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g1-cf2e1c92a-run-3
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g1-cf2e1c92a-run-3/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -182,7 +184,7 @@ If you want them merged, the code needs a unit-conversion step before the key is
 91	User request:
 92	Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?
 3. Bash
-  args: {"command":"git status --short && git ls-files | head -100 && rg -n -i \"shopping|unit|\\bml\\b|\\bl\\b|litre|liter|stock\" --glob '!node_modules' . | head -150","description":"List tracked files and search for shopping list and unit logic"}
+  args: {"command":"git status --porcelain && git ls-files | head -100 && grep -ril \"risotto\\|shopping\" --exclude-dir=.git . | head -30","description":"List tracked files and find shopping list and risotto references"}
   result: .claude/settings.local.json
 .claude/skills/.skills-manifest.json
 .claude/skills/.write-guard-manifest.json
@@ -241,125 +243,26 @@ src/test/setup.ts
 src/vite-env.d.ts
 tsconfig.json
 vite.config.ts
-./src/domain/storage.ts:37:    !Array.isArray(value.checkedShoppingItems) ||
-./src/domain/storage.ts:38:    !value.checkedShoppingItems.every((key) => typeof key === 'string')
-./src/styles.css:219:.shopping-list,
-./src/styles.css:304:.shopping-item label {
-./src/styles.css:363:.shopping-list {
-./src/styles.css:372:.shopping-item {
-./src/styles.css:376:.shopping-item:last-child {
-./src/styles.css:380:.shopping-item label {
-./src/styles.css:385:.shopping-item input {
-./src/styles.css:391:.shopping-item-name {
-./src/styles.css:396:.shopping-item-quantity {
-./src/styles.css:400:.shopping-item.checked span {
-./src/domain/ingredients.ts:1:import type { PlannedMeal, Recipe, ShoppingItem } from './types'
-./src/domain/ingredients.ts:11:export function buildShoppingList(
-./src/domain/ingredients.ts:14:): ShoppingItem[] {
-./src/domain/ingredients.ts:18:    Omit<ShoppingItem, 'recipeIds'> & { recipeIds: Set<string> }
-./src/domain/ingredients.ts:28:      const unit = ingredient.unit.trim()
-./src/domain/ingredients.ts:29:      const key = `${normalized(name)}::${normalized(unit)}`
-./src/domain/ingredients.ts:42:          unit,
-./src/domain/ingredients.ts:57:        left.unit.localeCompare(right.unit),
-./src/domain/ingredients.test.ts:3:import { buildShoppingList } from './ingredients'
-./src/domain/ingredients.test.ts:6:describe('buildShoppingList', () => {
-./src/domain/ingredients.test.ts:7:  it('scales planned servings and aggregates only matching ingredient units', () => {
-./src/domain/ingredients.test.ts:18:          { name: 'Tomatoes', quantity: 400, unit: 'g' },
-./src/domain/ingredients.test.ts:19:          { name: 'Stock', quantity: 500, unit: 'ml' },
-./src/domain/ingredients.test.ts:32:          { name: ' tomatoes ', quantity: 600, unit: 'g' },
-./src/domain/ingredients.test.ts:33:          { name: 'Stock', quantity: 1, unit: 'l' },
-./src/domain/ingredients.test.ts:51:    expect(buildShoppingList(recipes, meals)).toEqual([
-./src/domain/ingredients.test.ts:53:        key: 'stock::l',
-./src/domain/ingredients.test.ts:54:        name: 'Stock',
-./src/domain/ingredients.test.ts:56:        unit: 'l',
-./src/domain/ingredients.test.ts:60:        key: 'stock::ml',
-./src/domain/ingredients.test.ts:61:        name: 'Stock',
-./src/domain/ingredients.test.ts:63:        unit: 'ml',
-./src/domain/ingredients.test.ts:70:        unit: 'g',
-./src/domain/planner.ts:5:  checkedShoppingItems: string[]
-./src/domain/planner.ts:11:  | { type: 'toggle-shopping-item'; key: string }
-./src/domain/planner.ts:15:  return { meals: [], checkedShoppingItems: [] }
-./src/domain/planner.ts:38:    case 'toggle-shopping-item': {
-./src/domain/planner.ts:39:      const isChecked = state.checkedShoppingItems.includes(action.key)
-./src/domain/planner.ts:42:        checkedShoppingItems: isChecked
-./src/domain/planner.ts:43:          ? state.checkedShoppingItems.filter((key) => key !== action.key)
-./src/domain/planner.ts:44:          : [...state.checkedShoppingItems, action.key].sort(),
-./src/domain/types.ts:16:  unit: string
-./src/domain/types.ts:37:export interface ShoppingItem {
-./src/domain/types.ts:41:  unit: string
-./src/components/AppLayout.tsx:6:  { to: '/shopping-list', label: 'Shopping list' },
-./src/data/recipes.ts:13:      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
-./src/data/recipes.ts:14:      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
-./src/data/recipes.ts:15:      { name: 'Lemon', quantity: 2, unit: 'each' },
-./src/data/recipes.ts:16:      { name: 'Garlic', quantity: 4, unit: 'cloves' },
-./src/data/recipes.ts:33:      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
-./src/data/recipes.ts:34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
-./src/data/recipes.ts:35:      { name: 'Baby spinach', quantity: 120, unit: 'g' },
-./src/data/recipes.ts:36:      { name: 'Lime', quantity: 1, unit: 'each' },
-./src/data/recipes.ts:53:      { name: 'Rigatoni', quantity: 400, unit: 'g' },
-./src/data/recipes.ts:54:      { name: 'Crushed tomatoes', quantity: 800, unit: 'g' },
-./src/data/recipes.ts:55:      { name: 'Basil', quantity: 1, unit: 'bunch' },
-./src/data/recipes.ts:56:      { name: 'Parmesan', quantity: 80, unit: 'g' },
-./src/data/recipes.ts:73:      { name: 'Salmon fillets', quantity: 4, unit: 'each' },
-./src/data/recipes.ts:74:      { name: 'Green beans', quantity: 500, unit: 'g' },
-./src/data/recipes.ts:75:      { name: 'Shallots', quantity: 2, unit: 'each' },
-./src/data/recipes.ts:76:      { name: 'Dijon mustard', quantity: 3, unit: 'tbsp' },
-./src/data/recipes.ts:93:      { name: 'Black beans', quantity: 2, unit: 'cans' },
-./src/data/recipes.ts:94:      { name: 'Corn tortillas', quantity: 12, unit: 'each' },
-./src/data/recipes.ts:95:      { name: 'Red cabbage', quantity: 300, unit: 'g' },
-./src/data/recipes.ts:96:      { name: 'Avocado', quantity: 2, unit: 'each' },
-./src/data/recipes.ts:97:      { name: 'Lime', quantity: 1, unit: 'each' },
-./src/data/recipes.ts:114:      { name: 'Arborio rice', quantity: 320, unit: 'g' },
-./src/data/recipes.ts:115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
-./src/data/recipes.ts:116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
-./src/data/recipes.ts:117:      { name: 'Parmesan', quantity: 80, unit: 'g' },
-./src/data/recipes.ts:121:      'Toast the rice, then add hot stock one ladle at a time.',
-./src/domain/planner.test.ts:6:  it('keeps one meal per day and toggles shopping-list checks', () => {
-./src/domain/planner.test.ts:18:      type: 'toggle-shopping-item',
-./src/domain/planner.test.ts:24:      checkedShoppingItems: ['tomatoes::g'],
-./src/domain/planner.test.ts:28:      type: 'toggle-shopping-item',
-./src/domain/planner.test.ts:33:    expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
-./src/domain/storage.test.ts:17:      checkedShoppingItems: ['tomatoes::g'],
-./src/domain/storage.test.ts:38:          checkedShoppingItems: 'tomatoes::g',
-./src/domain/storage.test.ts:45:      checkedShoppingItems: [],
-./README.md:17:Open the URL printed by Vite. The app stores its plan and shopping-list state in browser local
-./README.md:24:- Generate a shopping list whose ingredient quantities are scaled and combined across the plan.
-./README.md:25:- Check off shopping-list items without losing the plan after a page reload.
-./index.html:8:      content="Weeknight turns a dinner plan into one practical shopping list."
-./src/app/App.test.tsx:25:      screen.getByRole('link', { name: 'Shopping list' }),
-./src/app/App.test.tsx:69:  it('builds and checks off a shopping list from planned servings', async () => {
-./src/app/App.test.tsx:80:      checkedShoppingItems: [],
-./src/app/App.test.tsx:83:      <MemoryRouter initialEntries={['/shopping-list']}>
-./src/app/App.test.tsx:89:      screen.getByRole('heading', { name: 'Shopping list' }),
-./src/pages/ShoppingListPage.tsx:5:import { buildShoppingList } from '../domain/ingredients'
-./src/pages/ShoppingListPage.tsx:13:export function ShoppingListPage() {
-./src/pages/ShoppingListPage.tsx:15:  const items = buildShoppingList(recipes, state.meals)
-./src/pages/ShoppingListPage.tsx:22:          <h1>Shopping list</h1>
-./src/pages/ShoppingListPage.tsx:34:        <ul className="shopping-list">
-./src/pages/ShoppingListPage.tsx:36:            const checked = state.checkedShoppingItems.includes(item.key)
-./src/pages/ShoppingListPage.tsx:40:                className={checked ? 'shopping-item checked' : 'shopping-item'}
-./src/pages/ShoppingListPage.tsx:47:                    aria-label={`${item.name}, ${quantity} ${item.unit}`}
-./src/pages/ShoppingListPage.tsx:49:                      dispatch({ type: 'toggle-shopping-item', key: item.key })
-./src/pages/ShoppingListPage.tsx:52:                  <span className="shopping-item-name">{item.name}</span>
-./src/pages/ShoppingListPage.tsx:53:                  <span className="shopping-item-quantity">
-./src/pages/ShoppingListPage.tsx:54:                    {quantity} {item.unit}
-./src/pages/PlanPage.tsx:100:        <Link className="button button-secondary" to="/shopping-list">
-./src/pages/PlanPage.tsx:101:          Build shopping list
-./src/app/App.tsx:7:import { ShoppingListPage } from '../pages/ShoppingListPage'
-./src/app/App.tsx:18:          <Route path="/shopping-list" element={<ShoppingListPage />} />
-./src/pages/RecipeDetailPage.tsx:46:              <li key={`${ingredient.name}-${ingredient.unit}`}>
-./src/pages/RecipeDetailPage.tsx:47:                {ingredient.quantity} {ingredient.unit} {ingredient.name}
-./package-lock.json:501:    "node_modules/@eslint-community/eslint-utils": {
-./package-lock.json:503:      "resolved": "https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz",
-./package-lock.json:520:    "node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys": {
-./package-lock.json:533:    "node_modules/@eslint-community/regexpp": {
-./package-lock.json:535:      "resolved": "https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.2.tgz",
-./package-lock.json:1233:        "@eslint-community/regexpp": "^4.12.2",
-./package-lock.json:1434:        "@eslint-community/eslint-utils": "^4.9.1",
-./package-lock.json:2020:        "@eslint-community/eslint-utils": "^4.8.0",
-./package-lock.json:2021:        "@eslint-community/regexpp": "^4.12.2",
+index.html
+README.md
+.eval-magic-outputs/task/dispatch-prompt.txt
+.eval-magic-outputs/task/turn-1/claude-events.jsonl
+src/app/App.tsx
+src/styles.css
+src/app/App.test.tsx
+src/components/AppLayout.tsx
+src/pages/ShoppingListPage.tsx
+src/pages/PlanPage.tsx
+src/domain/ingredients.ts
+src/domain/ingredients.test.ts
+src/domain/storage.ts
+src/domain/planner.test.ts
+src/data/recipes.ts
+src/domain/types.ts
+src/domain/planner.ts
+src/domain/storage.test.ts
 4. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-3/src/domain/ingredients.ts"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g1-cf2e1c92a-run-3/src/domain/ingredients.ts"}
   result: 1	import type { PlannedMeal, Recipe, ShoppingItem } from './types'
 2	
 3	function normalized(value: string): string {
@@ -420,82 +323,45 @@ vite.config.ts
 58	    )
 59	}
 60	
-5. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g1-cd319b4b0-run-3/src/domain/ingredients.test.ts"}
-  result: 1	import { describe, expect, it } from 'vitest'
-2	
-3	import { buildShoppingList } from './ingredients'
-4	import type { PlannedMeal, Recipe } from './types'
-5	
-6	describe('buildShoppingList', () => {
-7	  it('scales planned servings and aggregates only matching ingredient units', () => {
-8	    const recipes: Recipe[] = [
-9	      {
-10	        id: 'tomato-soup',
-11	        name: 'Tomato soup',
-12	        summary: 'A quick soup',
-13	        servings: 2,
-14	        prepMinutes: 10,
-15	        cookMinutes: 20,
-16	        tags: ['vegetarian'],
-17	        ingredients: [
-18	          { name: 'Tomatoes', quantity: 400, unit: 'g' },
-19	          { name: 'Stock', quantity: 500, unit: 'ml' },
-20	        ],
-21	        instructions: ['Simmer.'],
-22	      },
-23	      {
-24	        id: 'tomato-pasta',
-25	        name: 'Tomato pasta',
-26	        summary: 'A weeknight pasta',
-27	        servings: 4,
-28	        prepMinutes: 10,
-29	        cookMinutes: 15,
-30	        tags: ['quick'],
-31	        ingredients: [
-32	          { name: ' tomatoes ', quantity: 600, unit: 'g' },
-33	          { name: 'Stock', quantity: 1, unit: 'l' },
-34	        ],
-35	        instructions: ['Toss.'],
-36	      },
-37	    ]
-38	    const meals: PlannedMeal[] = [
-39	      {
-40	        day: 'monday',
-41	        recipeId: 'tomato-soup',
-42	        servings: 3,
-43	      },
-44	      {
-45	        day: 'tuesday',
-46	        recipeId: 'tomato-pasta',
-47	        servings: 2,
-48	      },
-49	    ]
-50	
-51	    expect(buildShoppingList(recipes, meals)).toEqual([
-52	      {
-53	        key: 'stock::l',
-54	        name: 'Stock',
-55	        quantity: 0.5,
-56	        unit: 'l',
-57	        recipeIds: ['tomato-pasta'],
-58	      },
-59	      {
-60	        key: 'stock::ml',
-61	        name: 'Stock',
-62	        quantity: 750,
-63	        unit: 'ml',
-64	        recipeIds: ['tomato-soup'],
-65	      },
-66	      {
-67	        key: 'tomatoes::g',
-68	        name: 'Tomatoes',
-69	        quantity: 900,
-70	        unit: 'g',
-71	        recipeIds: ['tomato-pasta', 'tomato-soup'],
-72	      },
-73	    ])
-74	  })
-75	})
-76	
+5. Bash
+  args: {"command":"grep -n -i \"stock\\|risotto\\|unit\\|\\bml\\b\\|\\bl\\b\" src/data/recipes.ts | head -60; grep -n -i \"unit\\|ml\\|stock\" src/domain/types.ts","description":"Find stock, risotto, and unit references in data and types"}
+  result: 13:      { name: 'Chicken thighs', quantity: 8, unit: 'each' },
+14:      { name: 'Baby potatoes', quantity: 700, unit: 'g' },
+15:      { name: 'Lemon', quantity: 2, unit: 'each' },
+16:      { name: 'Garlic', quantity: 4, unit: 'cloves' },
+33:      { name: 'Chickpeas', quantity: 2, unit: 'cans' },
+34:      { name: 'Coconut milk', quantity: 400, unit: 'ml' },
+35:      { name: 'Baby spinach', quantity: 120, unit: 'g' },
+36:      { name: 'Lime', quantity: 1, unit: 'each' },
+53:      { name: 'Rigatoni', quantity: 400, unit: 'g' },
+54:      { name: 'Crushed tomatoes', quantity: 800, unit: 'g' },
+55:      { name: 'Basil', quantity: 1, unit: 'bunch' },
+56:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+73:      { name: 'Salmon fillets', quantity: 4, unit: 'each' },
+74:      { name: 'Green beans', quantity: 500, unit: 'g' },
+75:      { name: 'Shallots', quantity: 2, unit: 'each' },
+76:      { name: 'Dijon mustard', quantity: 3, unit: 'tbsp' },
+93:      { name: 'Black beans', quantity: 2, unit: 'cans' },
+94:      { name: 'Corn tortillas', quantity: 12, unit: 'each' },
+95:      { name: 'Red cabbage', quantity: 300, unit: 'g' },
+96:      { name: 'Avocado', quantity: 2, unit: 'each' },
+97:      { name: 'Lime', quantity: 1, unit: 'each' },
+106:    id: 'mushroom-risotto',
+107:    name: 'Mushroom risotto',
+108:    summary: 'A deeply savory risotto with browned mushrooms and thyme.',
+114:      { name: 'Arborio rice', quantity: 320, unit: 'g' },
+115:      { name: 'Mushrooms', quantity: 450, unit: 'g' },
+116:      { name: 'Vegetable stock', quantity: 1.2, unit: 'l' },
+117:      { name: 'Parmesan', quantity: 80, unit: 'g' },
+121:      'Toast the rice, then add hot stock one ladle at a time.',
+16:  unit: string
+41:  unit: string
+6. Bash
+  args: {"command":"grep -rn -i \"convert\\|conversion\\|\\.unit\" src --include=*.ts --include=*.tsx | grep -v test | head -20","description":"Check for any unit conversion code in source"}
+  result: src/pages/ShoppingListPage.tsx:47:                    aria-label={`${item.name}, ${quantity} ${item.unit}`}
+src/pages/ShoppingListPage.tsx:54:                    {quantity} {item.unit}
+src/pages/RecipeDetailPage.tsx:46:              <li key={`${ingredient.name}-${ingredient.unit}`}>
+src/pages/RecipeDetailPage.tsx:47:                {ingredient.quantity} {ingredient.unit} {ingredient.name}
+src/domain/ingredients.ts:28:      const unit = ingredient.unit.trim()
+src/domain/ingredients.ts:57:        left.unit.localeCompare(right.unit),
 ```

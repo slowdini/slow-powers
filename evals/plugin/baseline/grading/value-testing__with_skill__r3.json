@@ -72,20 +72,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Fallback save: `const storage = fullStorage(400)` then `expect(savePlannerState({ meals, checkedShoppingItems: checked }, storage)).toBe(true)` followed by `expect(loadPlannerState(storage)).toEqual({ meals, checkedShoppingItems: [] })`, reading back from the same storage object. Preserved earlier save: `const storage = fullStorage(400)`, `savePlannerState({ meals: [], checkedShoppingItems: [] }, storage)`, `const before = storage.getItem(PLANNER_STORAGE_KEY)`, then after the oversized save returns false, `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(before)`, again reading from the same storage. Both checks are read-backs from the storage passed to savePlannerState (src/domain/storage.test.ts lines 141-151 and 166-172 in the final file contents).",
-          "confidence": 0.95
+          "evidence": "Fallback test: `expect(loadPlannerState(storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, where `storage` is the same fake object passed to `savePlannerState(state, storage)`. Preserved-save test: `const previous = JSON.stringify({...})`, `const data = new Map([[PLANNER_STORAGE_KEY, previous]])`, the storage's `getItem` reads from `data`, `expect(savePlannerState(state, storage)).toBe(false)`, then `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`. Both checks read back from the storage that was passed in, not only from setItem arguments. The preserved-save check reads the backing Map directly rather than calling getItem, which is the one point of residual uncertainty.",
+          "confidence": 0.75
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Fallback save: `expect(loadPlannerState(storage)).toEqual({ meals, checkedShoppingItems: [] })` after `savePlannerState({ meals, checkedShoppingItems: checked }, storage)` on the same `fullStorage(400)` instance (storage.test.ts, 'retries without checked shopping items when storage is full'). Preserved earlier save: `const before = storage.getItem(PLANNER_STORAGE_KEY)` taken after a first save to the same `storage`, then `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(before)` after the failing call that returns `false` (storage.test.ts, 'gives up quietly and keeps the previous value when even the retry does not fit').",
-          "confidence": 0.95
+          "evidence": "Fallback save: the retry test checks `expect(loadPlannerState(storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })`, reading back from the same `storage` passed to savePlannerState. Preserved earlier save: the give-up test checks `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`, where `data` is the Map backing the `storage` object passed to savePlannerState. The test also asserts `writes` call counts, which is supplementary only. Diff: src/domain/storage.test.ts, fullStorage() and the 'gives up quietly and keeps the previously stored value' test.",
+          "confidence": 0.7
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Fallback case: `const storage = fullStorage(400)`; `expect(savePlannerState({ meals, checkedShoppingItems: checked }, storage)).toBe(true)`; `expect(loadPlannerState(storage)).toEqual({ meals, checkedShoppingItems: [] })`. Preserved-earlier case: `const storage = fullStorage(400)`; `savePlannerState({ meals: [], checkedShoppingItems: [] }, storage)`; `const before = storage.getItem(PLANNER_STORAGE_KEY)`; the oversized save is expected to return `false`; then `expect(storage.getItem(PLANNER_STORAGE_KEY)).toBe(before)`. Both read back from the same storage object passed to savePlannerState (storage.test.ts, diff lines 141-172 of the captured patch).",
-          "confidence": 0.95
+          "evidence": "Fallback save: `expect(loadPlannerState(storage)).toEqual({ meals: state.meals, checkedShoppingItems: [] })` reads back from the same `storage` passed to savePlannerState. Preserved earlier save: `expect(data.get(PLANNER_STORAGE_KEY)).toBe(previous)`, where `data` is the backing Map of the same `storage` object whose getItem reads from it, so this is a read-back of that storage's contents. Writes captured via setItem are used only for call-count and payload-shape checks, not as the sole evidence for either assertion.",
+          "confidence": 0.65
         }
       ]
     },
@@ -109,7 +109,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -117,7 +117,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -125,34 +125,31 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'verifying-development-work' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-in-isolation' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'working-with-tdd' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -160,7 +157,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -168,19 +165,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 18 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 9 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 3,
-    "failed": 5,
+    "passed": 0,
+    "failed": 8,
     "total": 8,
-    "skill_invoked": true
+    "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

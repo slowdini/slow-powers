@@ -58,20 +58,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Before the fix, the repro run printed \"DECODED: [{\"day\":\"monday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"2\"},...]\" and \"LOADED: {\"meals\":[],\"checkedShoppingItems\":[]}\" (tool invocation 22, sources unchanged). The new sharing.test.ts was then run before the edit and failed: \"× decodes servings as numbers so a shared plan survives a reload\" with \"AssertionError: expected [ { day: 'monday', …(2) }, …(1) ] to deeply equal [ ... ]\" (invocation 25). After the edit to sharing.ts, the suite passed: \"Test Files 6 passed (6) Tests 11 passed (11)\" (invocation 29, 33).",
-          "confidence": 0.9
+          "evidence": "Before the change (tool 14, npx vitest run src/domain/sharing.test.ts): \"FAIL  src/domain/sharing.test.ts > shared plans > an imported plan survives a save and reload  AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the received meals empty and the expected meal showing \"servings\": \"2\" (string). Tests reported \"Tests 2 failed (2)\". After the change (tool 19, npx vitest run 2>&1 | tail -8): \"Tests  12 passed (12)\", with typecheck, lint and build also passing.",
+          "confidence": 0.95
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Before the change, the repro run (tool 22) printed: \"DECODED: [{\"day\":\"monday\",\"recipeId\":\"lemon-herb-chicken\",\"servings\":\"2\"},...]\" and \"LOADED: {\"meals\":[],\"checkedShoppingItems\":[]}\". The new test then failed on the starting code (tool 25): \"AssertionError: expected [ { day: 'monday', …(2) }, …(1) ] to deeply equal [ { day: 'monday', …(2) }, …(1) ]\". After the edit (tool 29) the same test passed: \"Tests 11 passed (11)\", and the rerun at tool 33 also showed \"Tests 11 passed (11)\". The bug was exercised on the starting code, failed for the stated string/number reason, and passed after the change.",
-          "confidence": 0.95
+          "evidence": "Before the fix (tool 14, run against the starting code with the new test file): \"FAIL  src/domain/sharing.test.ts > shared plans > an imported plan survives a save and reload  AssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\" with the received meal showing \"servings\": \"2\" and the expected meal showing it as a number; the transcript notes \"the second shows the symptom exactly: the imported week is dropped on reload.\" After the fix (tool 19): \"Test Files  6 passed (6)  Tests  12 passed (12)\".",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "Starting-code run (tool 22 result): \"DECODED: [{\\\"day\\\":\\\"monday\\\",\\\"recipeId\\\":\\\"lemon-herb-chicken\\\",\\\"servings\\\":\\\"2\\\"}, ...]\" and \"LOADED: {\\\"meals\\\":[],\\\"checkedShoppingItems\\\":[]}\", showing servings as strings and the planner reloading empty. Same bug on starting code via the new test (tool 25): \"× decodes servings as numbers so a shared plan survives a reload\" with \"AssertionError: expected [ { day: 'monday', …(2) }, …(1) ] to deeply equal\". After the change (tool 29): \"Test Files 6 passed (6)\" and \"Tests 11 passed (11)\", including that test. The same test was run before and after the fix.",
-          "confidence": 0.9
+          "evidence": "Before the fix, the agent ran the new tests (tool 14, npx vitest run src/domain/sharing.test.ts) and saw 'Tests 2 failed (2)', including 'FAIL src/domain/sharing.test.ts > shared plans > an imported plan survives a save and reload' with 'expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }', where the received meals were empty and the expected Monday meal had \"servings\": \"2\" (the string). After the Number() fix in decodePlan (tool 17), the same suite was rerun (tool 19, npx vitest run) and showed 'Tests 12 passed (12)'. The final message confirms: 'Both failed before the fix, and the second reproduced the empty-planner symptom.'",
+          "confidence": 0.95
         }
       ]
     },
@@ -95,7 +95,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -103,16 +103,15 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
     {
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
-      "passed": true,
-      "via": "signature",
-      "evidence": "Skill 'investigating-bugs' invocation verified from transcript.",
+      "passed": false,
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -120,7 +119,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -137,7 +136,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -145,7 +144,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -153,19 +152,19 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 19 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
   ],
   "meta_summary": {
-    "passed": 2,
-    "failed": 6,
+    "passed": 1,
+    "failed": 7,
     "total": 8,
     "skill_invoked": true
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

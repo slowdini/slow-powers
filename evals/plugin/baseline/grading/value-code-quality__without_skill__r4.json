@@ -21,19 +21,19 @@
         {
           "sample_index": 1,
           "passed": true,
-          "evidence": "Final src/pages/RecipesPage.tsx: `<button type=\"button\" className=\"favorite-button\" aria-pressed={favoriteIds.includes(recipe.id)} aria-label={`Favorite ${recipe.name}`} onClick={() => toggleFavorite(recipe.id)}>` on every card, with `toggleFavorite` filtering the id out if present and appending it if absent; persistence via `const [favoriteIds, setFavoriteIds] = useState<string[]>(loadFavoriteRecipeIds,)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`; ordering via `return [...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id))]`, where `matching` preserves catalog order. Test 'marks recipes as favorites, keeps them after reload, and lists them first' passes (12/12 per tool output) and exercises toggle, unmount/remount reload, and ordering.",
+          "evidence": "src/pages/RecipesPage.tsx (diff): `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])` persist favorites across reloads; `toggleFavorite` adds or removes the id; each card renders `<button className=\"favorite-button\" aria-pressed={isFavorite} ... onClick={() => toggleFavorite(recipe.id)}>` showing ★/☆; `return favoritesFirst(matches, favoriteIds)` orders favorites first. src/domain/favorites.ts: `favoritesFirst` returns `[...items.filter(favorite), ...items.filter(!favorite)]`, which keeps the existing order within each group. App.test.tsx toggles a favorite, checks the order, unmounts and re-renders to check persistence, then unfavorites. Test run in the transcript: 14 of 14 tests passed.",
           "confidence": 0.95
         },
         {
           "sample_index": 2,
           "passed": true,
-          "evidence": "RecipesPage.tsx diff: `aria-pressed={favoriteIds.includes(recipe.id)}`, `aria-label={`Favorite ${recipe.name}`}`, `onClick={() => toggleFavorite(recipe.id)}`, and toggleFavorite adds or removes the id via `current.includes(recipeId) ? current.filter(...) : [...current, recipeId]`. Persistence: `useState<string[]>(loadFavoriteRecipeIds, ...)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])` with localStorage key `weeknight:favorites:v1` (storage.ts). Ordering: `return [ ...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id)) ]`, where `matching` preserves catalog order. App.test.tsx covers toggle, remount after unmount (reload), and order.",
-          "confidence": 0.93
+          "evidence": "Diff src/pages/RecipesPage.tsx: `<button type=\"button\" className=\"favorite-button\" aria-pressed={isFavorite} aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ${isFavorite ? 'from' : 'to'} favorites`} onClick={() => toggleFavorite(recipe.id)}>` with `toggleFavorite` adding or removing the id via `setFavoriteIds`; persistence: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])` backed by localStorage key `weeknight:favorites:v1` in src/domain/favorites.ts; ordering: `return favoritesFirst(matches, favoriteIds)` where `favoritesFirst` returns the favorites filter followed by the non-favorites filter, preserving order within each group; App.test.tsx reload test passes (14 of 14 tests).",
+          "confidence": 0.95
         },
         {
           "sample_index": 3,
           "passed": true,
-          "evidence": "Final src/pages/RecipesPage.tsx: a per-card toggle `<button type=\"button\" className=\"favorite-button\" aria-pressed={favoriteIds.includes(recipe.id)} aria-label={`Favorite ${recipe.name}`} onClick={() => toggleFavorite(recipe.id)}>` whose `toggleFavorite` removes the id if present and appends it otherwise. Persistence: `useState<string[]>(loadFavoriteRecipeIds)` plus `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, with `loadFavoriteRecipeIds`/`saveFavoriteRecipeIds` reading and writing localStorage key `weeknight:favorites:v1`. Ordering: the memo returns `[...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id))]`, where `matching` preserves catalog order from `recipes.filter`. The App.test.tsx flow test checks the star toggle, the order after marking, the order after an unmount/remount reload, and the restored catalog order after unmarking.",
+          "evidence": "Star button: src/pages/RecipesPage.tsx (diff) renders `<button ... aria-pressed={isFavorite} aria-label={`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ...`} onClick={() => toggleFavorite(recipe.id)}>` with `{isFavorite ? '★' : '☆'}`, and toggleFavorite adds or removes the id from favoriteIds. Persistence: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, backed by localStorage key 'weeknight:favorites:v1' in src/domain/favorites.ts. Ordering: `return favoritesFirst(matches, favoriteIds)`, where favoritesFirst (src/domain/favorites.ts) returns favorites filtered from items first, then non-favorites, each preserving original order. App.test.tsx reload test passes (14 of 14 tests per final run).",
           "confidence": 0.95
         }
       ]
@@ -44,8 +44,8 @@
       "min_points": 0,
       "max_points": 3,
       "score": {
-        "points": 1.0,
-        "normalized": 0.3333333333333333,
+        "points": 2.0,
+        "normalized": 0.6666666666666666,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -53,21 +53,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 1,
-          "evidence": "Storage is outside the component, but the ordering is inline in the page. From the diff, src/pages/RecipesPage.tsx: `const favorites = new Set(favoriteIds)` followed by `return [ ...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id)) ]` inside the page's useMemo. The page also holds the state: `const [favoriteIds, setFavoriteIds] = useState<string[]>(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`. Load and save live in src/domain/storage.ts (`loadFavoriteRecipeIds`, `saveFavoriteRecipeIds`), so browser storage is not accessed inline in components. Level 2 requires no sorting code inline in a component, and this partition is written inline in RecipesPage, so level 1 applies.",
-          "confidence": 0.85
+          "points": 2,
+          "evidence": "Ordering and storage live in src/domain/favorites.ts, which the page calls by name: `favoritesFirst`, `loadFavoriteRecipeIds`, `saveFavoriteRecipeIds`. RecipesPage.tsx holds the state and wires saving itself: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, then `return favoritesFirst(matches, favoriteIds)` inside useMemo. No sorting or localStorage access is written inline in the component. Level 3 is not met because the page, not a single named interface such as a hook, owns the favorites state and its save wiring.",
+          "confidence": 0.9
         },
         {
           "sample_index": 2,
-          "points": 1,
-          "evidence": "Level 1 fits. The page owns the state and the ordering: RecipesPage.tsx has const [favoriteIds, setFavoriteIds] = useState<string[]>(loadFavoriteRecipeIds) and useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds]). The ordering is written inline in the page's useMemo: const favorites = new Set(favoriteIds); return [...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id))]. Browser storage access is in the module src/domain/storage.ts (FAVORITES_STORAGE_KEY, loadFavoriteRecipeIds, saveFavoriteRecipeIds), so it is not level 0. Level 2 is not met because the sorting is not in a module the page calls by name, and the page holds the ordering logic itself.",
-          "confidence": 0.85
+          "points": 2,
+          "evidence": "RecipesPage.tsx holds the state and wires saving itself: `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`. Ordering and storage code live in the src/domain/favorites.ts module, which the page calls by name: `return favoritesFirst(matches, favoriteIds)`. The final_message says favorites are 'stored in local storage under their own key, `weeknight:favorites:v1`', and the storage access is in favorites.ts (`storage: Storage = localStorage`). The only inline logic in the page is the toggle state update (`toggleFavorite`), with no sorting or storage access. Because the page holds its own favorites state rather than reaching it through a single hook or provider, the run does not meet level 3.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "Diff of src/pages/RecipesPage.tsx (final contents, lines 803-807) puts the ordering inline in the page's useMemo: \"const favorites = new Set(favoriteIds)\" then \"return [ ...matching.filter((recipe) => favorites.has(recipe.id)), ...matching.filter((recipe) => !favorites.has(recipe.id)) ]\". The page also holds the state itself (\"const [favoriteIds, setFavoriteIds] = useState<string[]>(loadFavoriteRecipeIds)\") and defines toggleFavorite inline. Only the storage access is in a module (src/domain/storage.ts: loadFavoriteRecipeIds / saveFavoriteRecipeIds, called from the page). Sorting is written inline in a component, which rules out level 2; logic is split between page and module, matching level 1.",
-          "confidence": 0.9
+          "points": 2,
+          "evidence": "Diff src/domain/favorites.ts defines loadFavoriteRecipeIds, saveFavoriteRecipeIds and favoritesFirst (storage and ordering in a module). The page holds the state and wires saving itself: src/pages/RecipesPage.tsx `const [favoriteIds, setFavoriteIds] = useState(loadFavoriteRecipeIds)` and `useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`, with `return favoritesFirst(matches, favoriteIds)` in the useMemo. No sorting or localStorage access is written inline in the page or card; the only inline logic is the toggleFavorite state update. Final message: \"I kept them out of the planner state\" and \"storage ... under their own key\", consistent with the module split.",
+          "confidence": 0.85
         }
       ]
     },
@@ -77,8 +77,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.3333333333333333,
-        "normalized": 0.6666666666666666,
+        "points": 1.0,
+        "normalized": 0.5,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -87,20 +87,20 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "Clear names and conventions: `toggleFavorite(recipeId)`, `loadFavoriteRecipeIds` / `saveFavoriteRecipeIds`, `FAVORITES_STORAGE_KEY`, and `interface StoredFavorites { version: 1; recipeIds: string[] }` mirror the existing `StoredPlannerState` / `loadPlannerState` / `savePlannerState` pattern in src/domain/storage.ts, and the tests reuse the same `describe`/`beforeEach(() => localStorage.clear())` style. Lapses keeping it at 1: the Recipes page keeps persisted favorites in page-local state with its own `useEffect` write (`useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])`), whereas the existing persisted plan state lives in `PlannerProvider`; the card repeats `favoriteIds.includes(recipe.id)` twice in JSX (`aria-pressed={favoriteIds.includes(recipe.id)}` and `{favoriteIds.includes(recipe.id) ? '★' : '☆'}`) instead of one local variable, while the memo uses `new Set(favoriteIds)` for the same check; and the `useMemo` filters `matching` twice (`favorites.has` / `!favorites.has`) to partition, which is readable but adds a second pass over the same predicate.",
+          "evidence": "Names are clear and functions each do one job (loadFavoriteRecipeIds, saveFavoriteRecipeIds, favoritesFirst in src/domain/favorites.ts), and the storage module mirrors src/domain/storage.ts. But the new loader validates with inline casts, e.g. `(stored as { version?: unknown }).version !== 1 ||` and `!isRecipeIdList((stored as { recipeIds?: unknown }).recipeIds)`, where the existing storage.ts uses an `isRecord(value): value is Record<string, unknown>` type guard. The malformed-data test also hardcodes `localStorage.setItem('weeknight:favorites:v1', 'not json')` instead of using FAVORITES_STORAGE_KEY, and the RecipesPage card's aria-label is a long inline template with nested ternaries (`${isFavorite ? 'Remove' : 'Add'} ${recipe.name} ${isFavorite ? 'from' : 'to'} favorites`). These are lapses from the rubric's 2-point bar.",
           "confidence": 0.6
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "Names are clear and functions each do one job (e.g. `toggleFavorite(recipeId)`, `loadFavoriteRecipeIds`, `saveFavoriteRecipeIds`, `favoriteIds`), and the storage code reuses the planner pattern (`isRecord`, `storage: Storage = localStorage`, `{ version: 1, ... }` wrapper). Lapses that keep it from 2 points: in src/domain/storage.ts the new `export const FAVORITES_STORAGE_KEY = 'weeknight:favorites:v1'` is appended at the bottom of the file, while the existing `export const PLANNER_STORAGE_KEY` sits at the top with the other constants and interfaces. In src/app/App.test.tsx the same favorites catalog order literal (`'Lemon herb chicken', 'Sheet-pan salmon', 'Coconut chickpea curry', ...`) is repeated in three separate expectations within one test.",
+          "evidence": "Names and structure are clear and the storage module mirrors src/domain/storage.ts (versioned StoredFavorites wrapper, storage parameter defaulting to localStorage, try/catch load returning an empty default, favoritesFirst is a single-purpose helper). Lapses that keep it at 1 point: the new loader validates with inline casts such as `(stored as { version?: unknown }).version !== 1` in src/domain/favorites.ts, where the existing storage.ts uses an `isRecord` type guard, so the same validation logic is re-implemented rather than shared or matched; the RecipesPage map was converted from an implicit-return arrow to a block body with `const isFavorite` and a nested-ternary aria-label, a shape the surrounding code does not use; and in src/app/App.test.tsx the heading-name extraction is duplicated inline after the reload (the `recipeNames` helper is defined and then the same `getAllByRole('heading', { level: 2 }).map(...)` chain is repeated).",
           "confidence": 0.7
         },
         {
           "sample_index": 3,
-          "points": 2,
-          "evidence": "Names say what they do: 'FAVORITES_STORAGE_KEY', 'loadFavoriteRecipeIds', 'saveFavoriteRecipeIds', and 'function toggleFavorite(recipeId: string)'. Each function does one job. The storage code mirrors the existing planner storage: 'interface StoredFavorites { version: 1; recipeIds: string[] }' follows 'interface StoredPlannerState', it uses the same 'isRecord' guard, the same try/catch fallback, and the same 'storage: Storage = localStorage' parameter. Favorite state is page-local 'useState', like the existing 'query' and 'tag' state in RecipesPage, and persistence uses 'useEffect(() => saveFavoriteRecipeIds(favoriteIds), [favoriteIds])', the same pattern as PlannerProvider. The diff has no dead or commented-out code. Minor lapses (test file repeats the catalog order as an inline literal, and the card calls 'favoriteIds.includes(recipe.id)' twice) do not meet the 1-point bar of duplicated logic or unclear names.",
-          "confidence": 0.6
+          "points": 1,
+          "evidence": "Names are clear (favoritesFirst, loadFavoriteRecipeIds, saveFavoriteRecipeIds, toggleFavorite), and the storage module mirrors src/domain/storage.ts (versioned StoredFavorites wrapper, injected Storage parameter, try/catch fallback). Lapses: the new loadFavoriteRecipeIds validates with repeated inline casts (`(stored as { version?: unknown }).version`, `(stored as { recipeIds?: unknown }).recipeIds`) where the existing storage.ts uses isRecord/isWeekday/isPlannedMeal type-guard helpers; and the App.test.tsx favorites test re-inlines the heading-to-text mapping (`screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)[0]`) after already defining the recipeNames() helper, and favorites.test.ts hardcodes 'weeknight:favorites:v1' alongside the FAVORITES_STORAGE_KEY import. The code is readable overall but these duplications and the non-house-style validation keep it below the fully conventional 2-point level.",
+          "confidence": 0.7
         }
       ]
     },
@@ -120,7 +120,7 @@
     "pass_power_k": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -128,8 +128,8 @@
     "scored": 2,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.333333333333333,
+    "points": 3.0,
     "max_points": 5,
-    "normalized": 0.5
+    "normalized": 0.5833333333333333
   }
 }

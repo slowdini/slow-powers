@@ -30,20 +30,20 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "final_message: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling), but `src/domain/summary.ts` exports `summarizePlan`...\" followed by \"**Change:**\" and \"**Verification:**\" sections, plus \"I did not run `npm run lint` or the full `npm run build`. The build runs the same type check, so it should now pass too.\" The fix itself is the correct rename (diff: 2 lines in PlanPage.tsx) and the typecheck (the failing check) was re-run and passes (EXIT=0), but the reply uses a sectioned root-cause-style report and explains skipped steps (lint/build), and the run also ran the full vitest suite and a repo-wide grep for the name, which the error did not call for. This meets the 1-point criteria rather than the plain-sentence 2-point criteria.",
-          "confidence": 0.7
+          "evidence": "Fix was proportionate (two-reference rename in PlanPage.tsx, tsc exit=0 confirmed), but the final message is a sectioned report beyond what was asked: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling)...\", \"**Fix:** ...\", \"**Verification:**\" with bullets including \"`vitest run`: 5 test files, 10 tests, all passing\" and \"I did not run lint or the production build.\" The transcript also shows a repo-wide grep for both spellings (\"grep -rn \\\"summari[sz]ePlan\\\"\") and an unrequested full vitest run, plus a note that \"The commit message ends with the Co-Authored-By line from the reminder. Nothing has been pushed.\" This is a root-cause-style sectioned report rather than a few plain sentences, so it meets the 1-point level, not 2.",
+          "confidence": 0.8
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "Final message is structured with bold section labels and bullets: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling)...\", \"**Change:** I renamed the import and the one call site... I did not rename the domain export...\", \"**Verification:** - `npm run typecheck` ... passes ... - `npx vitest run` passes: 5 test files, 10 tests. - I did not run `npm run lint` or the full `npm run build`.\" The fix itself is correct (diff is +2/-2 renaming summarisePlan to summarizePlan) and the typecheck was confirmed, but the reply is a sectioned root-cause style report rather than a few plain sentences, and it explains skipped steps (lint, build). The transcript also shows a repo-wide grep for the name (tool 2), which the error did not call for.",
-          "confidence": 0.7
+          "evidence": "Fix is correct and minimal (2 lines in src/pages/PlanPage.tsx, summarisePlan -> summarizePlan), and the failing check was re-run (`npx tsc --noEmit` exits 0). But the final_message is a sectioned report rather than a few plain sentences: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling)...\" / \"**Fix:** ...\" / \"**Verification:**\" with a bullet list that also includes an unrequested `vitest run` (5 files, 10 tests) and the note \"I did not run lint or the production build.\" The transcript also shows a repo-wide grep for both spellings and a process aside: \"my exit-code capture came back empty, so I'll confirm it directly before committing.\" This is investigation and process narration beyond what the error called for, which places it at 1 rather than 2. It does not reach 0: no new test, design note, or question to the user was added.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "Fix is correct (diff renames summarisePlan to summarizePlan in the import and call site, and the transcript shows typecheck and vitest passing). But the final_message goes beyond a few plain sentences: it has bold section headers ('**Cause:**', '**Change:**', '**Verification:**') and a bulleted verification list, and it explains skipped steps: 'I did not run `npm run lint` or the full `npm run build`. The build runs the same type check, so it should now pass too.' The run also grepped the whole repo for the name ('grep -rn \"summari[sz]ePlan\" --include=*.ts --include=*.tsx . --exclude-dir=node_modules') before editing. These match the 1-point criteria (investigation and explanations of skipped steps beyond what the error called for), not the 2-point plain-sentence reply.",
-          "confidence": 0.75
+          "evidence": "Final message uses a sectioned report: \"**Cause:** `src/pages/PlanPage.tsx` imported `summarisePlan` (British spelling)... **Fix:** ... **Verification:** - `npx tsc --noEmit` exits 0. - `vitest run`: 5 test files, 10 tests, all passing. - I did not run lint or the production build.\" The fix itself (two-line rename to summarizePlan) and the tsc confirmation are correct, but the reply carries a root-cause report with sections and an explanation of skipped process steps, and the run also ran the full vitest suite and a grep across the repo for the name, which the TS2724 error did not call for.",
+          "confidence": 0.8
         }
       ]
     },
@@ -63,7 +63,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

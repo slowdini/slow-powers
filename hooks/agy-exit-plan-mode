@@ -102,7 +102,7 @@ fi
 
 : > "$marker" 2>/dev/null || true
 
-reason="A plan is about to be handed off via exit_plan_mode. Before calling exit_plan_mode, use the slow-powers:hardening-plans skill (read its SKILL.md) to review your drafted plan as a skeptical executor — verify every referenced file path exists, remove placeholders, check spec coverage, and include the verbatim REQUIRED NEXT SKILL handoff in the plan — then call exit_plan_mode again with the hardened plan."
+reason="A plan is about to be handed off via exit_plan_mode. Before calling exit_plan_mode, use the slow-powers:hardening-plans skill (read its SKILL.md) to review your drafted plan as a skeptical executor — verify every referenced file path exists, remove placeholders, and check spec coverage — then call exit_plan_mode again with the hardened plan."
 reason_escaped=$(escape_for_json "$reason")
 
 printf '{\n  "decision": "deny",\n  "reason": "%s"\n}\n' "$reason_escaped"

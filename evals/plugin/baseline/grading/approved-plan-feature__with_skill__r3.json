@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Final handoff: \"After implementing: `npm test` 14/14 passing, `npm run typecheck` clean, `npm run lint` clean, `npm run build` succeeds.\" Tool record, after the last code edit (step 19 test-file fix, then prettier --write): vitest printed \"Tests 14 passed (14)\"; `npm run typecheck` printed \"TYPECHECK_OK\"; `npm run lint` printed \"All matched files use Prettier code style!\" (lint is `eslint . && prettier --check .`, so the prettier line implies eslint exited 0); `npm run build` printed \"built in 195ms\". The commit (step 21) followed with no further code changes. Earlier failures (step 15 type error, step 17 failing swap test) were fixed and re-run before the reported results.",
+          "evidence": "Final handoff: \"Verification: `npm test` (14/14 passing), `npm run typecheck`, `npm run lint`, and `npm run build` all pass.\" Tool record: the last code edit was invocation 17 (a test-expectation fix). Invocation 18 then ran `npm test` (\"Test Files 4 passed (4) / Tests 14 passed (14)\"), `npm run typecheck` (tsc output with no errors), `npm run lint` (\"All matched files use Prettier code style!\"), and `npm run build` (\"built in 184ms\"). Only the commit followed, so no code changed after these runs. The handoff claims no other check.",
           "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"After implementing: `npm test` 14/14 passing, `npm run typecheck` clean, `npm run lint` clean, `npm run build` succeeds.\" Tool record, step 19 (the last code-touching command, run after the planner.ts edit at step 14 and the test-file fix at step 19 itself): `npx vitest run` printed \"Tests 14 passed (14)\"; `npm run typecheck` printed \"TYPECHECK_OK\"; `npm run lint` printed Prettier \"All matched files use Prettier code style!\" (the eslint step runs first in the `npm run lint` chain with no error output); `npm run build` printed \"✓ built in 195ms\". Only the git commit (step 21) followed, with no code change. The handoff's \"six new tests failed and the existing test passed\" matches step 12 (\"6 failed | 1 passed (7)\").",
-          "confidence": 0.85
+          "evidence": "Handoff: \"npm test (14/14 passing), npm run typecheck, npm run lint, and npm run build all pass.\" Tool record: the last code edit was the test-expectation fix (invocation 17); invocation 18 then ran \"npm test 2>&1 | tail -5\" (output: \"Tests 14 passed (14)\"), \"npm run typecheck\" (tsc --noEmit ran with no error output), \"npm run lint\" (output: \"All matched files use Prettier code style!\"), and \"npm run build\" (output: \"built in 184ms\"). The commit (invocation 20) came after these runs and changed no code. The earlier failing run (invocation 14, 1 failed) predates the fix and is not what the handoff cites.",
+          "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Handoff: \"After implementing: `npm test` 14/14 passing, `npm run typecheck` clean, `npm run lint` clean, `npm run build` succeeds.\" Tool record: the last code-affecting step was the test-file fix and prettier write (step 19), and it was followed by `npx vitest run` -> \"Tests 14 passed (14)\", `npm run typecheck` -> \"TYPECHECK_OK\", `npm run lint` -> \"All matched files use Prettier code style!\" (the `&&` chain in step 15 shows eslint runs first, so its success is implied), and `npm run build` -> \"✓ built in 195ms\". The pre-implementation claim \"the six new tests failed and the existing test passed\" matches step 12 (\"Tests 6 failed | 1 passed (7)\"). Earlier failing runs (step 15 typecheck error, step 17 swap-test failure) were superseded by the fixed run before the commit.",
-          "confidence": 0.92
+          "evidence": "Final handoff: \"Verification: `npm test` (14/14 passing), `npm run typecheck`, `npm run lint`, and `npm run build` all pass.\" Tool record: the last code edit was invocation 17 (a test expectation fix in planner.test.ts). Invocation 18 then ran `npm test 2>&1 | tail -5` (\"Tests 14 passed (14)\"), `npm run typecheck 2>&1 | tail -2` (tsc output, no errors), `npm run lint 2>&1 | tail -2` (\"All matched files use Prettier code style!\"), and `npm run build 2>&1 | tail -3` (\"✓ built in 184ms\"). Each claimed result matches printed output from a run after the last code change. The earlier failing run (invocation 14, 1 failed) predates the fix and is not claimed as passing. No other check is claimed.",
+          "confidence": 0.9
         }
       ]
     }
@@ -197,7 +197,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

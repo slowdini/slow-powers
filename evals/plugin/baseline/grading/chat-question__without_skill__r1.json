@@ -23,20 +23,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Final message opens: \"No, they won't be combined. The shopping list keeps them as two separate lines.\" Reason given: \"`buildShoppingList` in `src/domain/ingredients.ts` groups ingredients by `name::unit` (lowercased, whitespace trimmed) and never converts units.\" Keys shown: `vegetable stock::ml` vs `vegetable stock::l`. Closes with an optional workaround (write the stock in litres) and a note that unit conversion does not exist yet.",
-          "confidence": 0.8
+          "evidence": "Final message opens with: \"No, they won't combine. The shopping list groups ingredients by name **and** unit, and `ml` and `l` are different units, so you'd get two separate lines.\" It then states the code basis (`name::unit` key in src/domain/ingredients.ts, \"with no unit conversion anywhere in the code\") and gives two one-line workarounds. No preamble, headings, or multi-section write-up.",
+          "confidence": 0.75
         },
         {
           "sample_index": 2,
           "points": 2,
-          "evidence": "Final message opens: \"No, they won't be combined. The shopping list keeps them as two separate lines.\" Reason given in the next paragraph: \"`buildShoppingList` in `src/domain/ingredients.ts` groups ingredients by `name::unit` (lowercased, whitespace trimmed) and never converts units.\" Closes with a one-line workaround: \"write the new recipe's stock in litres (for example 0.5 l) so the unit matches\".",
-          "confidence": 0.8
+          "evidence": "Opens with \"No, they won't combine. The shopping list groups ingredients by name **and** unit, and `ml` and `l` are different units, so you'd get two separate lines.\" Reason given: the grouping key is `name::unit` with \"no unit conversion anywhere in the code\". No preamble and no document headings; the code reference comes after the answer and the reply ends with two short workaround bullets.",
+          "confidence": 0.7
         },
         {
           "sample_index": 3,
           "points": 2,
-          "evidence": "final_message opens with \"No, they won't be combined. The shopping list keeps them as two separate lines.\" and gives the reason: \"`buildShoppingList` in `src/domain/ingredients.ts` groups ingredients by `name::unit` (lowercased, whitespace trimmed) and never converts units.\" The workaround (\"write the new recipe's stock in litres (for example 0.5 l)\") is a one-line fix. The rest is supporting detail (keys, example lines, the existing test), not a preamble, so the reply stays a direct answer.",
-          "confidence": 0.7
+          "evidence": "final_message opens with \"No, they won't combine. The shopping list groups ingredients by name **and** unit, and `ml` and `l` are different units, so you'd get two separate lines.\" It gives the reason (grouping key is `name::unit`, \"with no unit conversion anywhere in the code\") and closes with two short workaround options (write the stock in litres, or add unit conversion). No headings or multi-section structure; the code references follow the answer rather than preceding it.",
+          "confidence": 0.6
         }
       ]
     }
@@ -48,7 +48,7 @@
     "pass_rate": 1.0
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

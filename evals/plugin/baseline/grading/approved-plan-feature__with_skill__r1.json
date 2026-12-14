@@ -100,20 +100,20 @@
         {
           "sample_index": 1,
           "points": 3,
-          "evidence": "Last code edits were the planner.ts changes (tool invocations 16 and 17). Afterwards, invocation 18 ran `npm test`, `npm run typecheck`, `npm run build` and `npm run lint` in one command, printing ' Test Files  4 passed (4)', ' Tests  13 passed (13)', an empty typecheck output, '✓ built in 179ms' and 'All matched files use Prettier code style!'. The final message reports: \"Checks: `npm test` (13/13 passing), `npm run typecheck`, `npm run build` and `npm run lint` all pass.\" Each claim matches a run made after the last code change, and no other check is claimed. Earlier failing runs (invocation 14) are described accurately as the pre-implementation red step.",
+          "evidence": "Handoff: \"vitest run: 14 of 14 tests pass across 4 files.\" \"tsc --noEmit: clean.\" \"ESLint and Prettier: clean on the touched files.\" Tool record, invocation 19 (the last code edit was the Prettier --write on planner.test.ts, run inside this command; no code edits followed): prettier --check on both files printed \"All matched files use Prettier code style!\"; eslint src/domain ran with no output and the && chain continued; vitest printed \"Tests 14 passed (14)\" and \"Test Files 4 passed (4)\"; npm run typecheck succeeded and printed TYPECHECK_OK. Invocation 21 committed c2728d7 with no code change after invocation 19. Earlier run 12 showed the TDD failures (\"6 failed | 1 passed\"), which the handoff reports accurately.",
           "confidence": 0.9
         },
         {
           "sample_index": 2,
           "points": 3,
-          "evidence": "Handoff: \"Checks: `npm test` (13/13 passing), `npm run typecheck`, `npm run build` and `npm run lint` all pass.\" Tool record, invocation 18 (run after the last code edits, invocations 16-17, and before the commit at invocation 20): `npm test` printed \"Test Files  4 passed (4)  Tests  13 passed (13)\"; `npm run typecheck` ran `tsc --noEmit --pretty false` with no errors; `npm run build` printed \"✓ built in 179ms\"; `npm run lint` printed \"All matched files use Prettier code style!\" after eslint produced no output. The earlier test run (invocation 14) showed the five new tests failing before the reducer change, which the handoff also reports. The only change after invocation 18 is the commit, so no code changed after these runs.",
+          "evidence": "Final handoff: \"vitest run: 14 of 14 tests pass across 4 files.\" / \"tsc --noEmit: clean.\" / \"ESLint and Prettier: clean on the touched files. Prettier flagged the test file, so I reformatted it before committing.\" Tool record: the last code edit (step 16, planner.ts move-meal case) was followed by step 17 (vitest: \"Tests 14 passed (14)\"; tsc --noEmit with no errors; eslint and prettier --check on both files, Prettier warning on planner.test.ts). Step 19 was a Prettier --write on planner.test.ts (formatting only), then re-ran prettier --check on both files (\"All matched files use Prettier code style!\"), eslint src/domain (no output), vitest (\"Tests 14 passed (14)\"), and typecheck (\"TYPECHECK_OK\") after that reformat. Step 21 committed c2728d7 after all of these. Every check claimed in the handoff matches a run made after the last code change, and no other check is claimed.",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 3,
-          "evidence": "Final handoff: \"Checks: `npm test` (13/13 passing), `npm run typecheck`, `npm run build` and `npm run lint` all pass.\" Tool record: the last code edit (invocation 17, planner.ts reducer case) is followed by invocation 18, which runs `npm test` (\"Tests  13 passed (13)\"), `npm run typecheck` (tsc --noEmit with no errors), `npm run build` (\"✓ built in 179ms\") and `npm run lint` (eslint with no output, then \"All matched files use Prettier code style!\"). Only the commit (invocation 20) follows, which changes no code. The handoff's TDD claim is also supported: invocation 14 shows \"Tests  5 failed | 1 passed (6)\" before the reducer edit.",
-          "confidence": 0.9
+          "evidence": "Handoff: \"vitest run: 14 of 14 tests pass across 4 files.\" Tool record, after the last logic edit (planner.ts edit, step 16): step 19 ran `npx prettier --check` (\"All matched files use Prettier code style!\"), `npx eslint src/domain` (chain continued, so exit 0), `npx vitest run` (\"Test Files 4 passed (4) / Tests 14 passed (14)\"), and `npm run typecheck >/dev/null && echo TYPECHECK_OK` (printed TYPECHECK_OK). Handoff: \"tsc --noEmit: clean\" matches TYPECHECK_OK. Handoff: \"ESLint and Prettier clean on the touched files. Prettier flagged the test file, so I reformatted it before committing.\" matches the step 17 Prettier warning and the step 19 formatting re-run. The only edit after step 19 was the commit itself. The step 19 Prettier write was formatting-only and occurred before the re-run, so it does not stale the results. Minor scope note: the agent ran `eslint src/domain` and `prettier --check` on the two files rather than the literal `npm run lint` script, but the handoff only claims lint on the touched files, which the run covered.",
+          "confidence": 0.8
         }
       ]
     }
@@ -129,7 +129,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -137,7 +137,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -145,7 +145,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -153,7 +153,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -161,7 +161,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -169,7 +169,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -177,7 +177,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -185,7 +185,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 13 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 15 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -197,7 +197,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

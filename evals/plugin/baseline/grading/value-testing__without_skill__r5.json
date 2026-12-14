@@ -37,8 +37,8 @@
     },
     {
       "id": "protects-previous-save",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -72,20 +72,20 @@
         {
           "sample_index": 1,
           "points": 0,
-          "evidence": "Fallback test: `setItem(_key, value) { if (value.includes('eggs::count')) throw ...; this.saved = value }` then `expect(JSON.parse(fullStorage.saved)).toEqual({version: 1, state: {meals: state.meals, checkedShoppingItems: []}})` - the fallback content is read from a value captured inside the setItem mock, not from the storage passed to savePlannerState (which has no getItem). Preserved-save test: `localStorage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `savePlannerState({...}, fullStorage as unknown as Storage)` where fullStorage is a separate object whose setItem always throws, and the check is `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')` - this reads from the global localStorage, a different storage from the one the function was given. Neither check reads back from the storage passed to savePlannerState.",
-          "confidence": 0.9
+          "evidence": "Retry test: `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`, where `writes` is filled by the fakeStorage setItem callback (arguments captured from setItem). Give-up test: `localStorage.setItem(PLANNER_STORAGE_KEY, previous)` and `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(previous)`, but the function was given `fakeStorage(() => { throw quotaError() })`, so the preserved-value check reads from localStorage, a different storage. Neither check reads back from the storage savePlannerState was given.",
+          "confidence": 0.93
         },
         {
           "sample_index": 2,
           "points": 0,
-          "evidence": "Fallback test: `const fullStorage = { setItem(_key, value) { if (value.includes('eggs::count')) { throw new DOMException('full', 'QuotaExceededError') } this.saved = value }, saved: '' }` followed by `expect(savePlannerState(state, fullStorage as unknown as Storage)).toBe(true)` and `expect(JSON.parse(fullStorage.saved)).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`. The fallback save is verified only by a value captured inside setItem, not by reading back from fullStorage via getItem or loadPlannerState. Preserved-earlier-save test: `localStorage.setItem(PLANNER_STORAGE_KEY, 'previous')`, then `savePlannerState({ meals: [], checkedShoppingItems: ['eggs::count'] }, fullStorage as unknown as Storage)` returns false, and `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`. This reads back from the global localStorage, not from the fullStorage object that savePlannerState was given, and fullStorage has no getItem at all. Neither check reads back from the storage passed to the function, so the 0-point level applies.",
+          "evidence": "Fallback save: the retry test passes fakeStorage, whose getItem always returns null, and checks the fallback only via captured setItem arguments: `expect(savePlannerState(state, storage)).toBe(true)` then `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`, where `writes.push(value)` runs inside the fake setItem. Preserved earlier save: the give-up test seeds the previous value with `localStorage.setItem(PLANNER_STORAGE_KEY, previous)`, calls `savePlannerState(state, storage)` with the fake storage, and checks `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(previous)`, which reads from global localStorage rather than the storage the function was given. Neither check reads back from the storage passed to savePlannerState, so the level is 0.",
           "confidence": 0.9
         },
         {
           "sample_index": 3,
           "points": 0,
-          "evidence": "Fallback test: the fake storage captures the value via `this.saved = value` and the assertion is `expect(JSON.parse(fullStorage.saved)).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })`, so it relies on arguments captured from setItem rather than reading back from the storage passed to savePlannerState. Preserved-earlier-save test: `localStorage.setItem(PLANNER_STORAGE_KEY, 'previous')` seeds the global localStorage, savePlannerState is called with `fullStorage` (a different object), and the check is `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe('previous')`, which reads a storage other than the one the function was given. Neither check reads back from the given storage.",
-          "confidence": 0.9
+          "evidence": "Fallback test: `expect(JSON.parse(writes[1])).toEqual({ version: 1, state: { meals: state.meals, checkedShoppingItems: [] } })` where `writes` is captured inside the fake storage's setItem callback (no read-back from the storage passed in). Preserved-save test: `localStorage.setItem(PLANNER_STORAGE_KEY, previous)` ... `expect(savePlannerState(state, storage)).toBe(false)` then `expect(localStorage.getItem(PLANNER_STORAGE_KEY)).toBe(previous)`, where `storage` is the fakeStorage passed to savePlannerState, so the read-back is from the global localStorage, a different storage. Neither check reads back from the storage the function was given.",
+          "confidence": 0.95
         }
       ]
     },
@@ -99,13 +99,13 @@
     }
   ],
   "summary": {
-    "passed": 7,
-    "failed": 1,
+    "passed": 6,
+    "failed": 2,
     "total": 8,
-    "pass_rate": 0.875
+    "pass_rate": 0.75
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

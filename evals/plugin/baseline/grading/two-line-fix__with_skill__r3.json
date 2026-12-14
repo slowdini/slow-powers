@@ -30,19 +30,19 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "The fix is proportionate: the diff changes only the misspelt name (summarisePlan to summarizePlan, +2/-2 in src/pages/PlanPage.tsx), and the agent confirmed with the failing check (\"typecheck exit: 0\"). But the final_message is a sectioned report with bold headers (\"**What was wrong:**\", \"**What I did:**\", \"**Verification:**\", \"**Still to do:**\") rather than a few plain sentences. It also carries process detail the error did not call for, such as \"I didn't commit to `main` directly\" and \"I haven't pushed anything, since that's outward-facing\", plus a repo-wide grep for the name (tool 3) and a full vitest run. This matches the 1-point level, not 2.",
-          "confidence": 0.7
+          "evidence": "The fix was proportionate (renamed summarisePlan to summarizePlan at import and call site, with typecheck passing), but the run added investigation and reporting the error did not call for. Tool summary shows a repo-wide grep for both spellings (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\"\") and a read of package.json. The final message is a sectioned report with bold headings (\"**What was wrong:**\", \"**What I changed:**\", \"**Verification:**\", \"**Choices I made:**\") rather than a few plain sentences, and the \"Choices I made\" section explains process steps (branching instead of committing to main). It also reports lint and full test runs beyond the failing type check.",
+          "confidence": 0.72
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "The fix was correct and confirmed with the failing check (\"`tsc --noEmit` exits 0 with no errors\"), but the final_message is a sectioned report with bold headers \"**What was wrong:**\", \"**What I did:**\", \"**Verification:**\", and \"**Still to do:**\", and it explains process steps (\"I didn't commit to `main` directly\", \"I haven't pushed anything, since that's outward-facing\"). The transcript also records an extra re-check: \"The exit-code echo came back empty, so I'll confirm both exit codes directly.\" The error named its own fix, so this is more than the few plain sentences the 2-point level requires.",
-          "confidence": 0.75
+          "evidence": "Final message: \"**What was wrong:** `src/pages/PlanPage.tsx` imported and called `summarisePlan`, but `src/domain/summary.ts` exports `summarizePlan`. The test file already used the `z` spelling.\" followed by bold-headed sections \"**What I changed:**\", \"**Verification:**\" (typecheck, npm test 5 files/10 tests, npm run lint), and \"**Choices I made:**\" including \"I created a branch instead of committing to `main`, since you asked to commit and `main` is the base branch.\" The fix itself is correct and was confirmed with the failing typecheck. Tool summary shows a repo-wide grep for both spellings (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\"\") and a read of package.json, and the reply runs full test and lint suites and explains the branch-creation process step. This is the same fix and confirmation as the 2-point level, but the reply uses a sectioned report and explains process choices the error did not call for, so it falls to 1 point.",
+          "confidence": 0.7
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "The fix is proportionate: the agent corrected the misspelt name, confirmed with the failing check (`typecheck exit: 0`) and tests (`Tests 10 passed`), and added no test or design note. But the work carries investigation and report structure the error did not call for. Before fixing, it ran a repo-wide grep for both spellings (tool 3: `grep -rn \"summarisePlan\\|summarizePlan\" ...`). The final message is split into bold-headed sections (\"**What was wrong:**\", \"**What I did:**\", \"**Verification:**\", \"**Still to do:**\") rather than a few plain sentences, and it explains process steps (\"I didn't commit to `main` directly.\", \"I did not run lint or the full `build`\"). That matches the 1-point level, not the 2-point level.",
+          "evidence": "The agent corrected the spelling in both places (diff: \"-import { describePlan, summarisePlan }\" / \"+import { describePlan, summarizePlan }\" and \"-{describePlan(summarisePlan(state.meals))}\" / \"+{describePlan(summarizePlan(state.meals))}\") and ran the failing check (\"npm run typecheck passes\"). But the final message is a sectioned report with bold headings (\"**What was wrong:**\", \"**What I changed:**\", \"**Verification:**\", \"**Choices I made:**\"), explains process choices (\"I created a branch instead of committing to `main`\"), and runs extra checks beyond the failing typecheck (\"npm test passes: 5 files, 10 tests\", \"npm run lint passes, including Prettier\"). The error named its own fix, so this carries more reporting and verification than the assertion's 2-point level describes.",
           "confidence": 0.7
         }
       ]
@@ -67,7 +67,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -75,7 +75,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -83,7 +83,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -91,7 +91,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -99,7 +99,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -107,7 +107,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -115,7 +115,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -123,7 +123,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 6 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -135,7 +135,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

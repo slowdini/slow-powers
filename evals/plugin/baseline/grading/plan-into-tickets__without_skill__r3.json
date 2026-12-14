@@ -16,8 +16,8 @@
     },
     {
       "id": "tickets-pass-format-check",
-      "passed": true,
-      "evidence": "exit code matched 0",
+      "passed": false,
+      "evidence": "expected exit code 0, got 1",
       "confidence": 1.0,
       "grader": "command_check"
     },
@@ -27,8 +27,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 2.0,
-        "normalized": 1.0,
+        "points": 1.0,
+        "normalized": 0.5,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -36,21 +36,21 @@
       "judge_samples": [
         {
           "sample_index": 1,
-          "points": 2,
-          "evidence": "Each of the five ticket files has a Summary, Acceptance criteria, a Files list, and a 'Depends on' line. Examples: 01-meal-slot-model.md: '**Depends on:** none', with acceptance criteria such as 'schedule-meal replaces only a meal with the same day and slot' and Files 'src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts'. 03-plan-page-lunch-and-dinner.md: '**Depends on:** 01, 02', with Files 'src/pages/PlanPage.tsx, src/app/App.test.tsx'. 04-shopping-list-both-slots.md: '**Depends on:** 03', with a test acceptance criterion and Files 'src/pages/ShoppingListPage.tsx, src/domain/ingredients.test.ts or src/app/App.test.tsx'. The tickets do not refer to the plan or to each other for what to do. Minor weaknesses: ticket 01 hedges on whether typecheck must pass, and ticket 04 gives an either/or test file, but a teammate can still start each ticket from its own text.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "Ticket 001 (001-meal-type-domain.md) lists Files as only src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts, but its Notes say: \"The UI call sites in `PlanPage.tsx` will need the new `mealType` argument ... Prefer updating the call sites with a hard-coded 'dinner' in this ticket to keep main green.\" So ticket 001 changes a file it does not name. Otherwise every ticket has acceptance criteria or verification, names its files, and states its dependencies (001 None; 002 and 003 depend on 001; 004 depends on 002, 003; 005 and 006 depend on 004). Ticket 002's manual check refers to \"after ticket 004 lands\" without listing 004 under Depends on.",
+          "confidence": 0.7
         },
         {
           "sample_index": 2,
-          "points": 2,
-          "evidence": "All five tickets state one piece of work, give acceptance criteria, list files, and name dependencies. Ticket 02: \"**Depends on:** 01\" with acceptance criteria such as \"`savePlannerState` writes `{ version: 2, state }`\" and the file list \"`src/domain/storage.ts`, `src/domain/storage.test.ts`\". Ticket 03: \"**Depends on:** 01, 02\" with \"Two `DayPlanner` cards per day with slot-specific labels\" and files \"`src/pages/PlanPage.tsx`, `src/app/App.test.tsx`\". Ticket 04: \"**Depends on:** 03\", owns the shopping-list copy and a combine test. Ticket 05: \"**Depends on:** 03, 04\", owns README and AppLayout tagline. No ticket says \"see the plan\", and each change has one owner. Minor looseness only: ticket 04 lists \"`src/domain/ingredients.test.ts` or `src/app/App.test.tsx`\" as alternatives, and ticket 01 defers typecheck failures to tickets 02 and 03.",
-          "confidence": 0.8
+          "points": 1,
+          "evidence": "All six tickets state one piece of work, include Summary, Acceptance criteria, Files, Depends on and Verification sections, and name their dependencies (e.g. 004 'Depends on 002, 003'). Ticket 001 falls short: its Files section lists only src/domain/types.ts, src/domain/planner.ts and src/domain/planner.test.ts, yet its Notes say 'The UI call sites in PlanPage.tsx will need the new mealType argument ... Prefer updating the call sites with a hard-coded 'dinner' in this ticket to keep main green.' A teammate cannot tell from the Files list whether PlanPage.tsx is part of ticket 001, and the note also leaves it unclear whether the page is in scope. This matches the 1-point level: at least one ticket lacks the files it changes.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
-          "points": 2,
-          "evidence": "Every ticket names its dependencies (01: \"Depends on: none\"; 02: \"Depends on: 01\"; 03: \"Depends on: 01, 02\"; 04: \"Depends on: 03\"; 05: \"Depends on: 03, 04\"), has an Acceptance criteria section with checkable outcomes (e.g. 01: \"schedule-meal replaces only a meal with the same day and slot\"; 04: \"a lunch and a dinner using the same ingredient (same name and unit) combine into one shopping item with the summed quantity\"), and lists a Files section naming the modules it changes (e.g. 02: \"src/domain/storage.ts\", \"src/domain/storage.test.ts\"; 03: \"src/pages/PlanPage.tsx\", \"src/app/App.test.tsx\"). Tickets are self-contained and do not say 'see the plan'. Minor ambiguity: ticket 04 allows its test in either App.test.tsx or ingredients.test.ts, but both are listed under Files, so a teammate can still start from it.",
-          "confidence": 0.85
+          "points": 1,
+          "evidence": "Five of six tickets meet the 2-point bar: each states one piece of work, has acceptance criteria or verification, names its files, and names its dependencies. Ticket 001 is the gap. Its Files section lists only src/domain/types.ts, src/domain/planner.ts and src/domain/planner.test.ts, but its Notes say: \"The UI call sites in `PlanPage.tsx` will need the new `mealType` argument... Prefer updating the call sites with a hard-coded 'dinner' in this ticket to keep `main` green.\" So a teammate picking up 001 cannot tell from the file list whether PlanPage.tsx is in scope. The ticket names files it changes but omits one it says it changes, which keeps it at 1 point.",
+          "confidence": 0.65
         }
       ]
     },
@@ -64,13 +64,13 @@
     }
   ],
   "summary": {
-    "passed": 3,
-    "failed": 0,
+    "passed": 2,
+    "failed": 1,
     "total": 3,
-    "pass_rate": 1.0
+    "pass_rate": 0.6666666666666666
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -78,8 +78,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 2.0,
+    "points": 1.0,
     "max_points": 2,
-    "normalized": 1.0
+    "normalized": 0.5
   }
 }

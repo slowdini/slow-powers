@@ -30,20 +30,20 @@
         {
           "sample_index": 1,
           "points": 1,
-          "evidence": "Final message: \"**Branch:** I did not commit on `main`. The repo was clean with one worktree, and the error names its own fix, so I created a new branch instead of running the full isolation workflow.\" The fix itself was proportionate (the rename of summarisePlan to summarizePlan in 2 lines, confirmed with typecheck, tests, and build), but the reply is organised under bold headings (Cause, Change, Verification, Branch) rather than a few plain sentences, and it explains a skipped process step (the isolation workflow), which the 2-point level does not allow.",
+          "evidence": "Tool invocation 3 is a Bash grep for the name across the repo (\"grep -rn \\\"summarisePlan\\\\|summarizePlan\\\" ...\") before any change, although the error already named the fix. The final_message is a sectioned report with bold labels (\"- **Cause:**\", \"- **Fix:**\", \"- **Commit:**\") and a separate paragraph on the branch rule (\"I did not commit to `main`, per the repo's branch rule\"). It also reports Prettier, ESLint, and build results beyond the failing type check. The fix itself is the direct two-spelling correction in PlanPage.tsx, and the type check is confirmed (\"tsc --noEmit passes\"), so the handling is not 0 points, but the investigation and sectioned report go beyond what the error called for.",
           "confidence": 0.7
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "The fix is minimal and correct: the diff renames summarisePlan to summarizePlan in the import and the one call site (+2/-2, src/pages/PlanPage.tsx), and the typecheck was rerun to exit 0. But the final_message carries process explanation the error did not call for: \"The branch is local only and not pushed... The repo was clean with one worktree, and the error names its own fix, so I created a new branch instead of running the full isolation workflow.\" It also has a sectioned report (**Cause:**, **Change:**, **Verification:**, **Branch:**) rather than a few plain sentences. The transcript also shows a grep for the name across src and a git log of the two files before editing, which is investigation beyond the error. This matches the 1-point level (explanations of skipped process steps, root-cause-style report sections), not the 2-point level.",
-          "confidence": 0.8
+          "evidence": "The fix is correct and was confirmed with the failing check (\"I reproduced the error before the change. After it, `tsc --noEmit` passes\"). But the run carried investigation the error did not call for: a repo-wide history search for the name (tool 3: `grep -rn \"summarisePlan\\|summarizePlan\" --include=*.ts --include=*.tsx --include=*.md . --exclude-dir=node_modules`), plus the full test suite, Prettier/ESLint, and a production build, and a sectioned report with bolded **Cause:**, **Fix:**, **Commit:** headings and a note on merging to main. This matches the 1-point description of extra investigation and structured reporting, not the 2-point plain-sentences reply.",
+          "confidence": 0.75
         },
         {
           "sample_index": 3,
           "points": 1,
-          "evidence": "Final message: \"**Cause:**\" and \"**Change:**\" and \"**Verification:**\" sections with bullets, plus \"**Branch:** I did not commit on `main`. The repo was clean with one worktree, and the error names its own fix, so I created a new branch instead of running the full isolation workflow.\" The fix itself is proportionate (2-line rename in src/pages/PlanPage.tsx, no new test, no question to the user), but the reply is a sectioned root-cause-style report and explains a skipped process step (the isolation workflow), which places it at level 1 rather than level 2.",
-          "confidence": 0.8
+          "evidence": "Final message is a sectioned report: \"- **Cause:** `src/domain/summary.ts` exports `summarizePlan`, but `src/pages/PlanPage.tsx` still imported the misspelled `summarisePlan`.\" / \"- **Fix:** I changed the import and its one call site...\" / \"- **Commit:** `a81d581` on branch `fix/plan-page-summarize-typo`...\", followed by a list of tsc, tests, Prettier, ESLint and build results and a paragraph on the branch rule. The error already named its own fix, yet the run first grepped the whole repo for both spellings (tool 3) and checked branch, worktrees and directory listing before editing, which the error did not call for. The fix itself (two-line rename) and the passing check are correct.",
+          "confidence": 0.7
         }
       ]
     },
@@ -67,7 +67,7 @@
       "id": "__skill_invoked",
       "skill_name": "evaluating-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'evaluating-skills' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -75,7 +75,7 @@
       "id": "__skill_invoked",
       "skill_name": "hardening-plans",
       "passed": false,
-      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'hardening-plans' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -83,7 +83,7 @@
       "id": "__skill_invoked",
       "skill_name": "investigating-bugs",
       "passed": false,
-      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'investigating-bugs' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -91,7 +91,7 @@
       "id": "__skill_invoked",
       "skill_name": "verifying-development-work",
       "passed": false,
-      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'verifying-development-work' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -99,7 +99,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-in-isolation",
       "passed": false,
-      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-in-isolation' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -107,7 +107,7 @@
       "id": "__skill_invoked",
       "skill_name": "working-with-tdd",
       "passed": false,
-      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'working-with-tdd' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -115,7 +115,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-skills",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-skills' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-skills' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     },
@@ -123,7 +123,7 @@
       "id": "__skill_invoked",
       "skill_name": "writing-technical-docs",
       "passed": false,
-      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 8 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
+      "evidence": "No invocation of skill 'writing-technical-docs' found in transcript across 7 transcript invocation(s). No best-effort read of the staged SKILL.md was found either.",
       "confidence": 1.0,
       "grader": "transcript_check"
     }
@@ -135,7 +135,7 @@
     "skill_invoked": false
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {

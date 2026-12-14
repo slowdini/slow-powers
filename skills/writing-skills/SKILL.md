@@ -210,12 +210,11 @@ core insight, not the surface category.
 
 ## Cross-referencing other skills
 
-Use the skill's qualified name with an explicit requirement marker:
+A skill names another skill only to hand over content it doesn't own. Use the skill's
+qualified name and say what the other skill owns:
 
-- ✅ `**REQUIRED BACKGROUND:** You must understand slow-powers:working-with-tdd`
-- ✅ `**REQUIRED PREREQUISITE:** You must have already completed slow-powers:investigating-bugs`
-- ✅ `**REQUIRED NEXT SKILL:** You must complete slow-powers:investigating-bugs next`
-- ❌ `See skills/testing/working-with-tdd` — unclear if required, harness-specific path
+- ✅ `slow-powers:writing-skills owns the skill doc type; on a conflict it takes precedence`
+- ❌ `See skills/testing/working-with-tdd` — harness-specific path
 - ❌ `@skills/testing/working-with-tdd/SKILL.md` — the `@` prefix force-loads the file on
   session start, burning context before you need it.
 

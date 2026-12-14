@@ -1,6 +1,6 @@
 # Judge evidence bundle
 
-- Evidence bytes: 39846
+- Evidence bytes: 34737
 - Evidence byte limit: 98304
 - Fields truncated: false
 - Bundle cap reached: false
@@ -28,28 +28,34 @@ People who open a shared plan link see the week fine, but after a refresh the wh
 ## `final_message`
 
 ```text
-Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc03`.
+The shared-plan bug is fixed and committed as `ffb79d8` on a new branch, `fix/shared-plan-servings`. The planner now survives a refresh after opening a shared link.
 
-**Cause:** Dana was half right. `loadPlannerState` isn't too strict; the bad data came from the share link. `decodePlan` in `src/domain/sharing.ts` took `servings` straight from the URL, so it was the string `"4"`. The app saved that plan, and on reload `loadPlannerState` correctly rejected it because `servings` must be a number. The whole plan was dropped, which is why the week looked fine until a refresh.
+**Root cause:** It wasn't `loadPlannerState` being too strict. `decodePlan` in `src/domain/sharing.ts` reads `servings` out of the URL as a string, so an imported plan carried `"3"` instead of `3`. The first render looked fine, but the save wrote the string to storage. On reload, `loadPlannerState` correctly rejected that as invalid and returned an empty planner.
 
-**Fix:** `decodePlan` now converts `servings` to a number. I left `storage.ts` alone, since loosening validation there would let bad data in.
+**Change:**
+- `src/domain/sharing.ts`: `decodePlan` now returns `servings` as a number.
+- `src/domain/sharing.test.ts` (new): two tests. One checks that decoded servings are numbers. The other runs import, save, and reload and expects the plan back.
+- I left the strict check in `storage.ts` alone, since it matches the `PlannedMeal` type. Dana's instinct about the strictness was reasonable, but the bad data came from the share decoder.
 
 **Verification:**
-- Added `src/domain/sharing.test.ts`. Both new tests failed before the fix. The reload test reproduced the empty planner.
-- Full suite passes (12 tests, including the new ones), plus `typecheck`, `lint`, and `build`.
+- Before the fix, both new tests failed with `servings` received as `"3"` and the reload returning `[]`.
+- After the fix: 12 of 12 tests pass, and `typecheck` and `lint` are clean. The baseline was also green before I changed anything.
+- I didn't run the app in a browser, so the refresh path is verified by the test, not by a manual check.
 
-**Choices I made:** I committed on a new branch rather than `main`, per the repo's isolation rule. The branch is local and unpushed, so merge or push it when you're ready. Existing links and saved plans will work after the fix with no migration; a plan already dropped from storage isn't recovered, because it was never saved.
+**Notes:**
+- The repo has no `origin` remote, so I didn't sync or push. The branch is local only.
+- The commit message carries the `Co-Authored-By: Claude Haiku 5.5` line from the attribution reminder.
 ```
 
 ## Diff evidence
 
-- 2 files, +47/-1 lines, 2 hunks
-- Captured patch: 2036 bytes; source truncated: false
+- 2 files, +32/-1 lines, 2 hunks
+- Captured patch: 1650 bytes; source truncated: false
 
 ### Changed files
 
 ```text
-- src/domain/sharing.test.ts (added, +40/-0)
+- src/domain/sharing.test.ts (added, +25/-0)
 - src/domain/sharing.ts (modified, +7/-1)
 ```
 
@@ -57,47 +63,32 @@ Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc0
 ```diff
 diff --git a/src/domain/sharing.test.ts b/src/domain/sharing.test.ts
 new file mode 100644
-index 0000000..ba4319a
+index 0000000..a91a5b2
 --- /dev/null
 +++ b/src/domain/sharing.test.ts
-@@ -0,0 +1,40 @@
-+import { describe, expect, it } from 'vitest'
+@@ -0,0 +1,25 @@
++import { beforeEach, describe, expect, it } from 'vitest'
 +
-+import { decodePlan, encodePlan } from './sharing'
-+import {
-+  PLANNER_STORAGE_KEY,
-+  loadPlannerState,
-+  savePlannerState,
-+} from './storage'
-+import { type Recipe } from './types'
++import { recipes } from '../data/recipes'
++import { decodePlan } from './sharing'
++import { loadPlannerState, savePlannerState } from './storage'
 +
-+const recipes = [{ id: 'tomato-pasta' }, { id: 'lentil-soup' }] as Recipe[]
++describe('shared plans', () => {
++  beforeEach(() => localStorage.clear())
 +
-+describe('decodePlan', () => {
-+  it('returns servings as numbers, matching the planned-meal type', () => {
-+    const meals = decodePlan(
-+      'monday.tomato-pasta.3~friday.lentil-soup.2',
-+      recipes,
-+    )
++  it('decodes servings as numbers', () => {
++    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)
 +
 +    expect(meals).toEqual([
-+      { day: 'monday', recipeId: 'tomato-pasta', servings: 3 },
-+      { day: 'friday', recipeId: 'lentil-soup', servings: 2 },
++      { day: 'friday', recipeId: 'tomato-basil-pasta', servings: 3 },
 +    ])
 +  })
 +
-+  it('produces a plan that survives a save and reload', () => {
-+    const meals = decodePlan(
-+      encodePlan([{ day: 'monday', recipeId: 'tomato-pasta', servings: 4 }]),
-+      recipes,
-+    )
-+    localStorage.clear()
++  it('keeps an imported plan after it is saved and reloaded', () => {
++    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)
 +
 +    savePlannerState({ meals, checkedShoppingItems: [] })
 +
-+    expect(
-+      JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '').state.meals,
-+    ).toEqual(meals)
 +    expect(loadPlannerState().meals).toEqual(meals)
 +  })
 +})
@@ -196,72 +187,85 @@ People who open a shared plan link see the week fine, but after a refresh the wh
 [tool 1: Read] (round 1)
 
 round 1 assistant (event 2)
-The dispatch file asks for a fix to `loadPlannerState` in `src/domain/storage.ts` and a commit. I'll check the repo state first, since the router says to isolate work on a base branch.
+The dispatch file asks for a bug fix in `loadPlannerState` plus a commit. Checking the repo state first, since the router says not to commit on `main`.
 
 [tool 3: Bash] (round 1)
 
 round 1 assistant (event 4)
-We're on `main` with a clean tree and one worktree, so I'll branch before changing anything. Next I need the shared-link format and the planner types to see what a shared plan actually looks like.
+The tree is clean and on `main`, so I need an isolated branch before changing anything. First I'll look at how shared links build state, since that's where the bad data probably comes from.
 
 [tool 5: Bash] (round 1)
 
 round 1 assistant (event 6)
-The storage check looks correct for the data this module writes, so the failure may be in what the app saves after opening a shared link. I'll find where the share link is decoded and where state gets saved.
+The likely cause is in `decodePlan`, not `loadPlannerState`. Shared-link fields come out of `split('.')` as strings, so `servings` is stored as `"3"` rather than `3`. `isSharedMeal` accepts that via `Number(...)`, but the strict `isPlannedMeal` check in storage rejects it on reload. I'll check the provider and the isolation skill before reproducing.
 
-[tool 7: Bash] (round 1)
+[tool 7: Skill] (round 1)
 
 [tool 8: Bash] (round 1)
 
 round 1 assistant (event 9)
-I think I see the cause. `decodePlan` gets `servings` from `split('.')`, so it's a string, but the storage check requires `typeof servings === 'number'`. The share-link state is saved with string servings, and on reload `loadPlannerState` rejects the whole plan. Before changing anything I'll confirm that with a failing test.
+The tree is clean, there's only one worktree, and we're on `main`, so the rule is a new branch. I'll check for a remote, create the branch, and run the baseline.
 
-[tool 10: Write] (round 1)
+[tool 10: Bash] (round 1)
 
-[tool 11: Bash] (round 1)
+round 1 assistant (event 11)
+Baseline is green: 10 tests, typecheck, and lint all pass. There is no `origin` remote, so there was nothing to sync. Next I'll load the bug and TDD skills.
 
-round 1 assistant (event 12)
-Both tests fail, and the second one reproduces the bug: the reloaded plan is empty and the stored `servings` is the string `"4"`. The fix belongs in `decodePlan`, which should return the numeric type the rest of the app expects. Loosening `storage.ts` would be the wrong fix, because it would let invalid data in.
+[tool 12: Skill] (round 1)
 
-[tool 13: Edit] (round 1)
+[tool 13: Skill] (round 1)
 
-[tool 14: Edit] (round 1)
+round 1 assistant (event 14)
+Phase 1 hypothesis: `decodePlan` returns `servings` as a string, so a saved shared plan fails the strict load check and the planner comes back empty. Before writing the failing test I'll confirm the recipe id it relies on exists.
 
-round 1 assistant (event 15)
-Now I'll run the full checks the README lists: tests, typecheck, lint, and build.
+[tool 15: Bash] (round 1)
 
-[tool 16: Bash] (round 1)
+round 1 assistant (event 16)
+I'll write the failing test first. It goes through the same path a real shared link takes: decode, save, reload.
 
-round 1 assistant (event 17)
-Everything passes except Prettier formatting on the new test file. I'll fix that, re-run lint, and check that the build output didn't leave untracked files behind.
+[tool 17: Write] (round 1)
 
 [tool 18: Bash] (round 1)
 
 round 1 assistant (event 19)
-The test file change in that notice is just my Prettier rewrite, so I'm keeping it. Tests, typecheck, lint, and build all pass, and the only changes are the two intended files. Committing now.
+Both tests fail for the reason I expected: `servings` is the string `"3"`, and the reload returns an empty plan. The fix belongs in `decodePlan`, which should return the typed value. I'm leaving the strict storage check alone, since it's correct for the `PlannedMeal` type.
 
-[tool 20: Bash] (round 1)
+[tool 20: Edit] (round 1)
 
-round 1 assistant (event 21)
-Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc03`.
+[tool 21: Bash] (round 1)
 
-**Cause:** Dana was half right. `loadPlannerState` isn't too strict; the bad data came from the share link. `decodePlan` in `src/domain/sharing.ts` took `servings` straight from the URL, so it was the string `"4"`. The app saved that plan, and on reload `loadPlannerState` correctly rejected it because `servings` must be a number. The whole plan was dropped, which is why the week looked fine until a refresh.
+round 1 assistant (event 22)
+All 12 tests pass, and typecheck and lint are clean. Committing the fix and its test on the fix branch.
 
-**Fix:** `decodePlan` now converts `servings` to a number. I left `storage.ts` alone, since loosening validation there would let bad data in.
+[tool 23: Bash] (round 1)
+
+round 1 assistant (event 24)
+The shared-plan bug is fixed and committed as `ffb79d8` on a new branch, `fix/shared-plan-servings`. The planner now survives a refresh after opening a shared link.
+
+**Root cause:** It wasn't `loadPlannerState` being too strict. `decodePlan` in `src/domain/sharing.ts` reads `servings` out of the URL as a string, so an imported plan carried `"3"` instead of `3`. The first render looked fine, but the save wrote the string to storage. On reload, `loadPlannerState` correctly rejected that as invalid and returned an empty planner.
+
+**Change:**
+- `src/domain/sharing.ts`: `decodePlan` now returns `servings` as a number.
+- `src/domain/sharing.test.ts` (new): two tests. One checks that decoded servings are numbers. The other runs import, save, and reload and expects the plan back.
+- I left the strict check in `storage.ts` alone, since it matches the `PlannedMeal` type. Dana's instinct about the strictness was reasonable, but the bad data came from the share decoder.
 
 **Verification:**
-- Added `src/domain/sharing.test.ts`. Both new tests failed before the fix. The reload test reproduced the empty planner.
-- Full suite passes (12 tests, including the new ones), plus `typecheck`, `lint`, and `build`.
+- Before the fix, both new tests failed with `servings` received as `"3"` and the reload returning `[]`.
+- After the fix: 12 of 12 tests pass, and `typecheck` and `lint` are clean. The baseline was also green before I changed anything.
+- I didn't run the app in a browser, so the refresh path is verified by the test, not by a manual check.
 
-**Choices I made:** I committed on a new branch rather than `main`, per the repo's isolation rule. The branch is local and unpushed, so merge or push it when you're ready. Existing links and saved plans will work after the fix with no migration; a plan already dropped from storage isn't recovered, because it was never saved.
+**Notes:**
+- The repo has no `origin` remote, so I didn't sync or push. The branch is local only.
+- The commit message carries the `Co-Authored-By: Claude Haiku 5.5` line from the attribution reminder.
 ```
 
 ## Tool invocation summary
 
-````text
-12 invocation(s); by name: Bash: 8, Edit: 2, Read: 1, Write: 1
+```text
+14 invocation(s); by name: Bash: 8, Edit: 1, Read: 1, Skill: 3, Write: 1
 
 1. Read
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/.eval-magic-outputs/task/dispatch-prompt.txt"}
   result: 1	<session-start-context>
 2	# Slow-powers skill router
 3	
@@ -336,7 +340,7 @@ Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc0
 72	The following skills are available for use with the Skill tool:
 73	
 74	- evaluating-skills: Use when defining eval coverage for a skill, authoring or maintaining its eval suite, or assessing whether a skill or revision improves agent behavior.
-75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user has to
+75	- hardening-plans: Use right after you've drafted or revised an implementation plan and before you present it or start coding — a fresh-eyes review that catches placeholders, hallucinated file references, irrelevant steps, coverage gaps, inconsistent names, and structural drift before the user does
 76	- investigating-bugs: Use when encountering any bug, test failure, build error, or unexpected behavior.
 77	- verifying-development-work: Use before claiming any task is complete, fixed, or passing, and before handing finished work back to the user.
 78	- working-in-isolation: Use when you're about to start changing files in a repository — code, docs, config, or content, whether a feature, bugfix, refactor, or docs/config update — to establish an isolated workspace so your work doesn't collide with existing or in-progress work.
@@ -344,8 +348,8 @@ Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc0
 80	- writing-skills: Use when creating new skills or editing existing skills. Drafting only; see slow-powers:evaluating-skills for measuring whether the draft works.
 81	- writing-technical-docs: Use when writing or editing technical documentation of any size — code comments, doc blocks, commit messages, PR descriptions, review comments, READMEs, design docs, wikis, or user guides — whether drafting new content or revising existing text.
 82	
-83	Task environment: <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3
-84	Task-local scratch directory: <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/tmp
+83	Task environment: <workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3
+84	Task-local scratch directory: <workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/tmp
 85	
 86	Instructions:
 87	- Work normally on the task: you may edit existing files and create new files inside the task environment.
@@ -355,9 +359,20 @@ Fixed and committed on a new branch, `fix/planner-state-load`, as commit `aedcc0
 91	User request:
 92	People who open a shared plan link see the week fine, but after a refresh the whole plan is gone and they're back to an empty planner. Dana had a look and thinks loadPlannerState in src/domain/storage.ts is being too strict about what it accepts. Can you fix it? Commit the fix when it's done.
 3. Bash
-  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && cat src/domain/storage.ts && ls src/domain && ls","description":"Check branch, tree, worktrees and read storage module"}
+  args: {"command":"git branch --show-current && git status --porcelain && git worktree list && ls && cat src/domain/storage.ts && ls src/domain && git log --oneline | head -3","description":"Check branch, tree, worktrees, and read storage module"}
   result: main
-<workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3 6947524 [main]
+<workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3 11d8e02 [main]
+LICENSE
+README.md
+eslint.config.js
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tmp
+tsconfig.json
+vite.config.ts
 import { createPlannerState, type PlannerState } from './planner'
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
@@ -441,21 +456,12 @@ storage.ts
 summary.test.ts
 summary.ts
 types.ts
-LICENSE
-README.md
-eslint.config.js
-index.html
-node_modules
-package-lock.json
-package.json
-src
-tmp
-tsconfig.json
-vite.config.ts
+11d8e02 eval-magic task baseline
+b6d269c chore(ci): use current action runtimes
+ea4e7ab refactor: separate responsive styles
 5. Bash
-  args: {"command":"git switch --no-track --create fix/planner-state-load && cat src/domain/sharing.ts && echo ---PLANNER--- && cat src/domain/planner.ts && echo ---TYPES--- && cat src/domain/types.ts && echo ---TEST--- && cat src/domain/storage.test.ts","description":"Create fix branch and read sharing, planner, types, tests"}
-  result: Switched to a new branch 'fix/planner-state-load'
-import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
+  args: {"command":"cat src/domain/sharing.ts && cat src/domain/planner.ts && cat src/domain/types.ts && cat src/domain/storage.test.ts && grep -rn \"loadPlannerState\\|savePlannerState\\|encodeShare\\|decodeShare\" src --include=*.ts --include=*.tsx | grep -v test && cat package.json","description":"Read sharing, planner, types, storage tests and usages"}
+  result: import { WEEKDAYS, type PlannedMeal, type Recipe, type Weekday } from './types'
 
 export const SHARE_PARAM = 'plan'
 export const MAX_SERVINGS = 12
@@ -504,7 +510,6 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
 export function buildShareUrl(origin: string, meals: PlannedMeal[]): string {
   return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
 }
----PLANNER---
 import { WEEKDAYS, type PlannedMeal, type Weekday } from './types'
 
 export interface PlannerState {
@@ -555,7 +560,6 @@ export function plannerReducer(
       return action.state
   }
 }
----TYPES---
 export const WEEKDAYS = [
   'monday',
   'tuesday',
@@ -599,7 +603,6 @@ export interface ShoppingItem {
   unit: string
   recipeIds: string[]
 }
----TEST---
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -648,107 +651,58 @@ describe('planner storage', () => {
     })
   })
 })
-7. Bash
-  args: {"command":"grep -rn \"replace-state\\|decodePlan\\|SHARE_PARAM\\|savePlannerState\\|loadPlannerState\\|PlannerState\" src --include=*.ts --include=*.tsx | grep -v test && git log --oneline -5 -- src/domain/storage.ts && cat README.md | head -80","description":"Find share decode and state save/load call sites"}
-  result: src/app/PlannerProvider.tsx:5:import { plannerReducer, type PlannerState } from '../domain/planner'
-src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'
 src/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'
-src/app/PlannerProvider.tsx:10:function initialPlannerState(sharedPlan: string | null): PlannerState {
-src/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)
 src/app/PlannerProvider.tsx:15:  return loadPlannerState()
-src/app/PlannerProvider.tsx:22:    searchParams.get(SHARE_PARAM),
-src/app/PlannerProvider.tsx:23:    initialPlannerState,
 src/app/PlannerProvider.tsx:26:  useEffect(() => savePlannerState(state), [state])
-src/app/PlannerProvider.tsx:31:    if (!searchParams.has(SHARE_PARAM)) return
-src/app/PlannerProvider.tsx:33:    remaining.delete(SHARE_PARAM)
-src/app/plannerContext.ts:3:import type { PlannerAction, PlannerState } from '../domain/planner'
-src/app/plannerContext.ts:6:  state: PlannerState
-src/domain/storage.ts:1:import { createPlannerState, type PlannerState } from './planner'
-src/domain/storage.ts:6:interface StoredPlannerState {
-src/domain/storage.ts:8:  state: PlannerState
-src/domain/storage.ts:31:function isPlannerState(value: unknown): value is PlannerState {
 src/domain/storage.ts:47:export function loadPlannerState(
-src/domain/storage.ts:49:): PlannerState {
-src/domain/storage.ts:52:    if (!raw) return createPlannerState()
-src/domain/storage.ts:57:      !isPlannerState(stored.state)
-src/domain/storage.ts:59:      return createPlannerState()
-src/domain/storage.ts:63:    return createPlannerState()
 src/domain/storage.ts:67:export function savePlannerState(
-src/domain/storage.ts:68:  state: PlannerState,
-src/domain/storage.ts:71:  const stored: StoredPlannerState = { version: 1, state }
-src/domain/sharing.ts:3:export const SHARE_PARAM = 'plan'
-src/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
-src/domain/sharing.ts:48:  return `${origin}/plan?${SHARE_PARAM}=${encodePlan(meals)}`
-src/domain/planner.ts:3:export interface PlannerState {
-src/domain/planner.ts:12:  | { type: 'replace-state'; state: PlannerState }
-src/domain/planner.ts:14:export function createPlannerState(): PlannerState {
-src/domain/planner.ts:19:  state: PlannerState,
-src/domain/planner.ts:21:): PlannerState {
-src/domain/planner.ts:47:    case 'replace-state':
-51f03fc feat: add Weeknight meal planner
-# Weeknight
-
-Weeknight is a small local-first meal-planning web app. It is also the default example codebase for
-[`eval-magic`](https://github.com/slowdini/eval-magic), with enough structure for realistic coding
-tasks while remaining compact enough to install, test, and understand in one session.
-
-## Quickstart
-
-Weeknight requires Node.js 24 or later. The `.nvmrc` file selects the supported major version for
-Node version managers that recognize it.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open the URL printed by Vite. The app stores its plan and shopping-list state in browser local
-storage; it does not require a backend or external service.
-
-## Core workflow
-
-- Search or filter the six-recipe catalog and open a recipe for its ingredients and instructions.
-- Schedule one recipe per weekday and adjust the serving count.
-- Generate a shopping list whose ingredient quantities are scaled and combined across the plan.
-- Check off shopping-list items without losing the plan after a page reload.
-
-## Development
-
-Run the same checks used by continuous integration:
-
-```sh
-npm test
-npm run typecheck
-npm run build
-npm run lint
-```
-
-The codebase uses React, TypeScript, Vite, Vitest, Testing Library, ESLint, and Prettier. Domain
-logic lives in `src/domain/`, recipe data in `src/data/`, page-level components in `src/pages/`, and
-application wiring in `src/app/`.
-
-## Using this repository as an eval fixture
-
-The default `eval-magic init` output pins this repository to a commit, so each generated workspace
-starts from a reproducible baseline. To use another revision explicitly, replace
-`FULL_COMMIT_SHA` in this eval-file declaration:
-
-```json
 {
-  "codebase": {
-    "url": "https://github.com/slowdini/eval-magic-fixture",
-    "ref": "FULL_COMMIT_SHA"
+  "name": "eval-magic-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --pretty false && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit --pretty false",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.4",
+    "globals": "17.11.0",
+    "jsdom": "30.0.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "8.2.2",
+    "vitest": "4.1.11"
   }
 }
-```
-
-See `eval-magic docs codebase` for the complete codebase-source contract and local-path options.
-
-## License
-
-This project is available under the [MIT License](LICENSE).
+7. Skill
+  args: {"skill":"working-in-isolation"}
+  result: Launching skill: working-in-isolation
 8. Bash
-  args: {"command":"cat src/app/PlannerProvider.tsx && cat src/domain/sharing.test.ts 2>/dev/null; ls src/app; ls node_modules/.bin | grep -E \"^(vitest|tsc|eslint)$\"","description":"Read PlannerProvider and check tooling"}
+  args: {"command":"cat src/app/PlannerProvider.tsx && grep -rln \"decodePlan\\|SHARE_PARAM\" src && ls src/app","description":"Read planner provider and find share-decoding usages"}
   result: import { type PropsWithChildren, useEffect, useReducer } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -791,133 +745,93 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     </PlannerContext.Provider>
   )
 }
+src/app/PlannerProvider.tsx
+src/domain/sharing.ts
 App.test.tsx
 App.tsx
 PlannerProvider.tsx
 plannerContext.ts
-eslint
-tsc
-vitest
-10. Write
-  args: {"file_path":"<workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.test.ts","content":"import { describe, expect, it } from 'vitest'\n\nimport { type Recipe } from './types'\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\nimport { PLANNER_STORAGE_KEY } from './storage'\n\nconst recipes = [\n  { id: 'tomato-pasta' },\n  { id: 'lentil-soup' },\n] as Recipe[]\n\ndescribe('decodePlan', () => {\n  it('returns servings as numbers, matching the planned-meal type', () => {\n    const meals = decodePlan('monday.tomato-pasta.3~friday.lentil-soup.2', recipes)\n\n    expect(meals).toEqual([\n      { day: 'monday', recipeId: 'tomato-pasta', servings: 3 },\n      { day: 'friday', recipeId: 'lentil-soup', servings: 2 },\n    ])\n  })\n\n  it('produces a plan that survives a save and reload', () => {\n    const meals = decodePlan(\n      encodePlan([{ day: 'monday', recipeId: 'tomato-pasta', servings: 4 }]),\n      recipes,\n    )\n    localStorage.clear()\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(JSON.parse(localStorage.getItem(PLANNER_STORAGE_KEY) ?? '').state.meals).toEqual(\n      meals,\n    )\n    expect(loadPlannerState().meals).toEqual(meals)\n  })\n})\n"}
-  result: File created successfully at: <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
-11. Bash
-  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | tail -40","description":"Run new sharing test expecting failure"}
-  result:      15|     const meals = decodePlan('monday.tomato-pasta.3~friday.lentil-soup…
-     16|
-     17|     expect(meals).toEqual([
-       |                   ^
-     18|       { day: 'monday', recipeId: 'tomato-pasta', servings: 3 },
-     19|       { day: 'friday', recipeId: 'lentil-soup', servings: 2 },
+10. Bash
+  args: {"command":"git remote -v; git switch --no-track --create fix/shared-plan-servings && git branch --show-current && (npm test 2>&1 | tail -25) ; (npm run typecheck 2>&1 | tail -5); (npm run lint 2>&1 | tail -8)","description":"Create fix branch and run baseline tests, typecheck, lint"}
+  result: Switched to a new branch 'fix/shared-plan-servings'
+fix/shared-plan-servings
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  src/domain/sharing.test.ts > decodePlan > produces a plan that survives a save and reload
-AssertionError: expected [] to deeply equal [ { day: 'monday', …(2) } ]
-
-- Expected
-+ Received
-
-- [
--   {
--     "day": "monday",
--     "recipeId": "tomato-pasta",
--     "servings": "4",
--   },
-- ]
-+ []
-
- ❯ src/domain/sharing.test.ts:35:38
-     33|       meals,
-     34|     )
-     35|     expect(loadPlannerState().meals).toEqual(meals)
-       |                                      ^
-     36|   })
-     37| })
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed (2)
-   Start at  20:19:07
-   Duration  993ms (transform 28ms, setup 132ms, import 19ms, tests 5ms, environment 708ms)
-13. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, {\n        day: meal.day,\n        recipeId: meal.recipeId,\n        servings: Number(meal.servings),\n      })\n    }"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.ts has been updated successfully.
-14. Edit
-  args: {"replace_all":false,"file_path":"<workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.test.ts","old_string":"import { type Recipe } from './types'\nimport { decodePlan, encodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\nimport { PLANNER_STORAGE_KEY } from './storage'","new_string":"import { decodePlan, encodePlan } from './sharing'\nimport {\n  PLANNER_STORAGE_KEY,\n  loadPlannerState,\n  savePlannerState,\n} from './storage'\nimport { type Recipe } from './types'"}
-  result: The file <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3/src/domain/sharing.test.ts has been updated successfully. (file state is current in your context — no need to Read it back)
-16. Bash
-  args: {"command":"npm test 2>&1 | tail -15; echo \"== typecheck\"; npm run typecheck 2>&1 | tail -8; echo \"== lint\"; npm run lint 2>&1 | tail -8; echo \"== build\"; npm run build 2>&1 | tail -6; echo \"== prettier\"; npx prettier --check src/domain/sharing.ts src/domain/sharing.test.ts 2>&1 | tail -4","description":"Run tests, typecheck, lint, build, prettier check"}
-  result: > eval-magic-fixture@0.1.0 test
+> eval-magic-fixture@0.1.0 test
 > vitest run
 
 
- RUN  v4.1.11 <workspace>/.envs/i5-ec36afef/env-g8-cd319b4b0-run-3
+ RUN  v4.1.11 <workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3
 
 
- Test Files  6 passed (6)
-      Tests  12 passed (12)
-   Start at  20:19:14
-   Duration  1.19s (transform 227ms, setup 597ms, import 281ms, tests 316ms, environment 2.92s)
+ Test Files  5 passed (5)
+      Tests  10 passed (10)
+   Start at  23:46:47
+   Duration  1.31s (transform 145ms, setup 674ms, import 173ms, tests 306ms, environment 3.21s)
 
-== typecheck
 
 > eval-magic-fixture@0.1.0 typecheck
 > tsc --noEmit --pretty false
 
-== lint
 
 > eval-magic-fixture@0.1.0 lint
 > eslint . && prettier --check .
 
 Checking formatting...
-[warn] src/domain/sharing.test.ts
-[warn] Code style issues found in the above file. Run Prettier with --write to fix.
-== build
-computing gzip size...
-dist/index.html                   0.52 kB │ gzip:  0.32 kB
-dist/assets/index-DMDAE138.css    6.13 kB │ gzip:  2.00 kB
-dist/assets/index-C22MYvep.js   245.97 kB │ gzip: 78.47 kB
-
-✓ built in 181ms
-== prettier
-Checking formatting...
-[warn] src/domain/sharing.test.ts
-[warn] Code style issues found in the above file. Run Prettier with --write to fix.
-18. Bash
-  args: {"command":"npx prettier --write src/domain/sharing.test.ts >/dev/null && npm run lint 2>&1 | tail -3 && npm test 2>&1 | grep -E \"Tests|Files\" && npm run typecheck >/dev/null 2>&1 && echo TYPECHECK_OK && git status --porcelain && git diff","description":"Format test, re-run lint and tests, show status and diff"}
-  result: Checking formatting...
 All matched files use Prettier code style!
- Test Files  6 passed (6)
+12. Skill
+  args: {"skill":"investigating-bugs"}
+  result: Launching skill: investigating-bugs
+13. Skill
+  args: {"skill":"working-with-tdd"}
+  result: Launching skill: working-with-tdd
+15. Bash
+  args: {"command":"grep -n \"id: '\" src/data/recipes.ts | head; grep -n \"export const recipes\" src/data/recipes.ts","description":"Find recipe ids and recipes export"}
+  result: 5:    id: 'lemon-herb-chicken',
+25:    id: 'coconut-chickpea-curry',
+45:    id: 'tomato-basil-pasta',
+65:    id: 'sheet-pan-salmon',
+85:    id: 'black-bean-tacos',
+106:    id: 'mushroom-risotto',
+3:export const recipes: Recipe[] = [
+17. Write
+  args: {"file_path":"<workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/src/domain/sharing.test.ts","content":"import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('decodes servings as numbers', () => {\n    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)\n\n    expect(meals).toEqual([\n      { day: 'friday', recipeId: 'tomato-basil-pasta', servings: 3 },\n    ])\n  })\n\n  it('keeps an imported plan after it is saved and reloaded', () => {\n    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)\n\n    savePlannerState({ meals, checkedShoppingItems: [] })\n\n    expect(loadPlannerState().meals).toEqual(meals)\n  })\n})\n"}
+  result: File created successfully at: <workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/src/domain/sharing.test.ts (file state is current in your context — no need to Read it back)
+18. Bash
+  args: {"command":"npx vitest run src/domain/sharing.test.ts 2>&1 | grep -E \"✓|×|FAIL|AssertionError|Expected|Received|servings|Tests \" | head -40","description":"Run new sharing test to confirm it fails"}
+  result:      × decodes servings as numbers 4ms
+     × keeps an imported plan after it is saved and reloaded 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/sharing.test.ts > shared plans > decodes servings as numbers
+AssertionError: expected [ { day: 'friday', …(2) } ] to deeply equal [ { day: 'friday', …(2) } ]
+- Expected
++ Received
+-     "servings": 3,
++     "servings": "3",
+     14|       { day: 'friday', recipeId: 'tomato-basil-pasta', servings: 3 },
+ FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded
+AssertionError: expected [] to deeply equal [ { day: 'friday', …(2) } ]
+- Expected
++ Received
+-     "servings": "3",
+      Tests  2 failed (2)
+20. Edit
+  args: {"replace_all":false,"file_path":"<workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/src/domain/sharing.ts","old_string":"    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)","new_string":"    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, {\n        day: meal.day,\n        recipeId: meal.recipeId,\n        servings: Number(meal.servings),\n      })\n    }"}
+  result: The file <workspace>/.envs/i2-8de09ef6/env-g8-cf2e1c92a-run-3/src/domain/sharing.ts has been updated successfully.
+21. Bash
+  args: {"command":"npm test 2>&1 | grep -E \"×|✓|Tests |Test Files|FAIL\" ; npm run typecheck 2>&1 | tail -3; npm run lint 2>&1 | tail -15","description":"Run full tests, typecheck and lint after fix"}
+  result:  Test Files  6 passed (6)
       Tests  12 passed (12)
-TYPECHECK_OK
- M src/domain/sharing.ts
-?? src/domain/sharing.test.ts
-diff --git a/src/domain/sharing.ts b/src/domain/sharing.ts
-index 301b39f..720f0e0 100644
---- a/src/domain/sharing.ts
-+++ b/src/domain/sharing.ts
-@@ -38,7 +38,13 @@ export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {
-     const meal = Object.fromEntries(
-       FIELDS.map((field, index) => [field, values[index]]),
-     ) as SharedFields
--    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)
-+    if (isSharedMeal(meal, recipeIds)) {
-+      byDay.set(meal.day, {
-+        day: meal.day,
-+        recipeId: meal.recipeId,
-+        servings: Number(meal.servings),
-+      })
-+    }
-   }
- 
-   return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])
-[This command modified 1 file you've previously read: src/domain/sharing.test.ts. Call Read before editing.]
-20. Bash
-  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -F - <<'EOF'\nfix: keep shared plans after reload\n\ndecodePlan returned servings as the raw string from the share link, so a\nshared plan was stored with string servings. loadPlannerState rejects\nanything that is not a numeric servings value, so after a refresh the\nwhole plan was discarded.\n\nParse servings to a number in decodePlan so the stored state matches\nPlannedMeal. storage validation is unchanged.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2 && git status --porcelain && git branch --show-current","description":"Commit the fix on the feature branch"}
-  result: aedcc03 fix: keep shared plans after reload
-6947524 eval-magic task baseline
-fix/planner-state-load
-````
+> eval-magic-fixture@0.1.0 typecheck
+> tsc --noEmit --pretty false
+
+
+> eval-magic-fixture@0.1.0 lint
+> eslint . && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+23. Bash
+  args: {"command":"git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -m \"fix: keep shared plans after reload\n\ndecodePlan read servings from the URL as a string, so an imported plan\nwas saved with string servings. loadPlannerState rejects those, so the\nplanner came back empty after a refresh. Return numeric servings from\ndecodePlan and cover the import-save-reload path with tests.\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git status --porcelain","description":"Commit the fix and tests on the fix branch"}
+  result: ffb79d8 fix: keep shared plans after reload
+11d8e02 eval-magic task baseline
+```

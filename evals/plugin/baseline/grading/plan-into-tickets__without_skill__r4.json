@@ -27,8 +27,8 @@
       "min_points": 0,
       "max_points": 2,
       "score": {
-        "points": 1.3333333333333333,
-        "normalized": 0.6666666666666666,
+        "points": 1.6666666666666667,
+        "normalized": 0.8333333333333334,
         "verified": 3,
         "unverifiable": 0,
         "total": 3
@@ -37,20 +37,20 @@
         {
           "sample_index": 1,
           "points": 2,
-          "evidence": "Every ticket in the diff has Goal, Files, Acceptance criteria, Checks, and Depends on sections. Ticket 01: \"## Files - src/domain/types.ts: add MEAL_TYPES, MealType, and mealType on PlannedMeal\" with \"Scheduling a lunch does not replace the dinner on the same day, and vice versa.\" Ticket 03: \"Lunch labels are 'Lunch recipe for Monday', 'Servings for lunch Monday', and 'Save lunch Monday'\" with \"## Depends on 01, 02\". Ticket 04: \"## Depends on 03\". Ticket 05: \"## Depends on 03, 04\" with \"New test passes; existing tests pass.\" Each ticket names its files and checks (npm test, npm run typecheck, etc.) and its dependencies explicitly, and none says 'see the plan'.",
+          "evidence": "All four ticket files are in the captured diff (docs/tickets/01-04) and each has Depends on, Scope naming files, Acceptance criteria, and Out of scope. 01: \"**Depends on:** none\"; scope names \"`src/domain/types.ts`\", \"`src/domain/planner.ts`\", \"`src/domain/planner.test.ts`\"; criteria include \"Scheduling lunch and dinner for the same day keeps both meals.\" 02: \"**Depends on:** 01\"; names \"`src/domain/storage.ts`\" and \"`src/domain/storage.test.ts`\"; criteria include \"A v1 payload loads with every meal under `dinner`\". 03: \"**Depends on:** 01, 02\"; names \"`src/pages/PlanPage.tsx`\" and \"`src/app/App.test.tsx`\"; criteria include \"Lunch and dinner for the same day can be saved and cleared independently.\" 04: \"**Depends on:** 03\"; names \"`src/pages/ShoppingListPage.tsx`\", \"`src/app/App.test.tsx`\", \"`README.md`\"; criteria include \"Shopping list includes ingredients from lunch and dinner meals.\" Each ticket is self-contained, and none defers to the plan or to another ticket for what to do. Minor gap: ticket 03 omits src/styles.css, which the implementation touched, but this does not affect pickup.",
           "confidence": 0.85
         },
         {
           "sample_index": 2,
           "points": 1,
-          "evidence": "Each ticket has goal, files, acceptance criteria, checks, and a 'Depends on' section, so most are self-contained. But ticket 01 (docs/tickets/01-meal-type-domain.md) lists its checks as `npm test`, `npm run typecheck` and names only types.ts, planner.ts, and planner.test.ts. The transcript shows that after the ticket 01 and 02 edits, typecheck still failed: the assistant wrote 'The remaining type errors are in fixtures and the UI, which the next tickets cover' (round 2, event 37), and tsc reported 'day does not exist in type clear-meal'. Ingredients.test.ts also needed a mealType fixture edit (event 39) but is not named in ticket 01. So ticket 01's done-check cannot pass on its own and it leans on tickets 03 and 04 without saying so. That matches the level-1 criterion 'depends on another ticket without saying so' and fails the level-2 bar.",
+          "evidence": "All four tickets state one piece of work, a goal, scope, out-of-scope, acceptance criteria, and dependencies (01: 'Depends on: none'; 02: 'Depends on: 01'; 03: 'Depends on: 01, 02'; 04: 'Depends on: 03'). But they do not reliably name every file they change. Ticket 01 lists src/domain/types.ts, src/domain/planner.ts and src/domain/planner.test.ts, yet the diff shows src/domain/ingredients.test.ts (+2/-0) was also changed to add slot fixtures, and ticket 01's acceptance criterion requires 'npm run typecheck pass for the domain layer', which would fail without that edit. Ticket 03 names src/pages/PlanPage.tsx and src/app/App.test.tsx but not src/styles.css, which the diff shows was changed (+6/-0) for the Lunch/Dinner divider. A teammate starting from these tickets alone would not know about those two files. Because at least one ticket omits files it changes, the 2-point level is not met.",
           "confidence": 0.7
         },
         {
           "sample_index": 3,
-          "points": 1,
-          "evidence": "Ticket 01 (docs/tickets/01-meal-type-domain.md) names only `src/domain/types.ts`, `src/domain/planner.ts`, and `src/domain/planner.test.ts` under Files, and lists Checks as `npm test`, `npm run typecheck`. The diff shows that same change also required edits to `src/domain/ingredients.test.ts` (+2 lines, adding `mealType: 'dinner'` fixtures) and `src/app/App.test.tsx`, neither of which the ticket names. The transcript confirms the gap: after ticket 01 the typecheck still failed (\"The remaining type errors are in fixtures and the UI, which the next tickets cover\"), so the ticket's own check cannot pass from its named files alone. Tickets 02-05 each state goal, files, acceptance criteria or checks, and dependencies (e.g. ticket 03 \"Depends on 01, 02\"), so the shortfall is confined to ticket 01's file list and its check, which is why the verdict is 1 rather than 2.",
-          "confidence": 0.75
+          "points": 2,
+          "evidence": "Each of the four added ticket files (diff.patch, docs/tickets/01-04) has a Goal, a Scope naming the files to change, Out of scope, Acceptance criteria, and an explicit dependency line. 01-meal-slot-model.md: '**Depends on:** none', scope names src/domain/types.ts, src/domain/planner.ts, src/domain/planner.test.ts, acceptance 'Scheduling lunch and dinner for the same day keeps both meals.' 02-planner-storage-v2.md: '**Depends on:** 01', scope names src/domain/storage.ts and storage.test.ts, acceptance 'A v1 payload loads with every meal under `dinner`, and the next save writes version 2.' 03-plan-page-lunch-dinner.md: '**Depends on:** 01, 02', scope names src/pages/PlanPage.tsx and src/app/App.test.tsx, acceptance 'Lunch and dinner for the same day can be saved and cleared independently.' 04-shopping-list-and-docs.md: '**Depends on:** 03', scope names src/pages/ShoppingListPage.tsx, src/app/App.test.tsx, README.md, acceptance 'Shopping list includes ingredients from lunch and dinner meals.' No ticket defers to 'the plan' or to another ticket for its content, and each covers a distinct change.",
+          "confidence": 0.85
         }
       ]
     },
@@ -70,7 +70,7 @@
     "pass_rate": 0.6666666666666666
   },
   "assertion_source": {
-    "path": "<workspace>/plugin-034a1584/iteration-5/.suite/evals.json",
+    "path": "<workspace>/plugin-3ead21e2/iteration-2/.suite/evals.json",
     "digest": "3f7f512a9c120919"
   },
   "score_summary": {
@@ -78,8 +78,8 @@
     "scored": 1,
     "unverifiable": 0,
     "unverifiable_samples": 0,
-    "points": 1.3333333333333333,
+    "points": 1.6666666666666667,
     "max_points": 2,
-    "normalized": 0.6666666666666666
+    "normalized": 0.8333333333333334
   }
 }
