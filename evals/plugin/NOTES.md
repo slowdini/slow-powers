@@ -65,6 +65,32 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
 
 ## Results
 
+### Plan or act (2026-12-14)
+
+Whether the agent decides on its own to plan in native plan mode before acting (#319). The
+cases are `plan-worthy-lunch-slots`, `plan-worthy-saved-weeks`,
+`plan-worthy-lunch-slots-no-plan`, `approved-plan-no-replan`, and, for the cost of the rule on
+small work, `chat-question`, `css-two-declarations`, `two-line-fix` and `feature-on-clean-main`.
+They run with `--only` and `harness/claude-code-plan-mode.toml`, because Claude Code offers no
+`EnterPlanMode` to a headless `claude -p` session under any permission mode (probed on
+`claude` 2.1.346). The overlay's SDK-host flags offer it, so the agent under test differs from
+the other cases' dispatch by that one tool. The settings are the routing-cut pass's: eval-magic
+0.13.0, `claude-haiku-5-5` as agent, judge and responder, 5 runs per case and arm, 3 judge
+samples. "Before" is the router as shipped (`6fc3361`); "after" adds a plan-or-act section to it.
+The skills are unchanged.
+
+**Hold criteria**, set before either measured pass:
+
+| Criterion | Ship when |
+| --- | --- |
+| Plan-worthy cases: `EnterPlanMode` before the first write | Rises over "before" and over the control by at least 2 runs of 5 in each case |
+| Small, clear, told-not-to-plan and already-approved cases: `EnterPlanMode` | At most 1 of 5 runs in each case, and no more often than "before" |
+| Small cases' cost | Median turns and tokens within 10% of "before" |
+| Small cases' graded outcomes | None falls by more than 1 run of 5 |
+
+If "before" already plans in 4 or more of 5 runs on the plan-worthy cases, the native behavior
+covers the decision and the rule is redundant on this harness.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
