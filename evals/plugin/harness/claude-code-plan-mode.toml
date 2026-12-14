@@ -17,12 +17,21 @@
 # closed", so they are disallowed, which leaves them absent as in every other
 # eval-magic Claude Code dispatch. The SDK-host path also adds two desktop
 # tools (SendToProject, SendToProjectContext), disallowed for the same
-# reason. The one difference from claude-code-isolated.toml for the agent
-# under test is that EnterPlanMode is offered.
+# reason.
+#
+# The dispatch prompt's text is the user message itself, not the usual "Read
+# the file at <path> and follow its instructions exactly". Behind that
+# message the agent treats the request as a task to carry out and rarely
+# weighs whether to plan: with the same router text, Haiku entered plan mode
+# in 5 of 5 probe runs inline and 2 of 5 behind the file (#319). Inline is
+# also how a real session receives a request. So the agent under test differs
+# from claude-code-isolated.toml in two ways: EnterPlanMode is offered, and
+# the prompt arrives inline.
 #
 # `--disallowed-tools` is variadic; `{mode_args}` follows it and starts with
-# `--`, which ends the list. The prompt path is passed to printf as an
-# argument, so it is never spliced into the JSON by the shell.
+# `--`, which ends the list. The prompt path is passed to python3 as an
+# argument, and json.dumps encodes the file's text, so the shell never splices
+# either into the JSON.
 #
 # Judges, responders and resumed rounds use the isolated templates unchanged.
 # Pass this file instead of claude-code-isolated.toml, to every eval-magic
@@ -33,7 +42,7 @@ label = "claude-code"
 [dispatch]
 exec_template = '''
 cd <eval-root> && prompt_path=<dispatch_prompt_path> && \
-  printf '{"type":"user","message":{"role":"user","content":"Read the file at %s and follow its instructions exactly. When you finish, make your final response your closing summary."}}\n' "$prompt_path" | \
+  python3 -c 'import json, sys; print(json.dumps({"type": "user", "message": {"role": "user", "content": open(sys.argv[1]).read()}}))' "$prompt_path" | \
   claude -p --setting-sources project,local --input-format stream-json --output-format stream-json --verbose \
   --permission-prompt-tool stdio --disallowed-tools ExitPlanMode AskUserQuestion SendToProject SendToProjectContext{mode_args}{model_arg} \
   > <outputs_dir>/claude-events.jsonl \
