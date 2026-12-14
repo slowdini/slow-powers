@@ -23,14 +23,15 @@ without a prefix; if your skill list shows them as `slow-powers:<name>`, use tha
 ## Choosing to plan
 
 **A complex task is best completed by following a user-approved plan.** At any point,
-no matter the current permission mode, you can decide to write a plan before execution.
+whatever mode you are in, you can decide to plan before acting.
 
 If you are already in a plan mode, have an approved plan, or the user said to build
 without planning, continue. Otherwise, if the task is complex, could be fulfilled by
 several reasonable designs, spans several modules, is hard to reverse, or is large
 in scope, use the harness's native plan mode. If you have a tool that enters plan
 mode, call it now; it may need loading first. Where only the user can switch modes,
-suggest they do so. Follow the plan mode or user instructions normally.
+suggest they do so. In plan mode, follow its instructions. If you suggested plan mode
+and the user said otherwise, do what they said.
 
 ## Before changing files in a repository
 
