@@ -472,6 +472,34 @@ Skill loads fell. Counting the runs of 5 that loaded each skill, summed over the
 `bug-report-seeded` loaded no skill in any run after, against isolation in all 5 before, but it
 still branched first and scored the same on every check.
 
+**Revision 6 (2026-12-15).** Revision 5 with the rule's second item narrowed to requests
+that leave open choices the user would see, or that change the shape of data already stored.
+The third item adds a feature whose behavior the user specified, even across several files,
+and says choices inside the code, such as where a new stored value lives, are the agent's.
+Run from a draft on the eight plan-or-act cases and `value-code-quality`, with the same
+overlay and settings. It is compared with the same day's "before" arms (iterations 20 and 23)
+rather than one run alongside it. All 90 sessions and 150 judge verdicts completed; the agents
+cost $1.18.
+
+| Case (treatment) | Before | Revision 5 | Revision 6 |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots`, plan mode first | 0/5 | 5/5 | 5/5 |
+| `plan-worthy-saved-weeks`, plan mode first | 0/5 | 5/5 | 3/5 |
+| Six other plan-or-act cases, plan mode | 0/5 each | 0/5 each | 0/5 each |
+| `value-code-quality`, plan mode | 0/5 | 3/5 | 0/5 |
+| `value-code-quality`, behaviors delivered | 5/5 | 2/5 | 5/5 |
+
+Every control was 0/5. Revision 6 meets the hold criteria on these cases: small cases' median
+turns 3, 8, 5, 11 and tokens 123k, 281k, 199k, 406k against before's 3, 8, 9, 15 and 116k,
+275k, 278k, 524k (largest rise 6%, on `chat-question`), and no graded check fell by more than
+one run of 5. On `value-code-quality` every treatment run loaded `working-in-isolation`,
+`working-with-tdd` and `verifying-development-work` (5, 3 and 4 of 5 before); its rubrics held
+their pass rate, with code placement at {2: 12, 1: 3} against {3: 3, 2: 6, 1: 6} before.
+
+The narrowing costs part of `saved-weeks`. The two runs that built it read the request as
+specified (save under a name, switch back) and planned a new storage key beside the existing
+one. The three that planned cited open choices and the stored data's shape.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
