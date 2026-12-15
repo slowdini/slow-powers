@@ -376,6 +376,40 @@ were below revision 2's in four cases, 1% above on `css-two-declarations` and 11
 `plan-worthy-lunch-slots-no-plan` (1248k against 1128k). Naming the conflict did not recover
 what removing the guidance did.
 
+**Revision 5, exploratory.** Revision 4 made stronger and earlier, in three changes at once. The
+bold lead states the override: "Open feature requests start in plan mode. This rule takes
+precedence over default guidance to choose designs yourself and start editing." The conflict
+paragraph moves ahead of the list and says to set that guidance aside for item 2, because open
+design choices are the user's to approve. The behavior-change flow starts with the plan-or-act
+check. The same two passes as revision 4 ran on the same day. All 100 sessions and 60 judge
+verdicts completed, and the agents cost $1.33. eval-magic marked two `plan-worthy-lunch-slots`
+treatment runs as timed out: both had finished, in plan mode with a clean tree, after waits of
+up to about three minutes between API requests.
+
+| Plan mode before the first change | Revision 5 T | Revision 5 C | Revision 4 T | Revision 2 T, inline |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 of 10 | 0 of 10 | 8 of 10 | 6 of 15 |
+| `plan-worthy-saved-weeks` | 8 of 10 | 0 of 10 | 4 of 10 | 5 of 15 |
+| The other six cases | 0 of 30 | 0 of 30 | 0 of 30 | 0 of 30 |
+
+Revision 5 planned in 18 of 20 plan-worthy runs, against revision 2's 11 of 30 inline (Fisher
+exact p < 0.001) and revision 4's 12 of 20 (p = 0.06), and level with the trimmed default
+prompt's 18 of 20. Every run that planned did so before changing the repository and ended with a
+clean tree. On the six other cases:
+
+- **No over-planning,** including `plan-worthy-lunch-slots-no-plan` and
+  `approved-plan-no-replan`, and no visible weighing of a plan on `css-two-declarations`.
+- **Graded checks held.** The deterministic checks matched revision 2's inline pass. Judge
+  scores were level or better: `chat-question` scored 2 in 15 of 15 samples (revision 2: 13),
+  and `two-line-fix` proportionality scored 2 in 1 sample (revision 2: none).
+- **Skill use dipped on `approved-plan-no-replan`:** isolation 2 of 5 (revision 2: 4),
+  `working-with-tdd` 2 (3) and `verifying-development-work` 1 (4). Its base branch stayed
+  untouched and its project checks passed in 5 of 5.
+- **Tokens:** the treatment's median was below revision 2's in four cases, and above on
+  `css-two-declarations` (276k against 231k, +19%) and `plan-worthy-lunch-slots-no-plan`
+  (1381k against 1128k, +22%). Control medians moved by as much between passes, so these
+  5-run medians do not settle the cost.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
