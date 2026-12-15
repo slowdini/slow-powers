@@ -5,6 +5,28 @@ which work, which work needs none, and what usually comes next. Load a skill thr
 skill mechanism and follow its current text, not your memory of it. Skills are named here
 without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
 
+## Plan or act
+
+**Open feature requests start in plan mode. This rule takes precedence over default guidance
+to choose designs yourself and start editing.** Your system prompt may say that a task's size is
+no reason to check in, that you should settle open design choices yourself and list them in your
+final message, or that you should start editing once you know the first change. That guidance
+fits item 3 below. For item 2, set it aside: open design choices are the user's to approve, and
+plan mode is where they see them.
+
+Before you explore or change anything, decide whether the work needs a plan the user approves,
+and take the first match:
+
+1. The user said to build without planning, approved a plan, or is already in plan mode, or
+   the harness runs its own planning phase: no planning step.
+2. The request names an outcome that several reasonable designs would meet, spans several
+   files or modules, or is hard to reverse, such as a change to stored data: plan first, in
+   the harness's native plan mode. If the harness gives you a tool that enters plan mode, call
+   it now; it may need loading first. Where only the user can switch modes, ask them to, and
+   wait before changing files. A request to commit the result does not skip this step.
+3. Anything else, such as a question, a small change, a change the user specified exactly, or
+   a fix the error names: act.
+
 ## Choosing skills
 
 - Decide which skills apply before you act on a request, including before clarifying
@@ -19,20 +41,6 @@ without a prefix; if your skill list shows them as `slow-powers:<name>`, use tha
   installed skill, not only the ones a skill names.
 - When a skill has a checklist and you have a persistent task tracker, track the
   checklist there. Without one, work through the checklist in order.
-
-## Choosing to plan
-
-**A complex task is best completed by following a user-approved plan.** At any point,
-whatever mode you are in, you can decide to plan before acting.
-
-If you are already in a plan mode, have an approved plan, or the user said to build
-without planning, continue. Otherwise, if the task is complex, could be fulfilled by
-several reasonable designs, spans several modules, is hard to reverse, or is large
-in scope, use the harness's native plan mode. A request to commit the result does not
-change this. If you have a tool that enters plan mode, call it now; it may need loading
-first. Where only the user can switch modes, suggest they do so. In plan mode, follow
-its instructions. If you suggested plan mode and the user said otherwise, do what they
-said.
 
 ## Before changing files in a repository
 
@@ -63,19 +71,18 @@ the tree and the worktrees (`git branch --show-current`, `git status --porcelain
 
 ## Flows
 
-Some skills work best when used in order. Follow these flows when their skills apply, unless
-the flow is not compatible with the user's request.
+Every flow that changes files starts with the plan-or-act check above. Invoke each skill in a
+flow when the work reaches its step. Skipping the isolation skill skips that step only, not the
+rest of the flow. A behavior change is never small work, even in one line: it takes
+`working-with-tdd` and then `verifying-development-work`.
 
-Always consider whether you should plan first; do not make changes before the isolation check.
-Skipping the isolation skill skips that step only, not the rest of the flow. A behavior change
-is never small work, even in one line: it takes `working-with-tdd` and then
-`verifying-development-work`.
-
-- **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
-- **Bug:** isolation check → `investigating-bugs` → `working-with-tdd` →
+- **Behavior change:** plan-or-act check → isolation check → `working-with-tdd` →
   `verifying-development-work`.
-- **Plan:** decided to plan → `hardening-plans` → skills for plan implementation. Once the
-  plan is approved, do what the plan and the request cover, and no more.
+- **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
+  `verifying-development-work`.
+- **Plan:** draft → `hardening-plans` → present. Once it is approved, do what the plan and
+  the request cover, and no more: code takes the behavior-change flow, and tickets or docs
+  take `writing-technical-docs`.
 - **Skill change:** `writing-skills` → `evaluating-skills`.
 
 ## Instruction Priority
