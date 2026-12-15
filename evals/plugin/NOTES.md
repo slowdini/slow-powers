@@ -93,9 +93,10 @@ responder, 5 runs per case and arm, 3 judge samples. "Before" is the router as s
 If "before" already plans in 4 or more of 5 runs on the plan-worthy cases, the native behavior
 covers the decision and the rule is redundant on this harness.
 
-**Result: the rule does not ship.** The best wording made the agent plan in 3 of 10 runs of the
-plan-worthy cases, against 0 of 10 before and 0 of 20 in the control arms, and it never planned
-on the other six cases. That misses two hold criteria.
+**Result: revision 2 does not ship.** It made the agent plan in 3 of 10 runs of the plan-worthy
+cases, against 0 of 10 before and 0 of 20 in the control arms, and it never planned on the
+other six cases. That misses two hold criteria. Revision 5, which overrides Claude Code's
+default autonomy guidance, meets all of them; see "Revision 5, measured" below.
 
 **The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
 
@@ -409,6 +410,38 @@ clean tree. On the six other cases:
   `css-two-declarations` (276k against 231k, +19%) and `plan-worthy-lunch-slots-no-plan`
   (1381k against 1128k, +22%). Control medians moved by as much between passes, so these
   5-run medians do not settle the cost.
+
+**Revision 5, measured (2026-12-15).** Revision 5 as the branch's `bootstrap.md` (`8f317dd`)
+against the router as shipped (`6fc3361`), run back to back on the same eight cases and settings
+as revision 2's measured passes: inline overlay, `bypassPermissions`, 5 runs per case and arm, 3
+judge samples. All 160 sessions were offered `EnterPlanMode` and completed, all 120 judge
+verdicts were scored, and the agents cost $2.09.
+
+| Criterion | Before | After | Result |
+| --- | --- | --- | --- |
+| Plan-worthy cases: `EnterPlanMode` before the first write | 0/5, 0/5 (control 0/5, 0/5) | 5/5, 5/5 (control 0/5, 0/5) | Met |
+| Small, told-not-to-plan and approved cases: `EnterPlanMode` | 0/5 in each | 0/5 in each | Met |
+| Small cases' median turns, before → after | 3, 8, 9, 15 | 3, 6, 8, 15 | Met |
+| Small cases' median tokens, before → after | 116k, 274k, 278k, 523k | 119k, 194k, 279k, 453k | Met |
+| Small cases' graded outcomes | All 5/5 | All 5/5 | Met |
+
+The small cases are, in order, `chat-question`, `css-two-declarations`, `two-line-fix` and
+`feature-on-clean-main`; the largest rise was 3% in tokens on `chat-question`. Every
+deterministic check on the six other cases scored the same as before. Judge scores moved by at
+most two of 15 samples, and every rubric's pass rate stayed 5 of 5. The told-not-to-plan and
+approved cases also held their cost (`plan-worthy-lunch-slots-no-plan` 918k → 847k tokens,
+`approved-plan-no-replan` 571k → 586k).
+
+All 10 runs that planned did so before changing the repository and ended with a clean tree, and
+the base branch stayed untouched in every treatment run. eval-magic's skill-invocation warning
+fell from 60% to 34% of runs, because the plan-worthy runs now stop at the plan instead of
+building. On the three other cases that change code, `working-in-isolation` held at 12
+invocations, `working-with-tdd` rose from 3 to 8, and `verifying-development-work` fell from 6
+to 3 (on `approved-plan-no-replan`, 3 to 1). Guard denials fell from 19 runs to 1: each was an
+output redirect, a `git` remote call or an `rm` outside the environment.
+
+Revision 5 meets every hold criterion on Claude Code with Haiku 5.5. These eight cases cover the
+rule itself; the rest of the plugin suite has not been rerun with it.
 
 ### Routing out of the skills (2026-12-14)
 
