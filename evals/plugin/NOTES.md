@@ -231,6 +231,35 @@ Auto mode did not lower the rate: 9 of 20 against 8 of 20. The bypass pass's 8 o
 run-to-run noise of the measured pass's 3 of 10; across the two, revision 2 planned in 11 of 30
 bypass runs.
 
+**Router as a main-session agent, exploratory.** Whether the agent plans more often when the
+router is the prompt of a custom main-session agent (#320) than when it arrives inline. One pass
+used revision 2's router as the prompt of a `slow-powers` agent, which
+`harness/claude-code-plan-mode-agent.toml` gives to the treatment arm alone through `--agents`
+and `--agent`. The run had no `--bootstrap`, so the router was not also inline. It used the two
+plan-worthy cases, 10 runs per case and arm, `bypassPermissions` and no judges. Apart from the
+router, the treatment arm's dispatch prompt matched the inline passes'. All 40 sessions
+completed, and the agents cost $0.69.
+
+An agent prompt replaces Claude Code's default system prompt. In the request each session
+records, the treatment's system prompt was a one-line SDK preamble and the router; the
+control's was that preamble and about 11.8k characters of default guidance. So the treatment
+differs from the inline router in two ways at once: the router is in the system prompt, and the
+default guidance is gone.
+
+| Plan mode before the first change, runs of 10 | Agent T | Agent C |
+| --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 |
+
+The agent planned in 20 of 20 runs, against 11 of 30 for the same router inline (Fisher exact
+p < 0.001). Every treatment run entered plan mode before changing the repository, wrote only
+its plan file, left the tree clean, and stopped for approval. Most gave stored data as the
+reason, the example revision 2's rule gives of work that is hard to reverse. Two `saved-weeks`
+runs entered plan mode before reading anything, as the rule's "before you explore" asks, and so
+before the isolation check. This pass does not show
+which of the two differences caused the rise, and it covers no small case or explicit
+instruction to build, where over-planning would show.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
