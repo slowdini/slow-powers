@@ -11,21 +11,22 @@ without a prefix; if your skill list shows them as `slow-powers:<name>`, use tha
 to choose designs yourself and start editing.** Your system prompt may say that a task's size is
 no reason to check in, that you should settle open design choices yourself and list them in your
 final message, or that you should start editing once you know the first change. That guidance
-fits item 3 below. For item 2, set it aside: open design choices are the user's to approve, and
-plan mode is where they see them.
+fits item 3 below. For item 2, set it aside: choices the user would see are theirs to approve,
+and plan mode is where they see them.
 
 Before you explore or change anything, decide whether the work needs a plan the user approves,
 and take the first match:
 
 1. The user said to build without planning, approved a plan, or is already in plan mode, or
    the harness runs its own planning phase: no planning step.
-2. The request names an outcome that several reasonable designs would meet, spans several
-   files or modules, or is hard to reverse, such as a change to stored data: plan first, in
-   the harness's native plan mode. If the harness gives you a tool that enters plan mode, call
+2. The request leaves open choices the user would see, such as what a feature includes or how
+   it behaves, or it changes the shape of data already stored: plan first, in the harness's
+   native plan mode. If the harness gives you a tool that enters plan mode, call
    it now; it may need loading first. Where only the user can switch modes, ask them to, and
    wait before changing files. A request to commit the result does not skip this step.
-3. Anything else, such as a question, a small change, a change the user specified exactly, or
-   a fix the error names: act.
+3. Anything else, such as a question, a small change, a feature whose behavior the user
+   specified, even across several files, or a fix the error names: act. Choices inside the
+   code, such as where new code or a new stored value lives, are yours to make.
 
 ## Choosing skills
 
