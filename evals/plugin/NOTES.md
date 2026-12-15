@@ -347,6 +347,35 @@ run that planned entered plan mode before changing the repository and ended with
 The router's plan-first rule loses to this guidance when both are present; none of these passes
 measured the trimmed prompt on small cases.
 
+**Revision 4, exploratory.** Revision 2 with one paragraph added after its list, naming the
+conflict without naming a harness:
+
+> Default guidance in your system prompt may tell you to settle open design choices yourself,
+> not to check in because a task is large, and to start editing once you know the first change.
+> That guidance fits item 3. For item 2 this rule takes precedence: the open design choices are
+> what the plan is for, so plan rather than choose for the user.
+
+Two passes on the same day delivered it inline through `harness/claude-code-plan-mode.toml`, in
+`bypassPermissions`: the two plan-worthy cases at 10 runs per case and arm with no judges, and
+the other six cases at 5 runs per case and arm with judges. All 100 sessions and 60 judge
+verdicts completed, and the agents cost $1.40.
+
+| Plan mode before the first change | Revision 4 T | Revision 4 C | Revision 2 T, inline |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 8 of 10 | 0 of 10 | 6 of 15 |
+| `plan-worthy-saved-weeks` | 4 of 10 | 0 of 10 | 5 of 15 |
+| The other six cases | 0 of 30 | 0 of 30 | 0 of 30 |
+
+Revision 4 planned in 12 of 20 plan-worthy runs, against revision 2's 11 of 30 inline (Fisher
+exact p = 0.15) and 18 of 20 with the guidance removed (p = 0.07). Every run that planned did so
+before changing the repository and ended with a clean tree. The eight that did not plan never
+weighed it in their visible text: they checked the branch, made one, ran the baseline checks
+and started on tests. On the six other cases the deterministic checks matched revision 2's
+inline pass, and judge scores differed by at most 2 of 15 samples. The treatment's median tokens
+were below revision 2's in four cases, 1% above on `css-two-declarations` and 11% above on
+`plan-worthy-lunch-slots-no-plan` (1248k against 1128k). Naming the conflict did not recover
+what removing the guidance did.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
