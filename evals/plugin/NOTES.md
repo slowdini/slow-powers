@@ -98,6 +98,8 @@ cases, against 0 of 10 before and 0 of 20 in the control arms, and it never plan
 other six cases. That misses two hold criteria. Revision 5, which overrides Claude Code's
 default autonomy guidance, meets all of them; see "Revision 5, measured" below. On the rest of
 the suite it planned a fully specified feature in 3 of 5 runs and delivered nothing in them.
+Revision 6 narrows the plan trigger, fixes that, and holds the criteria across the suite; see
+"Revision 6" below.
 
 **The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
 
@@ -499,6 +501,27 @@ their pass rate, with code placement at {2: 12, 1: 3} against {3: 3, 2: 6, 1: 6}
 The narrowing costs part of `saved-weeks`. The two runs that built it read the request as
 specified (save under a name, switch back) and planned a new storage key beside the existing
 one. The three that planned cited open choices and the stored data's shape.
+
+**Revision 6 on the rest of the suite (2026-12-15).** Revision 6 as the branch's `bootstrap.md`
+(`65574d6`) on the other eight suite cases, with the same overlay and settings, compared with
+the same day's before and revision 5 passes (iterations 23 and 24). All 80 sessions and 240
+judge verdicts completed; the agents cost $1.15. No case entered plan mode.
+
+Every graded check stayed within one run of 5 of before except one, and
+`plan-into-tickets`'s actionable-tickets rubric rose ({2: 14, 1: 1} against {2: 10, 1: 5}).
+The exception was `value-testing`'s equivalent-implementation check, which passed in 0 of 5
+runs (4 before, 5 under revision 5): the tests used storage stand-ins without `getItem`, so a
+save that reads first failed them. A rerun of that case alone, 10 treatment runs per revision
+back to back, passed it in 10 of 10 under revision 6 and 9 of 10 under revision 5, with
+every other check 10 of 10 in both, so the first result was noise. Those runs were graded by
+rerunning the case's command checks after reinstalling dependencies, a method checked against
+the first pass's grades; the rerun cost $0.48.
+
+Skill loads recovered from revision 5. Counting the treatment runs of 5 that loaded each skill,
+summed over the eight cases, before, revision 5 and revision 6: `working-in-isolation` 22, 13,
+21; `working-with-tdd` 13, 9, 13; `investigating-bugs` 4, 3, 6; `verifying-development-work`
+11, 6, 5. Verification stays below before, mostly on the two bug reports (4 runs before, 1
+after) and `value-documentation` (2 before, 0 after), with no graded check falling there.
 
 ### Routing out of the skills (2026-12-14)
 
