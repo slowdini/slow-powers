@@ -211,6 +211,26 @@ the design itself, most announcing it ("Here's the design I'm going with"), then
 in any pass invoked `hardening-plans`, including revision 2's three plan-mode runs, so the Plan
 flow change was not exercised. Revision 3 does not improve on revision 2.
 
+**Auto mode, exploratory.** Whether Claude Code's auto permission mode makes the agent less
+likely to plan. Two passes on the same day used revision 2's router (`0c7742e`) and the two
+plan-worthy cases, with 10 runs per case and arm and no judges, since plan-mode entry is read
+from the transcripts. One pass used `harness/claude-code-plan-mode-auto.toml`, which adds
+`--permission-mode auto` after eval-magic's `{mode_args}`; Claude Code takes the last
+`--permission-mode` given. The other used `claude-code-plan-mode.toml`, in `bypassPermissions`
+as every earlier pass was. All 80 sessions completed and reported the intended mode, and the
+agents cost $1.86. Every permission denial, in 6 runs in auto mode and 5 in bypass, was the
+guard blocking output redirected outside the environment; none came from auto mode's
+classifier.
+
+| Plan mode before the first change, runs of 10 | Auto T | Auto C | Bypass T | Bypass C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 6 | 0 | 4 | 0 |
+| `plan-worthy-saved-weeks` | 3 | 0 | 4 | 0 |
+
+Auto mode did not lower the rate: 9 of 20 against 8 of 20. The bypass pass's 8 of 20 is within
+run-to-run noise of the measured pass's 3 of 10; across the two, revision 2 planned in 11 of 30
+bypass runs.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
