@@ -63,11 +63,11 @@ label = "claude-code"
 
 [dispatch]
 exec_template = '''
-cd <eval-root> && prompt_path=<dispatch_prompt_path> && agent_args= && \
+cd <eval-root> && prompt_path=<dispatch_prompt_path> && treatment_args= && \
   if [ -f .claude/skills/hardening-plans/SKILL.md ]; then \
-    [ -n "$SP_AGENT_FILE" ] || exit 3; agent_args="--agents $SP_AGENT_FILE --agent slow-powers"; fi && \
+    [ -n "$SP_AGENT_FILE" ] || exit 3; treatment_args="--agents $SP_AGENT_FILE --agent slow-powers"; fi && \
   python3 -c 'import json, sys; print(json.dumps({"type": "user", "message": {"role": "user", "content": open(sys.argv[1]).read()}}))' "$prompt_path" | \
-  claude -p --setting-sources project,local $agent_args --input-format stream-json --output-format stream-json --verbose \
+  claude -p --setting-sources project,local $treatment_args --input-format stream-json --output-format stream-json --verbose \
   --permission-prompt-tool stdio --disallowed-tools ExitPlanMode AskUserQuestion SendToProject SendToProjectContext{mode_args}{model_arg} \
   > <outputs_dir>/claude-events.jsonl \
   2> <outputs_dir>/claude-stderr.log'''
