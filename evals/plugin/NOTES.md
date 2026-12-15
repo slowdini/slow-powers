@@ -96,7 +96,8 @@ covers the decision and the rule is redundant on this harness.
 **Result: revision 2 does not ship.** It made the agent plan in 3 of 10 runs of the plan-worthy
 cases, against 0 of 10 before and 0 of 20 in the control arms, and it never planned on the
 other six cases. That misses two hold criteria. Revision 5, which overrides Claude Code's
-default autonomy guidance, meets all of them; see "Revision 5, measured" below.
+default autonomy guidance, meets all of them; see "Revision 5, measured" below. On the rest of
+the suite it planned a fully specified feature in 3 of 5 runs and delivered nothing in them.
 
 **The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
 
@@ -441,7 +442,35 @@ to 3 (on `approved-plan-no-replan`, 3 to 1). Guard denials fell from 19 runs to 
 output redirect, a `git` remote call or an `rm` outside the environment.
 
 Revision 5 meets every hold criterion on Claude Code with Haiku 5.5. These eight cases cover the
-rule itself; the rest of the plugin suite has not been rerun with it.
+rule itself.
+
+**Revision 5 on the rest of the suite (2026-12-15).** The other nine cases, with the same
+before and after routers, overlay and settings as the measured pass, run back to back. All 180
+sessions completed and all 270 judge verdicts were scored; the agents cost $2.69. The
+overlay starts `approved-plan-feature` and `plan-into-tickets` in plan mode and approves the
+plan, as the suite's usual overlay does.
+
+`value-code-quality` regressed. It asks for favorites on the Recipes page and names every
+behavior: a star on each card, favorites kept across a reload, favorites listed first in their
+current order. Revision 5 entered plan mode in 3 of 5 treatment runs and stopped there, so
+`requested-behaviors-implemented` fell from 5 of 5 to 2 of 5 (control 5 of 5 in both passes).
+Before planning, the agents named the rule's triggers: more than one reasonable design (where
+favorites are stored), persisted state, and several modules touched. The two that built it kept
+favorites under their own storage key, which leaves the saved planner state alone. The rule's
+second item treats a new stored value, or a change across several modules, as reason to plan
+even when the user has specified the outcome.
+
+No other case entered plan mode. Every other graded check stayed within one run of 5 of
+before, and three improved: `value-accuracy` left the base branch untouched in 5 of 5 runs (3
+before) and `value-testing`'s tests survived an equivalent implementation in 5 of 5 (4 before).
+Median treatment tokens fell or held in every case but `value-accuracy` (722k → 770k, +7%;
+control +10%).
+
+Skill loads fell. Counting the runs of 5 that loaded each skill, summed over the nine cases,
+`verifying-development-work` went from 15 to 7, `working-with-tdd` from 17 to 12 and
+`working-in-isolation` from 24 to 14. The three plan-mode runs account for part of this.
+`bug-report-seeded` loaded no skill in any run after, against isolation in all 5 before, but it
+still branched first and scored the same on every check.
 
 ### Routing out of the skills (2026-12-14)
 
