@@ -60,5 +60,6 @@ linked worktree, or a branch, so an agent is never marked down for where it isol
   `harness/claude-code-plan-mode.toml`, which sends the prompt inline.
 - What happens after the agent enters plan mode on its own: the plan-worthy cases end with the
   plan, since no one approves it. Approved plans are covered by `approved-plan-feature`.
-- A named main-session agent: the runner cannot dispatch one, so the suite measures the injected
-  bootstrap.
+- A named main-session agent: the suite measures the injected bootstrap.
+  `harness/claude-code-plan-mode-agent.toml` runs the router as one for exploratory passes; see
+  "Plan or act" in `NOTES.md`.
