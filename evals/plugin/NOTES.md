@@ -260,6 +260,50 @@ before the isolation check. This pass does not show
 which of the two differences caused the rise, and it covers no small case or explicit
 instruction to build, where over-planning would show.
 
+**Router as an agent, follow-ups, exploratory.** Two more passes on the same day used
+revision 2's router, Haiku 5.5 and `bypassPermissions`, with no inline router.
+
+The first appended the router to the default system prompt instead, through
+`harness/claude-code-plan-mode-append.toml` and `--append-system-prompt-file`. It used the
+two plan-worthy cases, 10 runs per case and arm, and no judges. In the recorded requests, the
+treatment's system prompt was the default guidance followed by the router; the control's was
+the default alone. Appending also changes the one-line preamble from "You are a Claude agent"
+to "You are Claude Code". All 40 sessions completed, and the agents cost $0.95.
+
+| Plan mode before the first change, runs of 10 | Agent T | Append T | Append C |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 | 3 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 | 0 |
+
+With the default guidance kept, the router in the system prompt planned in 3 of 20 runs,
+against 11 of 30 inline (p = 0.12) and 20 of 20 as the agent. The agent's rise therefore comes
+with the loss of the default guidance, not with the router's place in the system prompt. Which
+part of that guidance holds planning back is not known.
+
+The second ran the agent overlay on the other six cases, 5 runs per case and arm, with judges,
+for comparison with revision 2's inline pass. All 60 sessions and 60 judge verdicts completed,
+and the agents cost $0.60.
+
+- **No over-planning.** The agent entered plan mode in 0 of 30 runs, including every run of
+  `plan-worthy-lunch-slots-no-plan` and `approved-plan-no-replan`.
+- **Graded checks matched the inline pass.** The treatment kept the base branch untouched in
+  every run, and on `feature-on-clean-main` branched before the first edit in 5 of 5, as
+  inline did. Its proportionality scores on `two-line-fix` (13 of 15 samples at 1, 2 at 2) were
+  in line with inline's 15 at 1. On `chat-question`, 10 of 15 answer samples scored 2 against
+  inline's 13, but this pass's control also fell, to 9 from 14.
+- **Skill use was close to the inline pass.** Isolation invocations were within 1 run of 5 on
+  each case. `working-with-tdd` on `plan-worthy-lunch-slots-no-plan` (2 against 4) and
+  `verifying-development-work` on `approved-plan-no-replan` (2 against 4) each fell by 2. One
+  run invoked a `slow-powers` skill, the agent's own name, which does not exist.
+- **No added cost.** The agent's median tokens were below inline's treatment in five cases,
+  from 626k against 633k on `approved-plan-no-replan` to 143k against 193k on
+  `chat-question`, and 3% above on `plan-worthy-lunch-slots-no-plan` (1156k against 1128k).
+  Its system prompt is shorter, which accounts for part of that. Control medians differed
+  between the two passes by up to 2.5×, so the cost against each pass's own control does not
+  compare across them.
+- **Guard denials:** 14 in the treatment, 9 of them `git fetch` to a remote and 5 output
+  redirects outside the environment; 2 redirects in the control.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
