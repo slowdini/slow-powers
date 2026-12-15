@@ -304,6 +304,49 @@ and the agents cost $0.60.
 - **Guard denials:** 14 in the treatment, 9 of them `git fetch` to a remote and 5 output
   redirects outside the environment; 2 redirects in the control.
 
+**The default prompt's autonomy guidance, exploratory.** Claude Code's default system prompt
+(claude 2.1.346, as recorded in a control session) holds about 2.8k characters of guidance on
+acting without checking in: five paragraphs, from the one on reasoning effort to the one on
+blocked parts of a task. They say that a task's size is no reason to check in first, that
+approval of a choice the agent could make itself is no reason to ask, and that the agent should
+settle open design choices itself, list them in its final message, and "Start editing once you
+know the first change". Two passes on the same day
+tested it from both sides, with revision 2's router, the two plan-worthy cases, 10 runs per
+case and arm, `bypassPermissions` and no judges.
+
+- **Trim:** the treatment's whole system prompt came from a file through
+  `harness/claude-code-plan-mode-system.toml` and `--system-prompt-file`. The file held the
+  recorded default prompt without that guidance, followed by the router. Claude Code appends its
+  WebSearch and Artifact paragraphs to a custom system prompt, so the file leaves them out and
+  each is sent once, after the router. The recorded prompt is static, so its memory directory
+  is the recorded session's.
+- **Agent plus guidance:** the agent overlay with that guidance placed before the router in the
+  agent's prompt.
+
+All 80 sessions completed, and the agents cost $1.65. Every permission denial was on Bash,
+mostly the guard blocking output redirects.
+
+| Plan mode before the first change, runs of 10 | Trim T | Trim C | Agent + guidance T | Agent + guidance C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 8 | 0 | 5 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 | 3 | 0 |
+
+| Router's setting | Plan-worthy runs that planned |
+| --- | --- |
+| Inline, full default prompt | 11 of 30 |
+| Appended to the full default prompt | 3 of 20 |
+| Appended to the default prompt without the autonomy guidance | 18 of 20 |
+| Agent prompt, no default prompt | 20 of 20 |
+| Agent prompt with the autonomy guidance | 8 of 20 |
+
+Removing the guidance raised the appended router from 3 of 20 to 18 of 20 (Fisher exact
+p < 0.001), and adding it to the agent's prompt lowered 20 of 20 to 8 of 20 (p < 0.001). The
+rest of the default prompt made no measurable difference: the trimmed default with the router
+planned about as often as the agent without any default (18 against 20 of 20, p = 0.49). Every
+run that planned entered plan mode before changing the repository and ended with a clean tree.
+The router's plan-first rule loses to this guidance when both are present; none of these passes
+measured the trimmed prompt on small cases.
+
 ### Routing out of the skills (2026-12-14)
 
 The skills with the routing lines cut from `hardening-plans`, `working-with-tdd` and
