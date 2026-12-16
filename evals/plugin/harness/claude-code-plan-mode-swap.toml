@@ -1,0 +1,62 @@
+# claude-code-plan-mode.toml with the agent under test on a recorded system prompt,
+# in both arms. Used to ask whether Haiku given Sonnet's system prompt plans the
+# way Sonnet does (#319): Claude Code's own prompt for Haiku 5.5 adds guidance on
+# acting without checking in that no other model receives. The two match on open
+# feature requests only. Haiku plans specified features that Sonnet builds, and loads
+# more skills, so measure those on Sonnet; see "Plan or act" in NOTES.md.
+#
+# SP_PROMPT_TEMPLATE names the prompt, recorded with `prompt_swap.py record`, and
+# SP_PROMPT_SWAP names prompt_swap.py. Pass both with --agent-env, which records
+# them in conditions.json. A session without either fails before it starts.
+# prompt_swap.py's docstring says what a custom system prompt loses and how the
+# script restores it.
+#
+# Compared with a native Sonnet session on claude 2.1.348, the system prompt, tools,
+# effort and attachments match, except that Haiku keeps its own model name, commit
+# attribution and token-budget reminder. The git-status text arrives in its own
+# reminder instead of sharing one with the user's email.
+#
+# Unlike claude-code-plan-mode-system.toml, the router stays inline through
+# --bootstrap, so this overlay's runs compare directly with
+# claude-code-plan-mode.toml's. Everything else is as in that file.
+
+label = "claude-code"
+
+[dispatch]
+exec_template = '''
+cd <eval-root> && : "${SP_PROMPT_SWAP:?}" "${SP_PROMPT_TEMPLATE:?}" && \
+  python3 "$SP_PROMPT_SWAP" render "$SP_PROMPT_TEMPLATE" <dispatch_prompt_path> <outputs_dir>/system-prompt.md \
+  > <outputs_dir>/user-message.json && \
+  claude -p --setting-sources project,local --system-prompt-file <outputs_dir>/system-prompt.md \
+  --input-format stream-json --output-format stream-json --verbose \
+  --permission-prompt-tool stdio --disallowed-tools ExitPlanMode AskUserQuestion SendToProject SendToProjectContext{mode_args}{model_arg} \
+  < <outputs_dir>/user-message.json \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+judge_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+responder_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+
+[conversation]
+resume_exec_template = '''
+cd <eval-root> && claude -p --resume {session_arg} --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  {prompt_arg} \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+
+# --setting-sources project,local is in every template, as in
+# claude-code-isolated.toml, which verified the isolation on 2026-12-12.
+[shadow]
+isolates_live_sources = true
