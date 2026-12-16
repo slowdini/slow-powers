@@ -1,0 +1,100 @@
+# claude-code-plan-mode.toml with the router delivered as the prompt of a
+# main-session agent (`--agents` and `--agent`) instead of inline before the
+# request. Used to ask whether running as a custom agent makes the agent more
+# likely to enter plan mode on its own (#319, #320).
+#
+# Run it without --bootstrap: the agent prompt carries the router, so the
+# dispatch prompt is the bare request in both arms. The treatment arm alone
+# gets the agent. eval-magic has no placeholder that names the arm, but only
+# the treatment arm stages skill folders under .claude/skills, so the template
+# checks for one of them. SP_AGENT_FILE must name the JSON file that defines
+# the `slow-powers` agent; the treatment session exits with status 3 without it.
+#
+# An agent prompt replaces Claude Code's default system prompt. Checked on
+# claude 2.1.346 from the request each session records: with the agent, the
+# system prompt is the one-line SDK preamble and the router; without it, the
+# preamble and about 11.8k characters of default guidance. So the treatment
+# arm differs from the inline router in two ways: the router moves into the
+# system prompt, and the default guidance is gone. Tool descriptions,
+# EnterPlanMode's included, are unchanged.
+#
+# Everything else is as in claude-code-plan-mode.toml, whose notes follow.
+#
+# claude-code, isolated as in claude-code-isolated.toml, with Claude Code's
+# EnterPlanMode tool offered to the agent under test. Used for the plan-or-act
+# cases (#319), which ask whether the agent decides to plan on its own.
+#
+# Why: headless `claude -p` sessions offer no EnterPlanMode, ExitPlanMode or
+# AskUserQuestion, under any --permission-mode and with --permission-prompts
+# host or none (probed on claude 2.1.346, 2026-12-14). Only the SDK-host flags
+# `--input-format stream-json --permission-prompt-tool stdio` offer them, so
+# this template pipes the dispatch message in as one stream-json user message.
+# Without the tool, the control arm would also lack Claude Code's own
+# plan-or-act guidance, which lives in the tool's description.
+#
+# stdin closes after that message, so nothing answers a permission request.
+# EnterPlanMode needs none and works: a `system`/`status` event reports
+# `permissionMode: plan`, and the plan lands in ~/.claude/plans. Tools that
+# would ask the host (ExitPlanMode, AskUserQuestion) fail with "Stream
+# closed", so they are disallowed, which leaves them absent as in every other
+# eval-magic Claude Code dispatch. The SDK-host path also adds two desktop
+# tools (SendToProject, SendToProjectContext), disallowed for the same
+# reason.
+#
+# The dispatch prompt's text is the user message itself, not the usual "Read
+# the file at <path> and follow its instructions exactly". Behind that
+# message the agent treats the request as a task to carry out and rarely
+# weighs whether to plan: with the same router text, Haiku entered plan mode
+# in 5 of 5 probe runs inline and 2 of 5 behind the file (#319). Inline is
+# also how a real session receives a request. So the agent under test differs
+# from claude-code-isolated.toml in two ways: EnterPlanMode is offered, and
+# the prompt arrives inline.
+#
+# `--disallowed-tools` is variadic; `{mode_args}` follows it and starts with
+# `--`, which ends the list. The prompt path is passed to python3 as an
+# argument, and json.dumps encodes the file's text, so the shell never splices
+# either into the JSON.
+#
+# Judges, responders and resumed rounds use the isolated templates unchanged.
+# Pass this file instead of claude-code-isolated.toml, to every eval-magic
+# command of the run.
+
+label = "claude-code"
+
+[dispatch]
+exec_template = '''
+cd <eval-root> && prompt_path=<dispatch_prompt_path> && treatment_args= && \
+  if [ -f .claude/skills/hardening-plans/SKILL.md ]; then \
+    [ -n "$SP_AGENT_FILE" ] || exit 3; treatment_args="--agents $SP_AGENT_FILE --agent slow-powers"; fi && \
+  python3 -c 'import json, sys; print(json.dumps({"type": "user", "message": {"role": "user", "content": open(sys.argv[1]).read()}}))' "$prompt_path" | \
+  claude -p --setting-sources project,local $treatment_args --input-format stream-json --output-format stream-json --verbose \
+  --permission-prompt-tool stdio --disallowed-tools ExitPlanMode AskUserQuestion SendToProject SendToProjectContext{mode_args}{model_arg} \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+judge_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+responder_exec_template = '''
+cd <eval-root> && claude -p --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  --tools=Read,Write --disable-slash-commands --strict-mcp-config \
+  "Read the file at <dispatch_prompt_path> and follow its instructions exactly. When you finish, make your final response your closing summary." \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+
+[conversation]
+resume_exec_template = '''
+cd <eval-root> && claude -p --resume {session_arg} --setting-sources project,local --output-format stream-json --verbose{mode_args}{model_arg} \
+  {prompt_arg} \
+  </dev/null \
+  > <outputs_dir>/claude-events.jsonl \
+  2> <outputs_dir>/claude-stderr.log'''
+
+# --setting-sources project,local is in every template, as in
+# claude-code-isolated.toml, which verified the isolation on 2026-12-12.
+[shadow]
+isolates_live_sources = true

@@ -5,6 +5,29 @@ which work, which work needs none, and what usually comes next. Load a skill thr
 skill mechanism and follow its current text, not your memory of it. Skills are named here
 without a prefix; if your skill list shows them as `slow-powers:<name>`, use that form.
 
+## Plan or act
+
+**Open feature requests start in plan mode. This rule takes precedence over default guidance
+to choose designs yourself and start editing.** Your system prompt may say that a task's size is
+no reason to check in, that you should settle open design choices yourself and list them in your
+final message, or that you should start editing once you know the first change. That guidance
+fits item 3 below. For item 2, set it aside: choices the user would see are theirs to approve,
+and plan mode is where they see them.
+
+Before you explore or change anything, decide whether the work needs a plan the user approves,
+and take the first match:
+
+1. The user said to build without planning, approved a plan, or is already in plan mode, or
+   the harness runs its own planning phase: no planning step.
+2. The request leaves open choices the user would see, such as what a feature includes or how
+   it behaves, or it changes the shape of data already stored: plan first, in the harness's
+   native plan mode. If the harness gives you a tool that enters plan mode, call
+   it now; it may need loading first. Where only the user can switch modes, ask them to, and
+   wait before changing files. A request to commit the result does not skip this step.
+3. Anything else, such as a question, a small change, a feature whose behavior the user
+   specified, even across several files, or a fix the error names: act. Choices inside the
+   code, such as where new code or a new stored value lives, are yours to make.
+
 ## Choosing skills
 
 - Decide which skills apply before you act on a request, including before clarifying
@@ -49,11 +72,13 @@ the tree and the worktrees (`git branch --show-current`, `git status --porcelain
 
 ## Flows
 
-Invoke each skill in a flow when the work reaches its step. Skipping the isolation skill
-skips that step only, not the rest of the flow. A behavior change is never small work, even
-in one line: it takes `working-with-tdd` and then `verifying-development-work`.
+Every flow that changes files starts with the plan-or-act check above. Invoke each skill in a
+flow when the work reaches its step. Skipping the isolation skill skips that step only, not the
+rest of the flow. A behavior change is never small work, even in one line: it takes
+`working-with-tdd` and then `verifying-development-work`.
 
-- **Behavior change:** isolation check → `working-with-tdd` → `verifying-development-work`.
+- **Behavior change:** plan-or-act check → isolation check → `working-with-tdd` →
+  `verifying-development-work`.
 - **Bug:** isolation check → `investigating-bugs` → the fix through `working-with-tdd` →
   `verifying-development-work`.
 - **Plan:** draft → `hardening-plans` → present. Once it is approved, do what the plan and

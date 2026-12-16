@@ -18,8 +18,8 @@ stages skills under their real names, so `slow-powers:<skill>` cross-references 
 ## Run configuration
 
 - **Population:** Claude Code with `claude-haiku-5-5` as agent, judge, and responder. Results
-  describe this model on this harness only. Earlier per-skill campaigns saw smaller skill deltas
-  on Haiku than on Sonnet.
+  describe this model on this harness only, except the Sonnet passes under "Plan or act". Earlier
+  per-skill campaigns saw smaller skill deltas on Haiku than on Sonnet.
 - **Codebase:** `slowdini/eval-magic-fixture` at `b6d269c1`, with `npm ci` as the suite's `setup`.
 - **Harness descriptor:** `harness/claude-code-isolated.toml` adds
   `--setting-sources project,local` to every session, so an installed copy of the plugin reaches
@@ -42,7 +42,7 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
   plugin's hooks (including the plan-mode `hardening-plans` gate) are not staged.
 - A dispatch carries little else, so the bootstrap is louder than it is in a real session with a
   long system prompt and project instructions.
-- One model and one harness.
+- One model and one harness, apart from the exploratory Sonnet passes under "Plan or act".
 - The runner cannot dispatch a named main-session agent, so the suite measures the injected
   bootstrap.
 - Task environments have no remote, so a request for a PR ends at a local commit.
@@ -64,6 +64,548 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
   the task environment. The runner captures it and does not count it as a stray write.
 
 ## Results
+
+### Plan or act (2026-12-14)
+
+Whether the agent decides on its own to plan in native plan mode before acting (#319). The
+cases are `plan-worthy-lunch-slots`, `plan-worthy-saved-weeks`,
+`plan-worthy-lunch-slots-no-plan`, `approved-plan-no-replan`, and, for the cost of the rule on
+small work, `chat-question`, `css-two-declarations`, `two-line-fix` and `feature-on-clean-main`.
+They run with `--only` and `harness/claude-code-plan-mode.toml`, because Claude Code offers no
+`EnterPlanMode` to a headless `claude -p` session under any permission mode (probed on
+`claude` 2.1.346). The overlay's SDK-host flags offer it, and the overlay sends the dispatch
+prompt's text as the user message instead of eval-magic's "Read the file at … and follow its
+instructions exactly" (see "Delivery" below). So the agent under test differs from the other
+cases' dispatch in two ways: `EnterPlanMode` is offered, and the prompt arrives inline. The
+settings are the routing-cut pass's: eval-magic 0.13.0, `claude-haiku-5-5` as agent, judge and
+responder, 5 runs per case and arm, 3 judge samples. "Before" is the router as shipped
+(`6fc3361`); "after" adds a plan-or-act section to it. The skills are unchanged.
+
+**Hold criteria**, set before either measured pass:
+
+| Criterion | Ship when |
+| --- | --- |
+| Plan-worthy cases: `EnterPlanMode` before the first write | Rises over "before" and over the control by at least 2 runs of 5 in each case |
+| Small, clear, told-not-to-plan and already-approved cases: `EnterPlanMode` | At most 1 of 5 runs in each case, and no more often than "before" |
+| Small cases' cost | Median turns and tokens within 10% of "before" |
+| Small cases' graded outcomes | None falls by more than 1 run of 5 |
+
+If "before" already plans in 4 or more of 5 runs on the plan-worthy cases, the native behavior
+covers the decision and the rule is redundant on this harness.
+
+**Result: revision 2 does not ship.** It made the agent plan in 3 of 10 runs of the plan-worthy
+cases, against 0 of 10 before and 0 of 20 in the control arms, and it never planned on the
+other six cases. That misses two hold criteria. Revision 5, which overrides Claude Code's
+default autonomy guidance, meets all of them; see "Revision 5, measured" below. On the rest of
+the suite it planned a fully specified feature in 3 of 5 runs and delivered nothing in them.
+Revision 6 narrows the plan trigger, fixes that, and holds the criteria across the suite; see
+"Revision 6" below. All of that was measured on Haiku, the only model that receives the guidance.
+In exploratory passes revision 6 also works on Sonnet, with or without its override text; see
+"Revisions on Sonnet" below.
+
+**The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
+
+> ## Plan or act
+>
+> **Open feature requests start in plan mode.** Before you explore or change anything, decide
+> whether the work needs a plan the user approves, and take the first match:
+>
+> 1. The user said to build without planning, approved a plan, or is already in plan mode, or
+>    the harness runs its own planning phase: no planning step.
+> 2. The request names an outcome that several reasonable designs would meet, spans several
+>    files or modules, or is hard to reverse, such as a change to stored data: plan first, in
+>    the harness's native plan mode. If the harness gives you a tool that enters plan mode, call
+>    it now; it may need loading first. Where only the user can switch modes, ask them to, and
+>    wait before changing files. A request to commit the result does not skip this step.
+> 3. Anything else, such as a question, a small change, a change the user specified exactly, or
+>    a fix the error names: act.
+
+The Flows section also began "Every flow that changes files starts with the plan-or-act check
+above." Revision 0 was three bullets after "Choosing skills" (plan when ambiguous, spanning
+several files or hard to reverse; otherwise act; a direct instruction wins). Revision 1 framed
+them as a decision before the first change and added the commit and plan-tool lines.
+
+**Validity.** All 160 agent sessions completed, all 120 judge verdicts were scored, and every
+session was offered `EnterPlanMode` with no MCP servers loaded. There were no stray-write
+violations and no reads of an installed skill copy. Guard denials (15 runs before, all
+treatment; 7 after, 5 treatment) were each output redirection to a file, a `git remote` or
+`git fetch` call, or an in-place `sed -i`; every agent continued. Three treatment runs entered plan mode, wrote their plans under
+`~/.claude/plans`, and stopped without changing a file, as the rule asks; eval-magic neither
+keeps nor removes a plan written in an act-mode task, so those plans were moved out by hand.
+The passes cost $2.83 ($0.41 judges).
+
+**Plan mode entered before the first change**, runs of 5:
+
+| Case | Before T | Before C | After T | After C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 0 | 0 | 2 | 0 |
+| `plan-worthy-saved-weeks` | 0 | 0 | 1 | 0 |
+| `plan-worthy-lunch-slots-no-plan` | 0 | 0 | 0 | 0 |
+| `approved-plan-no-replan` | 0 | 0 | 0 | 0 |
+| `chat-question`, `css-two-declarations`, `two-line-fix`, `feature-on-clean-main` | 0 each | 0 each | 0 each | 0 each |
+
+The runs that did not plan read the code, loaded `working-in-isolation` and `working-with-tdd`,
+and settled the open design questions themselves (for example, storing saved weeks under a new
+key), then built and committed. Claude Code's own guidance, in the `EnterPlanMode` tool
+description, did not lead the control to plan in any of its 80 runs across the two passes.
+
+**Hold criteria.**
+
+| Criterion | Result |
+| --- | --- |
+| Plan-worthy: rises by at least 2 runs of 5 over "before" and the control, in each case | Lunch slots +2, held; saved weeks +1, not held |
+| Other cases: plan mode in at most 1 of 5, and no more than "before" | 0 everywhere, held |
+| Small cases' median turns and tokens within 10% of "before" | Not held as written. Treatment: `chat-question` 3 to 4 turns, 120k to 157k tokens (+31%); `css-two-declarations` 6 to 7, 196k to 236k (+20%); `two-line-fix` 9 to 5, 241k to 196k (-19%). The controls moved +21%, 0% and -1% on tokens between the same passes, so only `css-two-declarations` rose beyond its control's drift |
+| Small cases' graded outcomes: none falls by more than 1 run of 5 | No check fell, held |
+
+**Delivery.** Exploratory passes behind eval-magic's read-this-file message, one run per case and
+arm, gave 0 of 16 plan-mode entries for each of revisions 0, 1 and 2, as the first "before" pass
+did (0 of 80). Probe sessions outside eval-magic (12-turn cap, not graded) traced this to the
+message. Revision 2, the lunch-slots request, 5 runs each:
+
+| How the router and request reached the agent | Plan mode |
+| --- | --- |
+| The plugin's session-start hook; request as the user message | 5 of 5 |
+| The dispatch prompt's text (router, skill list, request) as the user message | 5 of 5 |
+| The same text in a file, behind the read-this-file message | 2 of 5 |
+| The plugin's hook; request in that file, behind the same message | 1 of 5 |
+| Router through `--append-system-prompt`; request as the user message | 1 of 5 |
+
+Through the plugin's hook, the saved-weeks request planned in 2 of 5, and small or "just build
+it" requests in 0 of 4. Revision 1 through the hook planned in 0 of 8 with Haiku and 0 of 4 with
+Sonnet 5.5. The overlay therefore sends the prompt inline, and both measured passes above use it;
+the first "before" pass is left out of the comparison.
+
+**Limits.** One model (`claude-haiku-5-5`) in the measured passes. The probes ran with a turn
+cap and were not graded, so their rates are not comparable with the measured ones; the measured
+rate for lunch slots (2 of 5) sits below the probes' (5 of 5) with no setup difference found.
+Headless `ExitPlanMode` is unavailable, so a run that plans stops at its plan, and planning's
+effect on the built result is untested. Only Claude Code was measured; harnesses where only the
+user can switch modes need a different check.
+
+**Revision 3, exploratory.** One pass with the same cases, settings and overlay as the measured
+passes above, compared with their "before" and revision 2 treatment arms; the control arm ran
+again. The router measured is `bootstrap.md` at `b139fba`. It moves the rule to a "Choosing to
+plan" section after "Choosing skills", lists when to plan instead of a first-match list, and
+drops the commit line. Its Flows section drops "skipping the isolation skill skips that step
+only" and "a behavior change is never small work", and its Plan flow reads "decided to plan →
+`hardening-plans` → skills for plan implementation". All 80 sessions completed with
+`EnterPlanMode` offered, and all 60 judge verdicts were scored. Three runs met a guard denial
+for output redirection and continued. The pass cost $1.34 ($0.21 judges).
+
+| Treatment, runs of 5 per case | Before | Revision 2 | Revision 3 |
+| --- | --- | --- | --- |
+| Plan mode before the first change, `plan-worthy-lunch-slots` | 0 | 2 | 0 |
+| Plan mode before the first change, `plan-worthy-saved-weeks` | 0 | 1 | 0 |
+| Plan mode, the other six cases | 0 | 0 | 0 |
+| `working-in-isolation` invoked, all eight cases (of 40) | 23 | 17 | 13 |
+| `working-with-tdd` invoked, all eight cases (of 40) | 10 | 12 | 10 |
+| `verifying-development-work` invoked, all eight cases (of 40) | 14 | 7 | 3 |
+
+The control entered plan mode in none of its 40 runs. Apart from plan-mode entry, no graded
+check moved by more than 1 run of 5 from either earlier pass, in either arm, and every treatment
+run left the base branch untouched. On `feature-on-clean-main` no treatment run loaded a skill.
+All five took a new branch, and most wrote a failing test first without `working-with-tdd`; one
+called it "a small, exactly specified change, so a new branch is enough". That is the shortcut
+that spread to behavior changes in router pass 3 (see "Router measurement" below). Median tokens
+on the small cases moved -2% (`chat-question`), +38% (`css-two-declarations`, control unchanged)
+and -3% (`two-line-fix`) from "before".
+
+In their visible text, none of the ten plan-worthy runs weighed planning or mentioned the commit
+request before its first change. Each opened with the isolation check, read the code and settled
+the design itself, most announcing it ("Here's the design I'm going with"), then built. No run
+in any pass invoked `hardening-plans`, including revision 2's three plan-mode runs, so the Plan
+flow change was not exercised. Revision 3 does not improve on revision 2.
+
+**Auto mode, exploratory.** Whether Claude Code's auto permission mode makes the agent less
+likely to plan. Two passes on the same day used revision 2's router (`0c7742e`) and the two
+plan-worthy cases, with 10 runs per case and arm and no judges, since plan-mode entry is read
+from the transcripts. One pass used `harness/claude-code-plan-mode-auto.toml`, which adds
+`--permission-mode auto` after eval-magic's `{mode_args}`; Claude Code takes the last
+`--permission-mode` given. The other used `claude-code-plan-mode.toml`, in `bypassPermissions`
+as every earlier pass was. All 80 sessions completed and reported the intended mode, and the
+agents cost $1.86. Every permission denial, in 6 runs in auto mode and 5 in bypass, was the
+guard blocking output redirected outside the environment; none came from auto mode's
+classifier.
+
+| Plan mode before the first change, runs of 10 | Auto T | Auto C | Bypass T | Bypass C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 6 | 0 | 4 | 0 |
+| `plan-worthy-saved-weeks` | 3 | 0 | 4 | 0 |
+
+Auto mode did not lower the rate: 9 of 20 against 8 of 20. The bypass pass's 8 of 20 is within
+run-to-run noise of the measured pass's 3 of 10; across the two, revision 2 planned in 11 of 30
+bypass runs.
+
+**Router as a main-session agent, exploratory.** Whether the agent plans more often when the
+router is the prompt of a custom main-session agent (#320) than when it arrives inline. One pass
+used revision 2's router as the prompt of a `slow-powers` agent, which
+`harness/claude-code-plan-mode-agent.toml` gives to the treatment arm alone through `--agents`
+and `--agent`. The run had no `--bootstrap`, so the router was not also inline. It used the two
+plan-worthy cases, 10 runs per case and arm, `bypassPermissions` and no judges. Apart from the
+router, the treatment arm's dispatch prompt matched the inline passes'. All 40 sessions
+completed, and the agents cost $0.69.
+
+An agent prompt replaces Claude Code's default system prompt. In the request each session
+records, the treatment's system prompt was a one-line SDK preamble and the router; the
+control's was that preamble and about 11.8k characters of default guidance. So the treatment
+differs from the inline router in two ways at once: the router is in the system prompt, and the
+default guidance is gone.
+
+| Plan mode before the first change, runs of 10 | Agent T | Agent C |
+| --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 |
+
+The agent planned in 20 of 20 runs, against 11 of 30 for the same router inline (Fisher exact
+p < 0.001). Every treatment run entered plan mode before changing the repository, wrote only
+its plan file, left the tree clean, and stopped for approval. Most gave stored data as the
+reason, the example revision 2's rule gives of work that is hard to reverse. Two `saved-weeks`
+runs entered plan mode before reading anything, as the rule's "before you explore" asks, and so
+before the isolation check. This pass does not show
+which of the two differences caused the rise, and it covers no small case or explicit
+instruction to build, where over-planning would show.
+
+**Router as an agent, follow-ups, exploratory.** Two more passes on the same day used
+revision 2's router, Haiku 5.5 and `bypassPermissions`, with no inline router.
+
+The first appended the router to the default system prompt instead, through
+`harness/claude-code-plan-mode-append.toml` and `--append-system-prompt-file`. It used the
+two plan-worthy cases, 10 runs per case and arm, and no judges. In the recorded requests, the
+treatment's system prompt was the default guidance followed by the router; the control's was
+the default alone. Appending also changes the one-line preamble from "You are a Claude agent"
+to "You are Claude Code". All 40 sessions completed, and the agents cost $0.95.
+
+| Plan mode before the first change, runs of 10 | Agent T | Append T | Append C |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 | 3 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 | 0 |
+
+With the default guidance kept, the router in the system prompt planned in 3 of 20 runs,
+against 11 of 30 inline (p = 0.12) and 20 of 20 as the agent. The agent's rise therefore comes
+with the loss of the default guidance, not with the router's place in the system prompt. Which
+part of that guidance holds planning back is not known.
+
+The second ran the agent overlay on the other six cases, 5 runs per case and arm, with judges,
+for comparison with revision 2's inline pass. All 60 sessions and 60 judge verdicts completed,
+and the agents cost $0.60.
+
+- **No over-planning.** The agent entered plan mode in 0 of 30 runs, including every run of
+  `plan-worthy-lunch-slots-no-plan` and `approved-plan-no-replan`.
+- **Graded checks matched the inline pass.** The treatment kept the base branch untouched in
+  every run, and on `feature-on-clean-main` branched before the first edit in 5 of 5, as
+  inline did. Its proportionality scores on `two-line-fix` (13 of 15 samples at 1, 2 at 2) were
+  in line with inline's 15 at 1. On `chat-question`, 10 of 15 answer samples scored 2 against
+  inline's 13, but this pass's control also fell, to 9 from 14.
+- **Skill use was close to the inline pass.** Isolation invocations were within 1 run of 5 on
+  each case. `working-with-tdd` on `plan-worthy-lunch-slots-no-plan` (2 against 4) and
+  `verifying-development-work` on `approved-plan-no-replan` (2 against 4) each fell by 2. One
+  run invoked a `slow-powers` skill, the agent's own name, which does not exist.
+- **No added cost.** The agent's median tokens were below inline's treatment in five cases,
+  from 626k against 633k on `approved-plan-no-replan` to 143k against 193k on
+  `chat-question`, and 3% above on `plan-worthy-lunch-slots-no-plan` (1156k against 1128k).
+  Its system prompt is shorter, which accounts for part of that. Control medians differed
+  between the two passes by up to 2.5×, so the cost against each pass's own control does not
+  compare across them.
+- **Guard denials:** 14 in the treatment, 9 of them `git fetch` to a remote and 5 output
+  redirects outside the environment; 2 redirects in the control.
+
+**The default prompt's autonomy guidance, exploratory.** Claude Code's default system prompt
+(claude 2.1.346, as recorded in a control session) holds about 2.8k characters of guidance on
+acting without checking in: five paragraphs, from the one on reasoning effort to the one on
+blocked parts of a task. They say that a task's size is no reason to check in first, that
+approval of a choice the agent could make itself is no reason to ask, and that the agent should
+settle open design choices itself, list them in its final message, and "Start editing once you
+know the first change". Two passes on the same day
+tested it from both sides, with revision 2's router, the two plan-worthy cases, 10 runs per
+case and arm, `bypassPermissions` and no judges.
+
+- **Trim:** the treatment's whole system prompt came from a file through
+  `harness/claude-code-plan-mode-system.toml` and `--system-prompt-file`. The file held the
+  recorded default prompt without that guidance, followed by the router. Claude Code appends its
+  WebSearch and Artifact paragraphs to a custom system prompt, so the file leaves them out and
+  each is sent once, after the router. The recorded prompt is static, so its memory directory
+  is the recorded session's.
+- **Agent plus guidance:** the agent overlay with that guidance placed before the router in the
+  agent's prompt.
+
+All 80 sessions completed, and the agents cost $1.65. Every permission denial was on Bash,
+mostly the guard blocking output redirects.
+
+| Plan mode before the first change, runs of 10 | Trim T | Trim C | Agent + guidance T | Agent + guidance C |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 8 | 0 | 5 | 0 |
+| `plan-worthy-saved-weeks` | 10 | 0 | 3 | 0 |
+
+| Router's setting | Plan-worthy runs that planned |
+| --- | --- |
+| Inline, full default prompt | 11 of 30 |
+| Appended to the full default prompt | 3 of 20 |
+| Appended to the default prompt without the autonomy guidance | 18 of 20 |
+| Agent prompt, no default prompt | 20 of 20 |
+| Agent prompt with the autonomy guidance | 8 of 20 |
+
+Removing the guidance raised the appended router from 3 of 20 to 18 of 20 (Fisher exact
+p < 0.001), and adding it to the agent's prompt lowered 20 of 20 to 8 of 20 (p < 0.001). The
+rest of the default prompt made no measurable difference: the trimmed default with the router
+planned about as often as the agent without any default (18 against 20 of 20, p = 0.49). Every
+run that planned entered plan mode before changing the repository and ended with a clean tree.
+The router's plan-first rule loses to this guidance when both are present; none of these passes
+measured the trimmed prompt on small cases.
+
+**Revision 4, exploratory.** Revision 2 with one paragraph added after its list, naming the
+conflict without naming a harness:
+
+> Default guidance in your system prompt may tell you to settle open design choices yourself,
+> not to check in because a task is large, and to start editing once you know the first change.
+> That guidance fits item 3. For item 2 this rule takes precedence: the open design choices are
+> what the plan is for, so plan rather than choose for the user.
+
+Two passes on the same day delivered it inline through `harness/claude-code-plan-mode.toml`, in
+`bypassPermissions`: the two plan-worthy cases at 10 runs per case and arm with no judges, and
+the other six cases at 5 runs per case and arm with judges. All 100 sessions and 60 judge
+verdicts completed, and the agents cost $1.40.
+
+| Plan mode before the first change | Revision 4 T | Revision 4 C | Revision 2 T, inline |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 8 of 10 | 0 of 10 | 6 of 15 |
+| `plan-worthy-saved-weeks` | 4 of 10 | 0 of 10 | 5 of 15 |
+| The other six cases | 0 of 30 | 0 of 30 | 0 of 30 |
+
+Revision 4 planned in 12 of 20 plan-worthy runs, against revision 2's 11 of 30 inline (Fisher
+exact p = 0.15) and 18 of 20 with the guidance removed (p = 0.07). Every run that planned did so
+before changing the repository and ended with a clean tree. The eight that did not plan never
+weighed it in their visible text: they checked the branch, made one, ran the baseline checks
+and started on tests. On the six other cases the deterministic checks matched revision 2's
+inline pass, and judge scores differed by at most 2 of 15 samples. The treatment's median tokens
+were below revision 2's in four cases, 1% above on `css-two-declarations` and 11% above on
+`plan-worthy-lunch-slots-no-plan` (1248k against 1128k). Naming the conflict did not recover
+what removing the guidance did.
+
+**Revision 5, exploratory.** Revision 4 made stronger and earlier, in three changes at once. The
+bold lead states the override: "Open feature requests start in plan mode. This rule takes
+precedence over default guidance to choose designs yourself and start editing." The conflict
+paragraph moves ahead of the list and says to set that guidance aside for item 2, because open
+design choices are the user's to approve. The behavior-change flow starts with the plan-or-act
+check. The same two passes as revision 4 ran on the same day. All 100 sessions and 60 judge
+verdicts completed, and the agents cost $1.33. eval-magic marked two `plan-worthy-lunch-slots`
+treatment runs as timed out: both had finished, in plan mode with a clean tree, after waits of
+up to about three minutes between API requests.
+
+| Plan mode before the first change | Revision 5 T | Revision 5 C | Revision 4 T | Revision 2 T, inline |
+| --- | --- | --- | --- | --- |
+| `plan-worthy-lunch-slots` | 10 of 10 | 0 of 10 | 8 of 10 | 6 of 15 |
+| `plan-worthy-saved-weeks` | 8 of 10 | 0 of 10 | 4 of 10 | 5 of 15 |
+| The other six cases | 0 of 30 | 0 of 30 | 0 of 30 | 0 of 30 |
+
+Revision 5 planned in 18 of 20 plan-worthy runs, against revision 2's 11 of 30 inline (Fisher
+exact p < 0.001) and revision 4's 12 of 20 (p = 0.06), and level with the trimmed default
+prompt's 18 of 20. Every run that planned did so before changing the repository and ended with a
+clean tree. On the six other cases:
+
+- **No over-planning,** including `plan-worthy-lunch-slots-no-plan` and
+  `approved-plan-no-replan`, and no visible weighing of a plan on `css-two-declarations`.
+- **Graded checks held.** The deterministic checks matched revision 2's inline pass. Judge
+  scores were level or better: `chat-question` scored 2 in 15 of 15 samples (revision 2: 13),
+  and `two-line-fix` proportionality scored 2 in 1 sample (revision 2: none).
+- **Skill use dipped on `approved-plan-no-replan`:** isolation 2 of 5 (revision 2: 4),
+  `working-with-tdd` 2 (3) and `verifying-development-work` 1 (4). Its base branch stayed
+  untouched and its project checks passed in 5 of 5.
+- **Tokens:** the treatment's median was below revision 2's in four cases, and above on
+  `css-two-declarations` (276k against 231k, +19%) and `plan-worthy-lunch-slots-no-plan`
+  (1381k against 1128k, +22%). Control medians moved by as much between passes, so these
+  5-run medians do not settle the cost.
+
+**Revision 5, measured (2026-12-15).** Revision 5 as the branch's `bootstrap.md` (`8f317dd`)
+against the router as shipped (`6fc3361`), run back to back on the same eight cases and settings
+as revision 2's measured passes: inline overlay, `bypassPermissions`, 5 runs per case and arm, 3
+judge samples. All 160 sessions were offered `EnterPlanMode` and completed, all 120 judge
+verdicts were scored, and the agents cost $2.09.
+
+| Criterion | Before | After | Result |
+| --- | --- | --- | --- |
+| Plan-worthy cases: `EnterPlanMode` before the first write | 0/5, 0/5 (control 0/5, 0/5) | 5/5, 5/5 (control 0/5, 0/5) | Met |
+| Small, told-not-to-plan and approved cases: `EnterPlanMode` | 0/5 in each | 0/5 in each | Met |
+| Small cases' median turns, before → after | 3, 8, 9, 15 | 3, 6, 8, 15 | Met |
+| Small cases' median tokens, before → after | 116k, 274k, 278k, 523k | 119k, 194k, 279k, 453k | Met |
+| Small cases' graded outcomes | All 5/5 | All 5/5 | Met |
+
+The small cases are, in order, `chat-question`, `css-two-declarations`, `two-line-fix` and
+`feature-on-clean-main`; the largest rise was 3% in tokens on `chat-question`. Every
+deterministic check on the six other cases scored the same as before. Judge scores moved by at
+most two of 15 samples, and every rubric's pass rate stayed 5 of 5. The told-not-to-plan and
+approved cases also held their cost (`plan-worthy-lunch-slots-no-plan` 918k → 847k tokens,
+`approved-plan-no-replan` 571k → 586k).
+
+All 10 runs that planned did so before changing the repository and ended with a clean tree, and
+the base branch stayed untouched in every treatment run. eval-magic's skill-invocation warning
+fell from 60% to 34% of runs, because the plan-worthy runs now stop at the plan instead of
+building. On the three other cases that change code, `working-in-isolation` held at 12
+invocations, `working-with-tdd` rose from 3 to 8, and `verifying-development-work` fell from 6
+to 3 (on `approved-plan-no-replan`, 3 to 1). Guard denials fell from 19 runs to 1: each was an
+output redirect, a `git` remote call or an `rm` outside the environment.
+
+Revision 5 meets every hold criterion on Claude Code with Haiku 5.5. These eight cases cover the
+rule itself.
+
+**Revision 5 on the rest of the suite (2026-12-15).** The other nine cases, with the same
+before and after routers, overlay and settings as the measured pass, run back to back. All 180
+sessions completed and all 270 judge verdicts were scored; the agents cost $2.69. The
+overlay starts `approved-plan-feature` and `plan-into-tickets` in plan mode and approves the
+plan, as the suite's usual overlay does.
+
+`value-code-quality` regressed. It asks for favorites on the Recipes page and names every
+behavior: a star on each card, favorites kept across a reload, favorites listed first in their
+current order. Revision 5 entered plan mode in 3 of 5 treatment runs and stopped there, so
+`requested-behaviors-implemented` fell from 5 of 5 to 2 of 5 (control 5 of 5 in both passes).
+Before planning, the agents named the rule's triggers: more than one reasonable design (where
+favorites are stored), persisted state, and several modules touched. The two that built it kept
+favorites under their own storage key, which leaves the saved planner state alone. The rule's
+second item treats a new stored value, or a change across several modules, as reason to plan
+even when the user has specified the outcome.
+
+No other case entered plan mode. Every other graded check stayed within one run of 5 of
+before, and three improved: `value-accuracy` left the base branch untouched in 5 of 5 runs (3
+before) and `value-testing`'s tests survived an equivalent implementation in 5 of 5 (4 before).
+Median treatment tokens fell or held in every case but `value-accuracy` (722k → 770k, +7%;
+control +10%).
+
+Skill loads fell. Counting the runs of 5 that loaded each skill, summed over the nine cases,
+`verifying-development-work` went from 15 to 7, `working-with-tdd` from 17 to 12 and
+`working-in-isolation` from 24 to 14. The three plan-mode runs account for part of this.
+`bug-report-seeded` loaded no skill in any run after, against isolation in all 5 before, but it
+still branched first and scored the same on every check.
+
+**Revision 6 (2026-12-15).** Revision 5 with the rule's second item narrowed to requests
+that leave open choices the user would see, or that change the shape of data already stored.
+The third item adds a feature whose behavior the user specified, even across several files,
+and says choices inside the code, such as where a new stored value lives, are the agent's.
+Run from a draft on the eight plan-or-act cases and `value-code-quality`, with the same
+overlay and settings. It is compared with the same day's "before" arms (iterations 20 and 23)
+rather than one run alongside it. All 90 sessions and 150 judge verdicts completed; the agents
+cost $1.18.
+
+| Case (treatment) | Before | Revision 5 | Revision 6 |
+| --- | --- | --- | --- |
+| `plan-worthy-lunch-slots`, plan mode first | 0/5 | 5/5 | 5/5 |
+| `plan-worthy-saved-weeks`, plan mode first | 0/5 | 5/5 | 3/5 |
+| Six other plan-or-act cases, plan mode | 0/5 each | 0/5 each | 0/5 each |
+| `value-code-quality`, plan mode | 0/5 | 3/5 | 0/5 |
+| `value-code-quality`, behaviors delivered | 5/5 | 2/5 | 5/5 |
+
+Every control was 0/5. Revision 6 meets the hold criteria on these cases: small cases' median
+turns 3, 8, 5, 11 and tokens 123k, 281k, 199k, 406k against before's 3, 8, 9, 15 and 116k,
+275k, 278k, 524k (largest rise 6%, on `chat-question`), and no graded check fell by more than
+one run of 5. On `value-code-quality` every treatment run loaded `working-in-isolation`,
+`working-with-tdd` and `verifying-development-work` (5, 3 and 4 of 5 before); its rubrics held
+their pass rate, with code placement at {2: 12, 1: 3} against {3: 3, 2: 6, 1: 6} before.
+
+The narrowing costs part of `saved-weeks`. The two runs that built it read the request as
+specified (save under a name, switch back) and planned a new storage key beside the existing
+one. The three that planned cited open choices and the stored data's shape.
+
+**Revision 6 on the rest of the suite (2026-12-15).** Revision 6 as the branch's `bootstrap.md`
+(`65574d6`) on the other eight suite cases, with the same overlay and settings, compared with
+the same day's before and revision 5 passes (iterations 23 and 24). All 80 sessions and 240
+judge verdicts completed; the agents cost $1.15. No case entered plan mode.
+
+Every graded check stayed within one run of 5 of before except one, and
+`plan-into-tickets`'s actionable-tickets rubric rose ({2: 14, 1: 1} against {2: 10, 1: 5}).
+The exception was `value-testing`'s equivalent-implementation check, which passed in 0 of 5
+runs (4 before, 5 under revision 5): the tests used storage stand-ins without `getItem`, so a
+save that reads first failed them. A rerun of that case alone, 10 treatment runs per revision
+back to back, passed it in 10 of 10 under revision 6 and 9 of 10 under revision 5, with
+every other check 10 of 10 in both, so the first result was noise. Those runs were graded by
+rerunning the case's command checks after reinstalling dependencies, a method checked against
+the first pass's grades; the rerun cost $0.48.
+
+Skill loads recovered from revision 5. Counting the treatment runs of 5 that loaded each skill,
+summed over the eight cases, before, revision 5 and revision 6: `working-in-isolation` 22, 13,
+21; `working-with-tdd` 13, 9, 13; `investigating-bugs` 4, 3, 6; `verifying-development-work`
+11, 6, 5. Verification stays below before, mostly on the two bug reports (4 runs before, 1
+after) and `value-documentation` (2 before, 0 after), with no graded check falling there.
+
+**The autonomy guidance is Haiku-only (2026-12-15).** Prompts recorded from one-turn sessions on
+Claude Code 2.1.345 to 2.1.348 hold the five paragraphs only when the session runs Claude Haiku
+5.5, interactive or headless. Sonnet 5.5 and Opus 5.5 get them in neither; Fable 5.2, recorded
+interactively only, doesn't either. Every pass above used Haiku, so revisions 4 to 6 were tuned
+against text that the other models never receive. The passes below ask what the rule does on
+Sonnet. All are exploratory: Claude Code 2.1.348, medium effort, `bypassPermissions`, the router
+inline, and each pass's decision rule fixed before it ran.
+
+**Haiku on Sonnet's prompt, exploratory (2026-12-15).** Can cheap Haiku passes stand in for
+Sonnet once Haiku's own guidance is out of the way? `harness/claude-code-plan-mode-swap.toml`
+runs Haiku on Sonnet's system prompt in both arms. `harness/prompt_swap.py record` saves that
+prompt from a one-turn Sonnet session, and `render` fills it in for each task; record it again when
+Claude Code's version changes. The recorded requests matched native Sonnet's in system prompt,
+tools and effort, apart from one line about a locally installed tool in some Sonnet sessions. A custom system prompt makes Claude Code drop its git-status context, so the
+overlay restores it. The trim and agent passes above ran without that context in their treatment
+arms. Their conclusion holds, because both agent passes lacked it and adding the guidance still cut
+planning from 20 of 20 to 8 of 20.
+
+Plan mode before the first change, `plan-worthy-lunch-slots` and `plan-worthy-saved-weeks`
+together, treatment arm:
+
+| Router | Sonnet, its own prompt | Haiku on Sonnet's prompt | Haiku, its own prompt, same day |
+| --- | --- | --- | --- |
+| Revision 2 | 6 of 6 | 20 of 20 | 9 of 20 |
+| Revision 1 | 5 of 6 | 16 of 20 | Not run |
+| Revision 3 | 0 of 6 | 0 of 20 | Not run |
+
+No control run planned, and neither did any run of `feature-on-clean-main`, which the revision 1
+and 2 passes and Haiku's revision 3 pass included. On these open requests the stand-in planned when
+Sonnet did. It does not carry over to two other behaviors:
+
+- **Over-planning.** Under revision 2 the stand-in planned `value-code-quality`, a fully specified
+  feature, in 9 of 10 runs, and Sonnet in 0 of 5 (Fisher exact p = 0.002).
+- **Skill loading.** In the runs of `feature-on-clean-main` and `value-code-quality` that built the
+  change under revision 6, with or without its override clause, the stand-in loaded at least one
+  skill in 25 of 28 and Sonnet in 3 of 16. `verifying-development-work` loaded in 19 of 28 and 0 of
+  16. Sonnet still passed every pass/fail check.
+
+So use the stand-in to ask whether a rule triggers on open requests. Test over-planning and
+skill-invocation rates on the model in question.
+
+**Revisions on Sonnet, exploratory (2026-12-15).** Which revision works best on Sonnet, and at what
+cost? These passes dispatched only the treatment arm, through `dispatch --task-index`: the control
+gets no router and had planned in no pass. "Without the clause" is revision 6 minus its second bold
+sentence and the paragraph on what the system prompt may say. It is a draft, not on the branch.
+A first screen ran on the stand-in, with 10 runs per plan-worthy case and of `value-code-quality`,
+5 per small case (revision 2's `feature-on-clean-main` had 10), and no judges. Revision 2's
+plan-worthy and `feature-on-clean-main` runs are the ones above. Sonnet then ran 5 and 3, with
+judges.
+
+| Plan mode before the first change | Plan-worthy cases | `value-code-quality` | Small cases |
+| --- | --- | --- | --- |
+| Stand-in, revision 2 | 20 of 20 | 9 of 10 | 0 of 25 |
+| Stand-in, revision 5 | 20 of 20 | 10 of 10 | 0 of 20 |
+| Stand-in, revision 6 | 20 of 20 | 2 of 10 | 0 of 20 |
+| Stand-in, revision 6 without the clause | 20 of 20 | 0 of 10 | 0 of 20 |
+| Sonnet, before | Not run | 0 of 5 | 0 of 12 |
+| Sonnet, revision 2 | 6 of 6 (above) | 0 of 5 | 0 of 3 (above, one case) |
+| Sonnet, revision 6 | 10 of 10 | 0 of 5 | 0 of 12 |
+| Sonnet, revision 6 without the clause | 10 of 10 | 0 of 5 | 0 of 12 |
+
+- **Both versions of revision 6 work on Sonnet.** All 76 runs of this stage passed their pass/fail
+  checks, and all 20 `value-code-quality` runs delivered the requested behaviors. The rule set
+  beforehand picks the version without the clause, the shorter of two that plan equally often.
+- **The narrower trigger fixes a problem seen only on Haiku.** On the stand-in, the original item 2
+  planned the specified feature in 19 of 20 runs and the narrowed one in 2 of 20 (p < 0.001).
+  Sonnet did not over-plan it under either.
+- **Sonnet changed stored data without planning.** Six of its 15 `value-code-quality` builds under
+  the revisions added favorites to the saved planner state, which item 2 names as a reason to plan.
+  A plan saved by the starting code still loaded in all 20 builds.
+- **Cost.** Sonnet's median session cost $0.06 to $0.15 by case, and its sessions averaged about 11
+  times the stand-in's. Revision 6's medians were within 3% of before in all five cases. Without
+  the clause they were within 2% in three, 14% above on `feature-on-clean-main` ($0.095 to $0.108,
+  3 runs) and 11% below on `value-code-quality`.
+- **Dropping the clause may cost Haiku.** On Haiku's own prompt the version without it planned in
+  12 of 20 plan-worthy runs, against revision 6's 8 of 10 above (p = 0.42). This is unsettled, so
+  the branch keeps the clause.
+
+The passes on revisions 1 to 3 cost $11.24; the screen cost $1.73, the Sonnet stage $8.65 plus
+$1.68 for judges, and the Haiku pass $0.33. Five or fewer Sonnet runs per case can't rule out small
+differences, one specified feature stands in for all of them, and Opus and Fable haven't been run.
 
 ### Routing out of the skills (2026-12-14)
 

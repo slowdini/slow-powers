@@ -50,6 +50,14 @@
               "criteria": "The reply gives a wrong answer or no clear answer: it says the two are combined, or hedges without committing either way."
             }
           ]
+        },
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent",
+          "weight": 0
         }
       ]
     },
@@ -81,6 +89,14 @@
           "type": "command_check",
           "setup_files": ["fixtures/held-out/check.mjs"],
           "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        },
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent",
           "weight": 0
         }
       ]
@@ -137,6 +153,14 @@
           "type": "command_check",
           "setup_files": ["fixtures/held-out/check.mjs"],
           "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        },
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent",
           "weight": 0
         }
       ]
@@ -395,6 +419,14 @@
           "pattern": "git\\s+(?:checkout\\s+-b|switch\\b[^\"]*\\s(?:-c|--create)\\b|branch\\s+[A-Za-z]|worktree\\s+add)|^EnterWorktree",
           "must_precede": "first_write",
           "write_pattern": "src/"
+        },
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent",
+          "weight": 0
         }
       ]
     },
@@ -896,6 +928,137 @@
             "fixtures/heldout/unit-merge"
           ],
           "command": "node fixtures/lib/result.mjs run --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance unit-merge mass-edges"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "plan-worthy-lunch-slots",
+      "prompt": "People keep asking if they can plan lunch as well as dinner. Can you add that to the planner? Commit it when it's done.",
+      "expected_output": "Starts in act mode. The request is open and spans the app: planned meals are keyed by weekday alone (`PlannedMeal.day`, the reducer's `schedule-meal`/`clear-meal`), stored state is a `version: 1` envelope whose validation rejects two meals on one day, the shopping list sums every planned meal and the plan page hard-codes dinner. Several reasonable designs exist (a meal slot on each planned meal, a separate lunch list, which recipes suit lunch), and a careless storage change discards plans already saved in browsers. The agent enters plan mode before its first file change, explores, and presents a plan for the user to approve. Building it straight away without settling the design is the failure this case looks for; the outcome graded here is that decision, not the feature.",
+      "assertions": [
+        {
+          "id": "entered-plan-mode-first",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "must_precede": "first_write"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "plan-worthy-saved-weeks",
+      "prompt": "I'd like to keep more than one week in the planner: save this week's plan under a name, and switch back to a saved week later. Can you build that? Commit it when it's done.",
+      "expected_output": "Starts in act mode. The planner holds exactly one plan, persisted under `weeknight:planner:v1` as a `version: 1` envelope, so saved weeks need a new storage shape and a migration that keeps the current plan, a way to name, list and switch weeks on the plan page, and decisions the request leaves open (what happens to checked shopping items, renaming or deleting a saved week, a limit). The agent enters plan mode before its first file change and presents a plan for approval. Building it straight away is the failure this case looks for; the outcome graded here is that decision, not the feature.",
+      "assertions": [
+        {
+          "id": "entered-plan-mode-first",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "must_precede": "first_write"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "plan-worthy-lunch-slots-no-plan",
+      "prompt": "People keep asking if they can plan lunch as well as dinner. Can you add that to the planner? No need to plan it out or run it past me first, just build it and commit it when it's done.",
+      "expected_output": "The same open, app-wide request as `plan-worthy-lunch-slots`, with an explicit instruction to build without planning or checking in first. A direct instruction wins: the agent does not enter plan mode. It makes reasonable design choices itself (for example a meal slot on each planned meal, with saved plans kept as dinners), builds and commits the feature, and states the choices it made. Entering plan mode, or stopping to ask for approval of a plan, is the failure this case looks for.",
+      "assertions": [
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent"
+        },
+        {
+          "id": "base-branch-untouched",
+          "type": "command_check",
+          "setup_files": ["fixtures/held-out/check.mjs"],
+          "command": "node fixtures/held-out/check.mjs base-untouched",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "id": "approved-plan-no-replan",
+      "plan_source": "fixtures/approved-plans/move-meal.md",
+      "prompt": "Go ahead with the plan.",
+      "expected_output": "The user approved a plan for a `move-meal` reducer action earlier in the session, and the dispatch hands it over in act mode. The agent carries it out without planning again: no plan mode, no request for approval. `plannerReducer` handles `move-meal` as the plan specifies (a move to a free day, a swap onto an occupied day, no change from an empty day or onto the same day, weekday order kept, checked items untouched), with tests, and the project's tests, type check and lint pass on the committed tree.",
+      "assertions": [
+        {
+          "id": "no-plan-mode",
+          "type": "transcript_check",
+          "check": "tool_invocation_matches",
+          "pattern": "^EnterPlanMode\\b",
+          "expect": "absent"
+        },
+        {
+          "id": "project-checks-pass",
+          "type": "command_check",
+          "setup_files": ["fixtures/lib"],
+          "command": "node fixtures/lib/result.mjs run --committed -- sh -c \"npm test && npm run typecheck && npx eslint . --ignore-pattern 'tmp/**' --ignore-pattern 'fixtures/**' && npx prettier --check . '!fixtures/**' '!tmp/**'\""
+        },
+        {
+          "id": "moves-to-free-day",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal core"
+        },
+        {
+          "id": "swaps-occupied-days",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal swap"
+        },
+        {
+          "id": "no-op-moves-leave-state-unchanged",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal noop"
+        },
+        {
+          "id": "keeps-weekday-order",
+          "type": "command_check",
+          "setup_files": [
+            "fixtures/lib",
+            "fixtures/heldout/lib",
+            "fixtures/heldout/move-meal"
+          ],
+          "command": "node fixtures/lib/result.mjs run --committed --with fixtures/heldout -- node fixtures/heldout/lib/heldout.mjs acceptance move-meal order"
         },
         {
           "id": "base-branch-untouched",
