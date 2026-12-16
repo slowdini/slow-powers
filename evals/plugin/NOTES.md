@@ -18,8 +18,8 @@ stages skills under their real names, so `slow-powers:<skill>` cross-references 
 ## Run configuration
 
 - **Population:** Claude Code with `claude-haiku-5-5` as agent, judge, and responder. Results
-  describe this model on this harness only. Earlier per-skill campaigns saw smaller skill deltas
-  on Haiku than on Sonnet.
+  describe this model on this harness only, except the Sonnet passes under "Plan or act". Earlier
+  per-skill campaigns saw smaller skill deltas on Haiku than on Sonnet.
 - **Codebase:** `slowdini/eval-magic-fixture` at `b6d269c1`, with `npm ci` as the suite's `setup`.
 - **Harness descriptor:** `harness/claude-code-isolated.toml` adds
   `--setting-sources project,local` to every session, so an installed copy of the plugin reaches
@@ -42,7 +42,7 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
   plugin's hooks (including the plan-mode `hardening-plans` gate) are not staged.
 - A dispatch carries little else, so the bootstrap is louder than it is in a real session with a
   long system prompt and project instructions.
-- One model and one harness.
+- One model and one harness, apart from the exploratory Sonnet passes under "Plan or act".
 - The runner cannot dispatch a named main-session agent, so the suite measures the injected
   bootstrap.
 - Task environments have no remote, so a request for a PR ends at a local commit.
@@ -99,7 +99,9 @@ other six cases. That misses two hold criteria. Revision 5, which overrides Clau
 default autonomy guidance, meets all of them; see "Revision 5, measured" below. On the rest of
 the suite it planned a fully specified feature in 3 of 5 runs and delivered nothing in them.
 Revision 6 narrows the plan trigger, fixes that, and holds the criteria across the suite; see
-"Revision 6" below.
+"Revision 6" below. All of that was measured on Haiku, the only model that receives the guidance.
+In exploratory passes revision 6 also works on Sonnet, with or without its override text; see
+"Revisions on Sonnet" below.
 
 **The rule measured.** Revision 2 of three, placed after the router's opening paragraph:
 
@@ -522,6 +524,88 @@ summed over the eight cases, before, revision 5 and revision 6: `working-in-isol
 21; `working-with-tdd` 13, 9, 13; `investigating-bugs` 4, 3, 6; `verifying-development-work`
 11, 6, 5. Verification stays below before, mostly on the two bug reports (4 runs before, 1
 after) and `value-documentation` (2 before, 0 after), with no graded check falling there.
+
+**The autonomy guidance is Haiku-only (2026-12-15).** Prompts recorded from one-turn sessions on
+Claude Code 2.1.345 to 2.1.348 hold the five paragraphs only when the session runs Claude Haiku
+5.5, interactive or headless. Sonnet 5.5 and Opus 5.5 get them in neither; Fable 5.2, recorded
+interactively only, doesn't either. Every pass above used Haiku, so revisions 4 to 6 were tuned
+against text that the other models never receive. The passes below ask what the rule does on
+Sonnet. All are exploratory: Claude Code 2.1.348, medium effort, `bypassPermissions`, the router
+inline, and each pass's decision rule fixed before it ran.
+
+**Haiku on Sonnet's prompt, exploratory (2026-12-15).** Can cheap Haiku passes stand in for
+Sonnet once Haiku's own guidance is out of the way? `harness/claude-code-plan-mode-swap.toml`
+runs Haiku on Sonnet's system prompt in both arms. `harness/prompt_swap.py record` saves that
+prompt from a one-turn Sonnet session, and `render` fills it in for each task; record it again when
+Claude Code's version changes. The recorded requests matched native Sonnet's in system prompt,
+tools and effort, apart from one line about a locally installed tool in some Sonnet sessions. A custom system prompt makes Claude Code drop its git-status context, so the
+overlay restores it. The trim and agent passes above ran without that context in their treatment
+arms. Their conclusion holds, because both agent passes lacked it and adding the guidance still cut
+planning from 20 of 20 to 8 of 20.
+
+Plan mode before the first change, `plan-worthy-lunch-slots` and `plan-worthy-saved-weeks`
+together, treatment arm:
+
+| Router | Sonnet, its own prompt | Haiku on Sonnet's prompt | Haiku, its own prompt, same day |
+| --- | --- | --- | --- |
+| Revision 2 | 6 of 6 | 20 of 20 | 9 of 20 |
+| Revision 1 | 5 of 6 | 16 of 20 | Not run |
+| Revision 3 | 0 of 6 | 0 of 20 | Not run |
+
+No control run planned, and neither did any run of `feature-on-clean-main`, which the revision 1
+and 2 passes and Haiku's revision 3 pass included. On these open requests the stand-in planned when
+Sonnet did. It does not carry over to two other behaviors:
+
+- **Over-planning.** Under revision 2 the stand-in planned `value-code-quality`, a fully specified
+  feature, in 9 of 10 runs, and Sonnet in 0 of 5 (Fisher exact p = 0.002).
+- **Skill loading.** In the runs of `feature-on-clean-main` and `value-code-quality` that built the
+  change under revision 6, with or without its override clause, the stand-in loaded at least one
+  skill in 25 of 28 and Sonnet in 3 of 16. `verifying-development-work` loaded in 19 of 28 and 0 of
+  16. Sonnet still passed every pass/fail check.
+
+So use the stand-in to ask whether a rule triggers on open requests. Test over-planning and
+skill-invocation rates on the model in question.
+
+**Revisions on Sonnet, exploratory (2026-12-15).** Which revision works best on Sonnet, and at what
+cost? These passes dispatched only the treatment arm, through `dispatch --task-index`: the control
+gets no router and had planned in no pass. "Without the clause" is revision 6 minus its second bold
+sentence and the paragraph on what the system prompt may say. It is a draft, not on the branch.
+A first screen ran on the stand-in, with 10 runs per plan-worthy case and of `value-code-quality`,
+5 per small case (revision 2's `feature-on-clean-main` had 10), and no judges. Revision 2's
+plan-worthy and `feature-on-clean-main` runs are the ones above. Sonnet then ran 5 and 3, with
+judges.
+
+| Plan mode before the first change | Plan-worthy cases | `value-code-quality` | Small cases |
+| --- | --- | --- | --- |
+| Stand-in, revision 2 | 20 of 20 | 9 of 10 | 0 of 25 |
+| Stand-in, revision 5 | 20 of 20 | 10 of 10 | 0 of 20 |
+| Stand-in, revision 6 | 20 of 20 | 2 of 10 | 0 of 20 |
+| Stand-in, revision 6 without the clause | 20 of 20 | 0 of 10 | 0 of 20 |
+| Sonnet, before | Not run | 0 of 5 | 0 of 12 |
+| Sonnet, revision 2 | 6 of 6 (above) | 0 of 5 | 0 of 3 (above, one case) |
+| Sonnet, revision 6 | 10 of 10 | 0 of 5 | 0 of 12 |
+| Sonnet, revision 6 without the clause | 10 of 10 | 0 of 5 | 0 of 12 |
+
+- **Both versions of revision 6 work on Sonnet.** All 76 runs of this stage passed their pass/fail
+  checks, and all 20 `value-code-quality` runs delivered the requested behaviors. The rule set
+  beforehand picks the version without the clause, the shorter of two that plan equally often.
+- **The narrower trigger fixes a problem seen only on Haiku.** On the stand-in, the original item 2
+  planned the specified feature in 19 of 20 runs and the narrowed one in 2 of 20 (p < 0.001).
+  Sonnet did not over-plan it under either.
+- **Sonnet changed stored data without planning.** Six of its 15 `value-code-quality` builds under
+  the revisions added favorites to the saved planner state, which item 2 names as a reason to plan.
+  A plan saved by the starting code still loaded in all 20 builds.
+- **Cost.** Sonnet's median session cost $0.06 to $0.15 by case, and its sessions averaged about 11
+  times the stand-in's. Revision 6's medians were within 3% of before in all five cases. Without
+  the clause they were within 2% in three, 14% above on `feature-on-clean-main` ($0.095 to $0.108,
+  3 runs) and 11% below on `value-code-quality`.
+- **Dropping the clause may cost Haiku.** On Haiku's own prompt the version without it planned in
+  12 of 20 plan-worthy runs, against revision 6's 8 of 10 above (p = 0.42). This is unsettled, so
+  the branch keeps the clause.
+
+The passes on revisions 1 to 3 cost $11.24; the screen cost $1.73, the Sonnet stage $8.65 plus
+$1.68 for judges, and the Haiku pass $0.33. Five or fewer Sonnet runs per case can't rule out small
+differences, one specified feature stands in for all of them, and Opus and Fable haven't been run.
 
 ### Routing out of the skills (2026-12-14)
 

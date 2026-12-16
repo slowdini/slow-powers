@@ -53,7 +53,8 @@ linked worktree, or a branch, so an agent is never marked down for where it isol
   evaluation work.
 - The plugin's hooks, including the plan-mode `hardening-plans` gate: the runner inlines
   `bootstrap.md` as prompt text and stages no hooks.
-- Harnesses other than Claude Code, and models other than the one in `NOTES.md`.
+- Harnesses other than Claude Code, and models other than the one in `NOTES.md`. Seven cases have
+  exploratory runs on Sonnet; see "Plan or act" there.
 - The plan-or-act decision under `harness/claude-code-isolated.toml`: its headless dispatch
   offers no `EnterPlanMode`, so the `no-plan-mode` checks pass trivially there, and its
   read-this-file message suppresses the decision. The decision is measured only with
