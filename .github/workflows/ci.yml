@@ -3,9 +3,11 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+  # after-merge.yml calls this workflow to build dev after each merge.
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -16,6 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # after-merge.yml re-runs this job when dev moves, and a re-run checks out the
+      # merge commit of its first attempt. This merges dev in as it is now.
+      - uses: slowdini/developer-toolkit/actions/merge-base-in@v0
 
       - uses: oven-sh/setup-bun@v2
 

@@ -1,0 +1,31 @@
+name: After merge
+
+# A pull request's checks test it merged with dev as dev was when they ran, and the
+# rulesets don't require a branch to be up to date, because every sync would need a fresh
+# approval. So two pull requests that each pass can merge and break dev together. This
+# builds dev after each merge, and runs each open pull request's checks again against
+# the new dev, so one that no longer passes can't merge until it does.
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+# No concurrency group here: ci.yml has its own, and a workflow that shares a group with
+# the workflow it calls waits for itself.
+jobs:
+  # Reports as "After merge / Checks", which no ruleset requires, so it never stands in
+  # for a pull request's own checks.
+  checks:
+    name: After merge
+    uses: ./.github/workflows/ci.yml
+
+  recheck:
+    name: Recheck pull requests
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - uses: slowdini/developer-toolkit/actions/recheck-pull-requests@v0

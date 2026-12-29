@@ -1,0 +1,10 @@
+{
+  "upgrades_reviewed": [
+    "0002-version-commit-message",
+    "0003-before-a-release-checks",
+    "0004-release-token-environment",
+    "0005-hotfix-back-into-dev",
+    "0006-admins-merge-into-main",
+    "0007-check-after-merge"
+  ]
+}
