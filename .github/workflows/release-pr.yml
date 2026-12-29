@@ -18,6 +18,9 @@ jobs:
   open-release-pr:
     name: Bump version and open release PR
     runs-on: ubuntu-latest
+    # The token is a secret of this environment, which only the default branch may
+    # deploy to, so a workflow pushed to any other branch can't read it.
+    environment: release-pr
     steps:
       # The token is a personal access token, so that the pushed commit and the pull
       # request trigger CI. Those made with the workflow's own token don't.
@@ -35,4 +38,5 @@ jobs:
           version-command: jq -r .version package.json
           # Writes the version into every manifest that scripts/manifest-files.ts lists.
           bump-command: bun scripts/bump-version.ts "$VERSION"
+          commit-message: "chore: bump the version to {version}"
           token: ${{ secrets.RELEASE_PR_TOKEN }}

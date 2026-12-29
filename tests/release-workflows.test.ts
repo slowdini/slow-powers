@@ -21,12 +21,18 @@ type Step = {
 type Job = {
   name?: string;
   if?: string;
+  environment?: string;
+  uses?: string;
   needs?: string[];
   permissions?: Record<string, string>;
   steps: Step[];
 };
 
-type Workflow = { jobs: Record<string, Job> };
+type Workflow = {
+  on: Record<string, { branches?: string[] } | null>;
+  concurrency?: { group: string };
+  jobs: Record<string, Job>;
+};
 
 function loadWorkflow(file: string): Workflow {
   const source = fs.readFileSync(
@@ -65,10 +71,12 @@ describe("release workflow contract", () => {
     const [job] = Object.values(loadWorkflow("release-pr.yml").jobs);
     const step = sharedActionStep(job, "open-release-pr");
 
+    expect(job.environment).toBe("release-pr");
     expect(step.with).toEqual({
       version: expression("inputs.version"),
       "version-command": VERSION_COMMAND,
       "bump-command": 'bun scripts/bump-version.ts "$VERSION"',
+      "commit-message": "chore: bump the version to {version}",
       token: expression("secrets.RELEASE_PR_TOKEN"),
     });
   });
@@ -101,6 +109,33 @@ describe("release workflow contract", () => {
 });
 
 describe("CI check contract", () => {
+  test("each push to dev runs CI and rechecks open pull requests", () => {
+    const afterMerge = loadWorkflow("after-merge.yml");
+    expect(afterMerge.on.push?.branches).toEqual(["dev"]);
+    expect(jobNamed(afterMerge, "After merge").uses).toBe(
+      "./.github/workflows/ci.yml",
+    );
+    const recheck = jobNamed(afterMerge, "Recheck pull requests");
+    sharedActionStep(recheck, "recheck-pull-requests");
+    expect(recheck.permissions).toEqual({
+      actions: "write",
+      "pull-requests": "read",
+    });
+
+    const ci = loadWorkflow("ci.yml");
+    expect(ci.on).toHaveProperty("workflow_call");
+    expect(ci.concurrency?.group).toBe(
+      `ci-${expression("github.event_name == 'push' && github.sha || github.ref")}`,
+    );
+  });
+
+  test("the test suite merges the current base immediately after checkout", () => {
+    const suite = jobNamed(loadWorkflow("ci.yml"), "Test suite");
+    const merge = sharedActionStep(suite, "merge-base-in");
+    const previous = suite.steps[suite.steps.indexOf(merge) - 1];
+    expect(previous?.uses).toStartWith("actions/checkout@");
+  });
+
   test("CI keeps the check the rulesets require and reports the baseline's two", () => {
     const ci = loadWorkflow("ci.yml");
     const testSuiteId = Object.keys(ci.jobs).find(
