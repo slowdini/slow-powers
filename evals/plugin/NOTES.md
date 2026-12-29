@@ -1,9 +1,38 @@
 # Whole-plugin eval notes
 
-Run configuration, the comparison's limits, and results for the whole-plugin suite. Goals and the
-cases that cover them are in `COVERAGE.md`.
+## Working goals
 
-## Comparison
+**Paused pending [eval-magic #552](https://github.com/slowdini/eval-magic/issues/552).**
+Version 0.13.0 requires a skill to validate and run a suite. The plugin ships none.
+[The cases](evals.json) retain the prompts, assertions, fixtures and calibration
+described in [COVERAGE.md](COVERAGE.md). Bun checks the fixture paths.
+There is no measured baseline for the ten goals.
+
+| Input | With goals | Control |
+| --- | --- | --- |
+| Session instructions | Frozen copy of [bootstrap.md](../../bootstrap.md) | No Slow-powers guidance |
+| Project, prompts, model, harness, guard and grading | Identical | Identical |
+
+### Resume measurement
+
+1. Confirm the runner supports session instructions without a skill. Adapt the suite
+   metadata to its published schema. Keep the cases and graders fixed for the comparison.
+2. Restore validation and a dry run locally and in CI using the supported interface.
+   Check that both use this directory as the suite root.
+3. Run a single pair. Inspect both prompts and session logs for installed copies,
+   verify that only the treatment received the exact goals, and check the guard and
+   grading evidence. Check startup delivery separately in the five harnesses.
+4. Agree on a run budget before measuring a baseline. Five runs per arm across
+   13 cases would take 130 agent runs, plus judges and responders. Keep the first
+   pair separate from measurement. Record the frozen inputs, results and limitations.
+
+## Historical comparison with eight skills
+
+On 2026-12-28, commit `680d2da` removed the eight-skill baseline. Inspect it with
+`git show 680d2da^:evals/plugin/baseline/BASELINE.md`.
+
+The configuration, commands and results below refer to the pre-migration checkout
+at `6fc3361`. Its package scripts are available in Git history.
 
 | | Treatment (`with_skill`) | Control (`without_skill`) |
 | --- | --- | --- |
@@ -15,7 +44,7 @@ cases that cover them are in `COVERAGE.md`.
 plugin" when the bootstrap changes. `--neutral-prompt` removes eval framing from both arms and
 stages skills under their real names, so `slow-powers:<skill>` cross-references resolve.
 
-## Run configuration
+## Historical run configuration
 
 - **Population:** Claude Code with `claude-haiku-5-5` as agent, judge, and responder. Results
   describe this model on this harness only. Earlier per-skill campaigns saw smaller skill deltas
@@ -36,7 +65,7 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
   --responder-model claude-haiku-5-5 --runs 5 --judge-samples 3
 ```
 
-## Limits
+## Historical limits
 
 - The bootstrap is prompt text at the top of one dispatch, not a session-start hook, and the
   plugin's hooks (including the plan-mode `hardening-plans` gate) are not staged.
@@ -63,7 +92,7 @@ bun run evals:plugin -- --agent-model claude-haiku-5-5 --judge-model claude-haik
 - In plan-mode cases Claude Code writes each plan to the operator's own plans directory, outside
   the task environment. The runner captures it and does not count it as a stray write.
 
-## Results
+## Historical results
 
 ### Routing out of the skills (2026-12-14)
 

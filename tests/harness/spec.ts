@@ -1,8 +1,4 @@
-// Shared descriptors and helpers for the cross-harness parity test suite
-// (tests/harness/manifests.test.ts). One entry per harness describes the
-// manifest it ships and the paths/hooks it wires up; the suite holds every
-// harness to the same standard checks. When a new harness is added, add an
-// entry here and the parameterized suite covers it automatically.
+// Shared checks for the files and fields each harness needs.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -15,11 +11,7 @@ export function readJson(relPath: string): unknown {
   return JSON.parse(fs.readFileSync(abs, "utf8"));
 }
 
-/**
- * Resolve a manifest-declared path (e.g. "./skills/") against a root and
- * verify it does not escape that root. Mirrors the path-traversal guard in
- * the retired tests/codex/test-plugin-layout.sh. Returns the absolute path.
- */
+/** Resolve a manifest path without letting it escape the repository. */
 export function resolveWithinRoot(root: string, value: string): string {
   if (typeof value !== "string" || value.length === 0) {
     throw new Error("path value must be a non-empty string");
@@ -50,32 +42,14 @@ export function getByPath(obj: unknown, dotted: string): unknown {
   }, obj);
 }
 
-export interface PathField {
-  /** dotted key into the manifest whose value is a "./"-relative path */
-  field: string;
-  kind: "file" | "dir";
-}
-
-export interface HookSpec {
-  /** repo-relative path to the hooks manifest */
-  path: string;
-  /**
-   * "matcher" — Claude/Codex hooks.json: SessionStart groups with a "|"-joined
-   *   matcher that must include startup/resume/clear.
-   */
-  format: "matcher";
-}
-
 export interface HarnessSpec {
   name: string;
   /** repo-relative JSON manifest path (OpenCode reuses package.json) */
   manifest: string;
   /** dotted keys required to be present on the manifest */
   requiredFields: string[];
-  /** declared path-typed fields that must resolve inside the repo root */
-  pathFields: PathField[];
-  /** hooks manifest this harness wires up, if any */
-  hooks: HookSpec | null;
+  /** Dotted keys for files that must ship in the repository. */
+  fileFields: string[];
 }
 
 export const HARNESSES: HarnessSpec[] = [
@@ -83,21 +57,13 @@ export const HARNESSES: HarnessSpec[] = [
     name: "Claude Code",
     manifest: ".claude-plugin/plugin.json",
     requiredFields: ["name", "version"],
-    // skills/ and hooks/ are auto-discovered by convention, not declared.
-    pathFields: [],
-    hooks: { path: "hooks/hooks.json", format: "matcher" },
+    fileFields: [],
   },
   {
     name: "Codex CLI",
     manifest: ".codex-plugin/plugin.json",
-    requiredFields: ["name", "version", "skills", "hooks"],
-    pathFields: [
-      { field: "skills", kind: "dir" },
-      { field: "hooks", kind: "file" },
-      { field: "interface.composerIcon", kind: "file" },
-      { field: "interface.logo", kind: "file" },
-    ],
-    hooks: { path: "hooks/hooks.json", format: "matcher" },
+    requiredFields: ["name", "version", "hooks"],
+    fileFields: ["hooks", "interface.composerIcon", "interface.logo"],
   },
   {
     name: "OpenCode",
@@ -105,20 +71,14 @@ export const HARNESSES: HarnessSpec[] = [
     // points at the runtime plugin it loads.
     manifest: "package.json",
     requiredFields: ["name", "version", "main"],
-    pathFields: [{ field: "main", kind: "file" }],
-    hooks: null,
+    fileFields: ["main"],
   },
   {
     name: "Cline",
-    // Cline has no standalone manifest either; the package.json `cline` field
-    // declares plugin entry points, and skills/ is auto-discovered from the
-    // package root. The nested `cline.plugins[].paths[]` shape doesn't fit
-    // the dotted-string pathFields machinery, so entry-point resolution is
-    // asserted in a dedicated describe block in manifests.test.ts.
+    // cline-plugin.test.ts loads the nested entry point and checks its rule.
     manifest: "package.json",
     requiredFields: ["name", "version", "cline"],
-    pathFields: [],
-    hooks: null,
+    fileFields: [],
   },
   {
     name: "Google Antigravity",
@@ -131,11 +91,6 @@ export const HARNESSES: HarnessSpec[] = [
       "logo",
       "suggestedPrompts",
     ],
-    pathFields: [{ field: "logo", kind: "file" }],
-    // Antigravity's root hooks.json uses named hook maps rather than Claude/Codex's
-    // SessionStart startup|resume|clear matcher format; asserted in manifests.test.ts.
-    hooks: null,
+    fileFields: ["logo"],
   },
 ];
-
-export const BOOTSTRAP_MARKER = "# Slow-powers skill router";

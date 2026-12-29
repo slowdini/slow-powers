@@ -1,30 +1,23 @@
 # Contributing to Slow-powers
 
-Thanks for your interest in Slow-powers! The best way to contribute right now is
-to **open an issue** — bug reports, workflow feedback, and ideas are all genuinely
-helpful and shape where the project goes.
+The best way to contribute is to [open an issue](https://github.com/slowdini/slow-powers/issues/new/choose).
+Include your Slow-powers version, harness, model, and the smallest example that shows
+the problem.
 
-## Open an issue
+## Choose a report
 
-Head to [**New issue**](https://github.com/slowdini/slow-powers/issues/new/choose)
-and pick the template that fits:
-
-- **Mechanical Bug Report** — crashes, install failures, plugin load errors, or
-  other things that are plain broken.
-- **Workflow Bug Report** — the agent skips a skill, uses the wrong one, or
-  misreads instructions. Include the skill(s) involved and a transcript excerpt.
-- **Other** — questions, documentation issues, or general feedback.
-
-Filling in the template (version, harness, model, and a clear repro) is the single
-biggest thing you can do to help us act on a report quickly.
+- **Mechanical Bug Report** covers installation failures, missing startup instructions,
+  crashes, and plugin errors.
+- **Workflow Bug Report** covers how the agent applied the [working goals](bootstrap.md).
+  Name the goal, quote your request and the relevant part of the session, and explain
+  what you expected. Remove private information before sharing.
+- **Other** covers questions, documentation, and ideas for the project.
 
 ## Pull requests
 
-We are **not accepting unsolicited community pull requests** at this time.
-Slow-powers' skill prose is tuned through repeated evaluation, and changes need
-context and eval evidence that a drive-by PR can't carry. If you've spotted a
-problem or have a change in mind, please **open an issue** describing it — that's
-the path that gets things fixed.
+We do not accept unsolicited community pull requests. A change to the goals affects
+every session across five harnesses. An issue with examples helps us decide what to
+change and how to check the result.
 
 ## Code of Conduct
 

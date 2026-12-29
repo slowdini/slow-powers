@@ -9,7 +9,7 @@ labels: bug
 | Field | Value |
 |-------|-------|
 | Slow-powers version | |
-| Harness (Claude Code, Codex CLI, OpenCode) | |
+| Harness (Claude Code, Codex, Antigravity, OpenCode, or Cline) | |
 | Harness version | |
 | Model | |
 | OS + shell | |

@@ -1,7 +1,7 @@
 {
   "name": "@slowdini/slow-powers-opencode",
   "version": "0.7.2",
-  "description": "Slow-powers — structured development workflows for coding agents (TDD, debugging, verification, git hygiene)",
+  "description": "Short working goals for coding agents: reviewed plans, isolated work, tests first, root causes and checked results.",
   "type": "module",
   "main": "./opencode/plugins/slow-powers.js",
   "cline": {
@@ -11,7 +11,6 @@
           "./cline/plugins/slow-powers.js"
         ],
         "capabilities": [
-          "hooks",
           "rules"
         ]
       }
@@ -20,7 +19,6 @@
   "files": [
     "cline/",
     "opencode/",
-    "skills/",
     "bootstrap.md",
     "LICENSE",
     "README.md"
@@ -32,7 +30,6 @@
     "debugging",
     "verification",
     "git-worktrees",
-    "skills",
     "agent-workflow"
   ],
   "license": "MIT",
@@ -50,23 +47,6 @@
   },
   "scripts": {
     "test": "bun test",
-    "evals": "eval-magic run --skill-dir ./skills --bootstrap ./bootstrap.md",
-    "evals:plugin": "eval-magic run --skill-dir ./skills --evals-dir ./evals/plugin --bootstrap ./bootstrap.md --bootstrap-scope treatment --neutral-prompt --harness-file ./evals/plugin/harness/claude-code-isolated.toml",
-    "evals:plugin:validate": "eval-magic validate --skill-dir ./skills --evals-dir ./evals/plugin",
-    "evals:snapshot": "eval-magic snapshot --skill-dir ./skills",
-    "evals:validate": "eval-magic validate --skill-dir ./skills",
-    "evals:ingest": "eval-magic ingest --skill-dir ./skills",
-    "evals:finalize": "eval-magic finalize --skill-dir ./skills",
-    "evals:record-runs": "eval-magic record-runs --skill-dir ./skills",
-    "evals:fill-transcripts": "eval-magic fill-transcripts --skill-dir ./skills",
-    "evals:detect-stray-writes": "eval-magic detect-stray-writes --skill-dir ./skills",
-    "evals:teardown-guard": "eval-magic teardown-guard --skill-dir ./skills",
-    "evals:teardown": "eval-magic teardown --skill-dir ./skills",
-    "evals:grade": "eval-magic grade --skill-dir ./skills",
-    "evals:aggregate": "eval-magic aggregate --skill-dir ./skills",
-    "evals:promote-baseline": "eval-magic promote-baseline --skill-dir ./skills",
-    "badge:skills-ref": "bun run scripts/skills-ref-badge.ts",
-    "demo": "vhs assets/demo/tdd.tape",
     "check": "biome check --write .",
     "check:ci": "biome check --error-on-warnings .",
     "typecheck": "tsc --noEmit",

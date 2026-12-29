@@ -1,6 +1,6 @@
 ---
 name: Workflow Bug Report
-about: Agent skips skills, uses them incorrectly, or misinterprets instructions
+about: An agent overlooks or misinterprets a working goal
 labels: bug, workflow
 ---
 
@@ -9,14 +9,14 @@ labels: bug, workflow
 | Field | Value |
 |-------|-------|
 | Slow-powers version | |
-| Harness (Claude Code, Codex CLI, OpenCode) | |
+| Harness (Claude Code, Codex, Antigravity, OpenCode, or Cline) | |
 | Harness version | |
 | Model | |
 | OS + shell | |
 
-## Skill(s) involved
+## Working goal involved
 
-<!-- Which skill(s) were used incorrectly or not triggered when expected? -->
+<!-- Quote the relevant goal from bootstrap.md or describe it in your own words. -->
 
 ## What did you ask the agent to do?
 
@@ -25,13 +25,11 @@ labels: bug, workflow
 
 ## What did the agent do wrong?
 
-<!-- Describe the specific failure: skipped a skill, used the wrong skill,
-     misinterpreted instructions, got confused by skill content, etc. -->
+<!-- Include the decision or action that caused the problem and its impact. -->
 
 ## What should have happened?
 
-<!-- How should the agent have behaved? Which skill should have triggered,
-     or what workflow should have been followed? -->
+<!-- What would the agent have done if it had followed the goal? -->
 
 ## Session transcript or excerpt
 
