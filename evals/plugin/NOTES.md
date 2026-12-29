@@ -28,6 +28,9 @@ There is no measured baseline for the ten goals.
 
 ## Historical comparison with eight skills
 
+On 2026-12-28, commit `680d2da` removed the eight-skill baseline. Inspect it with
+`git show 680d2da^:evals/plugin/baseline/BASELINE.md`.
+
 The configuration, commands and results below refer to the pre-migration checkout
 at `6fc3361`. Its package scripts are available in Git history.
 

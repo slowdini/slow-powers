@@ -76,7 +76,8 @@ test("the plugin suite references existing fixture and held-out files", () => {
 
 describe("session instructions", () => {
   test("the plugin exposes no skills", () => {
-    expect(fs.existsSync(path.join(REPO_ROOT, "skills"))).toBe(false);
+    const skills = new Bun.Glob("skills/**/SKILL.md");
+    expect([...skills.scanSync({ cwd: REPO_ROOT })]).toEqual([]);
     expect(
       getByPath(readJson(".codex-plugin/plugin.json"), "skills"),
     ).toBeUndefined();

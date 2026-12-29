@@ -1,7 +1,7 @@
 {
   "name": "@slowdini/slow-powers-opencode",
   "version": "0.7.2",
-  "description": "Slow-powers — structured development workflows for coding agents (TDD, debugging, verification, git hygiene)",
+  "description": "Short working goals for coding agents: reviewed plans, isolated work, tests first, root causes and checked results.",
   "type": "module",
   "main": "./opencode/plugins/slow-powers.js",
   "cline": {
@@ -47,7 +47,6 @@
   },
   "scripts": {
     "test": "bun test",
-    "demo": "vhs assets/demo/tdd.tape",
     "check": "biome check --write .",
     "check:ci": "biome check --error-on-warnings .",
     "typecheck": "tsc --noEmit",
