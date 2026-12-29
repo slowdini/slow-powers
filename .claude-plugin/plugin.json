@@ -1,7 +1,7 @@
 {
   "name": "slow-powers",
   "description": "Short working goals for coding agents: reviewed plans, isolated work, tests first, root causes and checked results.",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "author": {
     "name": "Max Haarhaus",
     "email": "samiamorwas@gmail.com"
