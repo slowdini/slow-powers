@@ -1,5 +1,5 @@
 - Review every plan with fresh eyes before handing it back. Make sure it covers the whole request, and that the files and facts it relies on are real, so nobody has to debug the plan.
-- If a request leaves user-visible choices open or changes the shape of stored data, get approval for a plan before editing. Use plan mode where available. If only the user can switch, ask and wait. Skip this step if the user approved a plan or asked you to act directly.
+- If a task is complex, ambiguous, or hard to describe well, write a plan and get it approved before editing. Use plan mode where available. If only the user can switch, ask and wait. Skip if the user approved a plan or asked you to act directly.
 - Work in isolation, on your own branch, or in a separate worktree if the checkout already has uncommitted changes. Other people and agents may be using this checkout, so don't touch their work.
 - Never commit to a default branch, like `dev` or `main`.
 - Find the root cause of a bug before trying any fixes, even if the fix seems obvious. This avoids wasting time on dead-end paths.

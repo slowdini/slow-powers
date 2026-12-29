@@ -136,8 +136,8 @@ and puts no gate in front of a plan.
 These ten goals summarize the [instructions the agent receives](bootstrap.md).
 
 1. Review each plan against the request and check the files and facts it relies on.
-2. Seek plan approval for open user-visible choices or changes to the shape of
-   stored data, unless you approved a plan or asked for direct action.
+2. Write a plan and get it approved before editing when a task is complex, ambiguous,
+   or hard to describe well, unless you approved a plan or asked for direct action.
 3. Work on a separate branch and use a worktree if the checkout has uncommitted changes.
 4. Keep commits off the default branch.
 5. Find the root cause before trying a fix.
