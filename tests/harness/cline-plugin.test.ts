@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { BOOTSTRAP_MARKER, REPO_ROOT } from "./spec";
+import { REPO_ROOT } from "./spec";
 
 const PLUGIN_PATH = path.join(REPO_ROOT, "cline/plugins/slow-powers.js");
 
@@ -127,7 +127,9 @@ describe("cline plugin module", () => {
     expect(registered.length).toBe(2);
     expect(registered[0].id).toBe("slow-powers/bootstrap");
     expect(registered[0].source).toBe("slow-powers");
-    expect(registered[0].content).toContain(BOOTSTRAP_MARKER);
+    expect(registered[0].content).toBe(
+      fs.readFileSync(path.join(REPO_ROOT, "bootstrap.md"), "utf8"),
+    );
 
     // The second rule is the pre-presentation half of the plan gate: it is the
     // only mechanism that reaches the agent before a plan is shown, so it must

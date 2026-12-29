@@ -137,5 +137,3 @@ export const HARNESSES: HarnessSpec[] = [
     hooks: null,
   },
 ];
-
-export const BOOTSTRAP_MARKER = "# Slow-powers skill router";

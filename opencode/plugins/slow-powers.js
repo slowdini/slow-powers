@@ -13,13 +13,6 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const slowPowersSkillsDir = path.resolve(__dirname, "../../skills");
 const bootstrapPath = path.resolve(__dirname, "../../bootstrap.md");
-// First line of bootstrap.md — used as an idempotency check so we don't
-// re-inject when OpenCode reruns the transform on an already-transformed
-// message array. Specific enough that user prompts won't accidentally match.
-// Change it whenever bootstrap.md's first line changes;
-// tests/opencode/bootstrap-injection.test.ts fails until the two agree.
-const bootstrapLeadingPhrase = "# Slow-powers skill router";
-
 // Module-level cache for bootstrap content.
 // The bootstrap.md file does not change during a session, so reading it
 // once eliminates redundant fs work on every agent step.
@@ -135,7 +128,7 @@ export const SlowPowersPlugin = async ({ client, directory: _directory }) => {
       // transformed in-memory message array through the hook again.
       if (
         firstUser.parts[0]?.type === "text" &&
-        firstUser.parts[0].text.startsWith(bootstrapLeadingPhrase)
+        firstUser.parts[0].text === bootstrap
       )
         return;
 

@@ -1,10 +1,7 @@
 // Behavioral tests for the OpenCode plugin's bootstrap injection.
 //
 // OpenCode reruns `experimental.chat.messages.transform` on every agent step,
-// sometimes over a message array the hook already transformed. The plugin
-// recognizes its own injection by the first line of bootstrap.md, so a rewrite
-// that changes that line must change the plugin's check with it. These tests
-// drive the real plugin module and fail when the two drift apart.
+// sometimes over a message array the hook already transformed.
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
@@ -54,6 +51,20 @@ describe("OpenCode bootstrap injection", () => {
     expect(output.messages[0].parts.map((part) => part.text)).toEqual([
       bootstrap,
       userRequest,
+    ]);
+  });
+
+  test("keeps the goals when the user quotes their opening line", async () => {
+    const transform = await loadTransform();
+    const quote = bootstrap.split("\n")[0];
+    const output = { messages: conversation() };
+    output.messages[0].parts[0].text = quote;
+
+    await transform({}, output);
+
+    expect(output.messages[0].parts.map((part) => part.text)).toEqual([
+      bootstrap,
+      quote,
     ]);
   });
 

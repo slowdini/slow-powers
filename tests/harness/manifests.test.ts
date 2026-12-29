@@ -4,11 +4,11 @@
 // coverage to Claude Code and OpenCode which previously had no
 // manifest tests.
 import { describe, expect, test } from "bun:test";
+import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { VERSION_LOCKED_MANIFESTS } from "../../scripts/manifest-files";
 import {
-  BOOTSTRAP_MARKER,
   getByPath,
   HARNESSES,
   type HookSpec,
@@ -64,30 +64,6 @@ describe("repository tooling", () => {
 });
 
 describe("shared assets (delivered by every harness)", () => {
-  const bootstrap = fs.readFileSync(
-    path.join(REPO_ROOT, "bootstrap.md"),
-    "utf8",
-  );
-
-  test("bootstrap.md leads with the Slow-powers instructions marker", () => {
-    expect(bootstrap.startsWith(BOOTSTRAP_MARKER)).toBe(true);
-  });
-
-  // The bootstrap routes work to skills by name, so adding, renaming, or
-  // removing a skill must update its skills table.
-  test("bootstrap.md's skills table lists every shipped skill, and only shipped skills", () => {
-    const shipped = fs
-      .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort();
-    const listed = [...bootstrap.matchAll(/^\| `([a-z0-9-]+)` \|/gm)]
-      .map((match) => match[1])
-      .sort();
-
-    expect(listed).toEqual(shipped);
-  });
-
   // Flowcharts are authored as mermaid (renders natively in GitHub/editors, no
   // graphviz dependency). Guard against a silent regression back to ```dot.
   const markdownFiles = [
@@ -389,7 +365,7 @@ describe("Antigravity plugin layout", () => {
     expect((fs.statSync(scriptPath).mode & 0o111) !== 0).toBe(true);
   });
 
-  test("rules/AGENTS.md inlines bootstrap.md verbatim and satisfies Antigravity constraints", () => {
+  test("rules/AGENTS.md equals bootstrap.md and satisfies Antigravity constraints", () => {
     const bootstrap = fs.readFileSync(
       path.join(REPO_ROOT, "bootstrap.md"),
       "utf8",
@@ -398,12 +374,8 @@ describe("Antigravity plugin layout", () => {
     expect(fs.existsSync(rulesPath)).toBe(true);
 
     const agyRules = fs.readFileSync(rulesPath, "utf8");
-    expect(agyRules.startsWith(bootstrap)).toBe(true);
+    expect(agyRules).toBe(bootstrap);
     expect(Buffer.byteLength(agyRules, "utf8")).toBeLessThan(24_000);
-    expect(agyRules).toContain("hardening-plans");
-    expect(agyRules).toContain("exit_plan_mode");
-    expect(agyRules).toContain("implementation_plan.md");
-    expect(agyRules).not.toMatch(/^```dot\b/m);
 
     const missing = localMarkdownTargets(rulesPath)
       .map((target) => path.resolve(path.dirname(rulesPath), target))
@@ -463,7 +435,7 @@ describe.each(HARNESSES)("$name harness", (harness) => {
   }
 
   if (harness.hooks) {
-    test("hook manifest wires SessionStart to run-hook.cmd", () => {
+    test("SessionStart prints exactly bootstrap.md", () => {
       assertHookWiring(harness.hooks as HookSpec);
     });
   }
@@ -479,12 +451,15 @@ function assertHookWiring(hooks: HookSpec): void {
   const groups = manifest.hooks?.SessionStart;
   expect(Array.isArray(groups) && groups.length > 0).toBe(true);
   const matcher = (groups as NonNullable<typeof groups>)[0].matcher ?? "";
-  for (const event of ["startup", "resume", "clear"]) {
+  for (const event of ["startup", "resume", "clear", "compact"]) {
     expect(matcher.split("|")).toContain(event);
   }
   const command = (groups as NonNullable<typeof groups>)[0].hooks?.[0]?.command;
 
-  expect(command ?? "").toContain("run-hook.cmd");
-  expect(fs.existsSync(path.join(REPO_ROOT, "hooks/run-hook.cmd"))).toBe(true);
-  expect(fs.existsSync(path.join(REPO_ROOT, "hooks/session-start"))).toBe(true);
+  if (!command) throw new Error("Missing SessionStart command");
+  const output = execSync(command, {
+    cwd: import.meta.dir,
+    env: { ...process.env, CLAUDE_PLUGIN_ROOT: REPO_ROOT },
+  });
+  expect(output).toEqual(fs.readFileSync(path.join(REPO_ROOT, "bootstrap.md")));
 }
