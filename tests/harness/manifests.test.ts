@@ -235,48 +235,17 @@ describe("shared assets (delivered by every harness)", () => {
     },
   );
 
-  // The ExitPlanMode gate lives in the shared hooks.json but is meaningful only
-  // on Claude (Codex/OpenCode have no ExitPlanMode tool), so it is asserted as a
-  // shared-asset property here rather than via the per-harness SessionStart
-  // wiring check, which would conflate the inert Codex case with real wiring.
-  test("hooks.json wires a PreToolUse ExitPlanMode gate to run-hook.cmd exit-plan-mode", () => {
-    const manifest = readJson("hooks/hooks.json") as {
-      hooks?: {
-        PreToolUse?: { matcher?: string; hooks?: { command?: string }[] }[];
-      };
-    };
-    const group = (manifest.hooks?.PreToolUse ?? []).find(
-      (g) => g.matcher === "ExitPlanMode",
-    );
-    expect(group).toBeDefined();
-    const command = group?.hooks?.[0]?.command ?? "";
-    expect(command).toContain("run-hook.cmd");
-    expect(command).toContain("exit-plan-mode");
-    expect(fs.existsSync(path.join(REPO_ROOT, "hooks/exit-plan-mode"))).toBe(
-      true,
-    );
-  });
-
-  test("Codex manifest wires shared and Codex-specific hook manifests", () => {
-    const manifest = readJson(".codex-plugin/plugin.json") as {
-      hooks?: unknown;
-    };
-
-    expect(manifest.hooks).toEqual([
+  test("Claude Code and Codex share only the session-start hook", () => {
+    const { hooks } = readJson("hooks/hooks.json") as { hooks: object };
+    expect(Object.keys(hooks)).toEqual(["SessionStart"]);
+    expect(getByPath(readJson(".codex-plugin/plugin.json"), "hooks")).toEqual([
       "./hooks/hooks.json",
-      "./hooks/codex-hooks.json",
     ]);
-    expect(fs.existsSync(path.join(REPO_ROOT, "hooks/codex-hooks.json"))).toBe(
-      true,
-    );
-    expect(
-      fs.existsSync(path.join(REPO_ROOT, "hooks/codex-stop-plan-mode")),
-    ).toBe(true);
   });
 });
 
 describe("Cline plugin manifest (package.json cline field)", () => {
-  test("cline.plugins declares resolvable entry files with hooks+rules capabilities", () => {
+  test("cline.plugins declares resolvable entry files with only the rules capability", () => {
     const manifest = readJson("package.json") as {
       cline?: { plugins?: { paths?: unknown; capabilities?: unknown }[] };
     };
@@ -290,9 +259,7 @@ describe("Cline plugin manifest (package.json cline field)", () => {
         expect(fs.existsSync(resolved)).toBe(true);
         expect(fs.statSync(resolved).isFile()).toBe(true);
       }
-      const capabilities = plugin.capabilities as string[];
-      expect(capabilities).toContain("hooks");
-      expect(capabilities).toContain("rules");
+      expect(plugin.capabilities).toEqual(["rules"]);
     }
   });
 });
@@ -341,28 +308,8 @@ describe("Antigravity plugin layout", () => {
     }
   });
 
-  test("root hooks.json wires slow-powers PreToolUse exit_plan_mode gate", () => {
-    const manifest = readJson("hooks.json") as Record<
-      string,
-      {
-        PreToolUse?: {
-          matcher?: string;
-          hooks?: { type?: string; command?: string }[];
-        }[];
-      }
-    >;
-    const group = (manifest["slow-powers"]?.PreToolUse ?? []).find(
-      (g) => g.matcher === "exit_plan_mode",
-    );
-    expect(group).toBeDefined();
-    const handler = group?.hooks?.[0];
-    expect(handler?.type).toBe("command");
-    expect(handler?.command ?? "").toContain("./hooks/run-hook.cmd");
-    expect(handler?.command ?? "").toContain("agy-exit-plan-mode");
-
-    const scriptPath = path.join(REPO_ROOT, "hooks/agy-exit-plan-mode");
-    expect(fs.existsSync(scriptPath)).toBe(true);
-    expect((fs.statSync(scriptPath).mode & 0o111) !== 0).toBe(true);
+  test("Antigravity loads its rule without any hooks", () => {
+    expect(fs.existsSync(path.join(REPO_ROOT, "hooks.json"))).toBe(false);
   });
 
   test("rules/AGENTS.md equals bootstrap.md and satisfies Antigravity constraints", () => {

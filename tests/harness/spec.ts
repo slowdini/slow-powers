@@ -132,8 +132,6 @@ export const HARNESSES: HarnessSpec[] = [
       "suggestedPrompts",
     ],
     pathFields: [{ field: "logo", kind: "file" }],
-    // Antigravity's root hooks.json uses named hook maps rather than Claude/Codex's
-    // SessionStart startup|resume|clear matcher format; asserted in manifests.test.ts.
     hooks: null,
   },
 ];

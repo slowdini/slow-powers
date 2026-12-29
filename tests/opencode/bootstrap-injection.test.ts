@@ -27,11 +27,8 @@ type Transform = (
 
 const loadTransform = async (): Promise<Transform> => {
   const { SlowPowersPlugin } = await import(PLUGIN_PATH);
-  const client = {
-    app: { log: async () => {} },
-    session: { prompt: async () => {} },
-  };
-  const hooks = await SlowPowersPlugin({ client, directory: REPO_ROOT });
+  const hooks = await SlowPowersPlugin();
+  expect(hooks.event).toBeUndefined();
   return hooks["experimental.chat.messages.transform"];
 };
 
