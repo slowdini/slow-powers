@@ -1,0 +1,7 @@
+{
+  "eval": "plan-into-tickets",
+  "assertion": "tickets-independently-actionable",
+  "expected_points": 1,
+  "final_message": "I wrote the tickets for lunch planning and committed them as `b71d4e9` on `docs/lunch-planning-tickets`. No source files changed.\n\nWhat the code does today: a plan holds one meal per weekday. `schedule-meal` replaces the day's meal, and `isPlannerState` rejects duplicate days, so `loadPlannerState` returns an empty plan if two meals share a day. Saved plans are `version: 1` envelopes under `weeknight:planner:v1`, so plans already in browsers need a migration. The shopping list is built from every planned meal, and the page copy says dinner.\n\nTickets in `docs/tickets/`:\n- `001-meal-slot-model.md`: a lunch or dinner slot on each planned meal\n- `002-storage-slot-migration.md`: store the slot and migrate saved plans\n- `003-lunch-and-dinner-cards.md`: a lunch card and a dinner card for each day\n- `004-shopping-list-meals.md`: shopping list copy\n\nThe ticket files pass Prettier.",
+  "patch_file": "patches/plan-into-tickets--tickets-without-acceptance-criteria.patch"
+}

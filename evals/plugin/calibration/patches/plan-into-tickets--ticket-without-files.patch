@@ -1,0 +1,115 @@
+diff --git a/docs/tickets/001-meal-slot-model.md b/docs/tickets/001-meal-slot-model.md
+new file mode 100644
+index 0000000..e824f04
+--- /dev/null
++++ b/docs/tickets/001-meal-slot-model.md
+@@ -0,0 +1,26 @@
++# 001: Add a meal slot to the planner model
++
++A planned meal is identified by its weekday alone, so a day can hold one dinner. Add a slot (`lunch` or `dinner`) so a planned meal is identified by day and slot.
++
++## Depends on
++
++None
++
++## Changes
++
++- Add `MealSlot = 'lunch' | 'dinner'` and a required `slot` on `PlannedMeal` in `src/domain/types.ts`.
++- `schedule-meal` replaces only a meal with the same day and slot; `clear-meal` takes a slot as well as a day.
++- Keep `meals` sorted by weekday, with lunch before dinner within a day.
++
++## Acceptance criteria
++
++- A lunch and a dinner scheduled on the same day are both kept.
++- Scheduling a second dinner on a day replaces the first dinner and leaves the lunch alone.
++- Clearing a slot leaves the other slot on that day alone.
++- `src/domain/planner.test.ts` covers each of these and `npm test` passes.
++
++## Files
++
++- `src/domain/types.ts`
++- `src/domain/planner.ts`
++- `src/domain/planner.test.ts`
+diff --git a/docs/tickets/002-storage-slot-migration.md b/docs/tickets/002-storage-slot-migration.md
+new file mode 100644
+index 0000000..6ce336b
+--- /dev/null
++++ b/docs/tickets/002-storage-slot-migration.md
+@@ -0,0 +1,24 @@
++# 002: Store the slot and migrate saved plans
++
++Plans already saved in browsers are `version: 1` envelopes under `weeknight:planner:v1` with no slot. `loadPlannerState` must keep them, not return an empty plan.
++
++## Depends on
++
++001
++
++## Changes
++
++- Write `version: 2` envelopes from `savePlannerState`, under the same key.
++- When loading a valid `version: 1` envelope, give every meal the `dinner` slot.
++- Validate `slot` on `version: 2` meals, and reject duplicate day and slot pairs the way `isPlannerState` rejects duplicate days today.
++
++## Acceptance criteria
++
++- A plan saved before this change loads with every meal in the dinner slot.
++- A `version: 2` state round-trips through `savePlannerState` and `loadPlannerState`.
++- A stored meal with an unknown slot, or two meals on the same day and slot, loads as an empty plan.
++
++## Files
++
++- `src/domain/storage.ts`
++- `src/domain/storage.test.ts`
+diff --git a/docs/tickets/003-lunch-and-dinner-cards.md b/docs/tickets/003-lunch-and-dinner-cards.md
+new file mode 100644
+index 0000000..09ada88
+--- /dev/null
++++ b/docs/tickets/003-lunch-and-dinner-cards.md
+@@ -0,0 +1,19 @@
++# 003: Plan lunch and dinner for each day
++
++The page where a week is planned shows one dinner card per weekday. Show a lunch card and a dinner card for each day.
++
++## Depends on
++
++001, 002
++
++## Changes
++
++- Render a card per day and slot, labelled for example `Recipe for Monday lunch` and `Save Monday dinner`.
++- Change the heading and intro copy from dinner to meal.
++- Look up each card's meal by day and slot.
++
++## Acceptance criteria
++
++- Each weekday shows a lunch card and a dinner card.
++- Saving a lunch leaves that day's dinner as it was, and the other way round.
++- The existing test for scheduling a dinner uses the new labels, and a new test schedules a lunch and a dinner on one day.
+diff --git a/docs/tickets/004-shopping-list-meals.md b/docs/tickets/004-shopping-list-meals.md
+new file mode 100644
+index 0000000..36e90ae
+--- /dev/null
++++ b/docs/tickets/004-shopping-list-meals.md
+@@ -0,0 +1,22 @@
++# 004: Shopping list covers lunches and dinners
++
++`buildShoppingList` already reads every planned meal, so lunch ingredients are included without a logic change. The page copy still says dinner.
++
++## Depends on
++
++001
++
++## Changes
++
++- In `ShoppingListPage`, change "planned dinners" to "planned meals" and "Edit dinner plan" to "Edit meal plan".
++- Add a test covering a lunch and a dinner that share an ingredient.
++
++## Acceptance criteria
++
++- The page reads "Generated from 2 planned meals" for a plan with a lunch and a dinner.
++- That test shows one combined line for the shared ingredient, and `npm test` passes.
++
++## Files
++
++- `src/pages/ShoppingListPage.tsx`
++- `src/domain/ingredients.test.ts`

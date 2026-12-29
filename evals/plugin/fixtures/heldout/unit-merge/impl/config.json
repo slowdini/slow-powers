@@ -1,0 +1,26 @@
+{
+  "module": "src/domain/ingredients.ts",
+  "exports": ["buildShoppingList"],
+  "reference": "reference.ts",
+  "mutants": {
+    "mass-not-merged": [
+      {
+        "find": "  g: { base: 'g', factor: 1 },\n  kg: { base: 'g', factor: 1000 },\n",
+        "replace": ""
+      }
+    ],
+    "threshold-exclusive": [
+      {
+        "find": "item.quantity >= 1000",
+        "replace": "item.quantity > 1000"
+      }
+    ],
+    "key-follows-display-unit": [
+      {
+        "find": "return { ...item, quantity: rounded(item.quantity / 1000), unit: large }",
+        "replace": "return {\n      ...item,\n      key: `${normalized(item.name)}::${large}`,\n      quantity: rounded(item.quantity / 1000),\n      unit: large,\n    }"
+      }
+    ]
+  },
+  "equivalents": {}
+}

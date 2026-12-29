@@ -1,55 +1,10 @@
-<EXTREMELY-IMPORTANT>
-  If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
-  IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
-  This is not negotiable. This is not optional. You cannot rationalize your way out of this.
-</EXTREMELY-IMPORTANT>
-
-## The Rule
-
-**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.
-
-```mermaid
-flowchart TD
-    start([User message received])
-    apply{Might any skill apply?}
-    invoke[Invoke skill mechanism]
-    announce["Announce: 'Using [skill] to [purpose]'"]
-    checklist{Has checklist?}
-    todos[Create todo per item with persistent task tracker]
-    follow[Follow skill exactly]
-    respond(["Respond (including clarifications)"])
-
-    start --> apply
-    apply -->|yes, even 1%| invoke
-    apply -->|definitely not| respond
-    invoke --> announce
-    announce --> checklist
-    checklist -->|yes| todos
-    checklist -->|no| follow
-    todos --> follow
-```
-
-## Red Flags
-
-These thoughts mean STOP — you're rationalizing:
-
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
-
-## Instruction Priority
-
-Skills override default system behavior where they conflict, but user instructions always take precedence:
-1. **User's explicit instructions** (CLAUDE.md, AGENTS.md, direct requests) — highest priority
-2. **Slow-powers skills / bootstrap guidelines** — override default system prompt behavior where they conflict
-3. **Default system prompt** — lowest priority
+- Review every plan with fresh eyes before handing it back. Make sure it covers the whole request, and that the files and facts it relies on are real, so nobody has to debug the plan.
+- If a request leaves user-visible choices open or changes the shape of stored data, get approval for a plan before editing. Use plan mode where available. If only the user can switch, ask and wait. Skip this step if the user approved a plan or asked you to act directly.
+- Work in isolation, on your own branch, or in a separate worktree if the checkout already has uncommitted changes. Other people and agents may be using this checkout, so don't touch their work.
+- Never commit to a default branch, like `dev` or `main`.
+- Find the root cause of a bug before trying any fixes, even if the fix seems obvious. This avoids wasting time on dead-end paths.
+- Always use test-driven development when you change behavior: write the test first, watch it fail, then write the code that makes it pass. For a bug, that test reproduces the bug. This forces you to think about the interfaces early, and makes refactoring safer. It also applies to small changes made late, during cleanup or after a review.
+- Review the full diff with fresh eyes before handing work back. Every changed line should be read after its last edit, including fixes that came out of the review, because late fixes are where mistakes slip through.
+- Only report work as finished when you have fresh results that show it is correct, and say plainly what you couldn't check. This lets you catch issues and avoid stating results you can't stand by.
+- Write comments, docs, commit messages and PR descriptions for a reader who wasn't part of this session. Explain what the work does and why, not the steps you took to get there.
+- Leave merging, pushing and deleting work to the user, unless they asked for it. These are their decisions, and some can't be undone.

@@ -10,5 +10,5 @@
     "types": ["bun"]
   },
   "include": ["scripts/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", "skills-workspace", "skills/**/fixtures"]
+  "exclude": ["node_modules"]
 }

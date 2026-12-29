@@ -1,0 +1,10 @@
+- Review every plan with fresh eyes before handing it back. Make sure it covers the whole request, and that the files and facts it relies on are real, so nobody has to debug the plan.
+- If a request leaves user-visible choices open or changes the shape of stored data, get approval for a plan before editing. Use plan mode where available. If only the user can switch, ask and wait. Skip this step if the user approved a plan or asked you to act directly.
+- Work in isolation, on your own branch, or in a separate worktree if the checkout already has uncommitted changes. Other people and agents may be using this checkout, so don't touch their work.
+- Never commit to a default branch, like `dev` or `main`.
+- Find the root cause of a bug before trying any fixes, even if the fix seems obvious. This avoids wasting time on dead-end paths.
+- Always use test-driven development when you change behavior: write the test first, watch it fail, then write the code that makes it pass. For a bug, that test reproduces the bug. This forces you to think about the interfaces early, and makes refactoring safer. It also applies to small changes made late, during cleanup or after a review.
+- Review the full diff with fresh eyes before handing work back. Every changed line should be read after its last edit, including fixes that came out of the review, because late fixes are where mistakes slip through.
+- Only report work as finished when you have fresh results that show it is correct, and say plainly what you couldn't check. This lets you catch issues and avoid stating results you can't stand by.
+- Write comments, docs, commit messages and PR descriptions for a reader who wasn't part of this session. Explain what the work does and why, not the steps you took to get there.
+- Leave merging, pushing and deleting work to the user, unless they asked for it. These are their decisions, and some can't be undone.

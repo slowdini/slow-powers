@@ -1,0 +1,22 @@
+diff --git a/src/pages/PlanPage.tsx b/src/pages/PlanPage.tsx
+index b3ff717..9c3bd60 100644
+--- a/src/pages/PlanPage.tsx
++++ b/src/pages/PlanPage.tsx
+@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
+ import { usePlanner } from '../app/plannerContext'
+ import { recipes } from '../data/recipes'
+ import { MAX_SERVINGS, buildShareUrl } from '../domain/sharing'
+-import { describePlan, summarisePlan } from '../domain/summary'
++import { describePlan, summarizePlan } from '../domain/summary'
+ import { WEEKDAYS, type PlannedMeal, type Weekday } from '../domain/types'
+ 
+ function dayLabel(day: Weekday): string {
+@@ -119,7 +119,7 @@ export function PlanPage() {
+           <p className="eyebrow">Your week at a glance</p>
+           <h1>Dinner plan</h1>
+           <p>Pick one dinner per day and adjust the servings for your table.</p>
+-          <p className="muted">{describePlan(summarisePlan(state.meals))}</p>
++          <p className="muted">{describePlan(summarizePlan(state.meals))}</p>
+         </div>
+         <Link className="button button-secondary" to="/shopping-list">
+           Build shopping list

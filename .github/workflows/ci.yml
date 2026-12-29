@@ -3,17 +3,25 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+  # after-merge.yml calls this workflow to build dev after each merge.
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The rulesets require Test suite, Checks and Release guard by name, so renaming one
+  # of these jobs blocks every pull request.
   test:
     name: Test suite
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      # after-merge.yml re-runs this job when dev moves, and a re-run checks out the
+      # merge commit of its first attempt. This merges dev in as it is now.
+      - uses: slowdini/developer-toolkit/actions/merge-base-in@v0
 
       - uses: oven-sh/setup-bun@v2
 
@@ -29,24 +37,26 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Install eval-magic (eval-magic)
-        env:
-          EVAL_MAGIC_INSTALL_DIR: ${{ runner.temp }}/eval-magic
-        run: |
-          curl --proto '=https' --tlsv1.2 -LsSf \
-            https://github.com/slowdini/eval-magic/releases/latest/download/eval-magic-installer.sh | sh
-          echo "${{ runner.temp }}/eval-magic/bin" >> "$GITHUB_PATH"
+  # Passes only when every job it needs passed. always() keeps it from being skipped
+  # when one of them fails: GitHub counts a skipped required check as passed.
+  checks:
+    name: Checks
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every needed job passed
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false
 
-      - name: Validate every skills/*/evals/evals.json
-        run: bun run evals:validate
+  # A merge into main is the release, so a pull request into main must come from dev
+  # or a hotfix branch and raise the version above the latest release tag.
+  release-guard:
+    name: Release guard
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Dry-run runner for each skill with evals.json
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for path in skills/*/evals/evals.json; do
-            skill=$(basename "$(dirname "$(dirname "$path")")")
-            echo "::group::Dry-run $skill"
-            bun run evals -- --skill "$skill" --mode new-skill --dry-run
-            echo "::endgroup::"
-          done
+      - uses: slowdini/developer-toolkit/actions/release-guard@v0
+        with:
+          version-command: jq -r .version package.json

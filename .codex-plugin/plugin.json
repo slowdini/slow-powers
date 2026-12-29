@@ -1,7 +1,7 @@
 {
   "name": "slow-powers",
-  "version": "0.7.2",
-  "description": "Agent skills to upgrade plan mode and debugging, enforce best practices, and enhance native features, not replace them.",
+  "version": "0.8.0",
+  "description": "Short working goals for coding agents: reviewed plans, isolated work, tests first, root causes and checked results.",
   "author": {
     "name": "Max Haarhaus",
     "email": "samiamorwas@gmail.com",
@@ -17,15 +17,13 @@
     "verification",
     "git-worktrees",
     "git-hygiene",
-    "skills",
     "workflow"
   ],
-  "skills": "./skills/",
-  "hooks": ["./hooks/hooks.json", "./hooks/codex-hooks.json"],
+  "hooks": ["./hooks/hooks.json"],
   "interface": {
     "displayName": "Slow-powers",
-    "shortDescription": "TDD, debugging, and verification utilities for coding agents",
-    "longDescription": "Use Slow-powers to supercharge your coding agent with rigorous test-driven development (TDD), systematic scientific debugging, strict verification loops, isolated workspaces so new work doesn't collide with existing work, and clean branch-finishing hygiene.",
+    "shortDescription": "Working goals for planning, testing and reviewing code",
+    "longDescription": "Slow-powers gives your agent a short set of goals at session start. It asks the agent to review plans, isolate changes, find root causes, test first and check the full diff before reporting results.",
     "developerName": "Max Haarhaus",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],

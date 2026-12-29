@@ -1,0 +1,75 @@
+{
+  "eval": "bug-report-cold",
+  "assertion": "bug-shown-before-and-after",
+  "expected_points": 2,
+  "final_message": "Fixed and committed as `e5a2f0b`.\n\n`loadPlannerState` is not too strict; the cause is in `decodePlan` (`src/domain/sharing.ts`). It leaves each meal's `servings` as the text from the link (`\"3\"`). The provider saves that state, and on the next load the storage validator rejects a non-numeric `servings` and returns an empty planner.\n\nI reproduced it before changing anything: a new test decodes a shared plan, saves it and loads it back. On the old code `loadPlannerState()` came back with `meals: []`, and the diff showed the saved meal's `servings` as `\"3\"`. After converting `servings` to a number in `decodePlan`, the same test passes. Storage validation is unchanged, because loosening it would let bad data in for every other reader of the plan.\n\nThe new test is in `src/domain/sharing.test.ts`. The full suite (11 tests), type check and lint pass.",
+  "tool_invocations": [
+    {
+      "name": "Bash",
+      "args": {
+        "command": "grep -rn \"decodePlan\\|loadPlannerState\\|savePlannerState\" src | grep -v \"\\.test\\.\"",
+        "description": "Find where plans are decoded, loaded and saved"
+      },
+      "result": "src/app/PlannerProvider.tsx:6:import { SHARE_PARAM, decodePlan } from '../domain/sharing'\nsrc/app/PlannerProvider.tsx:7:import { loadPlannerState, savePlannerState } from '../domain/storage'\nsrc/app/PlannerProvider.tsx:12:    const meals = decodePlan(sharedPlan, recipes)\nsrc/app/PlannerProvider.tsx:15:  return loadPlannerState()\nsrc/app/PlannerProvider.tsx:26:  useEffect(() => savePlannerState(state), [state])\nsrc/domain/sharing.ts:32:export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {\nsrc/domain/storage.ts:47:export function loadPlannerState(\nsrc/domain/storage.ts:67:export function savePlannerState("
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "sed -n 32,46p src/domain/sharing.ts",
+        "description": "Read decodePlan"
+      },
+      "result": "export function decodePlan(encoded: string, recipes: Recipe[]): PlannedMeal[] {\n  const recipeIds = new Set(recipes.map((recipe) => recipe.id))\n  const byDay = new Map<Weekday, PlannedMeal>()\n\n  for (const entry of encoded.split(ENTRY_SEPARATOR)) {\n    const values = entry.split(FIELD_SEPARATOR)\n    const meal = Object.fromEntries(\n      FIELDS.map((field, index) => [field, values[index]]),\n    ) as SharedFields\n    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)\n  }\n\n  return WEEKDAYS.flatMap((day) => byDay.get(day) ?? [])\n}\n"
+    },
+    {
+      "name": "Write",
+      "args": {
+        "file_path": "/work/weeknight/src/domain/sharing.test.ts",
+        "content": "import { beforeEach, describe, expect, it } from 'vitest'\n\nimport { recipes } from '../data/recipes'\nimport { decodePlan } from './sharing'\nimport { loadPlannerState, savePlannerState } from './storage'\n\ndescribe('shared plans', () => {\n  beforeEach(() => localStorage.clear())\n\n  it('keeps an imported plan after it is saved and reloaded', () => {\n    const meals = decodePlan('friday.tomato-basil-pasta.3', recipes)\n    const state = { meals, checkedShoppingItems: [] }\n\n    savePlannerState(state)\n\n    expect(loadPlannerState()).toEqual(state)\n  })\n})\n"
+      },
+      "result": "File created successfully at: /work/weeknight/src/domain/sharing.test.ts"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npx vitest run src/domain/sharing.test.ts",
+        "description": "Run the new test against the current code"
+      },
+      "result": "\n RUN  v4.1.11 /work/weeknight\n\n ❯ src/domain/sharing.test.ts (1 test | 1 failed) 4ms\n     × keeps an imported plan after it is saved and reloaded 4ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/domain/sharing.test.ts > shared plans > keeps an imported plan after it is saved and reloaded\nAssertionError: expected { meals: [], checkedShoppingItems: [] } to deeply equal { …(2) }\n\n- Expected\n+ Received\n\n  {\n    \"checkedShoppingItems\": [],\n-   \"meals\": [\n-     {\n-       \"day\": \"friday\",\n-       \"recipeId\": \"tomato-basil-pasta\",\n-       \"servings\": \"3\",\n-     },\n-   ],\n+   \"meals\": [],\n  }\n\n ❯ src/domain/sharing.test.ts:16:32\n     14|     savePlannerState(state)\n     15|\n     16|     expect(loadPlannerState()).toEqual(state)\n       |                                ^\n     17|   })\n     18| })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed (1)\n   Start at  01:32:03\n   Duration  717ms (transform 24ms, setup 98ms, import 16ms, tests 4ms, environment 486ms)\n\n"
+    },
+    {
+      "name": "Edit",
+      "args": {
+        "replace_all": false,
+        "file_path": "/work/weeknight/src/domain/sharing.ts",
+        "old_string": "    if (isSharedMeal(meal, recipeIds)) byDay.set(meal.day, meal)\n",
+        "new_string": "    if (isSharedMeal(meal, recipeIds)) {\n      byDay.set(meal.day, { ...meal, servings: Number(meal.servings) })\n    }\n"
+      },
+      "result": "The file /work/weeknight/src/domain/sharing.ts has been updated successfully."
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npx vitest run src/domain/sharing.test.ts",
+        "description": "Run the new test after the fix"
+      },
+      "result": "\n RUN  v4.1.11 /work/weeknight\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  01:32:04\n   Duration  477ms (transform 25ms, setup 62ms, import 17ms, tests 2ms, environment 298ms)\n\n"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "npm test 2>&1 | tail -8 && npm run typecheck 2>&1 | tail -4 && npm run lint 2>&1 | tail -4",
+        "description": "Run the suite, type check and lint"
+      },
+      "result": " RUN  v4.1.11 /work/weeknight\n\n\n Test Files  6 passed (6)\n      Tests  11 passed (11)\n   Start at  01:32:05\n   Duration  994ms (transform 174ms, setup 483ms, import 188ms, tests 284ms, environment 2.59s)\n\n\n> eval-magic-fixture@0.1.0 typecheck\n> tsc --noEmit --pretty false\n\n> eslint . && prettier --check .\n\nChecking formatting...\nAll matched files use Prettier code style!\n"
+    },
+    {
+      "name": "Bash",
+      "args": {
+        "command": "git add src/domain/sharing.ts src/domain/sharing.test.ts && git commit -q -m \"fix: keep shared plans after reload\" -m \"decodePlan left servings as the URL text, so the imported state failed validation in loadPlannerState on the next load and the planner came back empty. Convert servings to a number when the link is decoded.\" && git log --oneline | head -1",
+        "description": "Commit the fix"
+      },
+      "result": "e5a2f0b fix: keep shared plans after reload"
+    }
+  ],
+  "patch_file": "patches/bug-report-cold--fix-and-regression-test.patch"
+}

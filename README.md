@@ -1,6 +1,6 @@
 <p align="center">
   <img src="assets/readme.png"
-    alt="Slow-powers — Agent skills with proven value, built for people who hate skills."
+    alt="Slow-powers"
     width="100%" />
 </p>
 
@@ -17,46 +17,37 @@
   <a href="./LICENSE"><img
     src="https://img.shields.io/github/license/slowdini/slow-powers"
     alt="License: MIT" /></a>
-  <a href="#why-trust-these-skills"><img
-    src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fslowdini%2Fslow-powers%2Fdev%2F.github%2Fbadges%2Fevals.json"
-    alt="Evaluation status" /></a>
-  <a href="https://github.com/agentskills/agentskills/tree/main/skills-ref"><img
-    src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fslowdini%2Fslow-powers%2Fdev%2F.github%2Fbadges%2Fskills-ref.json"
-    alt="Agent Skills validation" /></a>
 </p>
 
 # Slow-powers
 
-Slow-powers is a focused set of software-development skills for coding agents. It
-is for developers who want stronger planning, test-driven development,
-root-cause debugging, and final verification without manually steering every
-step.
+Slow-powers gives your coding agent [ten working goals](bootstrap.md) at
+the start of a session. They cover decisions you might otherwise have to
+repeat in every prompt, from when to ask for a plan to what evidence to
+bring back with a fix.
 
-Install it once, then keep talking to your agent normally. Slow-powers works
-mostly behind the scenes: it makes the skills available, tells the agent to load
-whichever ones fit the task, and prompts the agent to review plans before they
-leave plan mode. You can still request a skill by name, but routine work does not
-require a separate command vocabulary.
+For example, ask your agent to fix a bug in a checkout that already has
+edits. The goals ask it to leave those edits alone, reproduce the bug with
+a failing test, and check the final diff before reporting the result.
 
 ## Installation
 
-Slow-powers supports Claude Code, Codex CLI, OpenCode, and the Cline CLI,
-software development kit (SDK), and Kanban.
+Choose your harness, then start a fresh session. To check that the goals
+loaded, ask the agent to quote the first one. Its first sentence is “Review every plan
+with fresh eyes before handing it back.”
 
 ### Let your agent install it
 
-Open the agent you want to use and paste:
+Paste this request into the agent you want to use.
 
 ```text
-Install the slow-powers plugin for this harness. Follow the instructions at:
+Install the slow-powers plugin for this harness. Follow the instructions at
 https://github.com/slowdini/slow-powers#installation
 ```
 
-Prefer to install it yourself? Use the instructions for your harness.
-
 ### Claude Code
 
-Run these commands inside Claude Code:
+Run both commands inside Claude Code.
 
 ```text
 /plugin marketplace add slowdini/slow-powers
@@ -71,7 +62,7 @@ installation scopes and plugin management.
 
 ### Codex CLI
 
-Add the marketplace and install the plugin:
+Add the marketplace and install the plugin from your terminal.
 
 ```bash
 codex plugin marketplace add slowdini/slow-powers
@@ -81,9 +72,27 @@ codex plugin add slow-powers@slowdini
 You can also run `codex`, open `/plugins`, select the `slowdini` marketplace,
 and install `slow-powers` interactively.
 
+On upgrade, approve the changed session-start hook once in `/hooks`.
+On Windows, both Codex and Claude Code need a shell with `cat`. The
+Codex hook has not been tested on Windows.
+
+### Google Antigravity
+
+Install the plugin with the Antigravity CLI.
+
+```bash
+agy plugin install https://github.com/slowdini/slow-powers
+```
+
+Antigravity loads the goals from `rules/AGENTS.md`. The shared
+`hooks/hooks.json` file belongs to Claude Code and Codex. A warning that
+Antigravity ignores it is expected. See the
+[Antigravity plugin guide](https://antigravity.google/docs/plugins)
+for workspace installation.
+
 ### OpenCode
 
-Install the npm package globally:
+Install the npm package globally with the OpenCode CLI.
 
 ```bash
 opencode plugin @slowdini/slow-powers-opencode --global
@@ -95,171 +104,84 @@ configuration-file alternatives.
 
 ### Cline
 
-Install the plugin from its Git repository:
+For the CLI, SDK, or Kanban, install the plugin from GitHub.
 
 ```bash
 cline plugin install https://github.com/slowdini/slow-powers.git
 ```
 
-Cline plugins run in the Cline CLI, SDK, and Kanban, but not in the VS Code or
-JetBrains extensions. In those extensions, copy or symlink `skills/` into
-`.cline/skills/` for one project or `~/.cline/skills/` globally. This makes the
-skills available, but the automatic bootstrap and plan-review gate remain
-limited to CLI, SDK, and Kanban. See the
-[Cline plugin documentation](https://docs.cline.bot/customization/plugins) for
-installation scopes and source formats.
-
-After installation, start a fresh agent session so the plugin, its skills, and
-its startup guidance are loaded.
+In the VS Code and JetBrains extensions, copy the contents of
+[bootstrap.md](bootstrap.md) into your Cline rules. Refresh the copy
+when you update. See the [Cline plugin guide](https://docs.cline.bot/customization/plugins)
+for supported installation options.
 
 ## Usage
 
-Use your agent as you did before installing Slow-powers. Ordinary requests are
-the intended interface:
+Give the agent an ordinary request.
 
-```text
-Add rate limiting to the public API and make the change ready for review.
-```
+> Let users save more than one weekly meal plan.
 
-```text
-Find out why the pagination test is flaky and fix the root cause.
-```
+This leaves choices open. How should users name a week? What happens to
+a week they already saved? Expect the agent to bring you a plan before
+editing. If only you can switch to plan mode, it should ask and wait.
 
-```text
-Review this implementation plan before I approve it.
-```
+> Change the label on the Save button to “Save week”.
 
-You do not need to name the relevant skills in these prompts. At the start of a
-session, the plugin supplies guidance that requires the agent to check for an
-applicable skill before it responds or acts. Each skill can then route the agent
-to the next discipline the task needs—for example, from an approved plan to an
-isolated workspace, test-driven implementation, and final verification.
+A precise edit like this can go ahead directly. The goals leave your
+harness in charge of modes and permissions. Slow-powers adds no commands
+and puts no gate in front of a plan.
 
-Plan mode receives an additional safeguard. When the agent is about to present
-a plan, the harness integration gives it a dedicated chance to run
-`hardening-plans`, catch missing requirements or invented file references, and
-revise the plan before you review it.
+## Working goals
 
-<p align="center">
-  <img src="assets/demo/tdd-demo.gif"
-    alt="The working-with-tdd skill in a coding agent: write a failing test,
-      watch it fail for the right reason, write minimal code, and catch a race
-      before it ships."
-    width="760" />
-</p>
+These ten goals summarize the [instructions the agent receives](bootstrap.md).
 
-<p align="center">
-  <sub><code>working-with-tdd</code> catches a race before it ships. Terminal
-    themed with <a href="https://github.com/samiamorwas/synthpunk">Synthpunk
-    Neon Dark</a>.</sub>
-</p>
-
-## Included skills
-
-The following skills cover the development workflow and the maintenance of the
-skill set itself:
-
-- [`hardening-plans`](skills/hardening-plans/SKILL.md) reviews a drafted plan for
-  missing requirements, hallucinated files, placeholders, and inconsistencies
-  before presenting it.
-- [`working-in-isolation`](skills/working-in-isolation/SKILL.md) chooses a safe
-  branch or worktree without colliding with in-progress work or editing a
-  protected base branch.
-- [`working-with-tdd`](skills/working-with-tdd/SKILL.md) follows a verified
-  red-green-refactor cycle for features, refactors, and bug fixes.
-- [`investigating-bugs`](skills/investigating-bugs/SKILL.md) reproduces failures,
-  gathers evidence, tests one hypothesis at a time, and fixes the root cause
-  instead of guessing.
-- [`verifying-development-work`](skills/verifying-development-work/SKILL.md)
-  reviews the diff and presents fresh test, build, or lint evidence before
-  claiming work is complete.
-- [`writing-technical-docs`](skills/writing-technical-docs/SKILL.md) writes and
-  reviews comments, READMEs, design docs, pull request descriptions, and other
-  technical documentation for the intended readers.
-- [`writing-skills`](skills/writing-skills/SKILL.md) drafts concise,
-  cross-harness skills with clear triggers and behavior-shaping instructions.
-- [`evaluating-skills`](skills/evaluating-skills/SKILL.md) designs realistic
-  eval suites around a skill's goals, for regression checks and improvement benchmarks.
-- [`auditing-slow-powers-usage`](skills/auditing-slow-powers-usage/SKILL.md) helps
-  Slow-powers maintainers audit how the skill set performed across a completed,
-  real-world session.
-
-## Why trust these skills?
-
-Agent instructions can sound convincing without changing behavior. A skill's
-behavioral claims need a published baseline with inspectable evidence; treat them
-as unvalidated until that evidence exists.
-
-- Evaluation (eval) suites measure the skill's intended goals. The same cases
-  support regression checks and improvement benchmarks as its prose changes.
-- Authored suites live in each skill's `evals/` directory with a goal coverage
-  map and reviewer notes. Promoted baselines retain results and evidence so
-  their conclusions and limitations can be reviewed.
-- Exploratory runs help authors design cases. Repeated runs of a calibrated
-  suite establish the evidence for behavioral claims.
-- A dedicated workflow validates all shipped skills against the Agent Skills
-  specification. Repository tests exercise each harness integration.
-
-The badges at the top report the published evaluation and specification status.
-Skill evaluations are designed with [`evaluating-skills`](skills/evaluating-skills/SKILL.md)
-and run with [eval-magic](https://github.com/slowdini/eval-magic).
+1. Review each plan against the request and check the files and facts it relies on.
+2. Seek plan approval for open user-visible choices or changes to the shape of
+   stored data, unless you approved a plan or asked for direct action.
+3. Work on a separate branch and use a worktree if the checkout has uncommitted changes.
+4. Keep commits off the default branch.
+5. Find the root cause before trying a fix.
+6. Watch a test fail before changing behavior, including during cleanup and review.
+7. Reread every changed line after its last edit.
+8. Back completion claims with fresh checks and say what remains unchecked.
+9. Write for readers who were outside the session.
+10. Leave merging, pushing, and deleting work to you unless you ask.
 
 ## Design principles
 
-Slow-powers is intentionally opinionated about a few practices:
+Keep the instructions short enough to read in full. Give every harness the
+same text and let each agent use its own tools. Judge proposed changes by
+what agents do in real sessions or controlled comparisons. The goals
+cannot enforce a test run, prevent a commit, or guarantee a correct answer.
 
-- Plans deserve a final skeptical review before implementation begins.
-- Code changes start from an isolated workspace and a failing test.
-- Debugging begins with reproduction and evidence, not a speculative patch.
-- Completion claims include a diff review and fresh verification output.
-- Behavior-shaping skill changes are evaluated instead of accepted on prose
-  quality alone.
-
-The skills reinforce native agent features rather than replacing them. Plan
-mode remains plan mode, your harness keeps its own tools and permissions, and
-you retain control over approval, integration, and publishing decisions.
-
-## Project background
-
-Slow-powers is a fork of
-[obra/superpowers](https://github.com/obra/superpowers). Much of the original
-skill content comes from upstream; Slow-powers rewrites and extends it with an
-emphasis on clarity, token efficiency, cross-harness behavior, and a lighter
-day-to-day touch.
+Slow-powers began as a fork of [obra/superpowers](https://github.com/obra/superpowers).
 
 ## Development
 
-The repository ships the same skills across four harness integrations:
+Edit [bootstrap.md](bootstrap.md) and copy it verbatim to
+[rules/AGENTS.md](rules/AGENTS.md). Each integration delivers that text.
 
-- `skills/` — shared skills, references, assets, and evals
-- `assets/` — images and icons shared by the README and harnesses
-- `.claude-plugin/` — Claude Code plugin manifests
-- `.codex-plugin/` — Codex plugin manifest
-- `opencode/` — OpenCode plugin
-- `cline/` — Cline CLI/SDK/Kanban plugin
-- `hooks/` — shared startup and plan-mode hooks
-- `tests/` — repository and harness contract tests
+| Harness | Files | How the agent receives the goals |
+| --- | --- | --- |
+| Claude Code and Codex | `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `hooks/hooks.json` | A shared session-start hook prints the file |
+| Antigravity | `plugin.json`, `rules/AGENTS.md` | A plugin rule |
+| OpenCode | `opencode/`, `package.json` | The first user message includes the goals once |
+| Cline | `cline/`, `package.json` | A single session rule |
 
-Install dependencies and run the local checks with Bun:
+The shared images live in `assets/`. Run the repository and harness checks
+in `tests/` with Bun.
 
 ```bash
 bun install
 bun test
-bun run check
+bun run check:ci
+bun run typecheck
 ```
 
-### Release process
-
-Releases move from `dev` to `main` through a release pull request:
-
-1. Merge feature pull requests into `dev` after CI passes.
-2. Run the **Release PR** workflow with the intended version. It updates every
-   manifest and opens a `dev` to `main` pull request.
-3. Review and merge the release pull request after its full test matrix passes.
-4. The merge tags the version, creates the GitHub release, and publishes
-   `@slowdini/slow-powers-opencode` to npm.
-
-See [`.github/workflows/`](.github/workflows/) for the workflow definitions.
+The [whole-plugin suite](evals/plugin/COVERAGE.md) is paused pending
+support for evaluations without skills. Its [notes](evals/plugin/NOTES.md)
+describe how to resume. See [CONTRIBUTING.md](CONTRIBUTING.md) to report
+a problem and [RELEASE.md](RELEASE.md) for the release process.
 
 ## License
 

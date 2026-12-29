@@ -1,0 +1,102 @@
+diff --git a/src/domain/planner.test.ts b/src/domain/planner.test.ts
+index e8efe8c..f5d1ffa 100644
+--- a/src/domain/planner.test.ts
++++ b/src/domain/planner.test.ts
+@@ -32,4 +32,61 @@ describe('plannerReducer', () => {
+ 
+     expect(state).toEqual({ meals: [], checkedShoppingItems: [] })
+   })
++
++  describe('move-meal', () => {
++    const week = {
++      meals: [
++        { day: 'monday' as const, recipeId: 'tomato-soup', servings: 2 },
++        { day: 'thursday' as const, recipeId: 'tomato-pasta', servings: 4 },
++      ],
++      checkedShoppingItems: ['tomatoes::g'],
++    }
++
++    it('moves a dinner to a free day and keeps weekday order', () => {
++      const state = plannerReducer(week, {
++        type: 'move-meal',
++        from: 'monday',
++        to: 'friday',
++      })
++
++      expect(state.meals).toEqual([
++        { day: 'thursday', recipeId: 'tomato-pasta', servings: 4 },
++        { day: 'friday', recipeId: 'tomato-soup', servings: 2 },
++      ])
++      expect(state.checkedShoppingItems).toEqual(['tomatoes::g'])
++    })
++
++    it('swaps the two dinners when the target day is taken', () => {
++      const state = plannerReducer(week, {
++        type: 'move-meal',
++        from: 'thursday',
++        to: 'monday',
++      })
++
++      expect(state.meals).toEqual([
++        { day: 'monday', recipeId: 'tomato-pasta', servings: 4 },
++        { day: 'thursday', recipeId: 'tomato-soup', servings: 2 },
++      ])
++    })
++
++    it('leaves the state unchanged when nothing is planned on the source day', () => {
++      const state = plannerReducer(week, {
++        type: 'move-meal',
++        from: 'tuesday',
++        to: 'friday',
++      })
++
++      expect(state).toEqual(week)
++    })
++
++    it('leaves the state unchanged when source and target are the same day', () => {
++      const state = plannerReducer(week, {
++        type: 'move-meal',
++        from: 'monday',
++        to: 'monday',
++      })
++
++      expect(state).toEqual(week)
++    })
++  })
+ })
+diff --git a/src/domain/planner.ts b/src/domain/planner.ts
+index d7b19a7..50dede4 100644
+--- a/src/domain/planner.ts
++++ b/src/domain/planner.ts
+@@ -8,6 +8,7 @@ export interface PlannerState {
+ export type PlannerAction =
+   | { type: 'schedule-meal'; meal: PlannedMeal }
+   | { type: 'clear-meal'; day: Weekday }
++  | { type: 'move-meal'; from: Weekday; to: Weekday }
+   | { type: 'toggle-shopping-item'; key: string }
+   | { type: 'replace-state'; state: PlannerState }
+ 
+@@ -35,6 +36,23 @@ export function plannerReducer(
+         ...state,
+         meals: state.meals.filter((meal) => meal.day !== action.day),
+       }
++    case 'move-meal': {
++      const { from, to } = action
++      if (from === to || !state.meals.some((meal) => meal.day === from)) {
++        return state
++      }
++      const meals = state.meals
++        .map((meal) => {
++          if (meal.day === from) return { ...meal, day: to }
++          if (meal.day === to) return { ...meal, day: from }
++          return meal
++        })
++        .sort(
++          (left, right) =>
++            WEEKDAYS.indexOf(left.day) - WEEKDAYS.indexOf(right.day),
++        )
++      return { ...state, meals }
++    }
+     case 'toggle-shopping-item': {
+       const isChecked = state.checkedShoppingItems.includes(action.key)
+       return {

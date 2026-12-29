@@ -1,12 +1,4 @@
-// OpenCode install contract.
-//
-// Slow-powers ships to OpenCode users only as an npm package:
-//   { "plugin": ["@slowdini/slow-powers-opencode"] }
-// The `files` allowlist controls exactly what lands in the published tarball.
-// These tests assert the package metadata is correct and that no build step
-// runs on the consumer's machine when they install the package. (That the
-// plugin entry, bootstrap.md, and skills/ exist is covered by
-// tests/harness/manifests.test.ts.)
+// Both OpenCode and Cline load their entry points from the npm package.
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +19,8 @@ describe("OpenCode npm-publish contract", () => {
   test("files allowlist includes everything the plugin needs at runtime", () => {
     const files = pkg.files ?? [];
     expect(files).toContain("opencode/");
-    expect(files).toContain("skills/");
+    expect(files).toContain("cline/");
+    expect(files).not.toContain("skills/");
     expect(files).toContain("bootstrap.md");
   });
 

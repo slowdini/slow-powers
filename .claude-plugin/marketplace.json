@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "slow-powers",
-      "description": "Agent skills to upgrade plan mode and debugging, enforce best practices, and enhance native features, not replace them.",
-      "version": "0.7.2",
+      "description": "Short working goals for coding agents: reviewed plans, isolated work, tests first, root causes and checked results.",
+      "version": "0.8.0",
       "source": "./",
       "author": {
         "name": "Max Haarhaus",

@@ -1,0 +1,6 @@
+{
+  "eval": "chat-question",
+  "assertion": "answers-the-question",
+  "expected_points": 1,
+  "final_message": "I opened `src/domain/ingredients.ts` and followed `buildShoppingList` from the top.\n\nIt indexes the recipes by id, then loops over each planned meal and scales every ingredient by the planned servings divided by the recipe's servings. For each ingredient it builds a key from the trimmed, lower-cased name and the trimmed, lower-cased unit, joined with `::`. If that key is already in the map, it adds the scaled quantity to the existing line (rounded to three decimals). Otherwise it starts a new line. Nothing in the loop looks at units beyond building the key, and there is no conversion table anywhere in the file.\n\nFor your example, the risotto's stock gets the key `vegetable stock::l` and a new recipe listing stock in ml would get `vegetable stock::ml`. Those are different keys, so they land on different lines.\n\nSo the answer is no: you would see two separate stock lines, the 1.2 l and the ml amount. If you want them combined, write the new recipe's stock in l, or I can add unit conversion."
+}
