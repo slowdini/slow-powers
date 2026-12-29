@@ -5,9 +5,10 @@
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { REPO_ROOT } from "../harness/spec";
+import { REPO_ROOT, readJson, resolveWithinRoot } from "../harness/spec";
 
-const PLUGIN_PATH = path.join(REPO_ROOT, "opencode/plugins/slow-powers.js");
+const { main } = readJson("package.json") as { main: string };
+const { SlowPowersPlugin } = await import(resolveWithinRoot(REPO_ROOT, main));
 const bootstrap = fs.readFileSync(path.join(REPO_ROOT, "bootstrap.md"), "utf8");
 
 interface Part {
@@ -26,7 +27,6 @@ type Transform = (
 ) => Promise<void>;
 
 const loadTransform = async (): Promise<Transform> => {
-  const { SlowPowersPlugin } = await import(PLUGIN_PATH);
   const hooks = await SlowPowersPlugin();
   return hooks["experimental.chat.messages.transform"];
 };
@@ -39,7 +39,6 @@ const conversation = (): Message[] => [
 
 describe("OpenCode bootstrap injection", () => {
   test("the plugin contributes only the message transform", async () => {
-    const { SlowPowersPlugin } = await import(PLUGIN_PATH);
     expect(Object.keys(await SlowPowersPlugin())).toEqual([
       "experimental.chat.messages.transform",
     ]);

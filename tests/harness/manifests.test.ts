@@ -6,7 +6,6 @@ import { VERSION_LOCKED_MANIFESTS } from "../../scripts/manifest-files";
 import {
   getByPath,
   HARNESSES,
-  type HookSpec,
   REPO_ROOT,
   readJson,
   resolveWithinRoot,
@@ -44,7 +43,7 @@ describe("repository tooling", () => {
 test("the plugin suite references existing fixture and held-out files", () => {
   const evalsPath = path.join(REPO_ROOT, "evals/plugin/evals.json");
   const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
-    evals?: Array<{
+    evals: Array<{
       files?: string[];
       files_root?: string;
       id?: string;
@@ -53,7 +52,8 @@ test("the plugin suite references existing fixture and held-out files", () => {
   };
   const missing: string[] = [];
 
-  for (const ev of config.evals ?? []) {
+  expect(config.evals.length).toBeGreaterThan(0);
+  for (const ev of config.evals) {
     const name = ev.id ?? "(unknown eval)";
     const filesRoot = path.join(path.dirname(evalsPath), ev.files_root ?? ".");
     for (const file of ev.files ?? []) {
@@ -82,32 +82,36 @@ describe("session instructions", () => {
     ).toBeUndefined();
   });
 
-  test("Claude Code and Codex share only the session-start hook", () => {
-    const { hooks } = readJson("hooks/hooks.json") as { hooks: object };
-    expect(Object.keys(hooks)).toEqual(["SessionStart"]);
+  test("Claude Code and Codex share one hook that prints the goals", () => {
+    // Claude Code auto-discovers this file. Codex needs an explicit path.
+    const hooksFile = "./hooks/hooks.json";
     expect(getByPath(readJson(".codex-plugin/plugin.json"), "hooks")).toEqual([
-      "./hooks/hooks.json",
+      hooksFile,
     ]);
-  });
-});
-
-describe("Cline plugin manifest (package.json cline field)", () => {
-  test("cline.plugins declares resolvable entry files with only the rules capability", () => {
-    const manifest = readJson("package.json") as {
-      cline?: { plugins?: { paths?: unknown; capabilities?: unknown }[] };
+    const { hooks } = readJson(hooksFile) as {
+      hooks: {
+        SessionStart: {
+          matcher: string;
+          hooks: { type: string; command: string; async: boolean }[];
+        }[];
+      };
     };
-    const plugins = manifest.cline?.plugins ?? [];
-    expect(plugins.length).toBeGreaterThan(0);
-    for (const plugin of plugins) {
-      expect(Array.isArray(plugin.paths)).toBe(true);
-      for (const entry of plugin.paths as string[]) {
-        expect(typeof entry).toBe("string");
-        const resolved = resolveWithinRoot(REPO_ROOT, entry);
-        expect(fs.existsSync(resolved)).toBe(true);
-        expect(fs.statSync(resolved).isFile()).toBe(true);
-      }
-      expect(plugin.capabilities).toEqual(["rules"]);
-    }
+    expect(Object.keys(hooks)).toEqual(["SessionStart"]);
+    expect(hooks.SessionStart).toHaveLength(1);
+    const [group] = hooks.SessionStart;
+    expect(group.matcher).toBe("startup|resume|clear|compact");
+    expect(group.hooks).toHaveLength(1);
+    const [handler] = group.hooks;
+    expect(handler.type).toBe("command");
+    expect(handler.async).toBe(false);
+
+    const output = execSync(handler.command, {
+      cwd: import.meta.dir,
+      env: { ...process.env, CLAUDE_PLUGIN_ROOT: REPO_ROOT },
+    });
+    const goals = fs.readFileSync(path.join(REPO_ROOT, "bootstrap.md"));
+    expect(goals.length).toBeGreaterThan(0);
+    expect(output).toEqual(goals);
   });
 });
 
@@ -207,53 +211,15 @@ describe.each(HARNESSES)("$name harness", (harness) => {
     }
   });
 
-  if (harness.pathFields.length > 0) {
-    test.each(harness.pathFields)(
-      "declared path $field resolves to an existing $kind within the repo",
-      ({ field, kind }) => {
-        const manifest = readJson(harness.manifest);
-        const value = getByPath(manifest, field);
-        const values = Array.isArray(value) ? value : [value];
-        expect(values.length).toBeGreaterThan(0);
-        for (const item of values) {
-          expect(typeof item).toBe("string");
-          const resolved = resolveWithinRoot(REPO_ROOT, item as string);
-          expect(fs.existsSync(resolved)).toBe(true);
-          const stat = fs.statSync(resolved);
-          expect(kind === "dir" ? stat.isDirectory() : stat.isFile()).toBe(
-            true,
-          );
-        }
-      },
-    );
-  }
-
-  if (harness.hooks) {
-    test("SessionStart prints exactly bootstrap.md", () => {
-      assertHookWiring(harness.hooks as HookSpec);
+  for (const field of harness.fileFields) {
+    test(`${field} points to files inside the repository`, () => {
+      const value = getByPath(readJson(harness.manifest), field);
+      const paths = Array.isArray(value) ? value : [value];
+      expect(paths.length).toBeGreaterThan(0);
+      for (const file of paths) {
+        const resolved = resolveWithinRoot(REPO_ROOT, file as string);
+        expect(fs.statSync(resolved).isFile()).toBe(true);
+      }
     });
   }
 });
-
-function assertHookWiring(hooks: HookSpec): void {
-  const manifest = readJson(hooks.path) as {
-    hooks?: {
-      SessionStart?: { matcher?: string; hooks?: { command?: string }[] }[];
-    };
-  };
-
-  const groups = manifest.hooks?.SessionStart;
-  expect(Array.isArray(groups) && groups.length > 0).toBe(true);
-  const matcher = (groups as NonNullable<typeof groups>)[0].matcher ?? "";
-  for (const event of ["startup", "resume", "clear", "compact"]) {
-    expect(matcher.split("|")).toContain(event);
-  }
-  const command = (groups as NonNullable<typeof groups>)[0].hooks?.[0]?.command;
-
-  if (!command) throw new Error("Missing SessionStart command");
-  const output = execSync(command, {
-    cwd: import.meta.dir,
-    env: { ...process.env, CLAUDE_PLUGIN_ROOT: REPO_ROOT },
-  });
-  expect(output).toEqual(fs.readFileSync(path.join(REPO_ROOT, "bootstrap.md")));
-}
