@@ -58,12 +58,12 @@ These are in place. They're listed so they can be checked or rebuilt.
 - **Ruleset on `dev`:**
   - Requires a pull request with one approval, and the **Test suite** and **Checks** status checks.
   - Blocks force pushes and deletion.
-  - Repository admins can bypass it. The Release PR workflow pushes its version commit that way, and the skills-ref badge workflow its badge commits.
+  - Repository admins can bypass it. The Release PR workflow pushes its version commit that way.
 - **Ruleset on `main`:**
   - Requires a pull request merged with a merge commit, and the **Test suite**, **Checks** and **Release guard** status checks.
   - Blocks force pushes and deletion.
   - Nobody can bypass it.
 - Neither ruleset requires a branch to be up to date before merging.
-- **`RELEASE_PR_TOKEN` secret:** a fine-grained personal access token limited to this repository, with read and write access to Contents and Pull requests. The Release PR workflow pushes and opens its pull request with it, because pushes and pull requests made with the default `GITHUB_TOKEN` don't trigger CI. The skills-ref badge workflow pushes with it too.
+- **`RELEASE_PR_TOKEN` secret:** a fine-grained personal access token limited to this repository, with read and write access to Contents and Pull requests. The Release PR workflow pushes and opens its pull request with it, because pushes and pull requests made with the default `GITHUB_TOKEN` don't trigger CI.
 - **`RELEASE_PR_TOKEN_EXPIRES` variable:** the date the token runs out, as `YYYY-MM-DD`. GitHub doesn't show a secret's expiry, so this is what warns before the release workflow stops working. Set it again whenever the token is renewed.
 - **Trusted publisher on npm:** `@slowdini/slow-powers-opencode` trusts this repository's `release.yml` workflow.

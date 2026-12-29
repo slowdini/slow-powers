@@ -16,7 +16,7 @@ export function readJson(relPath: string): unknown {
 }
 
 /**
- * Resolve a manifest-declared path (e.g. "./skills/") against a root and
+ * Resolve a manifest-declared path (e.g. "./hooks/hooks.json") against a root and
  * verify it does not escape that root. Mirrors the path-traversal guard in
  * the retired tests/codex/test-plugin-layout.sh. Returns the absolute path.
  */
@@ -83,16 +83,15 @@ export const HARNESSES: HarnessSpec[] = [
     name: "Claude Code",
     manifest: ".claude-plugin/plugin.json",
     requiredFields: ["name", "version"],
-    // skills/ and hooks/ are auto-discovered by convention, not declared.
+    // Claude Code discovers hooks/hooks.json by convention.
     pathFields: [],
     hooks: { path: "hooks/hooks.json", format: "matcher" },
   },
   {
     name: "Codex CLI",
     manifest: ".codex-plugin/plugin.json",
-    requiredFields: ["name", "version", "skills", "hooks"],
+    requiredFields: ["name", "version", "hooks"],
     pathFields: [
-      { field: "skills", kind: "dir" },
       { field: "hooks", kind: "file" },
       { field: "interface.composerIcon", kind: "file" },
       { field: "interface.logo", kind: "file" },
@@ -111,8 +110,7 @@ export const HARNESSES: HarnessSpec[] = [
   {
     name: "Cline",
     // Cline has no standalone manifest either; the package.json `cline` field
-    // declares plugin entry points, and skills/ is auto-discovered from the
-    // package root. The nested `cline.plugins[].paths[]` shape doesn't fit
+    // declares plugin entry points. The nested `cline.plugins[].paths[]` shape doesn't fit
     // the dotted-string pathFields machinery, so entry-point resolution is
     // asserted in a dedicated describe block in manifests.test.ts.
     manifest: "package.json",

@@ -28,7 +28,6 @@ type Transform = (
 const loadTransform = async (): Promise<Transform> => {
   const { SlowPowersPlugin } = await import(PLUGIN_PATH);
   const hooks = await SlowPowersPlugin();
-  expect(hooks.event).toBeUndefined();
   return hooks["experimental.chat.messages.transform"];
 };
 
@@ -39,6 +38,13 @@ const conversation = (): Message[] => [
 ];
 
 describe("OpenCode bootstrap injection", () => {
+  test("the plugin contributes only the message transform", async () => {
+    const { SlowPowersPlugin } = await import(PLUGIN_PATH);
+    expect(Object.keys(await SlowPowersPlugin())).toEqual([
+      "experimental.chat.messages.transform",
+    ]);
+  });
+
   test("prepends bootstrap.md to the first user message", async () => {
     const transform = await loadTransform();
     const output = { messages: conversation() };

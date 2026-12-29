@@ -1,8 +1,3 @@
-// Standard, cross-harness parity checks. Every supported harness is held to
-// the same contract here; the per-harness specifics live in spec.ts. These
-// checks replace the retired tests/codex/test-plugin-layout.sh and extend
-// coverage to Claude Code and OpenCode which previously had no
-// manifest tests.
 import { describe, expect, test } from "bun:test";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,23 +14,6 @@ import {
 
 const PACKAGE_VERSION = (readJson("package.json") as { version: string })
   .version;
-
-const SKILL_ROOT_ENTRIES = new Set([
-  "SKILL.md",
-  "assets",
-  "evals",
-  "references",
-  "scripts",
-]);
-
-function listFilesRecursively(root: string): string[] {
-  if (!fs.existsSync(root)) return [];
-
-  return fs
-    .readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.join(entry.parentPath, entry.name));
-}
 
 function localMarkdownTargets(markdownPath: string): string[] {
   const markdown = fs.readFileSync(markdownPath, "utf8");
@@ -63,177 +41,46 @@ describe("repository tooling", () => {
   });
 });
 
-describe("shared assets (delivered by every harness)", () => {
-  // Flowcharts are authored as mermaid (renders natively in GitHub/editors, no
-  // graphviz dependency). Guard against a silent regression back to ```dot.
-  const markdownFiles = [
-    "bootstrap.md",
-    ...fs
-      .readdirSync(path.join(REPO_ROOT, "skills"), { recursive: true })
-      .map(String)
-      .filter((entry) => entry.endsWith(".md"))
-      .map((entry) => path.join("skills", entry)),
-  ];
+test("the plugin suite references existing fixture and held-out files", () => {
+  const evalsPath = path.join(REPO_ROOT, "evals/plugin/evals.json");
+  const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
+    evals?: Array<{
+      files?: string[];
+      files_root?: string;
+      id?: string;
+      assertions?: Array<{ id?: string; setup_files?: string[] }>;
+    }>;
+  };
+  const missing: string[] = [];
 
-  test.each(markdownFiles)("%s uses mermaid, not graphviz ```dot", (rel) => {
-    const content = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
-    expect(content).not.toMatch(/^```dot\b/m);
-  });
-
-  const skillFiles = fs
-    .readdirSync(path.join(REPO_ROOT, "skills"), { recursive: true })
-    .map(String)
-    .filter((entry) => entry.endsWith("SKILL.md"));
-  const skillDirs = skillFiles.map((skillFile) =>
-    path.join(REPO_ROOT, "skills", path.dirname(skillFile)),
-  );
-
-  test("skills/ is populated with discoverable SKILL.md files", () => {
-    expect(skillFiles.length).toBeGreaterThan(0);
-  });
-
-  test("Codex-discoverable skills are only top-level skill folders", () => {
-    for (const rel of skillFiles) {
-      expect(rel.split(/[\\/]/)).toEqual([expect.any(String), "SKILL.md"]);
+  for (const ev of config.evals ?? []) {
+    const name = ev.id ?? "(unknown eval)";
+    const filesRoot = path.join(path.dirname(evalsPath), ev.files_root ?? ".");
+    for (const file of ev.files ?? []) {
+      if (!fs.existsSync(path.join(filesRoot, file))) {
+        missing.push(`${name}: ${file}`);
+      }
     }
-  });
-
-  test.each(skillFiles)("%s declares name + description frontmatter", (rel) => {
-    const content = fs.readFileSync(
-      path.join(REPO_ROOT, "skills", rel),
-      "utf8",
-    );
-    expect(content.startsWith("---")).toBe(true);
-    expect(content).toMatch(/\nname:\s*\S/);
-    expect(content).toMatch(/\ndescription:\s*\S/);
-  });
-
-  test.each(skillDirs)(
-    "%s keeps peer content in documented directories",
-    (skillDir) => {
-      const unexpected = fs
-        .readdirSync(skillDir, { withFileTypes: true })
-        .filter((entry) => !entry.name.startsWith("."))
-        .filter(
-          (entry) =>
-            entry.isFile() ||
-            listFilesRecursively(path.join(skillDir, entry.name)).some(
-              (file) => !path.basename(file).startsWith("."),
-            ),
-        )
-        .map((entry) => entry.name)
-        .filter((entry) => !SKILL_ROOT_ENTRIES.has(entry));
-
-      expect(unexpected).toEqual([]);
-    },
-  );
-
-  const agentMarkdownFiles = skillDirs.flatMap((skillDir) => [
-    path.join(skillDir, "SKILL.md"),
-    ...listFilesRecursively(path.join(skillDir, "references")).filter((file) =>
-      file.endsWith(".md"),
-    ),
-  ]);
-
-  test.each(agentMarkdownFiles)(
-    "%s links resolve to existing local files",
-    (markdownPath) => {
-      const missing = localMarkdownTargets(markdownPath)
-        .map((target) => path.resolve(path.dirname(markdownPath), target))
-        .filter((target) => !fs.existsSync(target))
-        .map((target) => path.relative(REPO_ROOT, target));
-
-      expect(missing).toEqual([]);
-    },
-  );
-
-  test.each(skillDirs)(
-    "%s references every bundled reference file",
-    (skillDir) => {
-      const referencesDir = path.join(skillDir, "references");
-      const bundledReferences = new Set(listFilesRecursively(referencesDir));
-      const reached = new Set<string>();
-      const pending = [path.join(skillDir, "SKILL.md")];
-
-      while (pending.length > 0) {
-        const markdownPath = pending.pop();
-        if (markdownPath === undefined || reached.has(markdownPath)) continue;
-        reached.add(markdownPath);
-
-        for (const target of localMarkdownTargets(markdownPath)) {
-          const resolved = path.resolve(path.dirname(markdownPath), target);
-          if (
-            resolved.startsWith(`${referencesDir}${path.sep}`) &&
-            fs.existsSync(resolved)
-          ) {
-            if (resolved.endsWith(".md")) {
-              pending.push(resolved);
-            } else {
-              reached.add(resolved);
-            }
-          }
+    // Held-out files resolve against the suite's directory, not files_root.
+    for (const assertion of ev.assertions ?? []) {
+      for (const file of assertion.setup_files ?? []) {
+        if (!fs.existsSync(path.join(path.dirname(evalsPath), file))) {
+          missing.push(`${name}/${assertion.id ?? "(unknown)"}: ${file}`);
         }
       }
+    }
+  }
 
-      const unreachable = [...bundledReferences]
-        .filter((reference) => !reached.has(reference))
-        .map((reference) => path.relative(skillDir, reference));
+  expect(missing).toEqual([]);
+});
 
-      expect(unreachable).toEqual([]);
-    },
-  );
-
-  const evalConfigs = [
-    ...fs
-      .readdirSync(path.join(REPO_ROOT, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => ({
-        suite: `skills/${entry.name}/evals`,
-        path: path.join(REPO_ROOT, "skills", entry.name, "evals", "evals.json"),
-      })),
-    {
-      suite: "evals/plugin",
-      path: path.join(REPO_ROOT, "evals", "plugin", "evals.json"),
-    },
-  ].filter((entry) => fs.existsSync(entry.path));
-
-  test.each(evalConfigs)(
-    "$suite/evals.json references existing fixture and held-out files",
-    ({ path: evalsPath }) => {
-      const config = JSON.parse(fs.readFileSync(evalsPath, "utf8")) as {
-        evals?: Array<{
-          files?: string[];
-          files_root?: string;
-          id?: string;
-          assertions?: Array<{ id?: string; setup_files?: string[] }>;
-        }>;
-      };
-      const missing: string[] = [];
-
-      for (const ev of config.evals ?? []) {
-        const name = ev.id ?? "(unknown eval)";
-        const filesRoot = path.join(
-          path.dirname(evalsPath),
-          ev.files_root ?? ".",
-        );
-        for (const file of ev.files ?? []) {
-          if (!fs.existsSync(path.join(filesRoot, file))) {
-            missing.push(`${name}: ${file}`);
-          }
-        }
-        // Held-out files resolve against the suite's directory, not files_root.
-        for (const assertion of ev.assertions ?? []) {
-          for (const file of assertion.setup_files ?? []) {
-            if (!fs.existsSync(path.join(path.dirname(evalsPath), file))) {
-              missing.push(`${name}/${assertion.id ?? "(unknown)"}: ${file}`);
-            }
-          }
-        }
-      }
-
-      expect(missing).toEqual([]);
-    },
-  );
+describe("session instructions", () => {
+  test("the plugin exposes no skills", () => {
+    expect(fs.existsSync(path.join(REPO_ROOT, "skills"))).toBe(false);
+    expect(
+      getByPath(readJson(".codex-plugin/plugin.json"), "skills"),
+    ).toBeUndefined();
+  });
 
   test("Claude Code and Codex share only the session-start hook", () => {
     const { hooks } = readJson("hooks/hooks.json") as { hooks: object };
