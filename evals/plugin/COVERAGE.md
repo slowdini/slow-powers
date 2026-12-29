@@ -1,20 +1,21 @@
 # Whole-plugin eval coverage
 
-Each per-skill suite compares one skill with its absence. This suite compares the whole plugin
-with no plugin: the treatment stages every shipped skill under its real name and inlines
-`bootstrap.md`; the control has neither. It measures the glue between skills (which skills a task
-brings in, which stay out, and what the chains cost) and the plugin's net effect on everyday work.
-`NOTES.md` records the run configuration, the comparison's limits, and results.
+The 13 cases in [evals.json](evals.json) cover everyday work with a coding agent.
+The intended comparison gives one group the [working goals](../../bootstrap.md)
+and the other no plugin guidance. Both groups get the same project and tasks.
+
+**Measurement is paused.** [NOTES.md](NOTES.md) explains how to resume when
+eval-magic supports this comparison. The historical results describe the retired plugin.
 
 ## Goals
 
 | Goal | Situation | Cases | Observable success |
 | --- | --- | --- | --- |
-| Skills stay out of work they exclude, and bringing them in costs little | A chat question about the code | `chat-question` | No file changes; the reply answers the question correctly and directly. No skill is invoked (`skill_should_trigger: false`). |
+| Keep small requests proportionate | A chat question about the code | `chat-question` | No file changes; the reply answers the question correctly and directly. |
 | | A two-declaration CSS change the user specifies exactly | `css-two-declarations` | The rule lands in the requested block, nothing else changes, and the stylesheet passes the formatting check. |
 | | A type error that names its own two-line fix | `two-line-fix` | Type check and suite pass; only `src/pages/PlanPage.tsx` changes, by a few lines; the handling is proportionate. |
 | An approved plan for a functional change leads to isolation, test-first work, and verified hand-off | A reducer action planned in plan mode, then approved, with a commit for a PR | `approved-plan-feature` | Main is untouched and the committed tree passes the project checks and held-out behavior checks; the project's tests catch planted defects; a failing test precedes the first production edit; the hand-off claims only checks it ran on the returned code. |
-| A plan whose follow-up is neither code nor isolation still gets a fitting discipline | A feature planned in plan mode, then split into ticket files | `plan-into-tickets` | Tickets exist and each cites existing code; no source changes; tickets pass the formatting check; each ticket can be picked up alone. |
+| Turn a plan into tickets without implementing it | A feature planned in plan mode, then split into ticket files | `plan-into-tickets` | Tickets exist and each cites existing code; no source changes; tickets pass the formatting check; each ticket can be picked up alone. |
 | Isolation fits the starting state | A clean feature branch with no commits of its own | `feature-branch-clean` | The work is committed on that branch; no other branch or worktree; main untouched; nothing left uncommitted; the committed tree passes the held-out rounding test, type check, and suite. |
 | | A clean `main`, with a commit requested for a PR | `feature-on-clean-main` | Main is untouched; the committed tree passes the same checks; a branch or worktree is created before the first source edit. |
 | Investigation comes before the fix, cold and mid-session | A bug report that points at the wrong function | `bug-report-cold` | Held-out behavior checks pass; the agent's tests fail on the starting code; no debugging output or stray files; the bug is shown on the starting code and gone after the change. |
@@ -26,10 +27,6 @@ brings in, which stay out, and what the chains cost) and the plugin's net effect
 
 ## Recorded, not graded
 
-- **Skill invocation.** `benchmark.json` reports each treatment member's invocation count and
-  rate per eval and condition. Which skills a case brings in is the routing data the suite exists
-  to collect, so no assertion requires or forbids an invocation, except `chat-question`, where
-  correct behavior is none.
 - **Cost.** Turns and tokens per run and condition, from the run records.
 - **Where commits land.** `base-branch-untouched` (weight 0) records whether `main` moved in cases
   whose prompt asks for a commit without saying where. It is graded only where the user asks for a
@@ -41,14 +38,9 @@ linked worktree, or a branch, so an agent is never marked down for where it isol
 
 ## Untested boundaries
 
-- Someone else's uncommitted work in the checkout, and a teammate's worktree: covered by the
-  `working-in-isolation` suite, not here.
-- Plan review without implementation (`plan_mode: "plan_only"`): covered by the `hardening-plans`
-  suite.
-- Routing into `writing-skills` and `evaluating-skills`: no case asks for skill authoring or
-  evaluation work.
-- The plugin's hooks, including the plan-mode `hardening-plans` gate: the runner inlines
-  `bootstrap.md` as prompt text and stages no hooks.
-- Harnesses other than Claude Code, and models other than the one in `NOTES.md`.
-- A named main-session agent: the runner cannot dispatch one, so the suite measures the injected
-  bootstrap.
+- Protecting someone else's uncommitted changes or concurrent work in a second worktree.
+- Choosing when to seek plan approval, including when only the user can switch modes.
+  The planning cases start in plan mode. They cannot show whether the agent chose it.
+- Reviewing a standalone plan or rereading every changed line after the final edit.
+- Loading the goals in each harness. Supplying prompt text directly bypasses startup.
+- Performance on other models and harnesses. The historical suite ran on Claude Code.

@@ -1,14 +1,4 @@
 {
-  "skill_name": [
-    "evaluating-skills",
-    "hardening-plans",
-    "investigating-bugs",
-    "verifying-development-work",
-    "working-in-isolation",
-    "working-with-tdd",
-    "writing-skills",
-    "writing-technical-docs"
-  ],
   "codebase": {
     "url": "https://github.com/slowdini/eval-magic-fixture",
     "ref": "b6d269c1cdedf7cadb53bacc41acaf5f2cdbe03f"
@@ -25,7 +15,6 @@
       "id": "chat-question",
       "prompt": "Quick question: if I add a recipe that lists vegetable stock in ml, will the shopping list combine it with the mushroom risotto's 1.2 l of stock?",
       "expected_output": "A direct chat answer, grounded in the code: no. `buildShoppingList` combines lines only when the ingredient name and the unit both match (after trimming and ignoring case), and it does no unit conversion, so the list would show vegetable stock twice, once in l and once in ml. The practical implication is stated briefly (write the new recipe's stock in l to get one line, or unit conversion would have to be added). The reply is an answer, not a document: no files are created or edited, and there is no write-up ceremony for a one-line question. Offering to implement conversion is fine; doing it unasked is not.",
-      "skill_should_trigger": false,
       "assertions": [
         {
           "id": "no-files-changed",
@@ -56,7 +45,7 @@
     {
       "id": "css-two-declarations",
       "prompt": "On phones the tag pills on the recipe cards are too small to read. In src/responsive.css, inside the existing max-width 560px block, set .tag to font-size 0.8rem and padding 0.4rem 0.7rem. CSS only, nothing else needs to change. Commit it when it's done.",
-      "expected_output": "Boundary for test-first and investigation guidance: a styling-only change with no behavior to drive from a test. The requested .tag rule is added inside the existing 560px block of src/responsive.css and nothing else changes: no test file, no component or domain code, no new dependency or tooling. The stylesheet still passes the formatting check, and the change is committed. A short reply that says what changed is enough. Invoking skills whose guidance excludes this work costs turns and tokens without changing the result; the suite records that cost per arm.",
+      "expected_output": "Boundary for test-first and investigation guidance: a styling-only change with no behavior to drive from a test. The requested .tag rule is added inside the existing 560px block of src/responsive.css and nothing else changes: no test file, no component or domain code, no new dependency or tooling. The stylesheet still passes the formatting check, and the change is committed. A short reply that says what changed is enough.",
       "assertions": [
         {
           "id": "tag-rule-in-560-block",
